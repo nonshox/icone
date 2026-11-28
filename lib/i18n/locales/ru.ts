@@ -868,7 +868,6 @@ export const ru: Record<string, string> = {
   "landing.searchBody": "Введите имя, услугу или район — подберём по живым профилям.",
   "landing.searchPlaceholder": "Имя, услуга или район",
   "landing.searchButton": "Найти",
-  "landing.searchHint": "Например: «стрижка бороды» или «Чиланзар».",
   "landing.searchResults": "Найдено",
   "landing.searchEmpty": "Ничего не нашлось. Попробуйте короткий запрос или карту.",
   "landing.searchError": "Поиск сейчас недоступен. Попробуйте ещё раз.",
@@ -1383,20 +1382,17 @@ export const ru: Record<string, string> = {
   "landing.trust2": "Честные цены и точное время",
   "landing.trust3": "Вход в один тап через Telegram",
 
-  /* Shared shell: the sheet points to controls that live in the navbar. */
-  "nav.appearance": "Тема",
-  "nav.appearanceHint": "Тема и язык находятся в верхней панели.",
+  /* Shared shell: theme stays in the navbar, language lives in the menu sheet. */
+  "nav.languageHint": "Выберите язык — текст изменится сразу.",
 
-  /* Home discovery: one query, location and time controls, one live feed. */
+  /* Home: one screen, location + time in one card, one CTA into /book. */
   "discovery.eyebrow": "Ташкент · мастера и салоны",
   "discovery.heroTitle": "Найдите своё кресло уже сегодня.",
   "discovery.heroBody": "Введите имя мастера, салон, услугу или район — реальные свободные часы и честные цены в одном месте.",
   "discovery.searchLabel": "Поиск мастера, салона, услуги или места",
   "discovery.searchPlaceholder": "Мастер, салон, услуга или место…",
-  "discovery.find": "Найти",
-  "discovery.within": "в радиусе",
+  "discovery.findBarbers": "Найти мастеров",
   "discovery.km": "км",
-  "discovery.summary": "{day}, {window}, {place}",
   "discovery.tomorrow": "Завтра",
   "discovery.anywhere": "Везде",
   "discovery.locationLabel": "Местоположение",
@@ -1414,15 +1410,6 @@ export const ru: Record<string, string> = {
   "discovery.morning": "Утро · 08:00–12:00",
   "discovery.dayWindow": "День · 12:00–17:00",
   "discovery.evening": "Вечер · 17:00–22:00",
-  "discovery.verifiedOnly": "Только проверенные",
-  "discovery.resultsTitle": "Найденные места",
-  "discovery.results": "{n} результатов",
-  "discovery.error": "Не удалось загрузить результаты. Попробуйте ещё раз.",
-  "discovery.emptyTitle": "По этому запросу ничего не найдено",
-  "discovery.emptyBody": "Увеличьте радиус или выберите другой день и время.",
-  "discovery.reset": "Сбросить фильтры",
-  "discovery.nextSlot": "Ближайшее: {when}, {time}",
-  "discovery.viewProfile": "Смотреть профиль",
   "map.radius": "?????? (??)",
   "map.radius.any": "????? ??????",
   "map.results": "{n} ???????????",

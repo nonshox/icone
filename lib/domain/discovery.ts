@@ -9,7 +9,7 @@ import { distanceKm } from "./directory";
 import { nextFree, getSlots } from "./availability";
 import { isBookable, toBarber, type BarberRow } from "./professional";
 import { toBusiness } from "./business";
-import { shopClock } from "./time";
+import { addDays, shopClock } from "./time";
 import type { Business, Service } from "./types";
 
 /**
@@ -427,6 +427,7 @@ function cached<T>(cache: LiveCache<T>, key: string, load: () => Promise<T>): Pr
 const openCache = liveCache<boolean>();
 const nextCache = liveCache<{ date: string; start: number } | null>();
 const slotCache = liveCache<number[]>();
+const windowCache = liveCache<{ next: NextSlot | null; hasWindow: boolean }>();
 
 /** Whether a professional is taking anyone in right now. */
 export async function isOpenNow(barberId: string): Promise<boolean> {
@@ -465,6 +466,36 @@ async function freeStarts(candidate: Candidate, date: string): Promise<number[]>
   });
 }
 
+/**
+ * One scan answers both questions needed by a time-window search: the earliest
+ * real slot (for display) and whether any day in the horizon has a slot inside
+ * the requested window. Replaces two independent availability scans.
+ */
+async function windowSlots(
+  candidate: Candidate,
+  withinDays: number,
+  from: number,
+  to: number,
+): Promise<{ next: NextSlot | null; hasWindow: boolean }> {
+  const first = shopClock().date;
+  return cached(
+    windowCache,
+    `window|${candidate.anchor}|${first}|${withinDays}|${from}|${to}`,
+    async () => {
+      let next: NextSlot | null = null;
+      for (let offset = 0; offset < withinDays; offset += 1) {
+        const date = addDays(first, offset);
+        const starts = (await freeStarts(candidate, date)).sort((a, b) => a - b);
+        if (!next && starts.length > 0) next = { date, start: starts[0] };
+        if (starts.some((start) => start >= from && start <= to)) {
+          return { next, hasWindow: true };
+        }
+      }
+      return { next, hasWindow: false };
+    },
+  );
+}
+
 /* --------------------------------------------------------------- search */
 
 type NextSlot = { date: string; start: number };
@@ -476,9 +507,9 @@ type RankedRow = {
 };
 
 /** Live checks are the expensive part; keep the first window small. */
-const SHORTLIST_BUFFER = 12;
-/** Hard ceiling so a pathological query still cannot scan the whole city. */
-const MAX_LIVE_CHECKS = 96;
+const SHORTLIST_BUFFER = 6;
+/** Hard ceiling so a busy city cannot time out Appwrite with live slot reads. */
+const MAX_LIVE_CHECKS = 36;
 
 export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   const type = query.type ?? "all";
@@ -559,16 +590,12 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
       const batch = rows.slice(cursor, Math.min(cursor + SHORTLIST_BUFFER, budget));
       const results = await Promise.all(
         batch.map(async (row) => {
-          const next = await withNext(row.candidate, within);
+          const window = timeWindow
+            ? await windowSlots(row.candidate, within, timeWindow.from, timeWindow.to)
+            : null;
+          const next = window ? window.next : await withNext(row.candidate, within);
           const open = query.openNow ? await isOpenNow(row.candidate.anchor) : true;
-          // Only the next available date is considered. `next` is its earliest
-          // slot, so read the whole date when a time-of-day window is asked for.
-          const fits =
-            timeWindow && next
-              ? (await freeStarts(row.candidate, next.date)).some(
-                  (start) => start >= timeWindow.from && start <= timeWindow.to,
-                )
-              : !timeWindow;
+          const fits = window ? window.hasWindow : true;
           return { ...row, next, open, fits };
         }),
       );

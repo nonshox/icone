@@ -68,19 +68,23 @@ the product remains icone.
   hairline bottom border and `glass-blur`. No floating rounded pill.
 - Left: logo + wordmark, then breadcrumbs on desktop. Center/right: discovery
   links (`Barbers`, `Map`, `Services`) on public pages only. There is **no Book
-  button in the navbar**. Private workspace paths show a quiet Workspace/Admin
-  badge instead of marketplace links; `/b/<slug>` is public.
-- Right controls live in the navbar itself on every viewport: compact UZ/RU/EN
-  dropdown with full language names, a Moon/Sun theme icon button, search and
-  the menu trigger.
+  button in the navbar and no Workspace/Admin badge**. Private workspace paths
+  simply leave the centre empty; `/b/<slug>` is public.
+- Right controls live in the navbar itself on every viewport: a Moon/Sun theme
+  icon button (`ThemeControl`), search and the menu trigger. Language is **not**
+  in the navbar.
 - Menu trigger opens a right-side `Sheet` (~360px, full height, blurred
-  backdrop). Header: logo + "icone" + close X. Body: role badge and collapsible
-  groups with icon + chevron — Discovery (Barbers, Map, Services), Account
-  (Visits, Saved, Messages, Waitlist), For barbers, Admin, Help, Legal,
-  Telegram. The desktop and mobile More sheets share the same role-aware
-  link groups (`MenuSections`) and footer.
-- The sheet does **not** duplicate the theme button: `nav.appearance` is a short
-  label pointing to the navbar controls.
+  backdrop). Header: logo + "icone" + close X. Body: role badge, role-aware
+  links and a UZ/RU/EN language selector. A section with exactly one link
+  (For barbers, Admin) is a direct icon + label row; real groups (Discovery,
+  Account, Help, Legal) are collapsible with icon + chevron and start **closed**.
+  Telegram is a footer destination only — no menu section, collapse or link.
+  The desktop and mobile More sheets share the same role-aware link groups
+  (`MenuSections`) and footer.
+- The sheet does **not** duplicate the theme button; it owns the language picker.
+  Choosing a code calls `setLocale`, updates `document.documentElement.lang`
+  and refreshes all `<T>`/`useT()` copy without a second overlay or console
+  error.
 - Sheet and footer each end with one neutral outlined Sign in link and one
   role-aware CTA: blue **Become a barber** for customers, charcoal **Workspace**
   for professionals, charcoal **Admin** for admins. Customers never see
@@ -93,27 +97,27 @@ the product remains icone.
   grouping; customers get five tabs plus More, professionals and admins get
   their own four tabs plus More. It uses a solid `bg-card` surface with a
   hairline top border.
-- More opens the same right-side Sheet as the desktop menu. Theme and language
-  controls are in the sticky navbar, not in the bottom bar or its sheet.
+- More opens the same right-side Sheet as the desktop menu, including the
+  language selector. Theme stays in the sticky navbar, not in this sheet.
 
 ## Landing page
 
-One page, one story, no repeated rails:
+One screen, one action, nothing else competing:
 
-1. One headline, one short subhead, a prominent **Open map** CTA and a single
-   discovery query box.
-2. One compact "available now" rail from the live search endpoint.
-3. A short three-step how-it-works.
-4. One barber CTA and a short trust line.
-5. Footer.
+1. A short eyebrow, one headline and one line of subtitle copy.
+2. One compact card: a query field, the location control (geolocation, city,
+   district, radius) and the time control (Today/Tomorrow plus three windows).
+3. One primary **Find barbers** button linking to `/book` with `q`, `city`,
+   `district`, `lat`, `lng`, `radius`, `from`, `to` and `date` encoded.
+4. Footer.
 
-Every destination is a real route: `/map`, `/barbers`, `/become-barber`,
-`/help`. Decorative link cards and duplicate rails are out.
+There are no inline results, rails, steps or FAQ on `/`. Results and booking
+live only on the search/book page. Decorative link cards are out.
 
 ## Copy and language
 
-Uzbek is the default; Russian and English are available from the header
-switcher. Static strings go into `lib/i18n/locales/<locale>.ts` for all three
+Uzbek is the default; Russian and English are available from the language
+selector in the menu sheet. Static strings go into `lib/i18n/locales/<locale>.ts` for all three
 languages and are rendered with `<T k="..." />` or `useT()`. Prices use UZS
 formatting, phones use +998, dates and times use Asia/Tashkent and come from
 `lib/domain/time.ts` or `lib/client/date.ts` — never from `new Date()` during

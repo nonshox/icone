@@ -68,8 +68,15 @@ the desktop bar; `navSections` drive the desktop menu, the mobile "More" sheet
 and the footer, so all three expose the same destinations (discovery,
 professionals, help/waitlist, legal and the Telegram bot). Labels are
 dictionary keys, never hard-coded copy. `isWorkspacePath()` hides the
-marketplace links and the global Book button inside `/barber`, `/agenda`,
-`/admin` and `/b`; public and customer pages keep them.
+marketplace links inside `/barber`, `/agenda`, `/admin` and `/b`; public and
+customer pages keep them. There is no role pill in the navbar.
+
+The shared menu sheet renders a section with exactly one link as a direct
+icon + label row (For barbers, Admin); multi-link sections (Discovery, Account,
+Help, Legal) are collapsible and start closed. Telegram is a footer link only —
+there is no Telegram section or link in the menu. Theme stays in the navbar;
+the UZ/RU/EN selector lives in the sheet and updates the store, the HTML
+`lang` attribute and all translated copy in place.
 
 The mobile bottom bar keeps five primary tabs plus "More"; there is no separate
 mini-app navigation. Clients see discovery, Book, Saved and Account. A
@@ -85,10 +92,14 @@ chair's draft. `lib/domain/booking-link.ts` resolves both; public profile pages
 use `/b/<slug>` as the primary Book action and keep per-service or per-barber
 links as secondary.
 
-Header search, the landing hero and `/barbers` all use the one query/result
-component in `components/search/search-results.tsx`: result rows link to
-`/b/<slug>`, and "all results" links to `/map?q=…`. `LandingSearch` only adds
-landing copy; it owns no query, query key or result renderer of its own.
+`/` is one focused screen: a short headline, one subtitle and one compact card
+with the shared discovery location and time controls plus a single **Find
+barbers** CTA. The CTA links to `/book` with `q`, `city`, `district`, `lat`,
+`lng`, `radius`, `from`, `to` and `date` encoded; `/` renders no results,
+rails, steps or FAQ. Header search, `/barbers` and the embedded picker on
+`/book` use the one query/result component in
+`components/search/search-results.tsx`: result rows link to `/b/<slug>`, and
+"all results" links to `/map?q=…`.
 
 ## Source map
 
@@ -96,6 +107,7 @@ landing copy; it owns no query, query key or result renderer of its own.
 | --- | --- |
 | App routes | `app/` |
 | Shared UI | `components/ui/` (stock), `components/` (app-specific) |
+| Home screen | `components/discovery/` — location/time controls and the `/book` link |
 | Server data | `lib/domain/` — all Appwrite access goes through here |
 | Client queries/state | `lib/api/`, `lib/store/` |
 | Authorization | `lib/domain/access.ts`, `lib/api/guard.ts` |

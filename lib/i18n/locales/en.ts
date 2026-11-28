@@ -868,7 +868,6 @@ export const en: Record<string, string> = {
   "landing.searchBody": "Type a name, service or district — we match it against live profiles.",
   "landing.searchPlaceholder": "Name, service or district",
   "landing.searchButton": "Search",
-  "landing.searchHint": "Try “beard trim” or “Chilonzor”.",
   "landing.searchResults": "Matches",
   "landing.searchEmpty": "Nothing matched. Try a shorter query or open the map.",
   "landing.searchError": "Search is unavailable right now. Try again.",
@@ -1383,20 +1382,17 @@ export const en: Record<string, string> = {
   "landing.trust2": "Clear prices, exact times",
   "landing.trust3": "One-tap sign-in with Telegram",
 
-  /* Shared shell: the sheet points to controls that live in the navbar. */
-  "nav.appearance": "Appearance",
-  "nav.appearanceHint": "Theme and language live in the top bar.",
+  /* Shared shell: theme stays in the navbar, language lives in the menu sheet. */
+  "nav.languageHint": "Pick a language — copy changes right away.",
 
-  /* Home discovery: one query, location and time controls, one live feed. */
+  /* Home: one screen, location + time in one card, one CTA into /book. */
   "discovery.eyebrow": "Tashkent · barbers and shops",
   "discovery.heroTitle": "Find your chair today.",
   "discovery.heroBody": "Search a barber, shop, service or place. Real open slots and clear prices, all in one quiet page.",
   "discovery.searchLabel": "Search a barber, shop, service or place",
   "discovery.searchPlaceholder": "Barber, shop, service or place…",
-  "discovery.find": "Find",
-  "discovery.within": "within",
+  "discovery.findBarbers": "Find barbers",
   "discovery.km": "km",
-  "discovery.summary": "{day}, {window}, {place}",
   "discovery.tomorrow": "Tomorrow",
   "discovery.anywhere": "Everywhere",
   "discovery.locationLabel": "Location",
@@ -1414,15 +1410,6 @@ export const en: Record<string, string> = {
   "discovery.morning": "Morning · 08:00–12:00",
   "discovery.dayWindow": "Day · 12:00–17:00",
   "discovery.evening": "Evening · 17:00–22:00",
-  "discovery.verifiedOnly": "Verified only",
-  "discovery.resultsTitle": "Places for you",
-  "discovery.results": "{n} results",
-  "discovery.error": "Could not load results. Try again.",
-  "discovery.emptyTitle": "Nothing matched this search",
-  "discovery.emptyBody": "Widen the radius or pick another day and time.",
-  "discovery.reset": "Clear filters",
-  "discovery.nextSlot": "Next: {when}, {time}",
-  "discovery.viewProfile": "View profile",
   "map.radius": "Radius (km)",
   "map.radius.any": "Any radius",
   "map.results": "{n} results",

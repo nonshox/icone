@@ -868,7 +868,6 @@ export const uz: Record<string, string> = {
   "landing.searchBody": "Ism, xizmat yoki tuman yozing — jonli profillar bo'yicha topamiz.",
   "landing.searchPlaceholder": "Ism, xizmat yoki tuman",
   "landing.searchButton": "Qidirish",
-  "landing.searchHint": "Masalan: „soqol olish“ yoki „Chilonzor“.",
   "landing.searchResults": "Topilganlar",
   "landing.searchEmpty": "Hech narsa topilmadi. Qisqaroq so'rov yoki xaritani sinab ko'ring.",
   "landing.searchError": "Qidirish hozir ishlamayapti. Qaytadan urining.",
@@ -1383,20 +1382,17 @@ export const uz: Record<string, string> = {
   "landing.trust2": "Ochiq narxlar, aniq vaqt",
   "landing.trust3": "Telegram bilan bir tegishda kirish",
 
-  /* Shared shell: the sheet points to controls that live in the navbar. */
-  "nav.appearance": "Mavzu",
-  "nav.appearanceHint": "Yorug'lik rejimi va til yuqori panelda.",
+  /* Shared shell: theme stays in the navbar, language lives in the menu sheet. */
+  "nav.languageHint": "Tilni tanlang — matn darhol o'zgaradi.",
 
-  /* Home discovery: one query, location and time controls, one live feed. */
+  /* Home: one screen, location + time in one card, one CTA into /book. */
   "discovery.eyebrow": "Toshkent · sartarosh va salonlar",
   "discovery.heroTitle": "O'zingizga mos o'rinni bugun toping.",
   "discovery.heroBody": "Sartarosh, salon, xizmat yoki joy nomini yozing. Haqiqiy bo'sh vaqtlar va ochiq narxlar — hammasi bir joyda.",
   "discovery.searchLabel": "Sartarosh, salon, xizmat yoki joy qidirish",
   "discovery.searchPlaceholder": "Sartarosh, salon, xizmat yoki joy…",
-  "discovery.find": "Topish",
-  "discovery.within": "yaqinida",
+  "discovery.findBarbers": "Sartaroshlarni topish",
   "discovery.km": "km",
-  "discovery.summary": "{day}, {window}, {place}",
   "discovery.tomorrow": "Ertaga",
   "discovery.anywhere": "Hamma joyda",
   "discovery.locationLabel": "Joylashuv",
@@ -1414,15 +1410,6 @@ export const uz: Record<string, string> = {
   "discovery.morning": "Ertalab · 08:00–12:00",
   "discovery.dayWindow": "Kunduz · 12:00–17:00",
   "discovery.evening": "Oqshom · 17:00–22:00",
-  "discovery.verifiedOnly": "Faqat tasdiqlanganlar",
-  "discovery.resultsTitle": "Topilgan o'rinlar",
-  "discovery.results": "{n} ta natija",
-  "discovery.error": "Natijalar yuklanmadi. Qaytadan urining.",
-  "discovery.emptyTitle": "Bu so'rovga hech narsa topilmadi",
-  "discovery.emptyBody": "Masofani kattalashtiring, boshqa kun yoki vaqt tanlang.",
-  "discovery.reset": "Filtrlarni tozalash",
-  "discovery.nextSlot": "Keyingi: {when}, {time}",
-  "discovery.viewProfile": "Profilni ko'rish",
   "map.radius": "Masofa (km)",
   "map.radius.any": "Har qanday masofa",
   "map.results": "{n} ta natija",

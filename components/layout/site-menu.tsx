@@ -8,9 +8,7 @@ import {
   Globe,
   Menu,
   Moon,
-  Palette,
   Scale,
-  Send,
   ShieldCheck,
   Sun,
   UserRound,
@@ -19,21 +17,12 @@ import {
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { T } from "@/components/i18n/t";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -57,7 +46,6 @@ const sectionIcons = {
   "nav.admin": ShieldCheck,
   "nav.help": CircleHelp,
   "nav.legal": Scale,
-  "nav.telegram": Send,
 } as const;
 
 const languages: Array<{ value: Locale; short: string; name: string }> = [
@@ -65,47 +53,6 @@ const languages: Array<{ value: Locale; short: string; name: string }> = [
   { value: "ru", short: "RU", name: "Русский" },
   { value: "en", short: "EN", name: "English" },
 ];
-
-/** Compact language control that lives in the navbar on every viewport. */
-export function LocaleControl() {
-  const t = useT();
-  const locale = useLocaleStore((state) => state.locale);
-  const setLocale = useLocaleStore((state) => state.setLocale);
-  const current = languages.find((option) => option.value === locale) ?? languages[0];
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={t("nav.language")}
-            className="h-9 gap-1 px-2 text-xs font-medium"
-          />
-        }
-      >
-        <Globe className="size-4" aria-hidden />
-        <span>{current.short}</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-44">
-        <DropdownMenuLabel>{t("nav.language")}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuRadioGroup
-          value={locale}
-          onValueChange={(value) => setLocale(value as Locale)}
-        >
-          {languages.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value} className="gap-2">
-              <span className="font-medium">{option.short}</span>
-              <span className="text-muted-foreground">{option.name}</span>
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 /** Theme icon button. The two icons are swapped by the `.dark` class so the
  *  button never renders different markup on the server and the client. */
@@ -137,8 +84,63 @@ function useMenuRole() {
 }
 
 /**
- * Role-aware, collapsible link groups shared by the desktop sheet and the
- * mobile More sheet. Customers never see workspace or admin destinations.
+ * Language picker that lives in the menu sheet. Plain buttons avoid a second
+ * overlay inside the dialog; the store is the single source of truth and the
+ * HTML language attribute follows every choice.
+ */
+function LanguageSelector() {
+  const t = useT();
+  const locale = useLocaleStore((state) => state.locale);
+  const setLocale = useLocaleStore((state) => state.setLocale);
+  const current = languages.find((option) => option.value === locale) ?? languages[0];
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  function choose(value: Locale) {
+    setLocale(value);
+  }
+
+  return (
+    <div className="rounded-lg border border-border bg-muted/40 px-3 py-3">
+      <div className="flex items-center gap-2">
+        <Globe className="size-4 shrink-0 text-primary" aria-hidden />
+        <p className="text-sm font-medium">
+          <T k="nav.language" />
+        </p>
+      </div>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        <T k="nav.languageHint" />
+      </p>
+      <div
+        role="group"
+        aria-label={t("nav.language")}
+        className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1"
+      >
+        {languages.map((option) => (
+          <Button
+            key={option.value}
+            type="button"
+            size="sm"
+            variant={locale === option.value ? "secondary" : "ghost"}
+            aria-pressed={locale === option.value}
+            onClick={() => choose(option.value)}
+            className="h-8 rounded-lg text-xs font-medium"
+          >
+            {option.short}
+          </Button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">{current.name}</p>
+    </div>
+  );
+}
+
+/**
+ * Role-aware link groups shared by the desktop sheet and the mobile More
+ * sheet. One-link sections are direct rows; real groups start closed. The
+ * Telegram destination stays in the footer only, not in this menu.
  */
 export function MenuSections({
   pathname,
@@ -149,28 +151,75 @@ export function MenuSections({
 }) {
   const t = useT();
   const { professional, admin } = useMenuRole();
-  const sections = visibleNavSections({ professional, admin });
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const sections = visibleNavSections({ professional, admin }).filter(
+    (section) => section.title !== "nav.telegram",
+  );
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   return (
     <div className="space-y-1">
       {sections.map((section) => {
         const Icon = sectionIcons[section.title as keyof typeof sectionIcons] ?? Compass;
-        const expanded = collapsed[section.title] !== true;
+        const [firstLink] = section.links;
         const headingId = `menu-group-${section.title.replace(/\./g, "-")}`;
         const listId = `${headingId}-links`;
+
+        if (section.links.length === 1 && firstLink) {
+          const active =
+            !firstLink.external &&
+            !firstLink.href.includes("?") &&
+            pathname === firstLink.href.split("?")[0];
+          const className = cn(
+            "flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm font-medium transition-colors",
+            active
+              ? "bg-primary/10 text-primary"
+              : "text-foreground hover:bg-muted",
+          );
+          const row = (
+            <>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-border bg-card text-primary">
+                <Icon className="size-3.5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1 truncate">{t(firstLink.label)}</span>
+            </>
+          );
+
+          return firstLink.external ? (
+            <a
+              key={section.title}
+              href={firstLink.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={className}
+            >
+              {row}
+            </a>
+          ) : (
+            <Link
+              key={section.title}
+              href={firstLink.href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={className}
+            >
+              {row}
+            </Link>
+          );
+        }
+
+        const isExpanded = expanded[section.title] === true;
 
         return (
           <section key={section.title} aria-labelledby={headingId}>
             <button
               type="button"
               id={headingId}
-              aria-expanded={expanded}
+              aria-expanded={isExpanded}
               aria-controls={listId}
               onClick={() =>
-                setCollapsed((state) => ({
+                setExpanded((state) => ({
                   ...state,
-                  [section.title]: expanded,
+                  [section.title]: !isExpanded,
                 }))
               }
               className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted"
@@ -184,14 +233,14 @@ export function MenuSections({
               <ChevronDown
                 className={cn(
                   "size-4 shrink-0 text-muted-foreground transition-transform",
-                  expanded && "rotate-180",
+                  isExpanded && "rotate-180",
                 )}
                 aria-hidden
               />
             </button>
             <ul
               id={listId}
-              hidden={!expanded}
+              hidden={!isExpanded}
               className="ml-[21px] space-y-0.5 border-l border-border py-1 pl-4"
             >
               {section.links.map((link) => {
@@ -238,7 +287,7 @@ export function MenuSections({
 }
 
 /** Neutral sign-in plus one role-aware CTA. This is the only place the sheet
- *  asks the visitor to act; theme and language stay in the navbar. */
+ *  asks the visitor to act; theme stays in the navbar, language in this sheet. */
 export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
   const t = useT();
   const { me, professional, admin } = useMenuRole();
@@ -284,7 +333,7 @@ export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-/** Scrollable sheet body: role badge, grouped links and the appearance hint.
+/** Scrollable sheet body: role badge, grouped links and the language picker.
  *  Shared by the desktop menu sheet and the mobile More sheet. */
 export function MenuSheetBody({
   pathname,
@@ -310,18 +359,7 @@ export function MenuSheetBody({
 
       <Separator className="my-4" />
 
-      {/* Theme and language controls live in the navbar; this row only points there. */}
-      <div className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 px-3 py-2.5">
-        <Palette className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-        <div className="min-w-0">
-          <p className="text-sm font-medium">
-            <T k="nav.appearance" />
-          </p>
-          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-            <T k="nav.appearanceHint" />
-          </p>
-        </div>
-      </div>
+      <LanguageSelector />
     </div>
   );
 }

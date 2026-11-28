@@ -1,33 +1,27 @@
 "use client";
 
-import { BriefcaseBusiness, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { HeaderBreadcrumbs } from "@/components/layout/header-breadcrumbs";
-import {
-  LocaleControl,
-  SiteMenu,
-  ThemeControl,
-} from "@/components/layout/site-menu";
+import { SiteMenu, ThemeControl } from "@/components/layout/site-menu";
 import { GlobalSearch } from "@/components/search/global-search";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/use-t";
 import { isWorkspacePath, primaryLinks } from "@/lib/navigation";
 
 /**
- * One full-width bar attached to the top of the page. No floating pill, no
- * Book button: discovery links are shown on public pages only, while private
- * workspaces keep a quiet role label. Controls live in the bar on every size.
+ * One full-width bar attached to the top of the page. No floating pill and no
+ * role pill: discovery links show on public pages only, while private
+ * workspaces leave the centre empty. Theme stays here; language lives in the
+ * menu sheet.
  */
 export function SiteHeader() {
   const t = useT();
   const pathname = usePathname();
   const marketplace = !isWorkspacePath(pathname);
-  const adminPath = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
     <header className="glass-blur sticky top-0 z-40 w-full border-b border-border">
@@ -59,21 +53,11 @@ export function SiteHeader() {
             ))}
           </nav>
         ) : (
-          <div className="hidden flex-1 items-center justify-center lg:flex">
-            <Badge variant="outline" className="gap-1.5 border-border bg-card font-normal text-muted-foreground">
-              {adminPath ? (
-                <ShieldCheck className="size-3.5" aria-hidden />
-              ) : (
-                <BriefcaseBusiness className="size-3.5" aria-hidden />
-              )}
-              {t(adminPath ? "nav.admin" : "nav.workspace")}
-            </Badge>
-          </div>
+          <div className="hidden flex-1 lg:block" aria-hidden />
         )}
 
         <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
           <GlobalSearch />
-          <LocaleControl />
           <ThemeControl />
           <SiteMenu />
         </div>

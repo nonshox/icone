@@ -31,8 +31,6 @@ export type DiscoveryFilters = {
   radius: number;
   day: DayChoice;
   windowId: WindowId;
-  verified: boolean;
-  openNow: boolean;
 };
 
 export const INITIAL_FILTERS: DiscoveryFilters = {
@@ -44,8 +42,6 @@ export const INITIAL_FILTERS: DiscoveryFilters = {
   radius: DEFAULT_RADIUS,
   day: "today",
   windowId: "day",
-  verified: false,
-  openNow: false,
 };
 
 export function currentWindow(filters: DiscoveryFilters): TimeWindow {
