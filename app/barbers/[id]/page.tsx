@@ -8,6 +8,7 @@ import {
   Clock3,
   ExternalLink,
   MapPin,
+  Navigation,
   Phone,
   Scissors,
   ShieldCheck,
@@ -21,6 +22,7 @@ import { T } from "@/components/i18n/t";
 import { MessageProfileLink } from "@/components/messages/message-profile-link";
 import { ShareProfile } from "@/components/share/share-profile";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ErrorState } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -133,12 +135,11 @@ function Empty({ children }: { children: ReactNode }) {
 
 function ErrorPanel() {
   return (
-    <Card className="mx-auto max-w-lg">
-      <CardHeader>
-        <CardTitle><T k="common.error" /></CardTitle>
-        <CardDescription><T k="barbers.loadError" /></CardDescription>
-      </CardHeader>
-    </Card>
+    <ErrorState
+      title={<T k="common.error" />}
+      fallback={metaText("barbers.loadError")}
+      className="mx-auto max-w-lg"
+    />
   );
 }
 
@@ -208,33 +209,52 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <FavoriteButton barber={barber.id} />
+                <Link
+                  href={`/b/${encodeURIComponent(bookingSlug)}`}
+                  className={cn(buttonVariants({ size: "sm" }), "h-9 rounded-lg")}
+                >
+                  <CalendarDays className="size-3.5" aria-hidden />
+                  <T k="barber.bookChair" />
+                </Link>
                 <MessageProfileLink barber={barber.id} user={barber.user} />
+                <FavoriteButton barber={barber.id} />
                 <ShareProfile
                   path={`/barbers/${bookingSlug}`}
                   title={barber.name}
                   bookingSlug={bookingSlug}
                 />
-                <Link
-                  href={`/b/${encodeURIComponent(bookingSlug)}`}
-                  className={cn(
-                    buttonVariants({ size: "sm" }),
-                    "brand-glow h-9 rounded-xl",
-                  )}
-                >
-                  <CalendarDays className="size-3.5" aria-hidden />
-                  <T k="barber.bookChair" />
-                </Link>
               </div>
             </div>
 
             {barber.shop || barber.address || barber.city ? (
-              <p className="mt-5 flex items-start gap-2 text-sm text-muted-foreground">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
-                {[barber.shop, barber.address, barber.city]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
+              <div className="mt-5 space-y-2">
+                <p className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
+                  {[barber.shop, barber.address, barber.city]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                <div className="flex flex-wrap items-center gap-4 pl-6 text-xs">
+                  <Link
+                    href={`/map?q=${encodeURIComponent(barber.name)}`}
+                    className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
+                  >
+                    <MapPin className="size-3" aria-hidden />
+                    <T k="search.map" />
+                  </Link>
+                  {barber.lat && barber.lng ? (
+                    <a
+                      href={`https://www.openstreetmap.org/?mlat=${barber.lat}&mlon=${barber.lng}#map=17/${barber.lat}/${barber.lng}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
+                    >
+                      <Navigation className="size-3" aria-hidden />
+                      <T k="map.directions" />
+                    </a>
+                  ) : null}
+                </div>
+              </div>
             ) : null}
 
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
@@ -458,7 +478,7 @@ export default function BarberPage({
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
 
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
         <Link
           href="/barbers"
           className="text-sm text-muted-foreground hover:text-foreground"

@@ -9,6 +9,7 @@ import {
   FormError,
   LoadingRows,
   message,
+  panelClass,
 } from "@/components/barber/barber-ui";
 import { T } from "@/components/i18n/t";
 import { Badge } from "@/components/ui/badge";
@@ -241,7 +242,7 @@ export function TeamManager({
   return (
     <div className="space-y-6">
       {canManage ? (
-        <Card className="glass">
+        <Card className={panelClass}>
           <CardHeader>
             <CardTitle>
               <T k="work.team.inviteTitle" />
@@ -327,18 +328,15 @@ export function TeamManager({
           </CardContent>
         </Card>
       ) : (
-        <Card className="glass">
+        <Card className={panelClass}>
           <CardContent className="py-4 text-sm text-muted-foreground">
             <T k="work.team.readOnly" />
           </CardContent>
         </Card>
       )}
 
-      <Card className="glass">
-        <CardHeader>
-          <CardTitle>
-            <T k="nav.team" />
-          </CardTitle>
+      <Card className={panelClass}>
+        <CardHeader className="pb-3">
           <CardDescription>
             <T k="work.team.hint" />
           </CardDescription>
@@ -468,7 +466,7 @@ export function TeamManager({
       </Card>
 
       {canManage ? (
-        <Card className="glass">
+        <Card className={panelClass}>
           <CardHeader>
             <CardTitle>
               <T k="work.team.permissions" />
@@ -550,7 +548,7 @@ export function TeamManager({
         </Card>
       ) : null}
 
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
             <T k="work.team.invites" />

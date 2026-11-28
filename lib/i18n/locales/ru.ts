@@ -1370,4 +1370,16 @@ export const ru: Record<string, string> = {
   "booking.checkAllProfessionals": "Проверить всех мастеров",
   "booking.noOpeningFound": "Ближайшие две недели свободного времени нет.",
   "booking.signInToConfirm": "Войдите, чтобы подтвердить",
+
+  /* Public shell redesign — role context, landing and trust copy. */
+  "nav.customer": "Клиент",
+  "landing.headline": "Ваше место — одним касанием.",
+  "landing.heroBody": "Найдите проверенного мастера в Ташкенте, выберите свободное время и приходите без очереди.",
+  "landing.openMap": "Открыть карту",
+  "landing.barberCtaTitle": "Вы мастер? Управляйте своей работой.",
+  "landing.barberCtaBody": "Профиль, цены, расписание и записи — в одном рабочем пространстве.",
+  "landing.trustTitle": "Почему icone?",
+  "landing.trust1": "Реальные профили и отзывы",
+  "landing.trust2": "Честные цены и точное время",
+  "landing.trust3": "Вход в один тап через Telegram",
 };

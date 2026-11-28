@@ -89,7 +89,7 @@ export function GlobalSearch() {
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <Search className="size-[1.15rem]" aria-hidden />
       </button>
@@ -101,16 +101,16 @@ export function GlobalSearch() {
                 type="button"
                 aria-label={t("common.close")}
                 onClick={close}
-                className="absolute inset-0 bg-background/70 backdrop-blur-sm"
+                className="absolute inset-0 bg-foreground/20"
               />
               <div
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="global-search-title"
-                className="relative flex max-h-[min(75dvh,34rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border/70 bg-popover text-popover-foreground shadow-lg"
+                className="relative flex max-h-[min(75dvh,34rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground"
               >
-                <div className="flex items-center gap-2 border-b border-border/70 px-3 py-2.5">
+                <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
                   <label htmlFor="global-search-input" className="sr-only">
                     {t("search.title")}
                   </label>
@@ -129,7 +129,7 @@ export function GlobalSearch() {
                     type="button"
                     aria-label={t("common.close")}
                     onClick={close}
-                    className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
+                    className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <X className="size-4" aria-hidden />
                   </button>
@@ -152,18 +152,18 @@ export function GlobalSearch() {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-border/70 px-3 py-2">
+                <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
                   <Link
                     href={allResultsHref(text)}
                     onClick={close}
-                    className="rounded-lg px-2 py-1.5 text-sm font-medium text-brand-strong hover:bg-brand/10"
+                    className="rounded-lg px-2 py-1.5 text-sm font-medium text-brand-strong hover:bg-muted"
                   >
                     <T k="search.all" />
                   </Link>
                   <Link
                     href="/map"
                     onClick={close}
-                    className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
+                    className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <T k="search.map" />
                   </Link>

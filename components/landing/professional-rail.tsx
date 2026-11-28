@@ -57,7 +57,7 @@ export function ProfessionalRail({
   const rows = (todayOnly && today ? all.filter((row) => row.next?.date === today) : all).slice(0, 4);
 
   return (
-    <section className="mt-14 sm:mt-16">
+    <section>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
@@ -72,7 +72,10 @@ export function ProfessionalRail({
         </div>
         <Link
           href={moreHref}
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9 rounded-xl")}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "h-9 shrink-0 rounded-xl border-border bg-card",
+          )}
         >
           <T k="landing.explore" />
           <ArrowUpRight className="size-4" aria-hidden />
@@ -84,7 +87,7 @@ export function ProfessionalRail({
           <LoadingRows
             count={4}
             className="grid gap-3 space-y-0 sm:grid-cols-2 lg:grid-cols-4"
-            rowClassName="h-40 w-full rounded-2xl"
+            rowClassName="h-36 w-full rounded-xl"
           />
         ) : query.isError ? (
           <ErrorState
@@ -100,7 +103,7 @@ export function ProfessionalRail({
               <Link
                 key={`${row.kind}-${row.id}`}
                 href={profileHref(row.slug || row.id)}
-                className="group flex min-h-40 flex-col gap-3 rounded-2xl border border-border/70 bg-card/60 p-4 transition-colors hover:border-brand/60 hover:bg-brand/5"
+                className="group flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-brand/50"
               >
                 <div className="flex items-start gap-3">
                   <div

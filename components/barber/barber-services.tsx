@@ -40,7 +40,14 @@ import {
 } from "@/lib/api/barber-queries";
 import type { Membership, OfferedService } from "@/lib/domain/types";
 
-import { Empty, FormError, LoadingRows, message, ToggleRow } from "./barber-ui";
+import {
+  Empty,
+  FormError,
+  LoadingRows,
+  message,
+  panelClass,
+  ToggleRow,
+} from "./barber-ui";
 
 const BLANK = {
   name: "",
@@ -209,7 +216,7 @@ export function BarberServices() {
 
   return (
     <div className="space-y-6">
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
             <T k={editing ? "work.services.editTitle" : "work.services.addTitle"} />
@@ -342,7 +349,7 @@ export function BarberServices() {
         </CardContent>
       </Card>
 
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
             <T k="work.services.menu" />
@@ -558,7 +565,7 @@ function EmployeeMenuPanel() {
   const unassigned = menu.data?.unassigned ?? [];
 
   return (
-    <Card className="glass">
+    <Card className={panelClass}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Users className="size-5 text-brand" aria-hidden />

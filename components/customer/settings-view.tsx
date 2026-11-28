@@ -7,12 +7,12 @@ import { toast } from "sonner";
 import { T } from "@/components/i18n/t";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ClientGate } from "@/components/customer/client-gate";
+import { ErrorState, LoadingRows } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUpload } from "@/components/upload/image-upload";
 import {
   useSettings,
@@ -32,7 +32,6 @@ const prefRows: Array<{
   { key: "booking", labelKey: "settings.pref.booking", hintKey: "settings.pref.bookingHint" },
   { key: "reminder", labelKey: "settings.pref.reminder", hintKey: "settings.pref.reminderHint" },
   { key: "waitlist", labelKey: "settings.pref.waitlist", hintKey: "settings.pref.waitlistHint" },
-  { key: "business", labelKey: "settings.pref.business", hintKey: "settings.pref.businessHint" },
 ];
 
 function Toggle({
@@ -232,22 +231,11 @@ export function SettingsView() {
   const settings = useSettings();
 
   if (profile.isPending || settings.isPending) {
-    return (
-      <div className="grid gap-4 lg:grid-cols-[1fr_0.8fr]" aria-hidden>
-        <Skeleton className="h-80 w-full" />
-        <Skeleton className="h-80 w-full" />
-      </div>
-    );
+    return <LoadingRows count={3} rowClassName="h-28 w-full" />;
   }
 
   if (profile.isError || settings.isError || !profile.data || !settings.data) {
-    return (
-      <Card>
-        <CardContent role="alert" className="py-10 text-center text-sm text-destructive">
-          {t("settings.loadError")}
-        </CardContent>
-      </Card>
-    );
+    return <ErrorState fallback={t("settings.loadError")} />;
   }
 
   const data = settings.data;

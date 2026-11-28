@@ -59,24 +59,19 @@ export default function SupportPage() {
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
 
-      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-6 pt-10 pb-10">
+      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
         <div className="space-y-2">
           <p className="text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
             <T k="support.eyebrow" />
           </p>
-          <h1 className="text-3xl font-semibold tracking-[-0.04em]">
+          <h1 className="text-2xl font-semibold tracking-tight">
             <T k="support.title" />
           </h1>
         </div>
 
         <section id="contact-support" className="mt-8">
           <Suspense
-            fallback={
-              <div className="grid gap-4 sm:grid-cols-2" aria-hidden>
-                <Skeleton className="h-64 w-full rounded-xl" />
-                <Skeleton className="h-64 w-full rounded-xl" />
-              </div>
-            }
+            fallback={<Skeleton className="h-64 w-full rounded-xl" />}
           >
             <ContactSupport />
           </Suspense>

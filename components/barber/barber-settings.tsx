@@ -30,7 +30,14 @@ import {
 } from "@/lib/api/barber-queries";
 import type { Business } from "@/lib/domain/types";
 
-import { Empty, FormError, LoadingRows, message, ToggleRow } from "./barber-ui";
+import {
+  Empty,
+  FormError,
+  LoadingRows,
+  message,
+  panelClass,
+  ToggleRow,
+} from "./barber-ui";
 
 /** The workspace is either an independent professional or a business. */
 type Chair = Barber | Business;
@@ -193,7 +200,7 @@ function SettingsForm({
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
             <T k="work.settings.profile" />
@@ -204,7 +211,7 @@ function SettingsForm({
               <button
                 type="button"
                 onClick={onSwitchScope}
-                className="rounded-lg border border-border px-2 py-1 text-xs hover:bg-brand/10"
+                className="rounded-lg border border-border px-2 py-1 text-xs hover:bg-muted"
               >
                 <T
                   k={
@@ -388,7 +395,7 @@ function SettingsForm({
         </CardContent>
       </Card>
 
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
             <T k="work.settings.location" />
@@ -451,7 +458,7 @@ function SettingsForm({
         </CardContent>
       </Card>
 
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
             <T k="work.settings.policies" />
@@ -482,23 +489,26 @@ function SettingsForm({
         </CardContent>
       </Card>
 
-      <Card className="glass">
-        <CardHeader>
+      <Card className={panelClass}>
+        <CardHeader className="pb-3">
           <CardTitle><T k="work.staff.hours" /></CardTitle>
           <CardDescription><T k="work.staff.weeklyHint" /></CardDescription>
         </CardHeader>
         <CardContent>
           <Link
             href="/agenda/me"
-            className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm hover:bg-brand/10"
+            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-3 text-sm transition-colors hover:bg-muted"
           >
-            <Clock3 className="size-4" aria-hidden />
-            <T k="work.agenda.chairSettings" />
+            <span className="flex items-center gap-2 font-medium">
+              <Clock3 className="size-4 text-brand-strong" aria-hidden />
+              <T k="work.agenda.chairSettings" />
+            </span>
+            <span aria-hidden className="text-muted-foreground">→</span>
           </Link>
         </CardContent>
       </Card>
 
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
             <T k="work.settings.notifications" />

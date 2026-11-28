@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { MapPin, Navigation } from "lucide-react";
 
 import { T } from "@/components/i18n/t";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MessageProfileLink } from "@/components/messages/message-profile-link";
 import { ShareProfile } from "@/components/share/share-profile";
+import { EmptyState } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -86,7 +88,7 @@ async function ShopPanel({ slug }: { slug: string }) {
 
   return (
     <div className="space-y-6">
-      <Card className="glass overflow-hidden">
+      <Card className="overflow-hidden">
         {business.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -122,13 +124,31 @@ async function ShopPanel({ slug }: { slug: string }) {
               />
             </div>
           </div>
-          {business.about ? <p className="text-sm">{business.about}</p> : null}
-          <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
+          {business.about ? <p className="text-sm leading-relaxed text-muted-foreground">{business.about}</p> : null}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             {business.phone ? <span>{business.phone}</span> : null}
             {business.facilities ? <span>{business.facilities}</span> : null}
+            <Link
+              href={`/map?q=${encodeURIComponent(business.name)}`}
+              className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
+            >
+              <MapPin className="size-3.5" aria-hidden />
+              <T k="search.map" />
+            </Link>
+            {business.lat && business.lng ? (
+              <a
+                href={`https://www.openstreetmap.org/?mlat=${business.lat}&mlon=${business.lng}#map=17/${business.lat}/${business.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
+              >
+                <Navigation className="size-3.5" aria-hidden />
+                <T k="map.directions" />
+              </a>
+            ) : null}
           </div>
           {first ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand bg-brand/10 p-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3 text-sm">
               <span>
                 <T k="shop.firstAvailable" /> {formatDate(first.date)}{" "}
                 {timeLabel(first.start)}
@@ -145,9 +165,10 @@ async function ShopPanel({ slug }: { slug: string }) {
               ) : null}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              <T k="shop.noTimes" />
-            </p>
+            <EmptyState
+              className="border-0 bg-transparent px-0 py-2"
+              description={<T k="shop.noTimes" />}
+            />
           )}
           {business.policy ? (
             <p className="text-xs text-muted-foreground"><T k="shop.policy" /> {business.policy}</p>
@@ -162,7 +183,10 @@ async function ShopPanel({ slug }: { slug: string }) {
           </CardHeader>
           <CardContent className="space-y-2">
             {services.length === 0 ? (
-              <p className="text-sm text-muted-foreground"><T k="shop.noServices" /></p>
+              <EmptyState
+                className="border-0 bg-transparent px-0 py-2"
+                description={<T k="shop.noServices" />}
+              />
             ) : null}
             {services.map((service) => (
               <div
@@ -225,7 +249,10 @@ async function ShopPanel({ slug }: { slug: string }) {
               </div>
             ))}
             {active.length === 0 && branches.length === 0 ? (
-              <p className="text-muted-foreground"><T k="shop.noTeam" /></p>
+              <EmptyState
+                className="border-0 bg-transparent px-0 py-2"
+                description={<T k="shop.noTeam" />}
+              />
             ) : null}
           </CardContent>
         </Card>
@@ -239,7 +266,7 @@ export default async function ShopPage({ params }: Props) {
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-28 sm:px-6 md:pb-10">
         <h1 className="text-2xl font-semibold tracking-tight"><T k="shop.title" /></h1>
         <div className="mt-6">
           <Suspense

@@ -23,29 +23,23 @@ async function AccountPanel() {
     redirect(`/sign-in?next=${encodeURIComponent("/account")}`);
   }
 
-  // The membership flag comes from the actor, not from the role label: an
-  // approved barber is still a "client" in the profile. Fall back to the plain
-  // profile so an existing account never loses its account page.
+  // An approved professional is still a customer. Read the actor only to
+  // resolve the profile; this page never renders workspace navigation.
   const actor = await getActor();
   const profile = actor?.profile ?? (await getProfile(user.id));
   if (!profile) {
     redirect(`/sign-in?next=${encodeURIComponent("/account")}`);
   }
 
-  return (
-    <AccountView
-      user={user}
-      profile={profile}
-      professional={actor?.summary.professional ?? false}
-    />
-  );
+  return <AccountView user={user} profile={profile} />;
 }
 
 function AccountSkeleton() {
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_0.9fr]" aria-hidden>
-      <div className="h-80 animate-pulse rounded-xl bg-muted" />
-      <div className="h-80 animate-pulse rounded-xl bg-muted" />
+    <div className="space-y-3" aria-hidden>
+      <div className="h-32 animate-pulse rounded-xl bg-muted" />
+      <div className="h-24 animate-pulse rounded-xl bg-muted" />
+      <div className="h-24 animate-pulse rounded-xl bg-muted" />
     </div>
   );
 }
@@ -56,8 +50,11 @@ export default function AccountPage() {
       <SiteHeader />
 
       <main id="main" className="flex-1">
-        <div className="mx-auto w-full max-w-5xl px-6 pt-10 pb-10">
+        <div className="mx-auto w-full max-w-5xl px-4 pt-10 pb-28 sm:px-6 lg:pb-10">
           <div className="mb-6 flex flex-col gap-2">
+            <p className="text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
+              <T k="customer.eyebrow" />
+            </p>
             <h1 className="text-2xl font-semibold tracking-tight">
               <T k="account.goodToSee" />
             </h1>

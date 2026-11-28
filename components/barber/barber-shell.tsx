@@ -1,9 +1,12 @@
+import { CircleHelp } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { SiteHeader } from "@/components/layout/site-header";
 import { BusinessSwitcher } from "@/components/barber/business-switcher";
 import { NavPills } from "@/components/barber/barber-ui";
+import { T } from "@/components/i18n/t";
 import {
   activeBusiness,
   activeBusinessId,
@@ -107,13 +110,9 @@ export async function BarberGate({
 export function BarberSkeleton() {
   return (
     <div className="space-y-3 py-4" aria-hidden>
-      <div className="h-9 w-full animate-pulse rounded-xl bg-muted" />
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="h-24 animate-pulse rounded-xl bg-muted" />
-        <div className="h-24 animate-pulse rounded-xl bg-muted" />
-        <div className="h-24 animate-pulse rounded-xl bg-muted" />
-      </div>
-      <div className="h-72 animate-pulse rounded-xl bg-muted" />
+      <div className="h-10 w-full animate-pulse rounded-xl bg-muted" />
+      <div className="h-24 w-full animate-pulse rounded-xl bg-muted" />
+      <div className="h-72 w-full animate-pulse rounded-xl bg-muted" />
     </div>
   );
 }
@@ -133,25 +132,44 @@ export function BarberShell({
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <div className="mx-auto flex w-full max-w-6xl justify-end px-4 pt-2 sm:px-6">
-        <Suspense fallback={null}>
-          <WorkspaceSwitcher />
-        </Suspense>
+
+      {/* Workspace context — deliberately no marketplace links here. */}
+      <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-brand-strong" aria-hidden />
+              <T k="nav.workspace" />
+            </span>
+            <Suspense fallback={null}>
+              <WorkspaceSwitcher />
+            </Suspense>
+          </div>
+          <Link
+            href="/help"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <CircleHelp className="size-4" aria-hidden />
+            <T k="auth.needHelp" />
+          </Link>
+        </div>
       </div>
 
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {description ? (
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         ) : null}
 
-        <div className="mt-6">
+        <div className="mt-5">
           <Suspense fallback={<BarberSkeleton />}>
             <BarberNav />
           </Suspense>
-          <Suspense fallback={<BarberSkeleton />}>
-            <BarberGate signInNext={signInNext}>{children}</BarberGate>
-          </Suspense>
+          <div className="pt-5">
+            <Suspense fallback={<BarberSkeleton />}>
+              <BarberGate signInNext={signInNext}>{children}</BarberGate>
+            </Suspense>
+          </div>
         </div>
       </main>
     </div>

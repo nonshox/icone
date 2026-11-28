@@ -2,7 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 
-import { Empty, FormError, message } from "@/components/barber/barber-ui";
+import {
+  Empty,
+  FormError,
+  KpiTile,
+  message,
+  panelClass,
+} from "@/components/barber/barber-ui";
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +19,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatCard } from "@/components/ui/stat-card";
 import {
   useAnalytics,
   type AnalyticsKey,
@@ -28,12 +33,12 @@ const RANGES: Array<{ key: AnalyticsKey; label: string }> = [
 ];
 
 function Stat({ label, value }: { label: ReactNode; value: string | number }) {
-  return <StatCard label={label} value={value} />;
+  return <KpiTile label={label} value={value} />;
 }
 
 function HistogramCard({ title, rows }: { title: ReactNode; rows: HistogramRow[] }) {
   return (
-    <Card className="glass">
+    <Card className={panelClass}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
       </CardHeader>
@@ -70,13 +75,10 @@ export function AnalyticsDashboard({ business }: { business: string }) {
 
   return (
     <div className="space-y-6">
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <CardTitle>
-                <T k="nav.analytics" />
-              </CardTitle>
               <CardDescription>
                 <T k="work.analytics.range" />
               </CardDescription>

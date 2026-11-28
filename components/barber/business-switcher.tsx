@@ -107,7 +107,7 @@ export function BusinessSwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={t("work.dashboard.locationTitle")}
-        className="inline-flex max-w-[16rem] items-center gap-1.5 rounded-xl border border-border bg-background/60 px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-brand/10 focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex max-w-[15rem] items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <span className="truncate">{label}</span>

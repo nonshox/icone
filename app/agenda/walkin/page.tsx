@@ -14,11 +14,7 @@ export const metadata = routeMetadata({
 
 export default function WalkinPage() {
   return (
-    <BarberShell
-      title={<T k="walkin.title" />}
-      description={<T k="walkin.subtitle" />}
-      signInNext="/agenda/walkin"
-    >
+    <BarberShell title={<T k="walkin.title" />} signInNext="/agenda/walkin">
       <Suspense
         fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}
       >

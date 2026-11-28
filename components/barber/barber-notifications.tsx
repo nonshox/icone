@@ -18,7 +18,13 @@ import {
 } from "@/lib/api/barber-queries";
 import { formatDate } from "@/lib/domain/time";
 
-import { Empty, FormError, LoadingRows, message } from "./barber-ui";
+import {
+  Empty,
+  FormError,
+  LoadingRows,
+  message,
+  panelClass,
+} from "./barber-ui";
 
 export function BarberNotifications() {
   const inbox = useBarberNotifications();
@@ -29,7 +35,7 @@ export function BarberNotifications() {
   const unread = notifications.filter((item) => item.state === "new").length;
 
   return (
-    <Card className="glass">
+    <Card className={panelClass}>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div>
           <CardTitle>
@@ -68,17 +74,13 @@ export function BarberNotifications() {
             {notifications.map((item) => (
               <li
                 key={item.id}
-                className={`flex flex-wrap items-start justify-between gap-3 rounded-xl border p-4 ${
-                  item.state === "read"
-                    ? "border-border"
-                    : "border-brand/40 bg-brand/10"
-                }`}
+                className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border bg-background p-4"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium">{item.title}</span>
                     {item.state === "new" ? (
-                      <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-brand-foreground">
+                      <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-foreground">
                         <T k="work.inbox.new" />
                       </span>
                     ) : null}

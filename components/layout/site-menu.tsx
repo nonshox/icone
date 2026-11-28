@@ -43,7 +43,7 @@ const languages: Array<{ value: Locale; short: string; label: string }> = [
 ];
 
 const controlClass =
-  "flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground";
+  "flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
 
 /** Role-aware links, mounted only while the menu is open. */
 function MenuLinks({
@@ -73,7 +73,7 @@ function MenuLinks({
               id={headingId}
               className="flex items-center gap-2 px-2 pb-1 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
             >
-              <Icon className="size-3.5 text-brand-strong" aria-hidden />
+              <Icon className="size-3.5 text-muted-foreground" aria-hidden />
               <T k={section.title} />
             </h2>
             <ul className="space-y-1">
@@ -85,8 +85,8 @@ function MenuLinks({
                 const className = cn(
                   "block rounded-lg px-2 py-2 text-sm transition-colors",
                   active
-                    ? "bg-foreground/[0.06] text-foreground"
-                    : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 );
 
                 return (
@@ -143,6 +143,13 @@ export function SiteMenu() {
   const setLocale = useLocaleStore((state) => state.setLocale);
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
+  const me = useMe();
+  const roleKey =
+    me.data?.profile.role === "admin"
+      ? "nav.admin"
+      : me.data?.professional
+        ? "nav.workspace"
+        : "nav.customer";
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -172,22 +179,25 @@ export function SiteMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-xl px-2.5 font-normal text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 font-normal text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <Menu className="size-4" aria-hidden />
         <span className="text-sm">{t("nav.menu")}</span>
       </button>
 
       {open ? (
-        <div className="absolute right-0 top-full z-50 mt-2 max-h-[min(70dvh,32rem)] w-[min(calc(100vw-2rem),22rem)] overflow-y-auto rounded-2xl border border-border/70 bg-popover p-2 text-popover-foreground shadow-lg">
+        <div className="absolute right-0 top-full z-50 mt-2 max-h-[min(70dvh,32rem)] w-[min(calc(100vw-2rem),22rem)] overflow-y-auto rounded-xl border border-border bg-popover p-2 text-popover-foreground">
+          <p className="px-2 pb-1 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+            {t(roleKey)}
+          </p>
           <MenuLinks pathname={pathname} onNavigate={() => setOpen(false)} />
 
-          <div className="my-2 h-px bg-border/70" />
+          <div className="my-2 h-px bg-border" />
 
           <section className="flex items-center gap-2 rounded-xl p-2">
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-2 px-2 pb-1 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-                <Languages className="size-3.5 text-brand-strong" aria-hidden />
+                <Languages className="size-3.5 text-muted-foreground" aria-hidden />
                 <T k="nav.language" />
               </p>
               <div className="flex gap-1" role="group" aria-label={t("nav.language")}>
@@ -202,7 +212,7 @@ export function SiteMenu() {
                       "h-8 flex-1 rounded-lg px-2 text-xs font-medium transition-colors",
                       locale === option.value
                         ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
                     {option.short}

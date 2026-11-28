@@ -7,8 +7,8 @@ import type { Role } from "@/lib/domain/types";
 /**
  * Customer pages stay open to every signed-in account. An approved barber is
  * still a customer too (their profile role remains "client"), so there is no
- * forced role gate here — the workspace is reached from the account and menu.
- * The optional `role` is kept so existing callers stay source-compatible.
+ * forced role gate. Customer surfaces never render workspace controls; the
+ * optional `role` is kept only so existing callers stay source-compatible.
  */
 export function ClientGate({
   role: _role,

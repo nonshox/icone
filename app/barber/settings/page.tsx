@@ -13,10 +13,7 @@ export const metadata = routeMetadata({
 
 export default function BarberSettingsPage() {
   return (
-    <BarberShell
-      title={<T k="nav.settings" />}
-      description={<T k="work.settings.profileHint" />}
-    >
+    <BarberShell title={<T k="nav.settings" />}>
       <BarberSettings />
     </BarberShell>
   );

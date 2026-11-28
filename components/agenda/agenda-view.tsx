@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import {
   CalendarDays,
   ChevronLeft,
@@ -16,9 +15,15 @@ import { toast } from "sonner";
 
 import { AppointmentEditor, type AppointmentDraft } from "./appointment-editor";
 
+import {
+  EmptyState,
+  ErrorState,
+  LoadingRows,
+  message,
+  panelClass,
+} from "@/components/barber/barber-ui";
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
-import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,10 +50,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useAgenda, useBarbers, useSetStatus } from "@/lib/api/queries";
+import {
+  useAgenda,
+  useAvailability,
+  useBarbers,
+  useSetStatus,
+} from "@/lib/api/queries";
+import { useWalkinServices } from "@/lib/api/walkin-queries";
 import { useShopDate } from "@/lib/client/date";
 import { addDays, formatDate, label, weekday } from "@/lib/domain/time";
 import type { Role, Status } from "@/lib/domain/types";
+import { cn } from "@/lib/utils";
 
 /** Only the transitions the domain actually accepts. */
 const NEXT: Record<Status, Status[]> = {
@@ -158,12 +170,12 @@ function DayCell({
         aria-pressed={selected}
         onClick={() => onSelect(date)}
         className={cn(
-          "w-full text-left transition-colors hover:bg-brand/10",
+          "w-full text-left transition-colors hover:bg-muted",
           compact
             ? "relative aspect-square rounded-lg border border-border"
-            : "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-border p-2 text-center",
-          selected && "border-brand/60 bg-brand/10",
-          date === today && "ring-1 ring-brand/40",
+            : "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card p-2 text-center",
+          selected && "border-brand-strong bg-muted",
+          date === today && "ring-1 ring-brand-strong/50",
         )}
       >
         {compact ? (
@@ -196,7 +208,7 @@ function DayCell({
           </span>
         ) : compact ? (
           count > 0 ? (
-            <span className="absolute bottom-1 right-1 min-w-4 rounded bg-brand/15 px-0.5 text-center text-[10px] font-medium tabular-nums text-brand-strong">
+            <span className="absolute bottom-1 right-1 min-w-4 rounded bg-muted px-0.5 text-center text-[10px] font-medium tabular-nums text-foreground">
               {count}
             </span>
           ) : null
@@ -223,12 +235,64 @@ function DayCell({
         title={addLabel}
         onClick={() => onAdd(date)}
         className={cn(
-          "absolute right-0.5 top-0.5 z-10 grid place-items-center rounded-md border border-border bg-background/90 text-muted-foreground transition-colors hover:bg-brand hover:text-brand-foreground focus-visible:ring-2 focus-visible:ring-ring",
-          compact ? "size-4" : "size-5",
+          "absolute right-0.5 top-0.5 z-10 grid place-items-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          compact ? "size-5" : "size-6",
         )}
       >
-        <Plus className={compact ? "size-2.5" : "size-3"} aria-hidden />
+        <Plus className={compact ? "size-3" : "size-3.5"} aria-hidden />
       </button>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- quick slots */
+
+/**
+ * Real open times for the chosen chair and day. Clicking one opens the same
+ * editor prefilled with that date, service and start — there is no second
+ * booking form and no invented time grid.
+ */
+function QuickSlots({
+  date,
+  barber,
+  onPick,
+}: {
+  date: string;
+  barber: string;
+  onPick: (input: { start: number; service: string }) => void;
+}) {
+  const services = useWalkinServices(barber);
+  const first = (services.data ?? []).find((row) => row.active && row.assigned);
+  const slots = useAvailability({
+    barber,
+    date,
+    services: first ? [first.id] : [],
+  });
+  const rows = slots.data ?? [];
+
+  if (services.isPending || slots.isFetching) {
+    return <LoadingRows count={1} />;
+  }
+  if (!first || rows.length === 0) return null;
+
+  return (
+    <div className="rounded-xl border border-border bg-background p-3">
+      <p className="text-xs text-muted-foreground">
+        <T k="booking.time" />
+      </p>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {rows.slice(0, 16).map((slot) => (
+          <Button
+            key={slot.start}
+            type="button"
+            size="xs"
+            variant="outline"
+            onClick={() => onPick({ start: slot.start, service: first.id })}
+          >
+            {slot.label}
+          </Button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -326,11 +390,12 @@ export function AgendaView({
     setView("day");
   }
 
-  function openEditor(input: { date?: string; start?: number } = {}) {
+  function openEditor(input: { date?: string; start?: number; service?: string } = {}) {
     setDraft({
       barber: barberFilter || undefined,
       date: input.date || date || shopDate || undefined,
       start: input.start,
+      service: input.service,
     });
   }
 
@@ -355,8 +420,7 @@ export function AgendaView({
           ),
         onError: (error) =>
           toast.error(t("work.toast.failed"), {
-            description:
-              error instanceof Error ? error.message : t("common.tryAgain"),
+            description: message(error, t("common.tryAgain")),
           }),
       },
     );
@@ -378,110 +442,121 @@ export function AgendaView({
         : t(ownChair ? "work.agenda.forChair" : "work.agenda.forAll");
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-        <div className="space-y-2">
-          <Label htmlFor="agenda-date">
-            <T k="common.date" />
-          </Label>
-          <div className="flex items-center gap-1">
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="outline"
-              aria-label={`${t("work.agenda.prev")} ${t(`work.agenda.view.${view}`)}`}
-              disabled={!date}
-              onClick={() => shift(-1)}
-            >
-              <ChevronLeft className="size-3.5" aria-hidden />
-            </Button>
-            <Input
-              id="agenda-date"
-              type="date"
-              value={date}
-              onChange={(event) => setChosenDate(event.target.value)}
-              className="h-9 w-40"
-            />
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="outline"
-              aria-label={`${t("work.agenda.next")} ${t(`work.agenda.view.${view}`)}`}
-              disabled={!date}
-              onClick={() => shift(1)}
-            >
-              <ChevronRight className="size-3.5" aria-hidden />
-            </Button>
-          </div>
-        </div>
-
-        {canPickBarber ? (
-          <div className="space-y-2">
-            <Label htmlFor="agenda-barber">
-              <T k="booking.barber" />
+    <div className="space-y-4">
+      {/* ---------------------------------------------------------- toolbar */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="agenda-date">
+              <T k="common.date" />
             </Label>
-            <Select
-              value={barber || ownBarberId || "all"}
-              onValueChange={(value) =>
-                setBarber(value === "all" ? "" : String(value))
-              }
-            >
-              <SelectTrigger id="agenda-barber" className="h-9 w-52">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  <T k="work.agenda.allBarbers" />
-                </SelectItem>
-                {(barbers.data ?? []).map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-1">
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="outline"
+                aria-label={`${t("work.agenda.prev")} ${t(`work.agenda.view.${view}`)}`}
+                disabled={!date}
+                onClick={() => shift(-1)}
+              >
+                <ChevronLeft className="size-3.5" aria-hidden />
+              </Button>
+              <Input
+                id="agenda-date"
+                type="date"
+                value={date}
+                onChange={(event) => setChosenDate(event.target.value)}
+                className="h-9 w-40"
+              />
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="outline"
+                aria-label={`${t("work.agenda.next")} ${t(`work.agenda.view.${view}`)}`}
+                disabled={!date}
+                onClick={() => shift(1)}
+              >
+                <ChevronRight className="size-3.5" aria-hidden />
+              </Button>
+            </div>
           </div>
-        ) : null}
 
-        <div
-          role="group"
-          aria-label={t("work.agenda.viewLabel")}
-          className="flex flex-wrap gap-1"
-        >
-          {VIEWS.map((item) => (
-            <Button
-              key={item.id}
-              type="button"
-              size="sm"
-              variant={view === item.id ? "default" : "outline"}
-              aria-pressed={view === item.id}
-              onClick={() => setView(item.id)}
+          {canPickBarber ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="agenda-barber">
+                <T k="booking.barber" />
+              </Label>
+              <Select
+                value={barber || ownBarberId || "all"}
+                onValueChange={(value) =>
+                  setBarber(value === "all" ? "" : String(value))
+                }
+              >
+                <SelectTrigger id="agenda-barber" className="h-9 w-52">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">
+                    <T k="work.agenda.allBarbers" />
+                  </SelectItem>
+                  {(barbers.data ?? []).map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+
+          <div className="space-y-1.5">
+            <span className="block text-xs text-muted-foreground">
+              <T k="work.agenda.viewLabel" />
+            </span>
+            <div
+              role="group"
+              aria-label={t("work.agenda.viewLabel")}
+              className="flex gap-0.5 rounded-lg border border-border bg-card p-0.5"
             >
-              <T k={item.key} />
-            </Button>
-          ))}
+              {VIEWS.map((item) => (
+                <Button
+                  key={item.id}
+                  type="button"
+                  size="sm"
+                  variant={view === item.id ? "secondary" : "ghost"}
+                  aria-pressed={view === item.id}
+                  onClick={() => setView(item.id)}
+                >
+                  <T k={item.key} />
+                </Button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-          <Button
-            type="button"
-            size="lg"
-            onClick={() => openEditor()}
-            aria-label={`${t("common.add")} ${t("nav.appointments")}`}
-          >
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" size="lg" onClick={() => openEditor()}>
             <Plus className="size-4" aria-hidden />
             <T k="walkin.submit" />
           </Button>
-          <Badge variant="outline">
-            {pending} <T k="status.pending" />
-          </Badge>
-          <Badge variant="secondary">
-            {confirmed} <T k="status.confirmed" />
-          </Badge>
-          <Badge variant="outline">
-            {done} <T k="status.done" />
-          </Badge>
         </div>
+      </div>
+
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+        <span>
+          <T k="status.pending" />:{" "}
+          <span className="font-medium text-foreground tabular-nums">{pending}</span>
+        </span>
+        <span>
+          <T k="status.confirmed" />:{" "}
+          <span className="font-medium text-foreground tabular-nums">
+            {confirmed}
+          </span>
+        </span>
+        <span>
+          <T k="status.done" />:{" "}
+          <span className="font-medium text-foreground tabular-nums">{done}</span>
+        </span>
       </div>
 
       {draft ? (
@@ -492,27 +567,28 @@ export function AgendaView({
         />
       ) : null}
 
-      <Card className="glass">
-        <CardHeader>
-          <CardTitle>{heading}</CardTitle>
-          <CardDescription>{hint}</CardDescription>
-          {ownChair ? (
-            <Link
-              href="/agenda/me"
-              className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-            >
-              <Settings2 className="size-3.5" aria-hidden />
-              <T k="work.agenda.chairSettings" />
-            </Link>
-          ) : null}
+      {/* ------------------------------------------------------------ grid */}
+      <Card className={panelClass}>
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <CardTitle>{heading}</CardTitle>
+              <CardDescription>{hint}</CardDescription>
+            </div>
+            {view === "day" && ownChair ? (
+              <Link
+                href="/agenda/me"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <Settings2 className="size-3.5" aria-hidden />
+                <T k="work.agenda.chairSettings" />
+              </Link>
+            ) : null}
+          </div>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           {!date || agenda.isPending ? (
-            <div className="space-y-2 py-2" aria-hidden>
-              <div className="h-10 w-full animate-pulse rounded-lg bg-muted" />
-              <div className="h-10 w-full animate-pulse rounded-lg bg-muted" />
-              <div className="h-10 w-full animate-pulse rounded-lg bg-muted" />
-            </div>
+            <LoadingRows count={3} />
           ) : view === "week" ? (
             <div className="grid min-w-[720px] grid-cols-7 gap-2">
               {weekDays.map((day) => (
@@ -530,7 +606,7 @@ export function AgendaView({
               ))}
             </div>
           ) : view === "month" ? (
-            <div className="space-y-1">
+            <div className="min-w-[520px] space-y-1">
               <div className="grid grid-cols-7 gap-1">
                 {Array.from({ length: 7 }, (_, index) => {
                   const name = t(`day.${(index + 1) % 7}`);
@@ -562,118 +638,136 @@ export function AgendaView({
               </div>
             </div>
           ) : agenda.isError ? (
-            <p role="alert" className="py-6 text-sm text-destructive">
-              {agenda.error instanceof Error
-                ? agenda.error.message
-                : t("work.agenda.loadError")}
-            </p>
-          ) : bookings.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-10 text-center">
-              <CalendarDays className="size-6 text-muted-foreground" aria-hidden />
-              <p className="text-sm font-medium">
-                <T k="work.agenda.noBookings" />
-              </p>
-              <p className="text-sm text-muted-foreground">
-                <T k="work.agenda.dayOpen" />
-              </p>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => openEditor()}
-                className="mt-2"
-              >
-                <Plus className="size-3.5" aria-hidden />
-                <T k="walkin.submit" />
-              </Button>
-            </div>
+            <ErrorState
+              error={agenda.error}
+              fallback={t("work.agenda.loadError")}
+            />
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <T k="common.time" />
-                  </TableHead>
-                  <TableHead>
-                    <T k="common.member" />
-                  </TableHead>
-                  <TableHead>
-                    <T k="booking.service" />
-                  </TableHead>
-                  <TableHead>
-                    <T k="common.status" />
-                  </TableHead>
-                  <TableHead className="text-right">
-                    <T k="work.agenda.actions" />
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {bookings.map((booking) => (
-                  <TableRow
-                    key={booking.id}
-                    aria-current={linkBooking === booking.id ? "true" : undefined}
-                    className={cn(
-                      linkBooking === booking.id && "bg-brand/10 ring-1 ring-brand/40",
-                    )}
-                  >
-                    <TableCell className="font-medium tabular-nums">
-                      {label(booking.start)}–{label(booking.end)}
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-medium">{booking.customerName}</span>
-                      {booking.customerPhone ? (
-                        <span className="block text-xs text-muted-foreground">
-                          {booking.customerPhone}
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>
-                      {booking.serviceName || "—"}
-                      <span className="text-muted-foreground">
-                        {" "}· {booking.barberName}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge status={booking.status} />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex flex-wrap justify-end gap-1">
-                        {NEXT[booking.status].map((target) => (
-                          <Button
-                            key={target}
-                            size="xs"
-                            variant={
-                              target === "rejected" ||
-                              target === "cancelled" ||
-                              target === "noshow"
-                                ? "destructive"
-                                : target === "done"
-                                  ? "secondary"
-                                  : "outline"
-                            }
-                            disabled={setStatus.isPending}
-                            onClick={() => change(booking.id, target)}
-                          >
-                            {target === "confirmed" || target === "done" ? (
-                              <T k={ACTION_KEY[target]} />
-                            ) : target === "rejected" ? (
-                              <T k="work.agenda.reject" />
-                            ) : target === "cancelled" ? (
-                              <T k="work.agenda.cancel" />
-                            ) : (
-                              <T k="work.agenda.noshow" />
-                            )}
-                            {setStatus.isPending ? (
-                              <Loader2 className="size-3 animate-spin" aria-hidden />
-                            ) : null}
-                          </Button>
-                        ))}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <div className="space-y-3">
+              {barberFilter && date ? (
+                <QuickSlots
+                  date={date}
+                  barber={barberFilter}
+                  onPick={({ start, service }) =>
+                    openEditor({ start, service })
+                  }
+                />
+              ) : null}
+
+              {bookings.length === 0 ? (
+                <EmptyState
+                  icon={<CalendarDays className="size-5" aria-hidden />}
+                  title={t("work.agenda.noBookings")}
+                  description={t("work.agenda.dayOpen")}
+                  action={
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => openEditor()}
+                    >
+                      <Plus className="size-3.5" aria-hidden />
+                      <T k="walkin.submit" />
+                    </Button>
+                  }
+                />
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>
+                        <T k="common.time" />
+                      </TableHead>
+                      <TableHead>
+                        <T k="common.member" />
+                      </TableHead>
+                      <TableHead>
+                        <T k="booking.service" />
+                      </TableHead>
+                      <TableHead>
+                        <T k="common.status" />
+                      </TableHead>
+                      <TableHead className="text-right">
+                        <T k="work.agenda.actions" />
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {bookings.map((booking) => (
+                      <TableRow
+                        key={booking.id}
+                        aria-current={
+                          linkBooking === booking.id ? "true" : undefined
+                        }
+                        className={cn(
+                          linkBooking === booking.id &&
+                            "bg-muted ring-1 ring-border",
+                        )}
+                      >
+                        <TableCell className="font-medium tabular-nums">
+                          {label(booking.start)}–{label(booking.end)}
+                        </TableCell>
+                        <TableCell>
+                          <span className="font-medium">
+                            {booking.customerName}
+                          </span>
+                          {booking.customerPhone ? (
+                            <span className="block text-xs text-muted-foreground">
+                              {booking.customerPhone}
+                            </span>
+                          ) : null}
+                        </TableCell>
+                        <TableCell>
+                          {booking.serviceName || "—"}
+                          <span className="text-muted-foreground">
+                            {" "}· {booking.barberName}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <StatusBadge status={booking.status} />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex flex-wrap justify-end gap-1">
+                            {NEXT[booking.status].map((target) => (
+                              <Button
+                                key={target}
+                                size="xs"
+                                variant={
+                                  target === "rejected" ||
+                                  target === "cancelled" ||
+                                  target === "noshow"
+                                    ? "destructive"
+                                    : target === "done"
+                                      ? "secondary"
+                                      : "outline"
+                                }
+                                disabled={setStatus.isPending}
+                                onClick={() => change(booking.id, target)}
+                              >
+                                {target === "confirmed" || target === "done" ? (
+                                  <T k={ACTION_KEY[target]} />
+                                ) : target === "rejected" ? (
+                                  <T k="work.agenda.reject" />
+                                ) : target === "cancelled" ? (
+                                  <T k="work.agenda.cancel" />
+                                ) : (
+                                  <T k="work.agenda.noshow" />
+                                )}
+                                {setStatus.isPending ? (
+                                  <Loader2
+                                    className="size-3 animate-spin"
+                                    aria-hidden
+                                  />
+                                ) : null}
+                              </Button>
+                            ))}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </div>
           )}
         </CardContent>
       </Card>

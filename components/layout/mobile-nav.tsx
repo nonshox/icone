@@ -86,7 +86,7 @@ function MoreSections({ onNavigate }: { onNavigate: () => void }) {
               id={headingId}
               className="flex items-center gap-2 px-1 pb-1 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
             >
-              <Icon className="size-3.5 text-brand-strong" aria-hidden />
+              <Icon className="size-3.5 text-muted-foreground" aria-hidden />
               <T k={section.title} />
             </h2>
             <ul className="space-y-0.5">
@@ -137,6 +137,8 @@ function MobileNavInner() {
   const t = useT();
   const me = useMe();
   const professional = Boolean(me.data?.professional);
+  const admin = me.data?.profile.role === "admin";
+  const roleKey = admin ? "nav.admin" : professional ? "nav.workspace" : "nav.customer";
   const bottomTabs = professional ? professionalTabs : tabs;
   const [moreOpen, setMoreOpen] = useState(false);
   const locale = useLocaleStore((state) => state.locale);
@@ -161,21 +163,26 @@ function MobileNavInner() {
             type="button"
             aria-label={t("nav.closeMenu")}
             onClick={() => setMoreOpen(false)}
-            className="fixed inset-0 z-[55] bg-background/70 backdrop-blur-sm"
+            className="fixed inset-0 z-[55] bg-foreground/20"
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-label={t("nav.menu")}
-            className="fixed inset-x-2 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[60] max-h-[70dvh] overflow-y-auto rounded-2xl border border-border/70 bg-popover p-3 text-popover-foreground shadow-lg"
+            className="fixed inset-x-2 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[60] max-h-[70dvh] overflow-y-auto rounded-xl border border-border bg-card p-3 text-card-foreground"
           >
             <div className="flex items-center justify-between gap-2 px-1 pb-2">
-              <p className="text-sm font-medium">{t("nav.menu")}</p>
+              <div>
+                <p className="text-sm font-medium">{t("nav.menu")}</p>
+                <p className="mt-0.5 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+                  {t(roleKey)}
+                </p>
+              </div>
               <button
                 type="button"
                 aria-label={t("nav.closeMenu")}
                 onClick={() => setMoreOpen(false)}
-                className="rounded-lg p-2 text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground"
+                className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <X className="size-4" aria-hidden />
               </button>
@@ -183,10 +190,10 @@ function MobileNavInner() {
 
             <MoreSections onNavigate={() => setMoreOpen(false)} />
 
-            <div className="mt-2 flex items-center gap-2 border-t border-border/70 pt-3">
+            <div className="mt-2 flex items-center gap-2 border-t border-border pt-3">
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 px-1 pb-1 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-                  <Languages className="size-3.5 text-brand-strong" aria-hidden />
+                  <Languages className="size-3.5 text-muted-foreground" aria-hidden />
                   <T k="nav.language" />
                 </p>
                 <div className="flex gap-1" role="group" aria-label={t("nav.language")}>
@@ -201,7 +208,7 @@ function MobileNavInner() {
                         "h-8 flex-1 rounded-lg px-2 text-xs font-medium transition-colors",
                         locale === option.value
                           ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >
                       {option.short}
@@ -213,7 +220,7 @@ function MobileNavInner() {
                 type="button"
                 aria-label={t("nav.theme")}
                 onClick={() => setTheme(isDark ? "light" : "dark")}
-                className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground"
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 {isDark ? (
                   <Sun className="size-4" aria-hidden />
@@ -230,7 +237,7 @@ function MobileNavInner() {
         aria-label={t("nav.main")}
         className="fixed inset-x-0 bottom-0 z-50 md:hidden"
       >
-        <div className="border-t border-border/70 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
+        <div className="border-t border-border bg-card">
           <div className="mx-auto grid max-w-md grid-cols-6 gap-0.5 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
             {bottomTabs.map(({ href, key, Icon }) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);

@@ -40,14 +40,12 @@ async function MessagesGate({ searchParams }: Search) {
 function MessagesSkeleton() {
   return (
     <div className="grid gap-4 md:grid-cols-[18rem_minmax(0,1fr)]" aria-hidden>
-      <div className="space-y-2 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <div className="space-y-2">
         <Skeleton className="h-5 w-24" />
         <Skeleton className="h-12 w-full" />
         <Skeleton className="h-12 w-full" />
       </div>
-      <div className="h-80 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-        <Skeleton className="h-5 w-32" />
-      </div>
+      <Skeleton className="h-80 w-full" />
     </div>
   );
 }
@@ -57,7 +55,7 @@ export default function MessagesPage({ searchParams }: Search) {
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
 
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
         <h1 className="text-2xl font-semibold tracking-tight"><T k="nav.messages" /></h1>
         <p className="mt-1 text-sm text-muted-foreground">
           <T k="msg.subtitle" />

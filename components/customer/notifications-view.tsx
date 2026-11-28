@@ -15,17 +15,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useMarkNotificationRead, useNotifications } from "@/lib/api/customer-queries";
-import { useMe } from "@/lib/api/queries";
+import { useProfile } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import { formatDate } from "@/lib/domain/time";
 
-/**
- * The one inbox for every signed-in account. The copy follows the account's
- * role; the data and actions are identical for customers and professionals.
- */
+/** The customer inbox: booking, reminder and waitlist updates in one list. */
 export function NotificationsView() {
   const t = useT();
-  const me = useMe();
+  const profile = useProfile();
   const inbox = useNotifications();
   const mark = useMarkNotificationRead();
 
@@ -55,15 +52,14 @@ export function NotificationsView() {
     );
   }
 
-  if (me.isPending) {
+  if (profile.isPending) {
     return <LoadingRows count={2} rowClassName="h-24 w-full" />;
   }
 
-  if (me.isError || !me.data) {
+  if (profile.isError || !profile.data) {
     return <ErrorState fallback={t("customer.loadError")} />;
   }
 
-  const professional = me.data.professional === true;
   const items = inbox.data?.notifications ?? [];
   const unread = inbox.data?.unread ?? 0;
 
@@ -75,7 +71,7 @@ export function NotificationsView() {
             <T k="nav.inbox" />
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {professional ? t("nav.workspace") : t("role.client")}
+            <T k="inbox.newUpdates" />
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -106,9 +102,7 @@ export function NotificationsView() {
         <EmptyState
           icon={<Inbox className="size-5" aria-hidden />}
           title={<T k="inbox.allCaughtUp" />}
-          description={
-            professional ? t("work.inbox.empty") : t("inbox.newUpdates")
-          }
+          description={<T k="inbox.newUpdates" />}
         />
       ) : (
         <ul className="space-y-3">

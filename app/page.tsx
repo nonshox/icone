@@ -1,13 +1,13 @@
-import { ArrowRight, ArrowUpRight, CircleHelp, Map, Scissors } from "lucide-react";
+import { ArrowRight, BadgeCheck, Clock3, MapPin, Scissors, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
-import { routeMetadata } from "@/lib/metadata";
 import { T } from "@/components/i18n/t";
 import { LandingSearch } from "@/components/landing/landing-search";
 import { ProfessionalRail } from "@/components/landing/professional-rail";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { buttonVariants } from "@/components/ui/button";
+import { routeMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
 export const metadata = routeMetadata({
@@ -23,72 +23,50 @@ const steps = [
   { number: "03", titleKey: "landing.step3", bodyKey: "landing.step3Body" },
 ] as const;
 
-const destinations = [
-  {
-    href: "/become-barber",
-    label: "nav.becomeBarber",
-    body: "landing.linkBarberBody",
-    Icon: Scissors,
-  },
-  {
-    href: "/map",
-    label: "nav.map",
-    body: "landing.linkMapBody",
-    Icon: Map,
-  },
-  {
-    href: "/help",
-    label: "nav.help",
-    body: "landing.linkHelpBody",
-    Icon: CircleHelp,
-  },
+const trust = [
+  { key: "landing.trust1", Icon: BadgeCheck },
+  { key: "landing.trust2", Icon: Clock3 },
+  { key: "landing.trust3", Icon: ShieldCheck },
 ] as const;
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-background">
       <SiteHeader />
 
       <main id="main" className="flex-1">
-        <section className="mx-auto w-full max-w-6xl px-4 pt-12 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
-          <div className="glass-soft inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground">
-            <span
-              aria-hidden
-              className="size-1.5 rounded-full bg-brand shadow-[0_0_12px_-2px_var(--brand)]"
-            />
+        {/* One clear headline, one primary action, one map CTA. */}
+        <section className="mx-auto w-full max-w-5xl px-4 pt-14 pb-10 sm:px-6 sm:pt-20 sm:pb-12">
+          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
+            <span aria-hidden className="size-1.5 rounded-full bg-brand" />
             <T k="landing.badge" />
-          </div>
-
-          <h1 className="mt-5 max-w-2xl text-[2.25rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
-            <T k="landing.heroA" />{" "}
-            <span className="font-display text-gradient-brand pr-1 text-[1.05em] leading-[0.9] font-normal italic">
-              <T k="landing.heroB" />
-            </span>
-          </h1>
-
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-            <T k="landing.subtitle" />
           </p>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <h1 className="mt-6 max-w-3xl text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.045em] text-balance sm:text-6xl">
+            <T k="landing.headline" />
+          </h1>
+
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
+            <T k="landing.heroBody" />
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
-              href="/book"
+              href="/map"
               className={cn(
                 buttonVariants({ size: "lg" }),
                 "h-12 gap-2 rounded-xl px-6 text-sm",
               )}
             >
-              <T k="nav.book" />
-              <ArrowUpRight className="size-4" aria-hidden />
+              <MapPin className="size-4" aria-hidden />
+              <T k="landing.openMap" />
             </Link>
             <Link
               href="/barbers"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-12 gap-2 rounded-xl px-6 text-sm",
-              )}
+              className="inline-flex h-12 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <T k="landing.explore" />
+              <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
 
@@ -97,9 +75,13 @@ export default function HomePage() {
           </p>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+        {/* The single discovery query, backed by the shared SearchResults. */}
+        <section className="mx-auto w-full max-w-5xl px-4 pb-12 sm:px-6 sm:pb-14">
           <LandingSearch />
+        </section>
 
+        {/* One compact rail: who is available now, nothing else. */}
+        <section className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6 sm:pb-16">
           <ProfessionalRail
             eyebrowKey="landing.availableEyebrow"
             titleKey="landing.availableTitle"
@@ -108,99 +90,82 @@ export default function HomePage() {
             moreHref="/map"
             todayOnly
           />
-
-          <ProfessionalRail
-            eyebrowKey="landing.popularEyebrow"
-            titleKey="landing.popularTitle"
-            bodyKey="landing.popularBody"
-            endpoint="/api/search?sort=reviews&limit=4"
-            moreHref="/barbers"
-          />
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-          <h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">
-            <T k="landing.howTitle" />
-          </h2>
-          <p className="mt-2 text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
-            <T k="landing.how" />
-          </p>
-          <ol className="mt-6 grid gap-6 sm:grid-cols-3">
-            {steps.map((step) => (
-              <li key={step.number} className="flex items-start gap-4">
-                <span className="font-display text-3xl leading-none text-brand-strong/80 italic">
-                  {step.number}
-                </span>
-                <div>
-                  <h3 className="font-medium"><T k={step.titleKey} /></h3>
-                  <p className="mt-1 text-sm text-muted-foreground"><T k={step.bodyKey} /></p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {destinations.map(({ href, label, body, Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                className="group flex min-h-40 flex-col rounded-2xl border border-border/70 bg-card/60 p-5 transition-colors hover:border-brand/60 hover:bg-brand/5"
-              >
-                <Icon className="size-5 text-brand-strong" aria-hidden />
-                <h2 className="mt-5 font-medium"><T k={label} /></h2>
-                <p className="mt-1 text-sm text-muted-foreground"><T k={body} /></p>
-                <ArrowRight
-                  className="mt-auto size-4 text-muted-foreground transition-transform group-hover:translate-x-1"
-                  aria-hidden
-                />
-              </Link>
-            ))}
+        <section className="border-y border-border bg-card">
+          <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
+            <p className="text-xs font-medium tracking-[0.16em] text-brand-strong uppercase">
+              <T k="landing.how" />
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">
+              <T k="landing.howTitle" />
+            </h2>
+            <ol className="mt-8 grid gap-8 sm:grid-cols-3">
+              {steps.map((step) => (
+                <li key={step.number} className="flex items-start gap-4">
+                  <span className="font-display text-3xl leading-none text-brand-strong/80 italic">
+                    {step.number}
+                  </span>
+                  <div>
+                    <h3 className="font-medium">
+                      <T k={step.titleKey} />
+                    </h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      <T k={step.bodyKey} />
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-          <p className="text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
-            <T k="landing.faqEyebrow" />
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">
-            <T k="landing.faqTitle" />
-          </h2>
-          <ol className="mt-6 grid gap-6 sm:grid-cols-2">
-            <li>
-              <h3 className="font-medium"><T k="landing.faq1" /></h3>
-              <p className="mt-1 text-sm text-muted-foreground"><T k="landing.faq1a" /></p>
-            </li>
-            <li>
-              <h3 className="font-medium"><T k="landing.faq2" /></h3>
-              <p className="mt-1 text-sm text-muted-foreground"><T k="landing.faq2a" /></p>
-            </li>
-          </ol>
-          <Link
-            href="/help"
-            className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-brand-strong underline-offset-4 hover:underline"
-          >
-            <T k="landing.faqMore" />
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </section>
-
-        <section className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
-          <div className="glass-soft flex flex-col gap-4 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-            <div>
-              <h2 className="text-xl font-semibold tracking-[-0.035em] sm:text-2xl">
-                <T k="landing.ready" />
+        {/* One barber CTA, quiet and functional. */}
+        <section className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
+          <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div className="max-w-lg">
+              <p className="text-xs font-medium tracking-[0.16em] text-brand-strong uppercase">
+                <T k="nav.forBarbers" />
+              </p>
+              <h2 className="mt-2 text-xl font-semibold tracking-[-0.035em] sm:text-2xl">
+                <T k="landing.barberCtaTitle" />
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground"><T k="landing.finalSub" /></p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                <T k="landing.barberCtaBody" />
+              </p>
             </div>
             <Link
-              href="/book"
-              className={cn(buttonVariants({ size: "lg" }), "h-11 shrink-0 rounded-xl px-6 text-sm")}
+              href="/become-barber"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "h-11 shrink-0 gap-2 rounded-xl px-6 text-sm",
+              )}
             >
-              <T k="nav.book" />
+              <Scissors className="size-4" aria-hidden />
+              <T k="nav.becomeBarber" />
             </Link>
           </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6">
+          <h2 className="text-sm font-medium">
+            <T k="landing.trustTitle" />
+          </h2>
+          <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+            {trust.map(({ key, Icon }) => (
+              <li key={key} className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Icon className="size-4 shrink-0 text-brand-strong" aria-hidden />
+                <T k={key} />
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/help"
+            className="mt-5 inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+          >
+            <T k="landing.faqMore" />
+            <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
         </section>
       </main>
 

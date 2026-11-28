@@ -12,12 +12,17 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
 import { api, ApiError } from "@/lib/api/client";
 import { useT } from "@/lib/i18n/use-t";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingRows,
+} from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -36,7 +41,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
   availabilityQuery,
@@ -71,6 +75,31 @@ function compatible(service: Service, barber: Barber | undefined): boolean {
 /** How far the no-slot recovery looks. Same horizon as the domain helper. */
 const RECOVERY_DAYS = 14;
 const ALL_PROFESSIONALS_DAYS = 7;
+
+function StepHeader({
+  step,
+  title,
+  description,
+}: {
+  step: number;
+  title: ReactNode;
+  description?: ReactNode;
+}) {
+  return (
+    <CardHeader>
+      <div className="flex items-center gap-2">
+        <span
+          aria-hidden
+          className="grid size-6 shrink-0 place-items-center rounded-full border border-border text-xs text-muted-foreground tabular-nums"
+        >
+          {step}
+        </span>
+        <CardTitle>{title}</CardTitle>
+      </div>
+      {description ? <CardDescription>{description}</CardDescription> : null}
+    </CardHeader>
+  );
+}
 
 export function BookingForm() {
   const router = useRouter();
@@ -388,17 +417,13 @@ export function BookingForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle><T k="booking.details" /></CardTitle>
-        <CardDescription><T k="booking.timezone" /></CardDescription>
-      </CardHeader>
-
-      <CardContent className="space-y-6">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Label><T k="booking.services" /></Label>
-            {servicesInDraft.length > 0 ? (
+    <div className="space-y-4">
+      {/* Step 1 — service first. */}
+      <Card>
+        <StepHeader step={1} title={t("booking.services")} />
+        <CardContent className="space-y-3">
+          {servicesInDraft.length > 0 ? (
+            <div className="flex justify-end">
               <Button
                 type="button"
                 variant="ghost"
@@ -407,33 +432,18 @@ export function BookingForm() {
               >
                 <T k="booking.clearServices" />
               </Button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
 
           {services.isPending ? (
-            <div className="space-y-2">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <Skeleton key={index} className="h-10 w-full" />
-              ))}
-            </div>
+            <LoadingRows count={3} rowClassName="h-10 w-full" />
           ) : services.isError ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm text-destructive">
-                <T k="booking.loadError" />
-              </p>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => void services.refetch()}
-              >
-                <T k="common.tryAgain" />
-              </Button>
-            </div>
+            <ErrorState
+              fallback={t("booking.loadError")}
+              onRetry={() => void services.refetch()}
+            />
           ) : visibleServices.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              <T k="booking.noServicesAvailable" />
-            </p>
+            <EmptyState description={<T k="booking.noServicesAvailable" />} />
           ) : (
             <div className="grid gap-2">
               {visibleServices.map((item) => {
@@ -469,10 +479,13 @@ export function BookingForm() {
               })}
             </div>
           )}
-        </div>
+        </CardContent>
+      </Card>
 
-        <div className="space-y-2">
-          <Label htmlFor="barber"><T k="booking.barber" /></Label>
+      {/* Step 2 — a shop defaults to "any available professional". */}
+      <Card>
+        <StepHeader step={2} title={t("booking.barber")} />
+        <CardContent className="space-y-2">
           <Select
             value={useAny ? "any" : barberId || null}
             onValueChange={(value) => {
@@ -503,33 +516,25 @@ export function BookingForm() {
               {t("booking.noBarberAvailable")}
             </p>
           ) : null}
-          {barbers.isPending ? <Skeleton className="h-4 w-40" /> : null}
+          {barbers.isPending ? <LoadingRows count={1} rowClassName="h-4 w-40" /> : null}
           {barbers.isError ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs text-destructive">
-                <T k="booking.barberLoadError" />
-              </p>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => void barbers.refetch()}
-              >
-                <T k="common.tryAgain" />
-              </Button>
-            </div>
+            <ErrorState
+              fallback={t("booking.barberLoadError")}
+              onRetry={() => void barbers.refetch()}
+            />
           ) : null}
           {barbers.isSuccess && (barbers.data ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              <T k="booking.noBarbers" />
-            </p>
+            <EmptyState description={<T k="booking.noBarbers" />} />
           ) : null}
-        </div>
+        </CardContent>
+      </Card>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <Label><T k="booking.date" /></Label>
-            <div className="flex items-center gap-1">
+      {/* Step 3 — date and live availability. */}
+      <Card>
+        <StepHeader step={3} title={t("booking.date")} description={t("booking.timezone")} />
+        <CardContent className="space-y-5">
+          <div className="space-y-2">
+            <div className="flex items-center justify-end gap-2">
               <Button
                 type="button"
                 size="icon-sm"
@@ -554,83 +559,64 @@ export function BookingForm() {
                 <ChevronRight className="size-3.5" aria-hidden />
               </Button>
             </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {days.map((day) => (
-              <Button
-                key={day}
-                type="button"
-                size="sm"
-                variant={date === day ? "default" : "outline"}
-                onClick={() => setDate(day)}
-              >
-                {formatDate(day)}
-              </Button>
-            ))}
-          </div>
-          <Input
-            type="date"
-            value={date}
-            min={shopDate}
-            max={maxDate}
-            onChange={(event) => setDate(event.target.value)}
-            className="h-9 w-44"
-            aria-label={t("booking.orPickDate")}
-          />
-        </div>
-
-        <Separator />
-
-        <div className="space-y-2">
-          <Label><T k="booking.time" /></Label>
-
-          {servicesInDraft.length === 0 || !matchedBarber ? (
-            <p className="text-sm text-muted-foreground">
-              <T k="booking.pickServiceBarber" />
-            </p>
-          ) : quote.isPending ? (
             <div className="flex flex-wrap gap-2">
-              {Array.from({ length: 8 }).map((_, index) => (
-                <Skeleton key={index} className="h-9 w-16" />
-              ))}
-            </div>
-          ) : quote.isError ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm text-destructive">
-                {quote.error instanceof Error
-                  ? quote.error.message
-                  : t("booking.timeLoadError")}
-              </p>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => void quote.refetch()}
-              >
-                <T k="common.tryAgain" />
-              </Button>
-            </div>
-          ) : quote.data && quote.data.slots.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {quote.data.slots.map((slot) => (
+              {days.map((day) => (
                 <Button
-                  key={slot.start}
+                  key={day}
                   type="button"
                   size="sm"
-                  variant={start === slot.start ? "default" : "outline"}
-                  className="w-16 tabular-nums"
-                  onClick={() => setStart(slot.start)}
+                  variant={date === day ? "default" : "outline"}
+                  onClick={() => setDate(day)}
                 >
-                  {slot.label}
+                  {formatDate(day)}
                 </Button>
               ))}
             </div>
-          ) : (
-            <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3">
-              <p className="text-sm text-muted-foreground">
-                <T k="booking.noTimes" />
-              </p>
-              {matchedBarber && servicesInDraft.length > 0 ? (
+            <Input
+              type="date"
+              value={date}
+              min={shopDate}
+              max={maxDate}
+              onChange={(event) => setDate(event.target.value)}
+              className="h-9 w-44"
+              aria-label={t("booking.orPickDate")}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="space-y-2">
+            <Label><T k="booking.time" /></Label>
+
+            {servicesInDraft.length === 0 || !matchedBarber ? (
+              <EmptyState description={<T k="booking.pickServiceBarber" />} />
+            ) : quote.isPending ? (
+              <LoadingRows count={2} rowClassName="h-9 w-20" />
+            ) : quote.isError ? (
+              <ErrorState
+                fallback={t("booking.timeLoadError")}
+                onRetry={() => void quote.refetch()}
+              />
+            ) : quote.data && quote.data.slots.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {quote.data.slots.map((slot) => (
+                  <Button
+                    key={slot.start}
+                    type="button"
+                    size="sm"
+                    variant={start === slot.start ? "default" : "outline"}
+                    className="w-16 tabular-nums"
+                    onClick={() => setStart(slot.start)}
+                  >
+                    {slot.label}
+                  </Button>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-3 rounded-lg border border-border p-3">
+                <p className="text-sm text-muted-foreground">
+                  <T k="booking.noTimes" />
+                </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
@@ -668,75 +654,85 @@ export function BookingForm() {
                     <T k="nav.waitlist" />
                   </Link>
                 </div>
-              ) : null}
-              {recovery ? (
-                <p role="status" className="text-xs text-muted-foreground">
-                  {recovery}
-                </p>
-              ) : null}
-              {waitFeedback ? (
-                <p role="status" className="text-xs text-brand-strong">
-                  {waitFeedback}
-                </p>
-              ) : null}
+                {recovery ? (
+                  <p role="status" className="text-xs text-muted-foreground">
+                    {recovery}
+                  </p>
+                ) : null}
+                {waitFeedback ? (
+                  <p role="status" className="text-xs text-brand-strong">
+                    {waitFeedback}
+                  </p>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Step 4 — review the note before confirming. */}
+      <Card>
+        <StepHeader step={4} title={t("booking.details")} />
+        <CardContent>
+          <div className="space-y-2">
+            <Label htmlFor="note"><T k="booking.noteOptional" /></Label>
+            <Textarea
+              id="note"
+              value={note}
+              maxLength={200}
+              placeholder={t("booking.notePlaceholder")}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Sticky on mobile, plain summary card on larger screens. */}
+      <div className="sticky bottom-[4.75rem] z-20 lg:static">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-3 shadow-sm lg:shadow-none">
+          <div className="space-y-2 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <Scissors className="size-4" aria-hidden />
+                {selectedNames.length > 0 ? selectedNames.join(" + ") : t("booking.noService")}
+              </span>
+              <span className="font-medium tabular-nums">{formatPrice(totalPrice)}</span>
             </div>
-          )}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="note"><T k="booking.noteOptional" /></Label>
-          <Textarea
-            id="note"
-            value={note}
-            maxLength={200}
-            placeholder={t("booking.notePlaceholder")}
-            onChange={(event) => setNote(event.target.value)}
-          />
-        </div>
-
-        <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <Scissors className="size-4" aria-hidden />
-              {selectedNames.length > 0 ? selectedNames.join(" + ") : t("booking.noService")}
-            </span>
-            <span className="font-medium tabular-nums">{formatPrice(totalPrice)}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span className="flex items-center gap-2">
+                <Clock3 className="size-3.5" aria-hidden />
+                {t("booking.visitTime")}:{" "}
+                {quote.data ? `${quote.data.time} ${t("common.minutes")}` : "—"}
+              </span>
+              <span className="flex items-center gap-2">
+                <CalendarDays className="size-3.5" aria-hidden />
+                {date ? formatDate(date) : "—"}
+                {start !== null ? ` · ${label(start)}` : ""}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {t("booking.totalHint")}
+            </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-2">
-              <Clock3 className="size-3.5" aria-hidden />
-              {t("booking.visitTime")}:{" "}
-              {quote.data ? `${quote.data.time} ${t("common.minutes")}` : "—"}
-            </span>
-            <span className="flex items-center gap-2">
-              <CalendarDays className="size-3.5" aria-hidden />
-              {date ? formatDate(date) : "—"}
-              {start !== null ? ` · ${label(start)}` : ""}
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {t("booking.totalHint")}
-          </p>
+          <Button
+            className="w-full"
+            size="lg"
+            disabled={!ready || create.isPending}
+            onClick={submit}
+          >
+            {create.isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : null}
+            {create.isPending ? (
+              <T k="common.loading" />
+            ) : guest ? (
+              <T k="booking.signInToConfirm" />
+            ) : (
+              <T k="booking.confirm" />
+            )}
+          </Button>
         </div>
-
-        <Button
-          className="w-full"
-          size="lg"
-          disabled={!ready || create.isPending}
-          onClick={submit}
-        >
-          {create.isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : null}
-          {create.isPending ? (
-            <T k="common.loading" />
-          ) : guest ? (
-            <T k="booking.signInToConfirm" />
-          ) : (
-            <T k="booking.confirm" />
-          )}
-        </Button>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

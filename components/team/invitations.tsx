@@ -4,7 +4,13 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Empty, FormError, LoadingRows, message } from "@/components/barber/barber-ui";
+import {
+  Empty,
+  FormError,
+  LoadingRows,
+  message,
+  panelClass,
+} from "@/components/barber/barber-ui";
 import { T } from "@/components/i18n/t";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -95,7 +101,7 @@ export function Invitations() {
 
   return (
     <div className="space-y-3">
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
             <T k="invites.title" />
@@ -106,7 +112,7 @@ export function Invitations() {
         </CardHeader>
         <CardContent className="overflow-x-auto">
           {notice ? (
-            <p role="status" className="mb-4 rounded-xl border border-brand bg-brand/10 p-3 text-sm">
+            <p role="status" className="mb-4 rounded-xl border border-border bg-muted p-3 text-sm">
               {notice}
             </p>
           ) : null}

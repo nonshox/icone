@@ -36,6 +36,10 @@ function errorText(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
+/**
+ * One primary ticket form, with the report-a-problem form tucked away so the
+ * support screen stays calm. Public channels live beside it on the page.
+ */
 export function SupportTicketForm() {
   const t = useT();
   const ticket = useCreateTicket();
@@ -103,15 +107,15 @@ export function SupportTicketForm() {
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Card size="sm" className="h-full">
+    <div className="space-y-4">
+      <Card>
         <CardHeader>
           <CardTitle><T k="support.ticket.title" /></CardTitle>
           <CardDescription><T k="support.ticket.desc" /></CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={submitTicket} className="space-y-3">
-            <div className="space-y-1.5">
+          <form onSubmit={submitTicket} className="space-y-4">
+            <div className="space-y-2">
               <Label htmlFor="support-topic"><T k="support.ticket.topic" /></Label>
               <Input
                 id="support-topic"
@@ -121,7 +125,7 @@ export function SupportTicketForm() {
                 onChange={(event) => setTopic(event.target.value)}
               />
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="support-body"><T k="support.ticket.body" /></Label>
               <Textarea
                 id="support-body"
@@ -135,7 +139,7 @@ export function SupportTicketForm() {
               <p role="alert" className="text-sm text-destructive">{ticketError}</p>
             ) : null}
             {ticketDone ? (
-              <p role="status" className="text-sm text-primary">
+              <p role="status" className="text-sm text-brand-strong">
                 <T k="support.ticket.success" />
               </p>
             ) : null}
@@ -146,14 +150,16 @@ export function SupportTicketForm() {
         </CardContent>
       </Card>
 
-      <Card size="sm" className="h-full">
-        <CardHeader>
-          <CardTitle><T k="support.report.title" /></CardTitle>
-          <CardDescription><T k="support.report.desc" /></CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={submitReport} className="space-y-3">
-            <div className="space-y-1.5">
+      <details className="rounded-xl border border-border bg-card">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
+          <T k="support.report.title" />
+        </summary>
+        <div className="border-t border-border px-4 py-4">
+          <p className="mb-4 text-sm text-muted-foreground">
+            <T k="support.report.desc" />
+          </p>
+          <form onSubmit={submitReport} className="space-y-4">
+            <div className="space-y-2">
               <Label htmlFor="report-kind"><T k="support.report.kind" /></Label>
               <Select value={kind} onValueChange={(value) => setKind(value as ReportKind)}>
                 <SelectTrigger id="report-kind" className="h-9 w-full">
@@ -168,7 +174,7 @@ export function SupportTicketForm() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="report-target"><T k="support.report.target" /></Label>
               <Input
                 id="report-target"
@@ -177,7 +183,7 @@ export function SupportTicketForm() {
                 onChange={(event) => setTarget(event.target.value)}
               />
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="report-note"><T k="support.report.note" /></Label>
               <Textarea
                 id="report-note"
@@ -190,7 +196,7 @@ export function SupportTicketForm() {
               <p role="alert" className="text-sm text-destructive">{reportError}</p>
             ) : null}
             {reportDone ? (
-              <p role="status" className="text-sm text-primary">
+              <p role="status" className="text-sm text-brand-strong">
                 <T k="support.report.success" />
               </p>
             ) : null}
@@ -198,8 +204,8 @@ export function SupportTicketForm() {
               {report.isPending ? <T k="support.report.sending" /> : <T k="support.report.submit" />}
             </Button>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </details>
     </div>
   );
 }

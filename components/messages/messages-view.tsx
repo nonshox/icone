@@ -1,6 +1,6 @@
 "use client";
 
-import { message } from "@/components/ui/app-state";
+import { EmptyState, ErrorState, LoadingRows, message } from "@/components/ui/app-state";
 
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, MessageCircle, Send } from "lucide-react";
@@ -17,7 +17,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   messageKeys,
   useSendMessage,
@@ -155,30 +154,18 @@ export function MessagesView({ initialWith }: { initialWith: string | null }) {
 
         <CardContent className="flex-1 space-y-1.5 p-2">
           {threads.isPending ? (
-            <div className="space-y-2 p-2" aria-hidden>
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-full" />
-            </div>
+            <LoadingRows count={3} rowClassName="h-12 w-full" />
           ) : null}
 
           {threads.isError ? (
-            <p
-              role="alert"
-              aria-live="polite"
-              className="m-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-            >
-              {message(threads.error, t("msg.loadError"))}
-            </p>
+            <ErrorState fallback={t("msg.loadError")} />
           ) : null}
 
           {threads.data?.length === 0 ? (
-            <div className="px-3 py-8 text-center">
-              <p className="text-sm font-medium"><T k="msg.empty" /></p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                <T k="msg.emptyHint" />
-              </p>
-            </div>
+            <EmptyState
+              title={<T k="msg.empty" />}
+              description={<T k="msg.emptyHint" />}
+            />
           ) : null}
 
           {threads.data?.map((item) => (
@@ -255,30 +242,18 @@ export function MessagesView({ initialWith }: { initialWith: string | null }) {
 
             <CardContent className="flex-1 space-y-3 overflow-y-auto py-4">
               {thread.isPending ? (
-                <div className="space-y-3" aria-hidden>
-                  <Skeleton className="h-9 w-2/3" />
-                  <Skeleton className="ml-auto h-9 w-1/2" />
-                  <Skeleton className="h-9 w-3/5" />
-                </div>
+                <LoadingRows count={3} rowClassName="h-9 w-2/3" />
               ) : null}
 
               {thread.isError ? (
-                <p
-                  role="alert"
-                  aria-live="polite"
-                  className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-                >
-                  {message(thread.error, t("msg.openError"))}
-                </p>
+                <ErrorState fallback={t("msg.openError")} />
               ) : null}
 
               {thread.isSuccess && messages.length === 0 ? (
-                <div className="py-10 text-center">
-                  <p className="text-sm font-medium"><T k="msg.sayHello" /></p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    <T k="msg.sayHelloHint" />
-                  </p>
-                </div>
+                <EmptyState
+                  title={<T k="msg.sayHello" />}
+                  description={<T k="msg.sayHelloHint" />}
+                />
               ) : null}
 
               {messages.map((item) => (
@@ -294,44 +269,36 @@ export function MessagesView({ initialWith }: { initialWith: string | null }) {
 
             {thread.isError ? null : (
               <div className="border-t p-3">
-                {profile.data?.role === "admin" ? (
-                  <p className="text-xs text-muted-foreground">
-                    <T k="msg.adminReadOnly" />
+                {sendError ? (
+                  <p
+                    role="alert"
+                    aria-live="polite"
+                    className="mb-2 text-xs text-destructive"
+                  >
+                    {sendError}
                   </p>
-                ) : (
-                  <>
-                    {sendError ? (
-                      <p
-                        role="alert"
-                        aria-live="polite"
-                        className="mb-2 text-xs text-destructive"
-                      >
-                        {sendError}
-                      </p>
-                    ) : null}
-                    <form onSubmit={submit} className="flex items-center gap-2">
-                      <Input
-                        value={draft}
-                        maxLength={1000}
-                        placeholder={t("msg.placeholder")}
-                        aria-label={t("msg.messageLabel")}
-                        onChange={(event) => setDraft(event.target.value)}
-                      />
-                      <Button
-                        type="submit"
-                        size="icon"
-                        aria-label={t("msg.send")}
-                        disabled={!draft.trim() || send.isPending}
-                      >
-                        {send.isPending ? (
-                          <Loader2 className="animate-spin" aria-hidden />
-                        ) : (
-                          <Send aria-hidden />
-                        )}
-                      </Button>
-                    </form>
-                  </>
-                )}
+                ) : null}
+                <form onSubmit={submit} className="flex items-center gap-2">
+                  <Input
+                    value={draft}
+                    maxLength={1000}
+                    placeholder={t("msg.placeholder")}
+                    aria-label={t("msg.messageLabel")}
+                    onChange={(event) => setDraft(event.target.value)}
+                  />
+                  <Button
+                    type="submit"
+                    size="icon"
+                    aria-label={t("msg.send")}
+                    disabled={!draft.trim() || send.isPending}
+                  >
+                    {send.isPending ? (
+                      <Loader2 className="animate-spin" aria-hidden />
+                    ) : (
+                      <Send aria-hidden />
+                    )}
+                  </Button>
+                </form>
               </div>
             )}
           </>

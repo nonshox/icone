@@ -22,7 +22,7 @@ export function Logo({
         width={192}
         height={192}
         priority
-        className="size-9 rounded-lg ring-1 ring-border/70 transition-opacity duration-300 hover:opacity-80"
+        className="size-9 rounded-lg border border-border transition-opacity duration-300 hover:opacity-80"
       />
     </Link>
   );

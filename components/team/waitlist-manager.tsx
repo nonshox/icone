@@ -3,7 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
-import { Empty, LoadingRows, message } from "@/components/barber/barber-ui";
+import {
+  Empty,
+  LoadingRows,
+  message,
+  panelClass,
+} from "@/components/barber/barber-ui";
 import { T } from "@/components/i18n/t";
 import {
   Card,
@@ -24,7 +29,7 @@ type WaitsData = {
 };
 
 const linkClass =
-  "inline-flex items-center rounded-xl border border-brand/40 bg-brand/10 px-3 py-1.5 text-sm text-brand-strong transition-colors hover:bg-brand/15";
+  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted";
 
 /**
  * Real wait requests for this workspace. The only action opens the staff
@@ -42,7 +47,7 @@ export function WaitlistManager() {
   const rows = waits.data?.waits ?? [];
 
   return (
-    <Card className="glass">
+    <Card className={panelClass}>
       <CardHeader>
         <CardTitle>
           <T k="work.waitlist.title" />

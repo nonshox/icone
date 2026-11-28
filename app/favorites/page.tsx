@@ -33,7 +33,7 @@ export default function FavoritesPage() {
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
 
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 pb-10 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
         <h1 className="text-2xl font-semibold tracking-tight"><T k="favorites.title" /></h1>
 
         <div className="mt-6">

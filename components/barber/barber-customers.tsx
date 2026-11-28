@@ -40,6 +40,7 @@ import {
   FormError,
   LoadingRows,
   message,
+  panelClass,
   StatusBadge,
 } from "./barber-ui";
 
@@ -133,13 +134,13 @@ function Detail({ detail }: { detail: CustomerDetail }) {
     <div className="space-y-6">
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             <T k="work.customers.visits" />
           </p>
           <p className="text-lg font-semibold tabular-nums">{rows.length}</p>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             <T k="work.customers.last" />
           </p>
           <p className="text-lg font-semibold">
@@ -304,7 +305,7 @@ function ReviewReplies() {
   if (!myBarberId) return null;
 
   return (
-    <Card className="glass">
+    <Card className={panelClass}>
       <CardHeader>
         <CardTitle><T k="work.reviews.title" /></CardTitle>
         <CardDescription><T k="work.reviews.desc" /></CardDescription>
@@ -342,15 +343,7 @@ export function BarberCustomers() {
 
   return (
     <div className="space-y-6">
-      <Card className="glass">
-        <CardHeader>
-          <CardTitle>
-            <T k="work.customers.title" />
-          </CardTitle>
-          <CardDescription>
-            <T k="work.customers.hint" />
-          </CardDescription>
-        </CardHeader>
+      <Card className={panelClass}>
         <CardContent className="overflow-x-auto">
           {customers.isPending ? (
             <LoadingRows />
@@ -429,7 +422,7 @@ export function BarberCustomers() {
       </Card>
 
       {selected ? (
-        <Card className="glass">
+        <Card className={panelClass}>
           <CardHeader>
             <CardTitle>
               {detail.data?.name ?? t("common.member")}

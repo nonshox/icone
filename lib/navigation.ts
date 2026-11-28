@@ -35,7 +35,7 @@ export const primaryLinks: readonly NavLink[] = [
  * Marketplace links and the global Book button are hidden inside the private
  * workspaces. Matching is segment-aware so `/barbers` and `/book` stay public.
  */
-const WORKSPACE_PREFIXES = ["/barber", "/agenda", "/admin", "/b"] as const;
+const WORKSPACE_PREFIXES = ["/barber", "/agenda", "/admin"] as const;
 
 export function isWorkspacePath(pathname: string): boolean {
   return WORKSPACE_PREFIXES.some(
@@ -111,6 +111,17 @@ export const navSections: readonly NavSection[] = [
     links: [telegramLink],
   },
 ];
+
+/**
+ * The footer stays deliberately short: Help, legal and Telegram only. Role
+ * context is expressed by the single barber/workspace link in its bottom row.
+ */
+export const footerSections: readonly NavSection[] = navSections.filter(
+  (section) =>
+    section.title === "nav.help" ||
+    section.title === "nav.legal" ||
+    section.title === "nav.telegram",
+);
 
 /**
  * Pure filter for the shared menu: a plain customer never sees professional

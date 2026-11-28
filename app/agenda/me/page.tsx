@@ -46,11 +46,7 @@ function StaffSkeleton() {
 
 export default function MyChairPage() {
   return (
-    <BarberShell
-      title={<T k="work.staff.chair" />}
-      description={<T k="work.staff.chairHint" />}
-      signInNext="/agenda/me"
-    >
+    <BarberShell title={<T k="work.staff.chair" />} signInNext="/agenda/me">
       <Suspense fallback={<StaffSkeleton />}>
         <StaffGate />
       </Suspense>

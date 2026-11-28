@@ -153,7 +153,7 @@ export function MapCanvas({
   const draggedCenter = useRef<{ lat: number; lng: number } | null>(null);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-muted">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div
         ref={frame}
         className="relative h-[420px] w-full cursor-grab touch-none active:cursor-grabbing"
@@ -216,10 +216,10 @@ export function MapCanvas({
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() => onSelect?.(point.id)}
               title={point.label}
-              className={`absolute -translate-x-1/2 -translate-y-full rounded-full border px-2 py-1 text-xs font-medium shadow-sm transition-transform ${
+              className={`absolute -translate-x-1/2 -translate-y-full rounded-full border bg-card px-2 py-1 text-xs font-medium shadow-sm transition-transform ${
                 active
-                  ? "z-10 scale-110 border-brand bg-brand text-brand-foreground"
-                  : "border-border bg-card text-foreground hover:scale-105"
+                  ? "z-10 border-brand text-brand-strong"
+                  : "border-border text-foreground hover:scale-105"
               }`}
               style={{ left: at.x, top: at.y }}
             >
@@ -246,7 +246,7 @@ export function MapCanvas({
           <button
             type="button"
             onClick={() => setZoom((value) => Math.min(18, value + 1))}
-            className="rounded-lg border border-border px-2 py-1 hover:bg-brand/10"
+            className="rounded-lg border border-border px-2 py-1 hover:bg-muted"
             aria-label={t("map.zoomIn")}
             title={t("map.zoomIn")}
           >
@@ -255,7 +255,7 @@ export function MapCanvas({
           <button
             type="button"
             onClick={() => setZoom((value) => Math.max(3, value - 1))}
-            className="rounded-lg border border-border px-2 py-1 hover:bg-brand/10"
+            className="rounded-lg border border-border px-2 py-1 hover:bg-muted"
             aria-label={t("map.zoomOut")}
           >
             −
@@ -264,7 +264,7 @@ export function MapCanvas({
             type="button"
             onClick={locate}
             disabled={locating}
-            className="rounded-lg border border-border px-2 py-1 hover:bg-brand/10 disabled:opacity-50"
+            className="rounded-lg border border-border px-2 py-1 hover:bg-muted disabled:opacity-50"
             aria-label={t("map.locate")}
           >
             {locating ? t("map.locating") : t("map.locate")}
@@ -275,7 +275,7 @@ export function MapCanvas({
               setView({ key: centerKey, origin: center });
               publish(center);
             }}
-            className="rounded-lg border border-border px-2 py-1 hover:bg-brand/10"
+            className="rounded-lg border border-border px-2 py-1 hover:bg-muted"
             aria-label={t("map.reset")}
           >
             {t("map.reset")}

@@ -23,7 +23,7 @@ async function TeamPanel() {
 
   if (!business) {
     return (
-      <Card className="glass">
+      <Card className="rounded-2xl border border-border bg-card shadow-none ring-0">
         <CardContent className="py-8 text-sm text-muted-foreground">
           <T k="work.team.noBusiness" />
         </CardContent>
@@ -32,7 +32,7 @@ async function TeamPanel() {
   }
   if (!can(actor, "team.read", { business })) {
     return (
-      <Card className="glass">
+      <Card className="rounded-2xl border border-border bg-card shadow-none ring-0">
         <CardContent className="py-8 text-sm text-muted-foreground">
           <T k="work.team.denied" />
         </CardContent>
@@ -51,7 +51,7 @@ async function TeamPanel() {
 
 export default function TeamPage() {
   return (
-    <BarberShell title={<T k="nav.team" />} description={<T k="work.team.hint" />}>
+    <BarberShell title={<T k="nav.team" />}>
       <Suspense fallback={<BarberSkeleton />}>
         <TeamPanel />
       </Suspense>

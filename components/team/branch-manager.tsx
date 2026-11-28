@@ -10,6 +10,7 @@ import {
   FormError,
   LoadingRows,
   message,
+  panelClass,
   ToggleRow,
 } from "@/components/barber/barber-ui";
 import { T } from "@/components/i18n/t";
@@ -245,7 +246,7 @@ export function BranchManager({
   return (
     <div className="space-y-6">
       {canManage ? (
-        <Card className="glass">
+        <Card className={panelClass}>
           <CardHeader>
             <CardTitle>
               <T k={editing ? "work.branches.editTitle" : "work.branches.addTitle"} />
@@ -391,18 +392,15 @@ export function BranchManager({
           </CardContent>
         </Card>
       ) : (
-        <Card className="glass">
+        <Card className={panelClass}>
           <CardContent className="py-4 text-sm text-muted-foreground">
             <T k="work.branches.readOnly" />
           </CardContent>
         </Card>
       )}
 
-      <Card className="glass">
-        <CardHeader>
-          <CardTitle>
-            <T k="nav.branches" />
-          </CardTitle>
+      <Card className={panelClass}>
+        <CardHeader className="pb-3">
           <CardDescription>
             <T k="work.branches.hint" />
           </CardDescription>
@@ -504,7 +502,7 @@ export function BranchManager({
       </Card>
 
       {canManage ? (
-        <Card className="glass">
+        <Card className={panelClass}>
           <CardHeader>
             <CardTitle>
               <T k="work.branches.hoursTitle" />

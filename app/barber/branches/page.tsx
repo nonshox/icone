@@ -22,7 +22,7 @@ async function BranchesPanel() {
 
   if (!business) {
     return (
-      <Card className="glass">
+      <Card className="rounded-2xl border border-border bg-card shadow-none ring-0">
         <CardContent className="py-8 text-sm text-muted-foreground">
           <T k="work.branches.noBusiness" />
         </CardContent>
@@ -31,7 +31,7 @@ async function BranchesPanel() {
   }
   if (!can(actor, "branch.read", { business })) {
     return (
-      <Card className="glass">
+      <Card className="rounded-2xl border border-border bg-card shadow-none ring-0">
         <CardContent className="py-8 text-sm text-muted-foreground">
           <T k="work.branches.denied" />
         </CardContent>
@@ -49,10 +49,7 @@ async function BranchesPanel() {
 
 export default function BranchesPage() {
   return (
-    <BarberShell
-      title={<T k="nav.branches" />}
-      description={<T k="work.branches.hint" />}
-    >
+    <BarberShell title={<T k="nav.branches" />}>
       <Suspense fallback={<BarberSkeleton />}>
         <BranchesPanel />
       </Suspense>

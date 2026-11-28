@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { panelClass } from "@/components/barber/barber-ui";
 import { T } from "@/components/i18n/t";
 import { FormError, LoadingRows, message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
@@ -226,7 +227,7 @@ export function AppointmentEditor({
   }
 
   return (
-    <Card className="glass">
+    <Card className={panelClass}>
       <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <CardTitle>
@@ -251,8 +252,11 @@ export function AppointmentEditor({
 
       <CardContent className="grid gap-4 lg:grid-cols-2">
         {/* ------------------------------------------------------ client */}
-        <section className="space-y-3 rounded-xl border border-border/70 bg-card/60 p-4">
-          <h3 className="text-sm font-semibold">
+        <section className="space-y-3 rounded-xl border border-border bg-background p-4">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <span className="grid size-5 shrink-0 place-items-center rounded-full border border-border text-[11px] font-medium text-muted-foreground">
+              1
+            </span>
             <T k="walkin.customer" />
           </h3>
           <div
@@ -311,7 +315,7 @@ export function AppointmentEditor({
                         }}
                         className={cn(
                           "flex w-full items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-left text-sm transition-colors hover:bg-brand/10",
-                          selected === row.id && "border-brand/60 bg-brand/10",
+                          selected === row.id && "border-brand-strong bg-muted",
                         )}
                       >
                         <span className="min-w-0 flex-1 truncate font-medium">
@@ -394,7 +398,7 @@ export function AppointmentEditor({
         </section>
 
         {/* -------------------------------------------- visit + services */}
-        <section className="space-y-3 rounded-xl border border-border/70 bg-card/60 p-4">
+        <section className="space-y-3 rounded-xl border border-border bg-background p-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="editor-barber">
@@ -449,7 +453,10 @@ export function AppointmentEditor({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold">
+              <h3 className="flex items-center gap-2 text-sm font-semibold">
+                <span className="grid size-5 shrink-0 place-items-center rounded-full border border-border text-[11px] font-medium text-muted-foreground">
+                  2
+                </span>
                 <T k="booking.services" />
               </h3>
               {services.length > 0 ? (
@@ -493,7 +500,7 @@ export function AppointmentEditor({
                         onClick={() => toggleService(row.id)}
                         className={cn(
                           "flex w-full items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-left text-sm transition-colors hover:bg-brand/10 disabled:cursor-not-allowed disabled:opacity-50",
-                          checked && "border-brand/60 bg-brand/10",
+                          checked && "border-brand-strong bg-muted",
                         )}
                       >
                         <span
@@ -565,18 +572,39 @@ export function AppointmentEditor({
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 px-3 py-2 text-sm">
-            <span className="text-muted-foreground">
-              <T k="booking.visitTime" />
-            </span>
-            <span className="font-medium tabular-nums">
-              {formatPrice(totalPrice)} · {totalTime} {t("common.minutes")}
-            </span>
+          <div className="rounded-xl border border-border bg-card p-3">
+            <p className="text-xs text-muted-foreground">
+              <T k="booking.details" />
+            </p>
+            <div className="mt-2 space-y-1 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-muted-foreground">
+                  <T k="common.date" />
+                </span>
+                <span className="font-medium tabular-nums">{date}</span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-muted-foreground">
+                  <T k="booking.time" />
+                </span>
+                <span className="font-medium tabular-nums">
+                  {startValid && start ? label(startValue) : "—"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-muted-foreground">
+                  <T k="booking.visitTime" />
+                </span>
+                <span className="font-medium tabular-nums">
+                  {formatPrice(totalPrice)} · {totalTime} {t("common.minutes")}
+                </span>
+              </div>
+            </div>
           </div>
 
           {error ? <FormError text={error} /> : null}
           {success ? (
-            <p role="status" className="rounded-lg border border-brand bg-brand/10 p-3 text-sm">
+            <p role="status" className="rounded-xl border border-border bg-muted p-3 text-sm">
               {success}
             </p>
           ) : null}
@@ -592,7 +620,7 @@ export function AppointmentEditor({
             ) : (
               <Plus className="size-4" aria-hidden />
             )}
-            {create.isPending ? t("common.loading") : t("walkin.submit")}
+            {create.isPending ? t("common.loading") : t("common.save")}
           </Button>
         </section>
       </CardContent>

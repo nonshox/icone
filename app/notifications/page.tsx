@@ -36,7 +36,7 @@ export default function NotificationsPage() {
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
 
-      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-6 pt-10 pb-10">
+      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
         <h1 className="text-2xl font-semibold tracking-tight"><T k="nav.inbox" /></h1>
 
         <div className="mt-6">

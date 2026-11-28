@@ -1,5 +1,6 @@
 "use client";
 
+import { panelClass } from "@/components/barber/barber-ui";
 import { LoadingRows, message } from "@/components/ui/app-state";
 
 import { CalendarDays, Copy, Loader2, Plus, Trash2 } from "lucide-react";
@@ -122,7 +123,7 @@ function CloneWeekDialog({
         aria-modal="true"
         aria-labelledby="clone-week-title"
         aria-describedby="clone-week-desc"
-        className="glass w-full max-w-sm space-y-4 rounded-2xl p-5 shadow-xl"
+        className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-card p-5"
       >
         <div className="space-y-2">
           <h2 id="clone-week-title" className="text-lg font-semibold">
@@ -181,7 +182,7 @@ export function StaffView() {
       <nav aria-label="Chair sections" className="flex flex-wrap gap-2">
         <Link
           href="/barber"
-          className="rounded-xl border border-brand/40 bg-brand/10 px-3 py-1.5 text-sm text-brand-strong transition-colors hover:bg-brand/15"
+          className="rounded-lg border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <T k="work.staff.toDashboard" />
         </Link>
@@ -204,15 +205,7 @@ export function StaffView() {
         ))}
       </nav>
 
-      <Card className="glass">
-        <CardHeader>
-          <CardTitle>
-            <T k="work.staff.chair" />
-          </CardTitle>
-          <CardDescription>
-            <T k="work.staff.chairHint" />
-          </CardDescription>
-        </CardHeader>
+      <Card className={panelClass}>
         <CardContent>
           {state.isPending ? (
             <LoadingRows />
@@ -317,7 +310,7 @@ function HoursSection({ state }: { state: ChairState }) {
 
   return (
     <>
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
             <T k="work.staff.weekly" />
@@ -521,7 +514,7 @@ function BreaksSection({ state }: { state: ChairState }) {
   const breaks = state.data?.breaks ?? [];
 
   return (
-    <Card className="glass">
+    <Card className={panelClass}>
       <CardHeader>
         <CardTitle>
           <T k="work.staff.breaks" />
@@ -732,7 +725,7 @@ function DaysSection({ state }: { state: ChairState }) {
   const days = state.data?.days ?? [];
 
   return (
-    <Card className="glass">
+    <Card className={panelClass}>
       <CardHeader>
         <CardTitle>
           <T k="work.staff.overrides" />

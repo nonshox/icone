@@ -155,7 +155,7 @@ export function SearchResults({
             onRetry={() => void results.refetch()}
           />
         ) : visible.length === 0 ? (
-          <p className="rounded-2xl border border-border/70 p-4 text-sm text-muted-foreground">
+          <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
             <T
               k={
                 showSpecialtyFilter && specialty !== "all"
@@ -165,7 +165,7 @@ export function SearchResults({
             />
           </p>
         ) : (
-          <ul className="divide-y divide-border/60" aria-label={t("search.title")}>
+          <ul className="divide-y divide-border" aria-label={t("search.title")}>
             {visible.map((hit) => {
               const photo = imageUrl(hit.photo);
               return (
@@ -173,7 +173,7 @@ export function SearchResults({
                   <Link
                     href={profileHref(hit.slug || hit.id)}
                     onClick={onNavigate}
-                    className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-foreground/[0.05]"
+                    className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-muted"
                   >
                     <span
                       aria-hidden
@@ -230,18 +230,18 @@ export function SearchResults({
       </div>
 
       {hideFooter ? null : (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
           <Link
             href={allResultsHref(text)}
             onClick={onNavigate}
-            className="rounded-lg px-2 py-1.5 text-sm font-medium text-brand-strong hover:bg-brand/10"
+            className="rounded-lg px-2 py-1.5 text-sm font-medium text-brand-strong hover:bg-muted"
           >
             <T k={allKey} />
           </Link>
           <Link
             href="/map"
             onClick={onNavigate}
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <MapPin className="size-3.5" aria-hidden />
             <T k="search.map" />

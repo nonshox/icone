@@ -138,3 +138,22 @@ before mirroring to `empser`. Response shapes are unchanged. `scripts/migrate.mj
 gains a read-only business-root report (businesses without an active owner
 membership; barber rows whose business/branch disagrees with memberships). No
 historical row is rewritten or deleted. See `docs/DATA.md` for the full rule.
+
+## Customer surfaces — clean, minimal, customer-only
+
+Customer screens are plain white (`bg-card`) cards with hairline borders,
+generous spacing and quiet accents; no glass panels, gradients or workspace
+tiles. One shared empty/error/loading style comes from
+`components/ui/app-state.tsx` (`EmptyState`, `ErrorState`, `LoadingRows`).
+
+`/account` is the customer home: next visit, recent visits, saved, messages,
+waitlist and settings, with one quiet "Become a barber" text link and no
+workspace links. Profile editing stays only on `/settings`, and the single
+review form stays on the visit detail route. `/book` runs service →
+professional ("Any available professional" is the default for a shop link) →
+date/time → review → confirm; browsing is public and sign-in happens at
+confirm. Its summary is sticky above the mobile bottom bar. Discovery
+(`/barbers`, public profiles, `/shop/<slug>`, `/map`) always offers a map link;
+public profiles show Book, Message, Favorite and Share, and map cards show
+distance, price, next slot and directions. Support shows one ticket form plus
+public channels; the report form is a secondary collapsed section.

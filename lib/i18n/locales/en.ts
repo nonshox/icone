@@ -1370,4 +1370,16 @@ export const en: Record<string, string> = {
   "booking.checkAllProfessionals": "Check all professionals",
   "booking.noOpeningFound": "No openings found in the next two weeks.",
   "booking.signInToConfirm": "Sign in to confirm",
+
+  /* Public shell redesign — role context, landing and trust copy. */
+  "nav.customer": "Customer",
+  "landing.headline": "Your chair, booked in a tap.",
+  "landing.heroBody": "Find trusted barbers in Tashkent, pick an open slot, and walk in without waiting.",
+  "landing.openMap": "Open map",
+  "landing.barberCtaTitle": "A barber? Run your work your way.",
+  "landing.barberCtaBody": "Profile, prices, schedule and bookings — all in one quiet workspace.",
+  "landing.trustTitle": "Why icone?",
+  "landing.trust1": "Real profiles and reviews",
+  "landing.trust2": "Clear prices, exact times",
+  "landing.trust3": "One-tap sign-in with Telegram",
 };

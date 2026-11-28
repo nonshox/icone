@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 
-import { T } from "@/components/i18n/t";
 import { Logo } from "@/components/brand/logo";
+import { T } from "@/components/i18n/t";
 import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
-import { becomeBarberCta, visibleNavSections, type NavLink } from "@/lib/navigation";
+import {
+  becomeBarberCta,
+  footerSections,
+  type NavLink,
+} from "@/lib/navigation";
 
 // Kept as a constant so prerendered pages never read the clock. Bump yearly.
 const CURRENT_YEAR = 2026;
@@ -35,13 +39,14 @@ export function SiteFooter() {
   const me = useMe();
   const professional = Boolean(me.data?.professional);
   const admin = me.data?.profile.role === "admin";
-  const sections = visibleNavSections({ professional, admin });
-  const showCta = !me.isPending && !professional && !admin;
+  // One CTA only: customers get "become a barber", professionals get their
+  // workspace. Never both, and never for an admin.
+  const showBarberCta = !me.isPending && !professional && !admin;
 
   return (
-    <footer className="mt-24 border-t border-border/70">
-      <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+    <footer className="border-t border-border bg-background">
+      <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="max-w-xs space-y-3">
             <Logo />
             <p className="text-sm leading-relaxed text-muted-foreground">
@@ -49,13 +54,13 @@ export function SiteFooter() {
             </p>
           </div>
 
-          {sections.map((section) => {
+          {footerSections.map((section) => {
             const headingId = `footer-${section.title.replace(/\./g, "-")}`;
             return (
               <section key={section.title} aria-labelledby={headingId}>
                 <h2
                   id={headingId}
-                  className="mb-3 text-[0.65rem] font-medium tracking-[0.14em] text-brand-strong uppercase"
+                  className="mb-3 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
                 >
                   <T k={section.title} />
                 </h2>
@@ -71,23 +76,25 @@ export function SiteFooter() {
           })}
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-border/70 pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-border pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {CURRENT_YEAR} icone</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {showCta ? (
+            <p>
+              <T k="landing.telegramOnly" />
+            </p>
+            {showBarberCta ? (
               <Link
                 href={becomeBarberCta.href}
-                className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
               >
                 {t(becomeBarberCta.label)}
               </Link>
             ) : null}
             {professional ? (
-              <Link href="/barber" className="hover:text-foreground">
+              <Link href="/barber" className="transition-colors hover:text-foreground">
                 {t("nav.workspace")}
               </Link>
             ) : null}
-            <p><T k="landing.telegramOnly" /></p>
           </div>
         </div>
       </div>

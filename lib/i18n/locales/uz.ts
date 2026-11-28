@@ -1370,4 +1370,16 @@ export const uz: Record<string, string> = {
   "booking.checkAllProfessionals": "Barcha sartaroshlarni tekshirish",
   "booking.noOpeningFound": "Keyingi ikki haftada bo'sh vaqt topilmadi.",
   "booking.signInToConfirm": "Tasdiqlash uchun kiring",
+
+  /* Public shell redesign — role context, landing and trust copy. */
+  "nav.customer": "Mijoz",
+  "landing.headline": "O'rningiz bir tegishda band bo'ladi.",
+  "landing.heroBody": "Toshkentdagi ishonchli sartaroshlarni toping, bo'sh vaqtni tanlang va navbatsiz kiring.",
+  "landing.openMap": "Xaritani ochish",
+  "landing.barberCtaTitle": "Sartaroshmisiz? Ishingizni o'zingiz boshqaring.",
+  "landing.barberCtaBody": "Profil, narxlar, kun tartibi va bronlar — bitta ish maydonida.",
+  "landing.trustTitle": "Nega icone?",
+  "landing.trust1": "Haqiqiy profillar va sharhlar",
+  "landing.trust2": "Ochiq narxlar, aniq vaqt",
+  "landing.trust3": "Telegram bilan bir tegishda kirish",
 };

@@ -1,9 +1,20 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Clock } from "lucide-react";
 import { useState } from "react";
 
 import { T } from "@/components/i18n/t";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingRows,
+} from "@/components/ui/app-state";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -26,6 +37,9 @@ type Wait = {
   state: string;
 };
 
+const selectClass = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm";
+
+/** Customer waitlist: join a professional's list and manage open requests. */
 export function WaitlistView() {
   const t = useT();
   const client = useQueryClient();
@@ -41,8 +55,7 @@ export function WaitlistView() {
     queryFn: () => api<{ waits: Wait[] }>("/api/waits"),
   });
 
-  // The public barber bundle resolves each professional's real, bookable menu
-  // (including shop assignments and per-employee overrides).
+  // The public barber bundle resolves each professional's real, bookable menu.
   const services = useQuery({
     queryKey: ["barber-menu", barber],
     queryFn: () =>
@@ -84,146 +97,154 @@ export function WaitlistView() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-        <h2 className="text-lg font-semibold"><T k="waitlist.title" /></h2>
-        <p className="text-sm text-muted-foreground"><T k="waitlist.subtitle" /></p>
+    <div className="grid gap-5 lg:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle><T k="waitlist.title" /></CardTitle>
+          <CardDescription><T k="waitlist.subtitle" /></CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {feedback ? (
+            <p role="status" className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
+              {feedback}
+            </p>
+          ) : null}
 
-        {feedback ? (
-          <p role="status" className="rounded-xl border border-brand bg-brand/10 p-3 text-sm">
-            {feedback}
-          </p>
-        ) : null}
-        {barbers.isError ? (
-          <p role="alert" className="rounded-xl border border-destructive/40 p-3 text-sm">
-            {t("waitlist.loadError")}
-          </p>
-        ) : null}
+          {barbers.isError ? (
+            <ErrorState fallback={t("waitlist.loadError")} />
+          ) : null}
 
-        <label className="block space-y-1 text-sm">
-          <span><T k="waitlist.professional" /></span>
-          <select
-            value={barber}
-            aria-label={t("waitlist.professional")}
-            onChange={(event) => {
-              setBarber(event.target.value);
-              setService("");
-            }}
-            className="w-full rounded-xl border border-input bg-background px-3 py-2"
-          >
-            <option value="">{t("waitlist.choose")}</option>
-            {(barbers.data ?? []).map((row) => (
-              <option key={row.id} value={row.id}>
-                {row.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="space-y-1 text-sm">
-          <span><T k="waitlist.service" /></span>
-          {!barber ? (
-            <p className="rounded-xl border border-border p-3 text-xs text-muted-foreground">
-              <T k="waitlist.pickProfessional" />
-            </p>
-          ) : services.isPending ? (
-            <p role="status" className="rounded-xl border border-border p-3 text-xs text-muted-foreground">
-              <T k="waitlist.serviceLoading" />
-            </p>
-          ) : services.isError ? (
-            <p role="alert" className="rounded-xl border border-destructive/40 p-3 text-xs text-destructive">
-              <T k="waitlist.serviceError" />
-            </p>
-          ) : (services.data ?? []).length === 0 ? (
-            <p role="status" className="rounded-xl border border-border p-3 text-xs text-muted-foreground">
-              <T k="waitlist.serviceEmpty" />
-            </p>
-          ) : (
-            <Select value={service} onValueChange={(value) => setService(value ?? "")}>
-              <SelectTrigger aria-label={t("waitlist.service")} className="w-full rounded-xl">
-                <SelectValue placeholder={t("waitlist.serviceChoose")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="any">{t("waitlist.anyService")}</SelectItem>
-                {(services.data ?? []).map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
-                    {item.name}
-                  </SelectItem>
+          <div className="space-y-2">
+            <Label htmlFor="wait-barber"><T k="waitlist.professional" /></Label>
+            {barbers.isPending ? (
+              <LoadingRows count={1} rowClassName="h-9 w-full" />
+            ) : (
+              <select
+                id="wait-barber"
+                value={barber}
+                onChange={(event) => {
+                  setBarber(event.target.value);
+                  setService("");
+                }}
+                className={selectClass}
+              >
+                <option value="">{t("waitlist.choose")}</option>
+                {(barbers.data ?? []).map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name}
+                  </option>
                 ))}
-              </SelectContent>
-            </Select>
-          )}
-        </div>
-        <label className="block space-y-1 text-sm">
-          <span><T k="waitlist.day" /></span>
-          <select
-            value={day}
-            aria-label={t("waitlist.day")}
-            onChange={(event) => setDay(Number(event.target.value))}
-            className="w-full rounded-xl border border-input bg-background px-3 py-2"
+              </select>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label><T k="waitlist.service" /></Label>
+            {!barber ? (
+              <p className="rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground">
+                <T k="waitlist.pickProfessional" />
+              </p>
+            ) : services.isPending ? (
+              <LoadingRows count={1} rowClassName="h-9 w-full" />
+            ) : services.isError ? (
+              <ErrorState fallback={t("waitlist.serviceError")} />
+            ) : (services.data ?? []).length === 0 ? (
+              <p className="rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground">
+                <T k="waitlist.serviceEmpty" />
+              </p>
+            ) : (
+              <Select value={service} onValueChange={(value) => setService(value ?? "")}>
+                <SelectTrigger aria-label={t("waitlist.service")} className="h-9 w-full rounded-lg">
+                  <SelectValue placeholder={t("waitlist.serviceChoose")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="any">{t("waitlist.anyService")}</SelectItem>
+                  {(services.data ?? []).map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="wait-day"><T k="waitlist.day" /></Label>
+            <select
+              id="wait-day"
+              value={day}
+              onChange={(event) => setDay(Number(event.target.value))}
+              className={selectClass}
+            >
+              <option value={-1}>{t("waitlist.anyDay")}</option>
+              {[0, 1, 2, 3, 4, 5, 6].map((value) => (
+                <option key={value} value={value}>
+                  {t(`day.${value}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="wait-note"><T k="waitlist.note" /></Label>
+            <Input
+              id="wait-note"
+              value={note}
+              maxLength={200}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </div>
+
+          <Button
+            type="button"
+            disabled={!barber || join.isPending}
+            onClick={() => join.mutate()}
           >
-            <option value={-1}>{t("waitlist.anyDay")}</option>
-            {[0, 1, 2, 3, 4, 5, 6].map((value) => (
-              <option key={value} value={value}>
-                {t(`day.${value}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block space-y-1 text-sm">
-          <span><T k="waitlist.note" /></span>
-          <input
-            value={note}
-            aria-label={t("waitlist.note")}
-            onChange={(event) => setNote(event.target.value)}
-            className="w-full rounded-xl border border-input bg-background px-3 py-2"
-          />
-        </label>
-        <button
-          type="button"
-          disabled={!barber || join.isPending}
-          onClick={() => join.mutate()}
-          className="rounded-xl bg-brand px-4 py-2 text-sm text-brand-foreground disabled:opacity-50"
-        >
-          {join.isPending ? t("common.loading") : t("waitlist.join")}
-        </button>
-      </section>
+            {join.isPending ? t("common.loading") : t("waitlist.join")}
+          </Button>
+        </CardContent>
+      </Card>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold"><T k="waitlist.requests" /></h2>
+        <h2 className="text-lg font-medium"><T k="waitlist.requests" /></h2>
         {waits.isPending ? (
-          <div className="h-32 animate-pulse rounded-2xl bg-muted" aria-hidden />
+          <LoadingRows count={2} rowClassName="h-20 w-full" />
         ) : null}
         {waits.isError ? (
-          <p role="alert" className="rounded-2xl border border-destructive/40 p-4 text-sm text-destructive">
-            {t("waitlist.loadError")}
-          </p>
+          <ErrorState fallback={t("waitlist.loadError")} />
         ) : null}
         {waits.isSuccess && active.length === 0 ? (
-          <p className="rounded-2xl border border-border p-4 text-sm text-muted-foreground">
-            <T k="waitlist.empty" />
-          </p>
+          <EmptyState
+            icon={<Clock className="size-5" aria-hidden />}
+            description={<T k="waitlist.empty" />}
+          />
         ) : null}
         {active.map((wait) => (
-          <div
-            key={wait.id}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4"
-          >
-            <div>
-              <p className="font-medium">
-                {barbers.data?.find((row) => row.id === wait.barber)?.name ?? wait.barber}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {wait.from} – {wait.to} · {t(`waitlist.state.${wait.state}`)}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => cancel.mutate(wait.id)}
-              className="rounded-xl border border-border px-3 py-2 text-sm"
-            >
-              <T k="common.cancel" />
-            </button>
-          </div>
+          <Card key={wait.id} size="sm">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <p className="truncate font-medium">
+                  {barbers.data?.find((row) => row.id === wait.barber)?.name ?? wait.barber}
+                </p>
+                <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Badge variant="outline">
+                    <T k={`waitlist.state.${wait.state}`} />
+                  </Badge>
+                  <span className="tabular-nums">{wait.from} – {wait.to}</span>
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={cancel.isPending}
+                onClick={() => cancel.mutate(wait.id)}
+              >
+                <T k="common.cancel" />
+              </Button>
+            </CardContent>
+          </Card>
         ))}
       </section>
     </div>

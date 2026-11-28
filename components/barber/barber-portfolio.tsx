@@ -28,7 +28,14 @@ import {
   type PortfolioItem,
 } from "@/lib/api/barber-queries";
 
-import { Empty, FormError, LoadingRows, message, ToggleRow } from "./barber-ui";
+import {
+  Empty,
+  FormError,
+  LoadingRows,
+  message,
+  panelClass,
+  ToggleRow,
+} from "./barber-ui";
 
 const BLANK = {
   url: "",
@@ -107,7 +114,7 @@ export function BarberPortfolio() {
 
   return (
     <div className="space-y-6">
-      <Card className="glass">
+      <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
             <T k={editing ? "work.portfolio.editTitle" : "work.portfolio.addTitle"} />
@@ -206,11 +213,8 @@ export function BarberPortfolio() {
         </CardContent>
       </Card>
 
-      <Card className="glass">
-        <CardHeader>
-          <CardTitle>
-            <T k="work.portfolio.work" />
-          </CardTitle>
+      <Card className={panelClass}>
+        <CardHeader className="pb-3">
           <CardDescription>
             {portfolio.data?.length ?? 0} <T k="barber.recentWork" />
           </CardDescription>

@@ -21,7 +21,7 @@ async function AnalyticsPanel() {
   const business = activeBusinessId(actor);
   if (!business) {
     return (
-      <Card className="glass">
+      <Card className="rounded-2xl border border-border bg-card shadow-none ring-0">
         <CardContent className="py-8 text-sm text-muted-foreground">
           <T k="work.analytics.noBusiness" />
         </CardContent>
@@ -30,7 +30,7 @@ async function AnalyticsPanel() {
   }
   if (!can(actor, "analytics.read", { business })) {
     return (
-      <Card className="glass">
+      <Card className="rounded-2xl border border-border bg-card shadow-none ring-0">
         <CardContent className="py-8 text-sm text-muted-foreground">
           <T k="work.analytics.denied" />
         </CardContent>
@@ -43,10 +43,7 @@ async function AnalyticsPanel() {
 
 export default function AnalyticsPage() {
   return (
-    <BarberShell
-      title={<T k="nav.analytics" />}
-      description={<T k="work.dashboard.quickHint" />}
-    >
+    <BarberShell title={<T k="nav.analytics" />}>
       <Suspense fallback={<BarberSkeleton />}>
         <AnalyticsPanel />
       </Suspense>

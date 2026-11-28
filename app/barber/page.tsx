@@ -14,10 +14,7 @@ export const metadata = routeMetadata({
 
 export default function BarberPage() {
   return (
-    <BarberShell
-      title={<T k="nav.workspace" />}
-      description={<T k="work.dashboard.todayHint" />}
-    >
+    <BarberShell title={<T k="nav.workspace" />}>
       <BarberDashboard />
       <WaitlistManager />
     </BarberShell>

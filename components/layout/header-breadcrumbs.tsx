@@ -33,20 +33,20 @@ export function HeaderBreadcrumbs() {
         type="button"
         onClick={() => router.back()}
         aria-label={t("nav.back")}
-        className="inline-grid size-8 shrink-0 place-items-center rounded-lg transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
+        className="inline-grid size-8 shrink-0 place-items-center rounded-lg transition-colors hover:bg-muted hover:text-foreground"
       >
         <ChevronLeft className="size-3.5" aria-hidden />
       </button>
       <Link
         href="/"
         aria-label={t("nav.home")}
-        className="hidden size-8 shrink-0 place-items-center rounded-lg transition-colors hover:bg-foreground/[0.05] hover:text-foreground sm:inline-grid"
+        className="hidden size-8 shrink-0 place-items-center rounded-lg transition-colors hover:bg-muted hover:text-foreground sm:inline-grid"
       >
         <House className="size-3.5" aria-hidden />
       </Link>
       <span
         aria-hidden
-        className="mx-1 hidden h-4 w-px shrink-0 bg-border/70 sm:block"
+        className="mx-1 hidden h-4 w-px shrink-0 bg-border sm:block"
       />
       <div className="hidden min-w-0 items-center gap-1 md:flex">
         {crumbs.map((crumb) => (

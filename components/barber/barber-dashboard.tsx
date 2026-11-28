@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { Clock3, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -23,13 +23,13 @@ import { addDays, formatDate, label, shopClock } from "@/lib/domain/time";
 import type { BookingRow, Status } from "@/lib/domain/types";
 
 import {
-  EmptyState,
+  Empty,
   ErrorState,
   LoadingRows,
   message,
-} from "@/components/ui/app-state";
-import { StatCard } from "@/components/ui/stat-card";
-import { StatusBadge } from "@/components/ui/status-badge";
+  panelClass,
+  StatusBadge,
+} from "./barber-ui";
 
 /** Only the transitions the domain actually accepts. */
 const NEXT: Record<Status, Status[]> = {
@@ -42,7 +42,7 @@ const NEXT: Record<Status, Status[]> = {
 };
 
 const linkClass =
-  "inline-flex items-center rounded-xl border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-brand/10 hover:text-foreground";
+  "inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground";
 
 /** A real booking that still holds a slot. */
 function isOpen(row: BookingRow): boolean {
@@ -149,7 +149,7 @@ function BookingRowView({
   onChange: (id: string, status: Status) => void;
 }) {
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <li className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">{booking.customerName}</span>
@@ -185,8 +185,8 @@ function TodayPanel({
   const t = useT();
 
   return (
-    <Card className="glass lg:col-span-2">
-      <CardHeader>
+    <Card className={`${panelClass} lg:col-span-2`}>
+      <CardHeader className="pb-3">
         <CardTitle>
           <T k="work.dashboard.todayTitle" />
         </CardTitle>
@@ -200,9 +200,9 @@ function TodayPanel({
         ) : isError ? (
           <ErrorState fallback={t("work.agenda.loadError")} />
         ) : bookings.length === 0 ? (
-          <EmptyState>{t("work.agenda.noBookings")}</EmptyState>
+          <Empty>{t("work.agenda.noBookings")}</Empty>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y rounded-xl border border-border">
             {bookings.map((booking) => (
               <BookingRowView
                 key={booking.id}
@@ -234,8 +234,8 @@ function PendingPanel({
   const t = useT();
 
   return (
-    <Card className="glass">
-      <CardHeader>
+    <Card className={panelClass}>
+      <CardHeader className="pb-3">
         <CardTitle>
           <T k="work.dashboard.pendingTitle" />
         </CardTitle>
@@ -249,9 +249,9 @@ function PendingPanel({
         ) : isError ? (
           <ErrorState fallback={t("work.agenda.loadError")} />
         ) : bookings.length === 0 ? (
-          <EmptyState>{t("work.dashboard.allCaughtUp")}</EmptyState>
+          <Empty>{t("work.dashboard.allCaughtUp")}</Empty>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y rounded-xl border border-border">
             {bookings.map((booking) => (
               <BookingRowView
                 key={booking.id}
@@ -291,8 +291,8 @@ function NextPanel({
     : "";
 
   return (
-    <Card className="glass">
-      <CardHeader>
+    <Card className={panelClass}>
+      <CardHeader className="pb-3">
         <CardTitle>
           <T k="work.dashboard.nextTitle" />
         </CardTitle>
@@ -306,7 +306,7 @@ function NextPanel({
         ) : isError ? (
           <ErrorState fallback={t("work.agenda.loadError")} />
         ) : !booking ? (
-          <EmptyState>{t("work.dashboard.nextEmpty")}</EmptyState>
+          <Empty>{t("work.dashboard.nextEmpty")}</Empty>
         ) : (
           <div className="space-y-1.5">
             <p className="text-lg font-semibold tabular-nums">
@@ -332,8 +332,8 @@ function WorkspacePanel() {
   const place = [profile?.city, profile?.address].filter(Boolean).join(", ");
 
   return (
-    <Card className="glass">
-      <CardHeader>
+    <Card className={panelClass}>
+      <CardHeader className="pb-3">
         <CardTitle>
           <T k="work.dashboard.locationTitle" />
         </CardTitle>
@@ -345,12 +345,9 @@ function WorkspacePanel() {
         {settings.isPending ? (
           <LoadingRows />
         ) : settings.isError ? (
-          <ErrorState
-            error={settings.error}
-            fallback={t("work.loadError")}
-          />
+          <ErrorState error={settings.error} fallback={t("work.loadError")} />
         ) : !profile ? (
-          <EmptyState>{t("work.dashboard.locationEmpty")}</EmptyState>
+          <Empty>{t("work.dashboard.locationEmpty")}</Empty>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -365,9 +362,15 @@ function WorkspacePanel() {
             {profile.phone ? (
               <p className="text-sm text-muted-foreground">{profile.phone}</p>
             ) : null}
-            <Link href="/barber/settings" className={linkClass}>
-              <T k="work.dashboard.editProfile" />
-            </Link>
+            <div className="flex flex-wrap gap-x-4 gap-y-2 pt-1">
+              <Link href="/barber/settings" className={linkClass}>
+                <T k="work.dashboard.editProfile" />
+              </Link>
+              <Link href="/agenda/me" className={linkClass}>
+                <Clock3 className="size-4" aria-hidden />
+                <T k="work.staff.hours" />
+              </Link>
+            </div>
           </>
         )}
       </CardContent>
@@ -410,10 +413,7 @@ export function BarberDashboard() {
   }
 
   const data = dashboard.data;
-  if (!data) return <EmptyState>{t("work.loadError")}</EmptyState>;
-
-  const quiet =
-    data.today + data.upcoming + data.pending + data.completed === 0;
+  if (!data) return <Empty>{t("work.loadError")}</Empty>;
 
   const sorted = [...(agenda.data ?? [])].sort((a, b) => a.start - b.start);
   const pending = sorted.filter((row) => row.status === "pending");
@@ -426,22 +426,27 @@ export function BarberDashboard() {
     null;
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label={t("common.today")} value={data.today} />
-        <StatCard label={t("common.upcoming")} value={data.upcoming} />
-        <StatCard label={t("work.stat.pending")} value={data.pending} />
-        <StatCard label={t("common.completed")} value={data.completed} />
-        <StatCard label={t("work.stat.clients")} value={data.clients} />
-        <StatCard label={t("work.stat.returning")} value={data.returning} />
-        <StatCard
-          label={t("work.stat.rating")}
-          value={data.rating > 0 ? data.rating.toFixed(1) : "—"}
-        />
-        <StatCard label={t("work.stat.views")} value={data.views} />
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+        <span>
+          <T k="common.today" />: {" "}
+          <span className="font-medium text-foreground tabular-nums">
+            {data.today}
+          </span>
+        </span>
+        <span>
+          <T k="work.stat.pending" />: {" "}
+          <span className="font-medium text-foreground tabular-nums">
+            {data.pending}
+          </span>
+        </span>
+        <span>
+          <T k="common.upcoming" />: {" "}
+          <span className="font-medium text-foreground tabular-nums">
+            {data.upcoming}
+          </span>
+        </span>
       </div>
-
-      {quiet ? <EmptyState>{t("work.dashboard.empty")}</EmptyState> : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <TodayPanel

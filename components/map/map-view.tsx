@@ -6,6 +6,11 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 
 import { T } from "@/components/i18n/t";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingRows,
+} from "@/components/ui/app-state";
 import { api } from "@/lib/api/client";
 import { imageUrl } from "@/lib/client/files";
 import type { SearchResult } from "@/lib/domain/discovery";
@@ -163,11 +168,11 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
   }
 
   const filterClass =
-    "rounded-xl border border-input bg-background px-3 py-2 text-sm";
+    "rounded-lg border border-input bg-background px-3 py-2 text-sm";
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 rounded-2xl border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2 rounded-xl border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4">
         <input
           value={filters.q}
           onChange={(event) => patch("q", event.target.value)}
@@ -312,7 +317,7 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
         </div>
       </div>
 
-      <div className="flex gap-1 rounded-xl border border-border bg-muted p-1 lg:hidden">
+      <div className="flex gap-1 rounded-lg border border-border bg-card p-1 lg:hidden">
         {(["map", "list"] as const).map((mode) => (
           <button
             key={mode}
@@ -321,7 +326,7 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
             aria-pressed={viewMode === mode}
             className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
               viewMode === mode
-                ? "bg-card text-foreground shadow-sm"
+                ? "bg-muted text-foreground"
                 : "text-muted-foreground"
             }`}
           >
@@ -347,22 +352,10 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
             viewMode === "map" ? "hidden lg:block" : "block"
           }`}
         >
-          {error ? (
-            <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
-              {t("map.loadError")}
-            </div>
-          ) : null}
-          {isLoading ? (
-            <div className="space-y-2" aria-hidden>
-              {[0, 1, 2, 3].map((index) => (
-                <div key={index} className="h-24 animate-pulse rounded-2xl bg-muted" />
-              ))}
-            </div>
-          ) : null}
-          {!isLoading && results.length === 0 ? (
-            <div className="rounded-2xl border border-border p-4 text-sm text-muted-foreground">
-              <T k="search.empty" />
-            </div>
+          {error ? <ErrorState fallback={t("map.loadError")} /> : null}
+          {isLoading ? <LoadingRows count={4} rowClassName="h-24 w-full" /> : null}
+          {!isLoading && !error && results.length === 0 ? (
+            <EmptyState description={<T k="search.empty" />} />
           ) : null}
           {isFetching && !isLoading ? (
             <p className="text-xs text-muted-foreground">{t("common.loading")}</p>
@@ -372,10 +365,10 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
               key={`${row.kind}-${row.id}`}
               onMouseEnter={() => setHovered(row.id)}
               onMouseLeave={() => setHovered(null)}
-              className={`rounded-2xl border p-3 transition-colors ${
+              className={`rounded-xl border bg-card p-3 transition-colors ${
                 hovered === row.id || selected === row.id
-                  ? "border-brand bg-brand/5"
-                  : "border-border bg-card"
+                  ? "border-brand/60"
+                  : "border-border"
               }`}
             >
               <Link
@@ -385,7 +378,7 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
                     : `/barbers/${row.slug || row.id}`
                 }
                 onClick={() => setSelected(row.id)}
-                className="block"
+                className="block space-y-3"
               >
                 <div className="flex items-center gap-3">
                   {row.photo ? (
@@ -393,7 +386,7 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
                     <img
                       src={imageUrl(row.photo)}
                       alt=""
-                      className="size-12 rounded-xl object-cover"
+                      className="size-11 rounded-lg border border-border object-cover"
                     />
                   ) : null}
                   <div className="min-w-0">
@@ -404,20 +397,22 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
                     </p>
                   </div>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                  <span>★ {row.rating || "—"}</span>
-                  <span>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <span className="tabular-nums">★ {row.rating || "—"}</span>
+                  <span className="tabular-nums">
                     {row.reviews} <T k="map.reviews" />
                   </span>
-                  <span>{formatPrice(row.price)}</span>
+                  <span className="font-medium text-foreground tabular-nums">
+                    {formatPrice(row.price)}
+                  </span>
                   {row.distance > 0 ? (
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 tabular-nums">
                       <Navigation className="size-3" aria-hidden />
                       {row.distance} km
                     </span>
                   ) : null}
                   {row.next ? (
-                    <span>
+                    <span className="col-span-2 tabular-nums">
                       <T k="map.next" />: {timeLabel(row.next.start)}
                     </span>
                   ) : null}
@@ -428,7 +423,7 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
                   href={`https://www.openstreetmap.org/?mlat=${row.lat}&mlon=${row.lng}#map=17/${row.lat}/${row.lng}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-strong hover:underline"
+                  className="mt-3 inline-flex items-center gap-1 border-t border-border pt-2 text-xs font-medium text-brand-strong hover:underline"
                 >
                   <MapPin className="size-3" aria-hidden />
                   <T k="map.directions" />

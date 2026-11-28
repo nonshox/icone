@@ -23,10 +23,7 @@ async function DetailGate({ params }: { params: Promise<{ id: string }> }) {
 function BookingSkeleton() {
   return (
     <div className="space-y-3" aria-hidden>
-      <div className="space-y-2 rounded-xl bg-card p-5 ring-1 ring-foreground/10">
-        <Skeleton className="h-6 w-1/2" />
-        <Skeleton className="h-4 w-1/3" />
-      </div>
+      <Skeleton className="h-10 w-1/2" />
       <Skeleton className="h-52 w-full" />
       <Skeleton className="h-36 w-full" />
     </div>
@@ -42,7 +39,7 @@ export default function BookingPage({
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
 
-      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
         <h1 className="text-2xl font-semibold tracking-tight"><T k="visits.details" /></h1>
 
         <div className="mt-6">

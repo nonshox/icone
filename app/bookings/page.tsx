@@ -32,7 +32,7 @@ export default function BookingsPage() {
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
 
-      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
         <h1 className="text-2xl font-semibold tracking-tight"><T k="visits.title" /></h1>
         <p className="mt-1 text-sm text-muted-foreground"><T k="visits.subtitle" /></p>
 
