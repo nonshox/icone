@@ -1,6 +1,7 @@
 "use client";
 
-import { Loader2, MapPin } from "lucide-react";
+import { Clock3, Loader2, MapPin } from "lucide-react";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -478,6 +479,22 @@ function SettingsForm({
               onChange={(event) => set("policy", event.target.value)}
             />
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="glass">
+        <CardHeader>
+          <CardTitle><T k="work.staff.hours" /></CardTitle>
+          <CardDescription><T k="work.staff.weeklyHint" /></CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link
+            href="/agenda/me"
+            className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm hover:bg-brand/10"
+          >
+            <Clock3 className="size-4" aria-hidden />
+            <T k="work.agenda.chairSettings" />
+          </Link>
         </CardContent>
       </Card>
 

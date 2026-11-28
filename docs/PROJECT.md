@@ -1,5 +1,9 @@
 # icone — project map
 
+For the end-to-end behaviour of every actor (customer, professional, team roles,
+admin and the automated jobs), see [WORKFLOW.md](WORKFLOW.md) — the system
+workflow and mindmap.
+
 icone is a barber booking and business management platform for Uzbekistan. One
 person is one Telegram account (`tg_<telegram_id>`); there is no email, SMS,
 Login Widget or separate mini app route. Production:
