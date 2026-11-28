@@ -88,8 +88,10 @@ function availabilityIds(input: AvailabilityInput): string[] {
 /**
  * One canonical query string for every availability read. Exported so the
  * booking form's recovery searches use exactly the same grammar as the hooks.
+ * Service ids are resolved here from `services` (or legacy `service`), so no
+ * caller can drift from the parsed draft.
  */
-export function availabilityQuery(input: AvailabilityInput, ids: string[]): string {
+export function availabilityQuery(input: AvailabilityInput): string {
   const query = new URLSearchParams({ barber: input.barber, date: input.date });
   if (input.any) {
     query.set("barber", "any");
@@ -97,7 +99,7 @@ export function availabilityQuery(input: AvailabilityInput, ids: string[]): stri
     if (input.business) query.set("business", input.business);
     if (input.branch) query.set("branch", input.branch);
   }
-  ids.forEach((id) => query.append("services", id));
+  availabilityIds(input).forEach((id) => query.append("services", id));
   return query.toString();
 }
 
@@ -107,7 +109,7 @@ export function useAvailability(input: AvailabilityInput) {
   return useQuery({
     queryKey: keys.availability(input.barber, input.date, ids),
     queryFn: () =>
-      api<{ slots: Slot[] }>(`/api/availability?${availabilityQuery(input, ids)}`).then(
+      api<{ slots: Slot[] }>(`/api/availability?${availabilityQuery(input)}`).then(
         (r) => r.slots,
       ),
     enabled: Boolean(input.barber && input.date && ids.length > 0),
@@ -127,7 +129,7 @@ export function useAvailabilityQuote(input: AvailabilityInput) {
       `${input.business ?? ""}|${input.branch ?? ""}`,
     ),
     queryFn: () =>
-      api<AvailabilityQuote>(`/api/availability?${availabilityQuery(input, ids)}`),
+      api<AvailabilityQuote>(`/api/availability?${availabilityQuery(input)}`),
     enabled: Boolean(input.barber && input.date && ids.length > 0),
     staleTime: 30_000,
     refetchOnWindowFocus: true,

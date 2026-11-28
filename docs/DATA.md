@@ -111,6 +111,39 @@ whose `businesses.owner` field disagrees with memberships surface.
   `ConversationRecord` in `lib/domain/types.ts` are read-side shapes for the
   next slice of work, not new Appwrite columns.
 
+## Discovery filters
+
+`lib/domain/discovery.ts` owns every filter behind `GET /api/search`; route
+handlers only parse numbers and pass them through.
+
+- Candidates are independent barbers (`barbers.business` empty) and active
+  businesses with at least one bookable employee. Shop employees are not
+  separate results — they are found through their shop. Text, location,
+  service, price, rating and verification filters run in memory before any live
+  availability read. `q` folds Cyrillic and Latin spellings together;
+  `service` matches a service name or category.
+- `lat`/`lng` enable distance scoring. Without `radius`, distance only affects
+  `sort=nearest` and the recommended score: nothing is filtered out. With a
+  positive `radius` (km), a candidate whose `distanceKm()` from the origin is
+  greater than the radius is dropped. `distanceKm()` reports 0 for rows without
+  coordinates, so those rows remain — the same "unknown distance" rule the
+  recommendation score already uses.
+- Time-of-day filtering needs both `from` and `to` (integer minutes 0..1439).
+  The shortlist first resolves each candidate's next real free slot with
+  `nextFree()` (`within` days, 7 by default), then reads that date's slot starts
+  and keeps the professional if any slot starts inside `[from, to]`. Checking
+  the whole date matters: `next` is only the *earliest* slot, so a 09:00 first
+  slot must not hide a 19:00 appointment on the same day. A reversed window
+  (`from > to`) matches nothing; `next` in the response stays the earliest slot,
+  not the matched one.
+- `open=1`, `sort=soonest` and a time window all trigger live checks through the
+  same shortlist-first path: cheap signals order the candidates, batches of 12
+  are checked, and the ceiling is `max(limit + 12, 96)` candidates (never more
+  than the candidate count). Live reads are memoised for 15 seconds by
+  professional, date and query, so a narrow filter cannot scan the city.
+- Every response keeps the same `SearchResult[]` shape; filters only remove
+  rows, never add or rename fields.
+
 ## Images
 
 Uploads go to Appwrite Storage through `POST /api/uploads` and

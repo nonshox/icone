@@ -59,28 +59,46 @@ repeated run cannot send it twice.
 
 ## Booking deep links
 
-`/b/<slug>` is the one canonical, shareable booking link. `resolveBookingTarget()`
-in `lib/domain/booking-link.ts` resolves a published business by slug (or a
-bookable professional by slug, with a legacy document-id fallback) and the
-page redirects to `/book?business=<id>&any=1` for a shop — adding `branch` when
-a real primary branch exists — or `/book?barber=<id>` for an independent chair.
-Unknown, draft or suspended targets return 404. Public profile pages use this
-link for their primary Book action and keep specific service/employee links as
-secondary.
+There is one booking page, `/book`, and one shareable short link, `/b/<slug>`.
+`resolveBookingTarget()` in `lib/domain/booking-link.ts` resolves a published
+business by slug (or a bookable professional by slug, with a legacy document-id
+fallback); unknown, draft or suspended targets return 404. Public result cards
+and profile pages use `/b/<slug>` as their primary Book action and keep
+per-service or per-employee links as secondary.
 
-The canonical draft URL is
-`/book?business=<id>&branch=<id>&any=1&services=<id>&services=<id>&date=<YYYY-MM-DD>&start=<minutes>`.
-A shop opens with `any=1` so availability works as soon as a service is picked;
-an explicit `barber=<id>` link still opens that chair. The older single
-`service=<id>` form is still accepted. `note=<text>` is optional and carries
-the whole draft through sign-in.
+`bookingRedirectHref()` owns the only `/b/<slug>` → `/book` grammar. A shop
+always redirects to `business=<id>&any=1` (plus `branch=<id>` when a real
+primary branch exists); a professional redirects to `barber=<id>`. The short
+link may carry draft fields — `services`, legacy `service`, `date`, `start`
+and `note` — which are forwarded unchanged so a shared link arrives fully
+seeded. Target scope wins: a `barber` query on a short link is ignored.
 
-`/book` is public until confirm: anyone can browse services and live
-availability. Only the final submit needs a session — a guest is sent to
-`/sign-in?next=<encoded booking URL>` and returns with the draft restored from
-the URL params (the store keeps it during client-side hops). All booking writes
-stay behind `requireUser` in `/api/bookings`; the endpoint never trusts the
-draft for prices.
+The canonical `/book` draft URL is:
+
+```
+/book?business=<id>&branch=<id>&any=1&services=<id>&services=<id>&date=<YYYY-MM-DD>&start=<minutes>&note=<text>
+```
+
+One grammar, with these rules:
+
+- `business`/`branch` scope the server's "any qualified employee" lookup;
+  `any=1` is forced for a shop so availability works as soon as a service is
+  picked.
+- `barber=<id>` is the legacy chair link and still opens that exact chair. An
+  explicit barber wins over the shop's `any=1` default.
+- `services` is repeatable (comma-separated values are also accepted); the
+  older single `service=<id>` form stays supported.
+- `date` must be a real `YYYY-MM-DD` and `start` an integer number of minutes
+  from midnight inside a day; invalid values are dropped, never trusted.
+- `note` is optional, capped at 200 characters, and carries the whole draft
+  through sign-in.
+
+`/book` is public until confirm: the embedded discovery picker, services and
+live availability work for guests. Only the final submit needs a session — a
+guest goes to `/sign-in?next=<encoded /book?…>` and returns with the draft
+restored from those params (the ephemeral store keeps it during client-side
+hops). All booking writes stay behind `requireUser` in `/api/bookings`; the
+endpoint revalidates the target, prices and slot and never trusts the draft.
 
 ## Moderation, support and platform operations
 
@@ -106,6 +124,31 @@ draft for prices.
 | `GET /api/barber/waits` | waitlist requests for the actor's chair/business |
 | `GET/POST/DELETE /api/barber/branches/hours` | owner-managed branch working hours |
 | `GET /api/search?q=` | unified Uzbek/Russian-aware discovery for barbers and shops |
+
+### `GET /api/search` query grammar
+
+All filters are optional query params; unknown params and invalid numbers are
+ignored, never rejected. The response is `{ ok: true, results: SearchResult[] }`
+with the same result shape for every combination of filters.
+
+| Param | Meaning |
+| --- | --- |
+| `q` | fuzzy text over name, title, skills, address and city (Uzbek/Russian spellings fold together) |
+| `city`, `district` | exact location labels |
+| `service` | service id or category/name text |
+| `type` | `all` (default), `barber` (independent chairs) or `shop` (businesses with staff) |
+| `verified` | `1` keeps only verified professionals |
+| `open` | `1` keeps only professionals with a free 30-minute slot right now |
+| `minPrice`, `maxPrice` | inclusive price bounds in UZS |
+| `minRating` | inclusive lower rating bound |
+| `lat`, `lng` | visitor coordinates; also enable distance scoring and `sort=nearest` |
+| `radius` | km ceiling around `lat`/`lng`; ignored without a usable origin or when not positive |
+| `from`, `to` | minute-of-day bounds (0..1439) for a real free slot on the next available date; both required, one alone is ignored |
+| `sort` | `recommended` (default), `nearest`, `rating`, `price`, `soonest` or `reviews` |
+| `limit` | page size, clamped to 1..100 (default 40) |
+
+`radius` and `from`/`to` are hard filters: they remove rows, they do not change
+the response shape. See `docs/DATA.md` ("Discovery filters") for exact semantics.
 
 ## Image uploads
 

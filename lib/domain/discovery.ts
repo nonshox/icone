@@ -98,6 +98,12 @@ export type SearchQuery = {
   within?: number;
   lat?: number;
   lng?: number;
+  /** Hard distance ceiling in km around lat/lng; absent means no filtering. */
+  radius?: number;
+  /** Earliest minute of day (0..1439) for a slot on the next available date. */
+  from?: number;
+  /** Latest minute of day (0..1439) for a slot on the next available date. */
+  to?: number;
   sort?: SortKey;
   limit?: number;
 };
@@ -420,6 +426,7 @@ function cached<T>(cache: LiveCache<T>, key: string, load: () => Promise<T>): Pr
 
 const openCache = liveCache<boolean>();
 const nextCache = liveCache<{ date: string; start: number } | null>();
+const slotCache = liveCache<number[]>();
 
 /** Whether a professional is taking anyone in right now. */
 export async function isOpenNow(barberId: string): Promise<boolean> {
@@ -445,6 +452,19 @@ async function withNext(
   });
 }
 
+/**
+ * Start minutes of every real free slot on one date. The time-of-day filter
+ * needs this because `next` is only the earliest slot: a 09:00 first slot must
+ * not hide a 19:00 appointment on the same date. Memoised like the other live
+ * checks, so it adds no new scan of the marketplace.
+ */
+async function freeStarts(candidate: Candidate, date: string): Promise<number[]> {
+  return cached(slotCache, `slots|${candidate.anchor}|${date}|30`, async () => {
+    const slots = await getSlots({ barber: candidate.anchor, date, time: 30 });
+    return slots.map((slot) => slot.start);
+  });
+}
+
 /* --------------------------------------------------------------- search */
 
 type NextSlot = { date: string; start: number };
@@ -466,6 +486,28 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   const sort = query.sort ?? "recommended";
   const needle = query.q?.trim() ?? "";
   const within = query.within ?? 7;
+  const origin =
+    typeof query.lat === "number" && typeof query.lng === "number"
+      ? { lat: query.lat, lng: query.lng }
+      : null;
+  // A radius is only meaningful with an origin, and only when it is a real
+  // positive number. Direct domain callers get the same safety as the route.
+  const radius =
+    origin && typeof query.radius === "number" && Number.isFinite(query.radius) && query.radius > 0
+      ? query.radius
+      : null;
+  const tooFar =
+    radius !== null && origin !== null
+      ? (candidate: Candidate) =>
+          distanceKm(origin, { lat: candidate.lat, lng: candidate.lng }) > radius
+      : null;
+  // Both ends must be real minute-of-day integers; one alone is no filter.
+  const timeWindow =
+    typeof query.from === "number" && Number.isInteger(query.from) &&
+    typeof query.to === "number" && Number.isInteger(query.to) &&
+    query.from >= 0 && query.from <= 1439 && query.to >= 0 && query.to <= 1439
+      ? { from: query.from, to: query.to }
+      : null;
 
   // Pass 1: candidates and their cheap signals. Services, staff, menus and
   // review counts are loaded per collection, not per candidate.
@@ -483,13 +525,9 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     if (typeof query.maxPrice === "number" && candidate.price > query.maxPrice) return false;
     if (typeof query.minRating === "number" && candidate.rating < query.minRating) return false;
     if (query.service && !serviceMatches(candidate, query.service)) return false;
+    if (tooFar?.(candidate)) return false;
     return true;
   });
-
-  const origin =
-    typeof query.lat === "number" && typeof query.lng === "number"
-      ? { lat: query.lat, lng: query.lng }
-      : null;
 
   // Review counts are one paged query for everybody, not one per result.
   const counts = await reviewCounts(filtered.map((row) => row.reviewTarget));
@@ -498,7 +536,8 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     distance: origin ? distanceKm(origin, { lat: candidate.lat, lng: candidate.lng }) : 0,
   }));
 
-  const needsLive = query.openNow || sort === "soonest" || !!query.within;
+  const needsLive =
+    query.openNow || sort === "soonest" || !!query.within || !!timeWindow;
 
   // Pass 2: order by the cheap signals and shortlist before touching the
   // availability engine. "Soonest" has no static signal of its own, so it is
@@ -522,10 +561,19 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
         batch.map(async (row) => {
           const next = await withNext(row.candidate, within);
           const open = query.openNow ? await isOpenNow(row.candidate.anchor) : true;
-          return { ...row, next, open };
+          // Only the next available date is considered. `next` is its earliest
+          // slot, so read the whole date when a time-of-day window is asked for.
+          const fits =
+            timeWindow && next
+              ? (await freeStarts(row.candidate, next.date)).some(
+                  (start) => start >= timeWindow.from && start <= timeWindow.to,
+                )
+              : !timeWindow;
+          return { ...row, next, open, fits };
         }),
       );
       for (const row of results) {
+        if (!row.fits) continue;
         if (query.openNow && !row.open) continue;
         if (query.within && !row.next) continue;
         checked.push(row);

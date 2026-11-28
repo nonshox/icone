@@ -14,16 +14,22 @@ export const metadata = routeMetadata({
 async function MapWithQuery({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; focus?: string }>;
 }) {
-  const { q } = await searchParams;
-  return <MapView initialQ={q ?? ""} />;
+  const { q, focus } = await searchParams;
+  return (
+    <MapView
+      key={`${q ?? ""}:${focus ?? ""}`}
+      initialQ={q ?? ""}
+      focusId={focus}
+    />
+  );
 }
 
 export default function MapPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; focus?: string }>;
 }) {
   return (
     <div className="flex min-h-dvh flex-col">

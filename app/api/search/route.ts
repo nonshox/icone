@@ -3,12 +3,20 @@ import { type NextRequest } from "next/server";
 import { SORT_KEYS, search, type SearchQuery, type SortKey } from "@/lib/domain/discovery";
 import { apiError, apiOk } from "@/lib/http";
 
+/** Read one optional numeric param; missing, blank and invalid values are ignored. */
+function numberParam(params: URLSearchParams, key: string): number | undefined {
+  const raw = params.get(key);
+  if (raw === null || raw.trim() === "") return undefined;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : undefined;
+}
+
 /** GET /api/search — discovery across barbers and barbershops. */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const sort = params.get("sort") ?? "";
-  const lat = Number(params.get("lat"));
-  const lng = Number(params.get("lng"));
+  const lat = numberParam(params, "lat");
+  const lng = numberParam(params, "lng");
 
   const query: SearchQuery = {
     q: params.get("q") ?? undefined,
@@ -24,16 +32,33 @@ export async function GET(request: NextRequest) {
     limit: Number(params.get("limit")) || undefined,
   };
 
-  if (Number.isFinite(lat) && Number.isFinite(lng) && lat && lng) {
+  if (lat !== undefined && lng !== undefined && lat !== 0 && lng !== 0) {
     query.lat = lat;
     query.lng = lng;
+    // Without a usable origin a radius cannot filter, so it is ignored.
+    const radius = numberParam(params, "radius");
+    if (radius !== undefined && radius > 0) query.radius = radius;
   }
 
-  const price = Number(params.get("maxPrice"));
-  if (Number.isFinite(price) && price > 0) query.maxPrice = price;
+  const from = numberParam(params, "from");
+  const to = numberParam(params, "to");
+  if (
+    from !== undefined && to !== undefined &&
+    Number.isInteger(from) && Number.isInteger(to) &&
+    from >= 0 && from <= 1439 && to >= 0 && to <= 1439
+  ) {
+    query.from = from;
+    query.to = to;
+  }
 
-  const minRating = Number(params.get("minRating"));
-  if (Number.isFinite(minRating) && minRating > 0) query.minRating = minRating;
+  const minPrice = numberParam(params, "minPrice");
+  if (minPrice !== undefined && minPrice >= 0) query.minPrice = minPrice;
+
+  const price = numberParam(params, "maxPrice");
+  if (price !== undefined && price > 0) query.maxPrice = price;
+
+  const minRating = numberParam(params, "minRating");
+  if (minRating !== undefined && minRating > 0) query.minRating = minRating;
 
   try {
     return apiOk({ results: await search(query) });

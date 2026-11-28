@@ -8,6 +8,7 @@ import {
   Clock3,
   Loader2,
   Scissors,
+  Search,
 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
@@ -16,8 +17,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
-import { api, ApiError } from "@/lib/api/client";
-import { useT } from "@/lib/i18n/use-t";
+import { SearchResults } from "@/components/search/search-results";
 import {
   EmptyState,
   ErrorState,
@@ -42,6 +42,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { api, ApiError } from "@/lib/api/client";
 import {
   availabilityQuery,
   useAvailabilityQuote,
@@ -62,6 +63,7 @@ import {
   nextDates,
 } from "@/lib/domain/time";
 import type { Barber, Service } from "@/lib/domain/types";
+import { useT } from "@/lib/i18n/use-t";
 import { useBookingDraft } from "@/lib/store/booking-draft";
 import { cn } from "@/lib/utils";
 
@@ -75,6 +77,7 @@ function compatible(service: Service, barber: Barber | undefined): boolean {
 /** How far the no-slot recovery looks. Same horizon as the domain helper. */
 const RECOVERY_DAYS = 14;
 const ALL_PROFESSIONALS_DAYS = 7;
+const SEARCH_DEBOUNCE_MS = 250;
 
 function StepHeader({
   step,
@@ -109,7 +112,6 @@ export function BookingForm() {
   const barberId = useBookingDraft((state) => state.barber);
   const business = useBookingDraft((state) => state.business);
   const branch = useBookingDraft((state) => state.branch);
-  const anyBarber = useBookingDraft((state) => state.anyBarber);
   const storedDate = useBookingDraft((state) => state.date);
   const start = useBookingDraft((state) => state.start);
   const note = useBookingDraft((state) => state.note);
@@ -119,11 +121,25 @@ export function BookingForm() {
   const setDate = useBookingDraft((state) => state.setDate);
   const setStart = useBookingDraft((state) => state.setStart);
   const setNote = useBookingDraft((state) => state.setNote);
+  const hydrate = useBookingDraft((state) => state.hydrate);
 
   const me = useMe();
   const guest = me.isError || (me.isSuccess && !me.data?.user);
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [recovery, setRecovery] = useState("");
+  const [waitFeedback, setWaitFeedback] = useState("");
+
+  // One embedded picker reuses the discovery query and rows. Every result
+  // still links to /b/<slug>, which resolves back here with a seeded draft.
+  const [searchText, setSearchText] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setSearchQuery(searchText.trim()),
+      SEARCH_DEBOUNCE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [searchText]);
 
   const shopDate = useShopDate();
   const maxDate = useMemo(
@@ -152,23 +168,24 @@ export function BookingForm() {
   const services = useServices();
   const barbers = useBarbers();
   const barber = barbers.data?.find((item) => item.id === barberId);
-  // `any` needs a real shop scope on the server; without one the visitor picks
+  const explicitBarber = barberId && barberId !== "any" ? barberId : "";
+  // "any" needs a real shop scope on the server; without one the visitor picks
   // a person from the full catalogue instead.
-  const useAny = anyBarber && Boolean(business);
+  const useAny = barberId === "any" && Boolean(business);
   const visibleServices = useMemo(
     () =>
       (services.data ?? []).filter((item) =>
-        anyBarber
+        useAny
           ? !business || item.business === business
           : compatible(item, barber),
       ),
-    [services.data, barber, anyBarber, business],
+    [services.data, barber, useAny, business],
   );
 
   // A deep link or a rebook can seed a service that is no longer offered by
   // the chosen barber. Drop it once both catalogues are available.
   useEffect(() => {
-    if (!barberId || anyBarber || !barber || !services.data) return;
+    if (!explicitBarber || !barber || !services.data) return;
     const allowed = new Set(
       (services.data ?? [])
         .filter((item) => compatible(item, barber))
@@ -176,16 +193,12 @@ export function BookingForm() {
     );
     const kept = servicesInDraft.filter((id) => allowed.has(id));
     if (kept.length !== servicesInDraft.length) setServices(kept);
-  }, [barberId, anyBarber, barber, services.data, servicesInDraft, setServices]);
+  }, [explicitBarber, barber, services.data, servicesInDraft, setServices]);
 
   function chooseBarber(value: string | null) {
     const id = String(value ?? "");
-    if (id === "any") {
-      useBookingDraft.getState().setAnyBarber(true);
-      return;
-    }
     setBarber(id);
-    if (!services.data) return;
+    if (!id || id === "any" || !services.data) return;
     const next = barbers.data?.find((item) => item.id === id);
     const allowed = new Set(
       services.data.filter((item) => compatible(item, next)).map((item) => item.id),
@@ -196,7 +209,7 @@ export function BookingForm() {
   // One availability call covers the whole visit: the server resolves every
   // service for this barber and returns slots for the combined duration.
   const quote = useAvailabilityQuote({
-    barber: useAny ? "any" : barberId,
+    barber: useAny ? "any" : explicitBarber,
     date,
     services: servicesInDraft,
     any: useAny,
@@ -204,33 +217,6 @@ export function BookingForm() {
     branch,
   });
   const create = useCreateBooking();
-  const [waitFeedback, setWaitFeedback] = useState("");
-  const joinWait = useMutation({
-    mutationFn: () =>
-      api<{ ok: true }>("/api/waits", {
-        method: "POST",
-        body: JSON.stringify({
-          barber: matchedBarberForWait(),
-          service: servicesInDraft[0],
-          note: note.trim(),
-        }),
-      }),
-    onSuccess: () => {
-      setWaitFeedback(t("booking.waitlistJoined"));
-      toast.success(t("booking.waitlistJoined"));
-    },
-    onError: (error) => {
-      if (error instanceof ApiError && error.status === 401) {
-        router.push(signInHref());
-        return;
-      }
-      toast.error(t("booking.waitlistFailed"));
-    },
-  });
-
-  function matchedBarberForWait(): string {
-    return useAny ? quote.data?.barber ?? "" : barberId;
-  }
 
   const resolved = quote.data?.services ?? [];
   const selectedNames = servicesInDraft.map(
@@ -246,10 +232,34 @@ export function BookingForm() {
         .map((id) => services.data?.find((item) => item.id === id))
         .filter((item): item is Service => !!item),
     );
-  const matchedBarber = useAny ? quote.data?.barber ?? "" : barberId;
+  const matchedBarber = useAny ? quote.data?.barber ?? "" : explicitBarber;
   const ready =
     servicesInDraft.length > 0 &&
     Boolean(matchedBarber && date && start !== null);
+
+  const joinWait = useMutation({
+    mutationFn: () =>
+      api<{ ok: true }>("/api/waits", {
+        method: "POST",
+        body: JSON.stringify({
+          barber: matchedBarber,
+          service: servicesInDraft[0],
+          note: note.trim(),
+        }),
+      }),
+    onSuccess: () => {
+      setWaitFeedback(t("booking.waitlistJoined"));
+      toast.success(t("booking.waitlistJoined"));
+    },
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 401) {
+        router.push(signInHref());
+        return;
+      }
+      setWaitFeedback(t("booking.waitlistFailed"));
+      toast.error(t("booking.waitlistFailed"));
+    },
+  });
 
   // The draft survives sign-in as canonical URL params (note included) even
   // when the round trip reloads the page; the store keeps it during SPA hops.
@@ -258,7 +268,7 @@ export function BookingForm() {
     if (business) params.set("business", business);
     if (branch) params.set("branch", branch);
     if (useAny) params.set("any", "1");
-    else if (barberId) params.set("barber", barberId);
+    else if (explicitBarber) params.set("barber", explicitBarber);
     servicesInDraft.forEach((id) => params.append("services", id));
     if (date) params.set("date", date);
     if (start !== null) params.set("start", String(start));
@@ -279,17 +289,10 @@ export function BookingForm() {
     branch: string;
     date: string;
   }): Promise<AvailabilityQuote | null> {
-    const query = availabilityQuery(
-      {
-        barber: input.barber,
-        date: input.date,
-        services: servicesInDraft,
-        any: input.any,
-        business: input.business,
-        branch: input.branch,
-      },
-      servicesInDraft,
-    );
+    const query = availabilityQuery({
+      ...input,
+      services: servicesInDraft,
+    });
     try {
       return await api<AvailabilityQuote>(`/api/availability?${query}`);
     } catch {
@@ -305,7 +308,8 @@ export function BookingForm() {
   /** `firstAvailable` semantics over the existing endpoint, scoped as today. */
   async function findNextDate() {
     const from = recoveryFrom();
-    if (!from || servicesInDraft.length === 0) return;
+    const scope = useAny ? "any" : explicitBarber;
+    if (!from || servicesInDraft.length === 0 || !scope) return;
     setRecoveryBusy(true);
     setRecovery("");
     try {
@@ -313,7 +317,7 @@ export function BookingForm() {
         const day = addDays(from, offset);
         if (maxDate && day > maxDate) break;
         const found = await slotsOn({
-          barber: useAny ? "any" : barberId,
+          barber: scope,
           any: useAny,
           business,
           branch,
@@ -360,10 +364,9 @@ export function BookingForm() {
           (row): row is { barber: string; start: number } => row !== null,
         );
         if (hit) {
-          useBookingDraft.setState({
+          hydrate({
             business: "",
             branch: "",
-            anyBarber: false,
             barber: hit.barber,
             date: day,
             start: hit.start,
@@ -373,7 +376,7 @@ export function BookingForm() {
       }
       // Nothing free nearby: still drop the shop scope so every professional
       // can be browsed, and say why no times appeared.
-      useBookingDraft.setState({ business: "", branch: "", anyBarber: false });
+      hydrate({ business: "", branch: "", barber: "" });
       setRecovery(t("booking.noOpeningFound"));
     } finally {
       setRecoveryBusy(false);
@@ -418,6 +421,42 @@ export function BookingForm() {
 
   return (
     <div className="space-y-4">
+      {/* One embedded picker: same query and rows as every discovery surface. */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2">
+            <Search className="size-4 text-muted-foreground" aria-hidden />
+            <CardTitle><T k="search.title" /></CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              id="booking-search"
+              type="search"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              aria-label={t("search.title")}
+              placeholder={t("search.placeholder")}
+              autoComplete="off"
+              className="h-9 pl-9"
+            />
+          </div>
+          <SearchResults
+            query={searchQuery}
+            limit={6}
+            minChars={2}
+            compact
+            hideFooter
+            onNavigate={() => setSearchText("")}
+          />
+        </CardContent>
+      </Card>
+
       {/* Step 1 — service first. */}
       <Card>
         <StepHeader step={1} title={t("booking.services")} />
@@ -487,7 +526,7 @@ export function BookingForm() {
         <StepHeader step={2} title={t("booking.barber")} />
         <CardContent className="space-y-2">
           <Select
-            value={useAny ? "any" : barberId || null}
+            value={useAny ? "any" : explicitBarber || null}
             onValueChange={(value) => {
               if (value) chooseBarber(value);
             }}
@@ -640,7 +679,7 @@ export function BookingForm() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={joinWait.isPending}
+                    disabled={!matchedBarber || joinWait.isPending}
                     onClick={() => {
                       if (guest) router.push(signInHref());
                       else joinWait.mutate();

@@ -20,6 +20,42 @@ export type BookingTarget = {
   name: string;
 };
 
+/** Draft fields a `/b/<slug>` link may carry through to `/book`. */
+const FORWARDED_DRAFT_PARAMS = [
+  "services",
+  "service",
+  "date",
+  "start",
+  "note",
+] as const;
+
+/**
+ * The only redirect grammar for `/b/<slug>`. Target scope is authoritative: a
+ * shop always opens "any qualified employee" (with its real branch), a chair
+ * always names its barber. Any draft fields on the short link are passed
+ * through so a shared link can prefill services, date, time and note.
+ */
+export function bookingRedirectHref(
+  target: BookingTarget,
+  forwarded?: URLSearchParams,
+): string {
+  const params = new URLSearchParams();
+  if (target.business) {
+    params.set("business", target.business);
+    if (target.branch) params.set("branch", target.branch);
+    params.set("any", "1");
+  } else if (target.barber) {
+    params.set("barber", target.barber);
+  }
+  if (forwarded) {
+    for (const key of FORWARDED_DRAFT_PARAMS) {
+      for (const value of forwarded.getAll(key)) params.append(key, value);
+    }
+  }
+  const query = params.toString();
+  return query ? `/book?${query}` : "/book";
+}
+
 async function primaryBranch(businessId: string): Promise<string | undefined> {
   const branches = await listBranches(businessId).catch(() => []);
   const branch =

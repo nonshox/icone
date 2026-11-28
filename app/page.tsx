@@ -1,9 +1,8 @@
-import { MapPin, Scissors } from "lucide-react";
+import { Scissors } from "lucide-react";
 import Link from "next/link";
 
+import { DiscoveryExperience } from "@/components/discovery/discovery-experience";
 import { T } from "@/components/i18n/t";
-import { LandingSearch } from "@/components/landing/landing-search";
-import { ProfessionalRail } from "@/components/landing/professional-rail";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -30,43 +29,10 @@ export default function HomePage() {
       <SiteHeader />
 
       <main id="main" className="flex-1">
-        {/* One headline, one subline, one query, one quiet map CTA. */}
-        <section className="mx-auto w-full max-w-3xl px-4 pt-16 pb-14 text-center sm:px-6 sm:pt-24 sm:pb-16">
-          <h1 className="text-balance text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.05em] sm:text-6xl">
-            <T k="landing.headline" />
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-            <T k="landing.heroBody" />
-          </p>
-
-          <div className="mt-9 text-left">
-            <LandingSearch />
-          </div>
-
-          <div className="mt-5 flex flex-col items-center gap-2">
-            <Link
-              href="/map"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-11 gap-2 rounded-xl px-6 text-sm",
-              )}
-            >
-              <MapPin className="size-4" aria-hidden />
-              <T k="landing.openMap" />
-            </Link>
-            <p className="text-xs text-muted-foreground">
-              <T k="landing.telegramOnly" />
-            </p>
-          </div>
-        </section>
-
-        {/* The one live rail: barbers with a free slot today. */}
-        <section className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6 sm:pb-16">
-          <ProfessionalRail />
-        </section>
+        <DiscoveryExperience />
 
         <section className="border-y border-border bg-card">
-          <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-14">
+          <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
             <p className="text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
               <T k="landing.how" />
             </p>
@@ -94,8 +60,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* One quiet, functional CTA for barbers. */}
-        <section className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-14">
+        <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-lg">
               <p className="text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">

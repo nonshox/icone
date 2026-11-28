@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Locate, Minus, Plus, RotateCcw, Search } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -15,7 +24,21 @@ export type MapPoint = {
   kind?: string;
 };
 
+export type MapBounds = {
+  north: number;
+  south: number;
+  east: number;
+  west: number;
+};
+
+type Coords = { lat: number; lng: number };
+
 const TILE = 256;
+const MIN_ZOOM = 3;
+const MAX_ZOOM = 18;
+const DEFAULT_ZOOM = 12;
+/** Web Mercator metres per pixel at zoom 0 on the equator (256px tiles). */
+const EQUATOR_METRES_PER_PIXEL = 156543.03392804097;
 
 function toTile(lat: number, lng: number, zoom: number) {
   const n = 2 ** zoom;
@@ -32,18 +55,33 @@ function fromTile(x: number, y: number, zoom: number) {
   return { lat, lng };
 }
 
+/** Metres covered by one screen pixel at a given latitude and zoom. */
+function metresPerPixel(lat: number, zoom: number) {
+  return (EQUATOR_METRES_PER_PIXEL * Math.cos((lat * Math.PI) / 180)) / 2 ** zoom;
+}
+
 type Props = {
   center: { lat: number; lng: number };
   points: MapPoint[];
   selected?: string | null;
   onSelect?: (id: string) => void;
-  onMove?: (bounds: { north: number; south: number; east: number; west: number }) => void;
-  onLocate?: (coords: { lat: number; lng: number }) => void;
+  onMove?: (bounds: MapBounds) => void;
+  onLocate?: (coords: Coords) => void;
+  /** Radius filter, in kilometres. Draws a translucent circle around its origin. */
+  radiusKm?: number;
+  /** Circle origin; falls back to `center` when omitted. */
+  radiusCenter?: Coords;
+  /** "Search this area" — the parent owns the bounds that will be applied. */
+  onSearchArea?: () => void;
+  searchAreaActive?: boolean;
+  canSearchArea?: boolean;
 };
 
 /**
  * A small OSM raster map with no API key. Tiles come from OpenStreetMap, which
  * has full coverage of Uzbekistan; coordinates always come from real profiles.
+ * The viewport is local state — publishing bounds must never feed back into
+ * it, otherwise the parent's state update would restart this render.
  */
 export function MapCanvas({
   center,
@@ -52,46 +90,159 @@ export function MapCanvas({
   onSelect,
   onMove,
   onLocate,
+  radiusKm,
+  radiusCenter,
+  onSearchArea,
+  searchAreaActive,
+  canSearchArea = true,
 }: Props) {
   const t = useT();
-  const [zoom, setZoom] = useState(12);
+  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const centerKey = `${center.lat},${center.lng}`;
-  const [view, setView] = useState<{
-    key: string;
-    origin: { lat: number; lng: number };
-  }>(() => ({ key: centerKey, origin: center }));
+  const [view, setView] = useState<{ key: string; origin: Coords }>(() => ({
+    key: centerKey,
+    origin: center,
+  }));
+  // When the parent moves the centre (e.g. after geolocation) the stored view
+  // is stale and the map snaps to the new centre without an extra effect.
   const origin = view.key === centerKey ? view.origin : center;
   const [size, setSize] = useState({ width: 800, height: 480 });
-  const [myLocation, setMyLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [myLocation, setMyLocation] = useState<Coords | null>(null);
   const [locating, setLocating] = useState(false);
+  const [locationFailed, setLocationFailed] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
 
+  // Refs keep callbacks stable while still seeing the latest view. They are
+  // synced in effects (never during render) so a bounds publish cannot feed
+  // back into this component and restart the render.
+  const originRef = useRef(origin);
+  const zoomRef = useRef(zoom);
+  const sizeRef = useRef(size);
+  const lastCenter = useRef(centerKey);
+  const lastPublished = useRef("");
+
+  useEffect(() => {
+    originRef.current = origin;
+  }, [origin]);
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+  useEffect(() => {
+    sizeRef.current = size;
+  }, [size]);
+
+  /** Report the visible box once per distinct view (mount, pan, zoom, size). */
+  const publishView = useCallback(
+    (point: Coords, atZoom: number) => {
+      if (!onMove) return;
+      const { width, height } = sizeRef.current;
+      if (width <= 0 || height <= 0) return;
+      const signature = `${point.lat},${point.lng},${atZoom},${width},${height}`;
+      if (lastPublished.current === signature) return;
+      lastPublished.current = signature;
+
+      const halfX = width / 2 / TILE;
+      const halfY = height / 2 / TILE;
+      const c = toTile(point.lat, point.lng, atZoom);
+      const northWest = fromTile(c.x - halfX, c.y - halfY, atZoom);
+      const southEast = fromTile(c.x + halfX, c.y + halfY, atZoom);
+      onMove({
+        north: northWest.lat,
+        south: southEast.lat,
+        east: southEast.lng,
+        west: northWest.lng,
+      });
+    },
+    [onMove],
+  );
+
+  // Mount and the first real measurement both publish the initial viewport.
+  useEffect(() => {
+    publishView(originRef.current, zoomRef.current);
+  }, [publishView, size.width, size.height]);
+
+  // An externally changed centre is an explicit navigation, not a render
+  // echo: publish its bounds so "Search this area" follows the new view.
+  useEffect(() => {
+    if (lastCenter.current === centerKey) return;
+    lastCenter.current = centerKey;
+    publishView({ lat: center.lat, lng: center.lng }, zoomRef.current);
+  }, [centerKey, center.lat, center.lng, publishView]);
+
+  useEffect(() => {
+    if (!frame.current) return;
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (!rect) return;
+      setSize((current) =>
+        current.width === rect.width && current.height === rect.height
+          ? current
+          : { width: rect.width, height: rect.height },
+      );
+    });
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const changeZoom = useCallback(
+    (delta: number) => {
+      const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomRef.current + delta));
+      if (next === zoomRef.current) return;
+      zoomRef.current = next;
+      setZoom(next);
+      publishView(originRef.current, next);
+    },
+    [publishView],
+  );
+
+  // React's onWheel is passive, so preventDefault there cannot stop the page
+  // scrolling. A native non-passive listener is the reliable way to zoom.
+  useEffect(() => {
+    const node = frame.current;
+    if (!node) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      changeZoom(event.deltaY < 0 ? 1 : -1);
+    };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, [changeZoom]);
+
   const locate = useCallback(() => {
-    if (!navigator.geolocation) return;
+    setLocationFailed(false);
+    if (!navigator.geolocation) {
+      setLocationFailed(true);
+      return;
+    }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const point = { lat: coords.latitude, lng: coords.longitude };
         setMyLocation(point);
         setView({ key: centerKey, origin: point });
-        setZoom(13);
+        originRef.current = point;
+        const nextZoom = DEFAULT_ZOOM + 1;
+        zoomRef.current = nextZoom;
+        setZoom(nextZoom);
         onLocate?.(point);
+        publishView(point, nextZoom);
         setLocating(false);
       },
-      () => setLocating(false),
+      () => {
+        setLocating(false);
+        setLocationFailed(true);
+      },
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 60_000 },
     );
-  }, [centerKey, onLocate]);
+  }, [centerKey, onLocate, publishView]);
 
-  useEffect(() => {
-    if (!frame.current) return;
-    const observer = new ResizeObserver((entries) => {
-      const rect = entries[0]?.contentRect;
-      if (rect) setSize({ width: rect.width, height: rect.height });
-    });
-    observer.observe(frame.current);
-    return () => observer.disconnect();
-  }, []);
+  const resetView = useCallback(() => {
+    setView({ key: centerKey, origin: center });
+    originRef.current = center;
+    zoomRef.current = DEFAULT_ZOOM;
+    setZoom(DEFAULT_ZOOM);
+    publishView(center, DEFAULT_ZOOM);
+  }, [center, centerKey, publishView]);
 
   const tiles = useMemo(() => {
     const c = toTile(origin.lat, origin.lng, zoom);
@@ -99,12 +250,14 @@ export function MapCanvas({
     const top = Math.floor(c.y - size.height / TILE / 2) - 1;
     const right = Math.ceil(c.x + size.width / TILE / 2) + 1;
     const bottom = Math.ceil(c.y + size.height / TILE / 2) + 1;
-    const rows: Array<{ x: number; y: number; px: number; py: number }> = [];
+    const n = 2 ** zoom;
+    const rows: Array<{ x: number; y: number; wrappedX: number; px: number; py: number }> = [];
     for (let y = top; y <= bottom; y += 1) {
       for (let x = left; x <= right; x += 1) {
         rows.push({
           x,
           y,
+          wrappedX: ((x % n) + n) % n,
           px: (x - c.x) * TILE + size.width / 2,
           py: (y - c.y) * TILE + size.height / 2,
         });
@@ -125,41 +278,51 @@ export function MapCanvas({
     [origin.lat, origin.lng, zoom, size.width, size.height],
   );
 
-  const publish = useCallback(
-    (point: { lat: number; lng: number }) => {
-      if (!onMove) return;
-      const halfX = size.width / 2 / TILE;
-      const halfY = size.height / 2 / TILE;
-      const c = toTile(point.lat, point.lng, zoom);
-      const northWest = fromTile(c.x - halfX, c.y - halfY, zoom);
-      const southEast = fromTile(c.x + halfX, c.y + halfY, zoom);
-      onMove({
-        north: northWest.lat,
-        south: southEast.lat,
-        east: southEast.lng,
-        west: northWest.lng,
-      });
-    },
-    [onMove, size.width, size.height, zoom],
-  );
-
-  // Publish only once on mount and after an explicit user action. Publishing
-  // on every render made the parent's bounds update retrigger this render.
-  const published = useRef(false);
-  useEffect(() => {
-    if (published.current) return;
-    published.current = true;
-    publish(origin);
-  }, [publish, origin]);
+  const radiusStyle = useMemo(() => {
+    if (!radiusKm || !Number.isFinite(radiusKm) || radiusKm <= 0) return null;
+    const at = radiusCenter ?? center;
+    const point = project(at.lat, at.lng);
+    const diameter = ((radiusKm * 1000) / metresPerPixel(at.lat, zoom)) * 2;
+    return { left: point.x, top: point.y, width: diameter, height: diameter };
+  }, [radiusKm, radiusCenter, center, project, zoom]);
 
   const drag = useRef<{ x: number; y: number; lat: number; lng: number } | null>(null);
-  const draggedCenter = useRef<{ lat: number; lng: number } | null>(null);
+
+  /** Arrow keys pan the viewport; +/- zoom. Only when the map itself has focus. */
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === "+" || event.key === "=") {
+      event.preventDefault();
+      changeZoom(1);
+      return;
+    }
+    if (event.key === "-" || event.key === "_") {
+      event.preventDefault();
+      changeZoom(-1);
+      return;
+    }
+    const step = 80;
+    const dx = event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0;
+    const dy = event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0;
+    if (!dx && !dy) return;
+    event.preventDefault();
+    const c = toTile(origin.lat, origin.lng, zoom);
+    const moved = fromTile(c.x + dx / TILE, c.y + dy / TILE, zoom);
+    setView({ key: centerKey, origin: moved });
+    originRef.current = moved;
+    publishView(moved, zoomRef.current);
+  }
+
+  const stopPointer = (event: PointerEvent) => event.stopPropagation();
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div
         ref={frame}
-        className="relative h-[420px] w-full cursor-grab touch-none active:cursor-grabbing"
+        tabIndex={0}
+        aria-label={t("nav.map")}
+        onKeyDown={onKeyDown}
+        className="relative h-[360px] w-full cursor-grab touch-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing sm:h-[420px] lg:h-[600px]"
         onPointerDown={(event) => {
           drag.current = {
             x: event.clientX,
@@ -177,13 +340,12 @@ export function MapCanvas({
             c.y - (event.clientY - drag.current.y) / TILE,
             zoom,
           );
-          draggedCenter.current = moved;
           setView({ key: centerKey, origin: moved });
+          originRef.current = moved;
         }}
         onPointerUp={() => {
           drag.current = null;
-          publish(draggedCenter.current ?? origin);
-          draggedCenter.current = null;
+          publishView(originRef.current, zoomRef.current);
         }}
         onPointerCancel={() => {
           drag.current = null;
@@ -193,18 +355,25 @@ export function MapCanvas({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={`${tile.x}-${tile.y}-${zoom}`}
-            src={`https://tile.openstreetmap.org/${zoom}/${tile.x}/${tile.y}.png`}
+            src={`https://tile.openstreetmap.org/${zoom}/${tile.wrappedX}/${tile.y}.png`}
             alt=""
             draggable={false}
             className="pointer-events-none absolute max-w-none select-none"
-            style={{
-              width: TILE,
-              height: TILE,
-              left: tile.px,
-              top: tile.py,
-            }}
+            style={{ width: TILE, height: TILE, left: tile.px, top: tile.py }}
           />
         ))}
+
+        {radiusStyle ? (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute z-[1] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand/60 bg-brand/10"
+            style={radiusStyle}
+          >
+            <span className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-brand-strong shadow-sm">
+              {radiusKm} km
+            </span>
+          </div>
+        ) : null}
 
         {points.map((point) => {
           const at = project(point.lat, point.lng);
@@ -238,61 +407,103 @@ export function MapCanvas({
           <span
             aria-label={t("map.myLocation")}
             title={t("map.myLocation")}
-            className="pointer-events-none absolute z-10 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-primary shadow"
+            className="pointer-events-none absolute z-10 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-primary shadow"
             style={{
               left: project(myLocation.lat, myLocation.lng).x,
               top: project(myLocation.lat, myLocation.lng).y,
             }}
-          />
+          >
+            <span className="absolute -inset-2 rounded-full bg-primary/20" />
+          </span>
         ) : null}
-      </div>
 
-      <Separator />
-      <div className="flex items-center justify-between gap-3 px-3 py-2 text-xs text-muted-foreground">
-        <div className="flex items-center gap-1">
+        <div
+          className="absolute right-3 top-3 z-20 flex flex-col gap-1.5"
+          onPointerDown={stopPointer}
+        >
           <Button
             type="button"
-            size="xs"
+            size="icon-sm"
             variant="outline"
-            onClick={() => setZoom((value) => Math.min(18, value + 1))}
+            onClick={() => changeZoom(1)}
             aria-label={t("map.zoomIn")}
             title={t("map.zoomIn")}
+            className="bg-card/90 shadow-sm"
           >
-            +
+            <Plus aria-hidden />
           </Button>
           <Button
             type="button"
-            size="xs"
+            size="icon-sm"
             variant="outline"
-            onClick={() => setZoom((value) => Math.max(3, value - 1))}
+            onClick={() => changeZoom(-1)}
             aria-label={t("map.zoomOut")}
+            title={t("map.zoomOut")}
+            className="bg-card/90 shadow-sm"
           >
-            −
+            <Minus aria-hidden />
           </Button>
           <Button
             type="button"
-            size="xs"
+            size="icon-sm"
             variant="outline"
             onClick={locate}
             disabled={locating}
             aria-label={t("map.locate")}
+            title={t("map.locate")}
+            className="bg-card/90 shadow-sm"
           >
-            {locating ? t("map.locating") : t("map.locate")}
+            <Locate aria-hidden />
           </Button>
           <Button
             type="button"
-            size="xs"
+            size="icon-sm"
             variant="outline"
-            onClick={() => {
-              setView({ key: centerKey, origin: center });
-              publish(center);
-            }}
+            onClick={resetView}
             aria-label={t("map.reset")}
+            title={t("map.reset")}
+            className="bg-card/90 shadow-sm"
           >
-            {t("map.reset")}
+            <RotateCcw aria-hidden />
           </Button>
         </div>
-        <span>© OpenStreetMap contributors</span>
+
+        {onSearchArea ? (
+          <Button
+            type="button"
+            size="sm"
+            variant={searchAreaActive ? "secondary" : "outline"}
+            onPointerDown={stopPointer}
+            onClick={onSearchArea}
+            disabled={!canSearchArea}
+            aria-pressed={searchAreaActive}
+            className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full bg-card/95 px-3 shadow-sm"
+          >
+            <Search aria-hidden />
+            {t("map.searchArea")}
+          </Button>
+        ) : null}
+
+        {locationFailed ? (
+          <p
+            role="alert"
+            className="absolute bottom-16 left-3 z-20 max-w-[70%] rounded-lg bg-card/95 px-2.5 py-1.5 text-xs text-destructive shadow-sm"
+          >
+            {t("map.locationError")}
+          </p>
+        ) : null}
+      </div>
+
+      <Separator />
+      <div className="flex items-center justify-end gap-3 px-3 py-2 text-xs text-muted-foreground">
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:underline"
+        >
+          © OpenStreetMap contributors
+        </a>
       </div>
     </div>
   );
