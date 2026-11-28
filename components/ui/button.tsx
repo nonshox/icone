@@ -45,10 +45,16 @@ function Button({
   size = "default",
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  // Base UI assumes a native <button> unless told otherwise. A `render` prop
+  // (usually a Next <Link>) makes this an anchor, so opt out of that assumption
+  // and keep the link's native semantics and accessibility.
+  const nativeButton = props.render ? false : undefined;
+
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      nativeButton={nativeButton}
       {...props}
     />
   )
