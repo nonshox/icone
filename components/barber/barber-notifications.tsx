@@ -2,6 +2,7 @@
 
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -80,9 +81,9 @@ export function BarberNotifications() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium">{item.title}</span>
                     {item.state === "new" ? (
-                      <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-foreground">
+                      <Badge variant="secondary">
                         <T k="work.inbox.new" />
-                      </span>
+                      </Badge>
                     ) : null}
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">

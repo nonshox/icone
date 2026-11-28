@@ -20,6 +20,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -59,9 +66,6 @@ const BLANK = {
   active: true,
   image: "",
 };
-
-const selectClass =
-  "h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring disabled:opacity-50";
 
 type EmployeeMenu = {
   business: string;
@@ -403,11 +407,9 @@ export function BarberServices() {
                       {service.time} {t("common.minutes")}
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm text-muted-foreground">
-                        {service.active
-                          ? t("common.open")
-                          : t("work.services.hidden")}
-                      </span>
+                      <Badge variant={service.active ? "secondary" : "outline"}>
+                        <T k={service.active ? "common.open" : "work.services.hidden"} />
+                      </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
@@ -587,25 +589,32 @@ function EmployeeMenuPanel() {
         ) : (
           <>
             <div className="space-y-1.5">
-              <label htmlFor="employee-menu-barber" className="text-sm text-muted-foreground">
+              <Label
+                htmlFor="employee-menu-barber"
+                className="font-normal text-muted-foreground"
+              >
                 <T k="work.services.pickEmployee" />
-              </label>
-              <select
-                id="employee-menu-barber"
-                className={selectClass}
-                value={active}
-                onChange={(event) => {
-                  setBarber(event.target.value);
+              </Label>
+              <Select
+                value={active || undefined}
+                onValueChange={(value) => {
+                  setBarber(value ?? "");
                   setEditing(null);
                 }}
               >
-                <option value="">{t("walkin.choose")}</option>
-                {members.map((member) => (
-                  <option key={member.id} value={member.barber}>
-                    {member.user ? member.user.slice(0, 8) : member.barber.slice(0, 8)}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="employee-menu-barber" className="h-9 w-full">
+                  <SelectValue placeholder={t("walkin.choose")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {members.map((member) => (
+                    <SelectItem key={member.id} value={member.barber}>
+                      {member.user
+                        ? member.user.slice(0, 8)
+                        : member.barber.slice(0, 8)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {!active ? (

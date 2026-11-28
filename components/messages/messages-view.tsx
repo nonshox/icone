@@ -17,6 +17,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
 import {
   messageKeys,
   useSendMessage,
@@ -169,9 +170,10 @@ export function MessagesView({ initialWith }: { initialWith: string | null }) {
           ) : null}
 
           {threads.data?.map((item) => (
-            <button
+            <Button
               key={item.id}
               type="button"
+              variant="ghost"
               onClick={() => {
                 setSelected(item.id);
                 setConversation(item.conversation ?? item.id);
@@ -179,7 +181,7 @@ export function MessagesView({ initialWith }: { initialWith: string | null }) {
                 setSendError(null);
               }}
               className={cn(
-                "flex w-full flex-col gap-1 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-muted",
+                "h-auto w-full flex-col items-stretch justify-start gap-1 rounded-lg px-3 py-2.5 text-left font-normal",
                 selected === item.id && "bg-muted",
               )}
             >
@@ -200,7 +202,7 @@ export function MessagesView({ initialWith }: { initialWith: string | null }) {
               <span className="line-clamp-1 text-xs text-muted-foreground">
                 {item.preview}
               </span>
-            </button>
+            </Button>
           ))}
         </CardContent>
       </Card>
@@ -268,7 +270,8 @@ export function MessagesView({ initialWith }: { initialWith: string | null }) {
             </CardContent>
 
             {thread.isError ? null : (
-              <div className="border-t p-3">
+              <div className="p-3">
+                <Separator className="mb-3" />
                 {sendError ? (
                   <p
                     role="alert"

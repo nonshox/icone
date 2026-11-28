@@ -21,8 +21,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -78,8 +86,9 @@ const CAPABILITIES = [
   "export",
 ] as const;
 
-const selectClass =
-  "h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring disabled:opacity-50";
+// A Select value of "" is treated as "no selection" (the placeholder), so the
+// "any branch" option uses a non-empty sentinel while stored state stays "".
+const ANY_BRANCH = "any";
 
 function shortId(id: string): string {
   return id ? id.slice(0, 8) : "—";
@@ -223,20 +232,25 @@ export function TeamManager({
   }
 
   const branchSelect = (value: string, onChange: (value: string) => void, id: string) => (
-    <select
-      id={id}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
+    <Select
+      value={value || ANY_BRANCH}
+      onValueChange={(next) =>
+        onChange(next === ANY_BRANCH ? "" : String(next ?? ""))
+      }
       disabled={update.isPending}
-      className={selectClass}
     >
-      <option value="">{t("work.team.anyBranch")}</option>
-      {branchOptions.map((branch) => (
-        <option key={branch.id} value={branch.id}>
-          {branch.name}
-        </option>
-      ))}
-    </select>
+      <SelectTrigger id={id} className="h-9 w-full">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ANY_BRANCH}>{t("work.team.anyBranch")}</SelectItem>
+        {branchOptions.map((branch) => (
+          <SelectItem key={branch.id} value={branch.id}>
+            {branch.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 
   return (
@@ -257,18 +271,21 @@ export function TeamManager({
                 <Label htmlFor="invite-role">
                   <T k="work.team.role" />
                 </Label>
-                <select
-                  id="invite-role"
+                <Select
                   value={form.role}
-                  onChange={(event) => set("role", event.target.value as TeamRole)}
-                  className={selectClass}
+                  onValueChange={(value) => set("role", value as TeamRole)}
                 >
-                  {roles.map((role) => (
-                    <option key={role} value={role}>
-                      {roleLabel(role, t)}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="invite-role" className="h-9 w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {roles.map((role) => (
+                      <SelectItem key={role} value={role}>
+                        {roleLabel(role, t)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="invite-branch">
@@ -382,26 +399,32 @@ export function TeamManager({
                     </TableCell>
                     <TableCell>
                       {canManage ? (
-                        <select
-                          aria-label={`${t("work.team.role")} ${shortId(member.user)}`}
+                        <Select
                           value={member.role}
-                          onChange={(event) =>
-                            change(member, { role: event.target.value as TeamRole })
+                          onValueChange={(value) =>
+                            change(member, { role: value as TeamRole })
                           }
                           disabled={update.isPending}
-                          className={`${selectClass} min-w-28`}
                         >
-                          {roles.map((role) => (
-                            <option key={role} value={role}>
-                              {roleLabel(role, t)}
-                            </option>
-                          ))}
-                          {!roles.includes(member.role) ? (
-                            <option value={member.role}>
-                              {roleLabel(member.role, t)}
-                            </option>
-                          ) : null}
-                        </select>
+                          <SelectTrigger
+                            aria-label={`${t("work.team.role")} ${shortId(member.user)}`}
+                            className="h-9 w-28"
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {roles.map((role) => (
+                              <SelectItem key={role} value={role}>
+                                {roleLabel(role, t)}
+                              </SelectItem>
+                            ))}
+                            {!roles.includes(member.role) ? (
+                              <SelectItem value={member.role}>
+                                {roleLabel(member.role, t)}
+                              </SelectItem>
+                            ) : null}
+                          </SelectContent>
+                        </Select>
                       ) : (
                         roleLabel(member.role, t)
                       )}
@@ -477,22 +500,28 @@ export function TeamManager({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="perm-member" className="text-sm text-muted-foreground">
-                <T k="common.member" />
-              </label>
-              <select
-                id="perm-member"
-                className={selectClass}
-                value={permMember || members[0]?.id || ""}
-                onChange={(event) => setPermMember(event.target.value)}
+              <Label
+                htmlFor="perm-member"
+                className="font-normal text-muted-foreground"
               >
-                {members.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {roleLabel(member.role, t)} ·{" "}
-                    {member.user ? shortId(member.user) : shortId(member.id)}
-                  </option>
-                ))}
-              </select>
+                <T k="common.member" />
+              </Label>
+              <Select
+                value={permMember || members[0]?.id || undefined}
+                onValueChange={(value) => setPermMember(String(value ?? ""))}
+              >
+                <SelectTrigger id="perm-member" className="h-9 w-full">
+                  <SelectValue placeholder={t("common.member")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {members.map((member) => (
+                    <SelectItem key={member.id} value={member.id}>
+                      {roleLabel(member.role, t)} ·{" "}
+                      {member.user ? shortId(member.user) : shortId(member.id)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {(() => {
@@ -514,19 +543,23 @@ export function TeamManager({
                         key={cap}
                         className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border px-3 py-2"
                       >
-                        <label className="flex items-center gap-2 text-sm">
-                          <input
-                            type="checkbox"
-                            className="size-4 accent-[var(--brand)]"
+                        <div className="flex items-center gap-2">
+                          <Checkbox
+                            id={`perm-${member.id}-${cap}`}
                             checked={granted}
                             disabled={update.isPending}
                             aria-label={capLabel(cap, t)}
-                            onChange={(event) =>
-                              setPermission(member, cap, event.target.checked)
+                            onCheckedChange={(value) =>
+                              setPermission(member, cap, value === true)
                             }
                           />
-                          {capLabel(cap, t)}
-                        </label>
+                          <Label
+                            htmlFor={`perm-${member.id}-${cap}`}
+                            className="cursor-pointer font-normal"
+                          >
+                            {capLabel(cap, t)}
+                          </Label>
+                        </div>
                         {overridden ? (
                           <Button
                             type="button"

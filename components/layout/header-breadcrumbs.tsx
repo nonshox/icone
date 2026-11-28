@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, House } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/use-t";
 import { segmentLabelKeys } from "@/lib/navigation";
 
@@ -29,29 +30,29 @@ export function HeaderBreadcrumbs() {
 
   return (
     <nav aria-label={t("nav.breadcrumb")} className="flex min-w-0 items-center gap-0.5">
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-sm"
         onClick={() => router.back()}
         aria-label={t("nav.back")}
-        className="inline-grid size-8 shrink-0 place-items-center rounded-lg transition-colors hover:bg-muted hover:text-foreground"
+        className="size-8"
       >
         <ChevronLeft className="size-3.5" aria-hidden />
-      </button>
-      <Link
-        href="/"
-        aria-label={t("nav.home")}
-        className="hidden size-8 shrink-0 place-items-center rounded-lg transition-colors hover:bg-muted hover:text-foreground sm:inline-grid"
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        render={<Link href="/" aria-label={t("nav.home")} />}
+        className="hidden size-8 sm:inline-flex"
       >
         <House className="size-3.5" aria-hidden />
-      </Link>
-      <span
-        aria-hidden
-        className="mx-1 hidden h-4 w-px shrink-0 bg-border sm:block"
-      />
+      </Button>
+      <span aria-hidden className="mx-1 hidden h-4 w-px shrink-0 bg-border sm:block" />
       <div className="hidden min-w-0 items-center gap-1 md:flex">
         {crumbs.map((crumb) => (
           <span key={crumb.href} className="flex min-w-0 items-center gap-1">
-            <ChevronRight className="size-3 shrink-0 opacity-40" aria-hidden />
+            <ChevronRight className="size-3 shrink-0 text-muted-foreground/60" aria-hidden />
             {crumb.last ? (
               <span className="max-w-[18ch] truncate text-xs font-medium text-foreground">
                 {crumb.label}
@@ -59,7 +60,7 @@ export function HeaderBreadcrumbs() {
             ) : (
               <Link
                 href={crumb.href}
-                className="max-w-[18ch] truncate text-xs text-muted-foreground hover:text-foreground"
+                className="max-w-[18ch] truncate text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
                 {crumb.label}
               </Link>

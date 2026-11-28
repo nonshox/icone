@@ -1,7 +1,7 @@
 "use client";
 
 import { panelClass } from "@/components/barber/barber-ui";
-import { LoadingRows, message } from "@/components/ui/app-state";
+import { FormError, LoadingRows, message } from "@/components/ui/app-state";
 
 import { CalendarDays, Copy, Loader2, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -79,15 +79,6 @@ function cloneMessage(error: unknown, t: (key: string) => string): string {
   return message(error, t("work.staff.cloneFailed"));
 }
 
-function FormError({ text }: { text: string | null }) {
-  if (!text) return null;
-  return (
-    <p role="alert" aria-live="polite" className="text-sm text-destructive">
-      {text}
-    </p>
-  );
-}
-
 /** Small in-page confirmation; keeps the rest of the schedule screen intact. */
 function CloneWeekDialog({
   open,
@@ -117,13 +108,15 @@ function CloneWeekDialog({
   if (!open) return null;
 
   return (
+    // A translucent black scrim is intentional in both themes; it is the only
+    // raw colour here and is not a surface token.
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div
+      <Card
         role="dialog"
         aria-modal="true"
         aria-labelledby="clone-week-title"
         aria-describedby="clone-week-desc"
-        className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-card p-5"
+        className="w-full max-w-sm gap-4 p-5"
       >
         <div className="space-y-2">
           <h2 id="clone-week-title" className="text-lg font-semibold">
@@ -160,7 +153,7 @@ function CloneWeekDialog({
             <T k="work.staff.cloneConfirm" />
           </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

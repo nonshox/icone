@@ -11,6 +11,17 @@ import {
   ErrorState,
   LoadingRows,
 } from "@/components/ui/app-state";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { api } from "@/lib/api/client";
 import { imageUrl } from "@/lib/client/files";
 import type { SearchResult } from "@/lib/domain/discovery";
@@ -167,37 +178,46 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
     setSearchArea(false);
   }
 
-  const filterClass =
-    "rounded-lg border border-input bg-background px-3 py-2 text-sm";
+  // A Select value of "" is the placeholder, so "all" filters use a sentinel.
+  const ALL = "__all__";
 
   return (
     <div className="space-y-4">
       <div className="grid gap-2 rounded-xl border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4">
-        <input
+        <Input
           value={filters.q}
           onChange={(event) => patch("q", event.target.value)}
           placeholder={t("search.placeholder")}
           aria-label={t("search.placeholder")}
-          className={cn(filterClass, "lg:col-span-2")}
+          className="h-10 lg:col-span-2"
         />
-        <select
-          aria-label={t("map.sort")}
+        <Select
           value={filters.sort}
-          onChange={(event) => patch("sort", event.target.value as (typeof SORTS)[number])}
-          className={cn(filterClass, "lg:col-span-2")}
+          onValueChange={(value) =>
+            patch("sort", value as (typeof SORTS)[number])
+          }
         >
-          {SORTS.map((sort) => (
-            <option key={sort} value={sort}>
-              {t(`map.sort.${sort}`)}
-            </option>
-          ))}
-        </select>
-        <button
+          <SelectTrigger
+            aria-label={t("map.sort")}
+            className="h-10 w-full lg:col-span-2"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SORTS.map((sort) => (
+              <SelectItem key={sort} value={sort}>
+                {t(`map.sort.${sort}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button
           type="button"
+          variant="outline"
           aria-expanded={filtersOpen}
           aria-controls="map-more-filters"
           onClick={() => setFiltersOpen((open) => !open)}
-          className="col-span-full flex items-center justify-between gap-2 rounded-xl border border-input bg-background px-3 py-2 text-sm lg:hidden"
+          className="col-span-full h-10 w-full justify-between gap-2 px-3 font-normal lg:hidden"
         >
           <span className="flex items-center gap-2">
             <SlidersHorizontal className="size-4 text-brand-strong" aria-hidden />
@@ -207,7 +227,7 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
             className={cn("size-4 transition-transform", filtersOpen && "rotate-180")}
             aria-hidden
           />
-        </button>
+        </Button>
         <div
           id="map-more-filters"
           className={cn(
@@ -215,56 +235,74 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
             !filtersOpen && "hidden lg:grid",
           )}
         >
-          <select
-            aria-label={t("map.everyone")}
+          <Select
             value={filters.type}
-            onChange={(event) => patch("type", event.target.value)}
-            className={filterClass}
+            onValueChange={(value) => patch("type", String(value ?? "all"))}
           >
-            <option value="all">{t("map.everyone")}</option>
-            <option value="barber">{t("map.barbers")}</option>
-            <option value="shop">{t("map.shops")}</option>
-          </select>
-          <select
-            aria-label={t("map.allCities")}
-            value={filters.city}
-            onChange={(event) => patch("city", event.target.value)}
-            className={filterClass}
+            <SelectTrigger aria-label={t("map.everyone")} className="h-10 w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("map.everyone")}</SelectItem>
+              <SelectItem value="barber">{t("map.barbers")}</SelectItem>
+              <SelectItem value="shop">{t("map.shops")}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            value={filters.city || ALL}
+            onValueChange={(value) =>
+              patch("city", value === ALL ? "" : String(value ?? ""))
+            }
           >
-            <option value="">{t("map.allCities")}</option>
-            {(places.data?.cities ?? []).map((city) => (
-              <option key={city.id} value={city.name}>
-                {city.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={t("map.allServices")}
-            value={filters.service}
-            onChange={(event) => patch("service", event.target.value)}
-            className={filterClass}
+            <SelectTrigger aria-label={t("map.allCities")} className="h-10 w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t("map.allCities")}</SelectItem>
+              {(places.data?.cities ?? []).map((city) => (
+                <SelectItem key={city.id} value={city.name}>
+                  {city.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={filters.service || ALL}
+            onValueChange={(value) =>
+              patch("service", value === ALL ? "" : String(value ?? ""))
+            }
           >
-            <option value="">{t("map.allServices")}</option>
-            {(places.data?.categories ?? []).map((category) => (
-              <option key={category.id} value={category.name}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={t("map.rating")}
-            value={filters.minRating}
-            onChange={(event) => patch("minRating", event.target.value)}
-            className={filterClass}
+            <SelectTrigger aria-label={t("map.allServices")} className="h-10 w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t("map.allServices")}</SelectItem>
+              {(places.data?.categories ?? []).map((category) => (
+                <SelectItem key={category.id} value={category.name}>
+                  {category.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={filters.minRating || ALL}
+            onValueChange={(value) =>
+              patch("minRating", value === ALL ? "" : String(value ?? ""))
+            }
           >
-            <option value="">{t("map.anyRating")}</option>
-            {[4, 4.5, 4.8].map((rating) => (
-              <option key={rating} value={String(rating)}>
-                ★ {rating}+
-              </option>
-            ))}
-          </select>
-          <input
+            <SelectTrigger aria-label={t("map.rating")} className="h-10 w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t("map.anyRating")}</SelectItem>
+              {[4, 4.5, 4.8].map((rating) => (
+                <SelectItem key={rating} value={String(rating)}>
+                  ★ {rating}+
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Input
             type="number"
             min={0}
             step={10000}
@@ -272,66 +310,73 @@ export function MapView({ initialQ = "" }: { initialQ?: string }) {
             onChange={(event) => patch("maxPrice", event.target.value)}
             placeholder={t("map.maxPrice")}
             aria-label={t("map.maxPrice")}
-            className={filterClass}
+            className="h-10"
           />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="map-verified"
                 checked={filters.verified}
-                onChange={(event) => patch("verified", event.target.checked)}
+                onCheckedChange={(value) => patch("verified", value === true)}
               />
-              <T k="map.verified" />
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
+              <Label htmlFor="map-verified" className="cursor-pointer font-normal">
+                <T k="map.verified" />
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="map-open-now"
                 checked={filters.openNow}
-                onChange={(event) => patch("openNow", event.target.checked)}
+                onCheckedChange={(value) => patch("openNow", value === true)}
               />
-              <T k="map.availableNow" />
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
+              <Label htmlFor="map-open-now" className="cursor-pointer font-normal">
+                <T k="map.availableNow" />
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="map-search-area"
                 checked={searchArea}
-                onChange={(event) => setSearchArea(event.target.checked)}
+                onCheckedChange={(value) => setSearchArea(value === true)}
               />
-              <T k="map.searchArea" />
-            </label>
-            <button
+              <Label htmlFor="map-search-area" className="cursor-pointer font-normal">
+                <T k="map.searchArea" />
+              </Label>
+            </div>
+            <Button
               type="button"
+              size="sm"
+              variant="outline"
               onClick={() => void refetch()}
-              className="rounded-xl border border-brand px-3 py-1.5 text-xs hover:bg-brand/10"
+              className="border-brand hover:bg-brand/10"
             >
               <T k="map.refresh" />
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              size="sm"
+              variant="outline"
               onClick={resetFilters}
-              className="rounded-xl border border-border px-3 py-1.5 text-xs hover:bg-muted"
             >
               <T k="map.reset" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       <div className="flex gap-1 rounded-lg border border-border bg-card p-1 lg:hidden">
         {(["map", "list"] as const).map((mode) => (
-          <button
+          <Button
             key={mode}
             type="button"
-            onClick={() => setViewMode(mode)}
+            size="sm"
+            variant={viewMode === mode ? "secondary" : "ghost"}
             aria-pressed={viewMode === mode}
-            className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              viewMode === mode
-                ? "bg-muted text-foreground"
-                : "text-muted-foreground"
-            }`}
+            className="flex-1 font-normal"
+            onClick={() => setViewMode(mode)}
           >
             <T k={mode === "map" ? "map.showMap" : "map.list"} />
-          </button>
+          </Button>
         ))}
       </div>
 

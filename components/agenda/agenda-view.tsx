@@ -163,17 +163,18 @@ function DayCell({
 
   return (
     <div className="relative min-w-0">
-      <button
+      <Button
         type="button"
+        variant="ghost"
         aria-label={ariaLabel}
         title={ariaLabel}
         aria-pressed={selected}
         onClick={() => onSelect(date)}
         className={cn(
-          "w-full text-left transition-colors hover:bg-muted",
+          "relative h-auto w-full gap-1 rounded-lg border border-border p-2 font-normal hover:bg-muted",
           compact
-            ? "relative aspect-square rounded-lg border border-border"
-            : "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card p-2 text-center",
+            ? "aspect-square"
+            : "flex min-h-20 min-w-0 flex-col items-center justify-center rounded-xl text-center",
           selected && "border-brand-strong bg-muted",
           date === today && "ring-1 ring-brand-strong/50",
         )}
@@ -228,19 +229,21 @@ function DayCell({
             )}
           />
         ) : null}
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        size="icon-xs"
+        variant="outline"
         aria-label={addLabel}
         title={addLabel}
         onClick={() => onAdd(date)}
         className={cn(
-          "absolute right-0.5 top-0.5 z-10 grid place-items-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-          compact ? "size-5" : "size-6",
+          "absolute right-0.5 top-0.5 z-10 text-muted-foreground hover:text-foreground",
+          compact && "size-5",
         )}
       >
         <Plus className={compact ? "size-3" : "size-3.5"} aria-hidden />
-      </button>
+      </Button>
     </div>
   );
 }

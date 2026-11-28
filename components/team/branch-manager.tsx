@@ -26,6 +26,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -61,9 +68,6 @@ const BLANK = {
   active: true,
   primary: false,
 };
-
-const selectClass =
-  "h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring disabled:opacity-50";
 
 type BranchHours = { branch: string; hours: Array<HourRow & { id: string }> };
 type BranchWindow = { day: number; start: number; end: number };
@@ -513,24 +517,30 @@ export function BranchManager({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="hours-branch" className="text-sm text-muted-foreground">
+              <Label
+                htmlFor="hours-branch"
+                className="font-normal text-muted-foreground"
+              >
                 <T k="work.branches.hoursPick" />
-              </label>
-              <select
-                id="hours-branch"
-                className={selectClass}
-                value={activeHoursBranch}
-                onChange={(event) => {
-                  setHoursBranch(event.target.value);
+              </Label>
+              <Select
+                value={activeHoursBranch || undefined}
+                onValueChange={(value) => {
+                  setHoursBranch(String(value ?? ""));
                   setHoursError(null);
                 }}
               >
-                {rows.map((branch) => (
-                  <option key={branch.id} value={branch.id}>
-                    {branch.name}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="hours-branch" className="h-9 w-full">
+                  <SelectValue placeholder={t("work.branches.hoursPick")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {rows.map((branch) => (
+                    <SelectItem key={branch.id} value={branch.id}>
+                      {branch.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {branches.isPending ? (
@@ -596,18 +606,24 @@ export function BranchManager({
                     setHoursError(null);
                   }}
                 >
-                  <select
-                    aria-label={t("work.staff.day")}
-                    className={selectClass}
+                  <Select
                     value={hourDay}
-                    onChange={(event) => setHourDay(event.target.value)}
+                    onValueChange={(value) => setHourDay(String(value))}
                   >
-                    {Array.from({ length: 7 }, (_, index) => (
-                      <option key={index} value={index}>
-                        {t(`day.${index}`)}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      aria-label={t("work.staff.day")}
+                      className="h-9 w-full"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 7 }, (_, index) => (
+                        <SelectItem key={index} value={String(index)}>
+                          {t(`day.${index}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Input
                     aria-label={t("work.staff.opens")}
                     type="time"

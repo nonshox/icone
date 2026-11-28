@@ -2,28 +2,52 @@
 
 import {
   BriefcaseBusiness,
+  ChevronDown,
   CircleHelp,
   Compass,
-  Languages,
+  Globe,
   Menu,
   Moon,
+  Palette,
   Scale,
   Send,
   ShieldCheck,
   Sun,
   UserRound,
+  X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
+import { Logo } from "@/components/brand/logo";
 import { T } from "@/components/i18n/t";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import { becomeBarberCta, visibleNavSections } from "@/lib/navigation";
 import { useLocaleStore, type Locale } from "@/lib/store/locale";
-import { useUIStore } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 
 const sectionIcons = {
@@ -36,56 +60,148 @@ const sectionIcons = {
   "nav.telegram": Send,
 } as const;
 
-const languages: Array<{ value: Locale; short: string; label: string }> = [
-  { value: "uz", short: "UZ", label: "O'zbekcha" },
-  { value: "ru", short: "RU", label: "Русский" },
-  { value: "en", short: "EN", label: "English" },
+const languages: Array<{ value: Locale; short: string; name: string }> = [
+  { value: "uz", short: "UZ", name: "O'zbekcha" },
+  { value: "ru", short: "RU", name: "Русский" },
+  { value: "en", short: "EN", name: "English" },
 ];
 
-const controlClass =
-  "flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+/** Compact language control that lives in the navbar on every viewport. */
+export function LocaleControl() {
+  const t = useT();
+  const locale = useLocaleStore((state) => state.locale);
+  const setLocale = useLocaleStore((state) => state.setLocale);
+  const current = languages.find((option) => option.value === locale) ?? languages[0];
 
-/** Role-aware links, mounted only while the menu is open. */
-function MenuLinks({
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={t("nav.language")}
+            className="h-9 gap-1 px-2 text-xs font-medium"
+          />
+        }
+      >
+        <Globe className="size-4" aria-hidden />
+        <span>{current.short}</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-44">
+        <DropdownMenuLabel>{t("nav.language")}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup
+          value={locale}
+          onValueChange={(value) => setLocale(value as Locale)}
+        >
+          {languages.map((option) => (
+            <DropdownMenuRadioItem key={option.value} value={option.value} className="gap-2">
+              <span className="font-medium">{option.short}</span>
+              <span className="text-muted-foreground">{option.name}</span>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Theme icon button. The two icons are swapped by the `.dark` class so the
+ *  button never renders different markup on the server and the client. */
+export function ThemeControl() {
+  const t = useT();
+  const { setTheme, resolvedTheme } = useTheme();
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      aria-label={t("nav.theme")}
+      className="size-9"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+    >
+      <Moon className="size-4 dark:hidden" aria-hidden />
+      <Sun className="hidden size-4 dark:block" aria-hidden />
+    </Button>
+  );
+}
+
+function useMenuRole() {
+  const me = useMe();
+  const professional = Boolean(me.data?.professional);
+  const admin = me.data?.profile.role === "admin";
+  const roleKey = admin ? "nav.admin" : professional ? "nav.workspace" : "nav.customer";
+  return { me, professional, admin, roleKey };
+}
+
+/**
+ * Role-aware, collapsible link groups shared by the desktop sheet and the
+ * mobile More sheet. Customers never see workspace or admin destinations.
+ */
+export function MenuSections({
   pathname,
   onNavigate,
 }: {
   pathname: string;
-  onNavigate: () => void;
+  onNavigate?: () => void;
 }) {
   const t = useT();
-  const me = useMe();
-  const professional = Boolean(me.data?.professional);
-  const admin = me.data?.profile.role === "admin";
+  const { professional, admin } = useMenuRole();
   const sections = visibleNavSections({ professional, admin });
-  // Signed-out guests (query error) are still customers. Wait for the query
-  // before showing the CTA so approved professionals never see it flash.
-  const showCta = !me.isPending && !professional && !admin;
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   return (
-    <>
+    <div className="space-y-1">
       {sections.map((section) => {
-        const Icon = sectionIcons[section.title as keyof typeof sectionIcons] ?? Languages;
-        const headingId = `menu-${section.title.replace(/\./g, "-")}`;
+        const Icon = sectionIcons[section.title as keyof typeof sectionIcons] ?? Compass;
+        const expanded = collapsed[section.title] !== true;
+        const headingId = `menu-group-${section.title.replace(/\./g, "-")}`;
+        const listId = `${headingId}-links`;
+
         return (
-          <section key={section.title} aria-labelledby={headingId} className="rounded-xl p-2">
-            <h2
+          <section key={section.title} aria-labelledby={headingId}>
+            <button
+              type="button"
               id={headingId}
-              className="flex items-center gap-2 px-2 pb-1 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
+              aria-expanded={expanded}
+              aria-controls={listId}
+              onClick={() =>
+                setCollapsed((state) => ({
+                  ...state,
+                  [section.title]: expanded,
+                }))
+              }
+              className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
-              <Icon className="size-3.5 text-muted-foreground" aria-hidden />
-              <T k={section.title} />
-            </h2>
-            <ul className="space-y-1">
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-border bg-card text-primary">
+                <Icon className="size-3.5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1 truncate">
+                <T k={section.title} />
+              </span>
+              <ChevronDown
+                className={cn(
+                  "size-4 shrink-0 text-muted-foreground transition-transform",
+                  expanded && "rotate-180",
+                )}
+                aria-hidden
+              />
+            </button>
+            <ul
+              id={listId}
+              hidden={!expanded}
+              className="ml-[21px] space-y-0.5 border-l border-border py-1 pl-4"
+            >
               {section.links.map((link) => {
-                // Query variants (e.g. ?model=b) are reachable but not
-                // highlighted, since the pathname alone cannot tell them apart.
                 const path = link.href.split("?")[0];
-                const active = !link.external && !link.href.includes("?") && pathname === path;
-                const className = cn(
-                  "block rounded-lg px-2 py-2 text-sm transition-colors",
+                const active =
+                  !link.external && !link.href.includes("?") && pathname === path;
+                const linkClass = cn(
+                  "block rounded-lg px-2 py-1.5 text-sm transition-colors",
                   active
-                    ? "bg-muted text-foreground"
+                    ? "bg-primary/10 font-medium text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 );
 
@@ -96,7 +212,7 @@ function MenuLinks({
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={className}
+                        className={linkClass}
                       >
                         {t(link.label)}
                       </a>
@@ -105,7 +221,7 @@ function MenuLinks({
                         href={link.href}
                         onClick={onNavigate}
                         aria-current={active ? "page" : undefined}
-                        className={className}
+                        className={linkClass}
                       >
                         {t(link.label)}
                       </Link>
@@ -117,124 +233,144 @@ function MenuLinks({
           </section>
         );
       })}
+    </div>
+  );
+}
 
-      {showCta ? (
-        <div className="px-4 pb-1 pt-2">
-          <Link
-            href={becomeBarberCta.href}
-            onClick={onNavigate}
-            className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            {t(becomeBarberCta.label)}
-          </Link>
-        </div>
-      ) : null}
+/** Neutral sign-in plus one role-aware CTA. This is the only place the sheet
+ *  asks the visitor to act; theme and language stay in the navbar. */
+export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
+  const t = useT();
+  const { me, professional, admin } = useMenuRole();
+  const customerCta = !professional && !admin;
+  const ctaHref = admin
+    ? "/admin"
+    : professional
+      ? "/barber"
+      : becomeBarberCta.href;
+  const ctaLabel = admin
+    ? "nav.admin"
+    : professional
+      ? "nav.workspace"
+      : becomeBarberCta.label;
+
+  return (
+    <>
+      <Button
+        render={<Link href="/sign-in" onClick={onNavigate} />}
+        variant="outline"
+        size="lg"
+        className="w-full border-border bg-background text-foreground"
+      >
+        {t("nav.signIn")}
+      </Button>
+      {me.isPending ? (
+        <div className="h-9 animate-pulse rounded-lg bg-muted" aria-hidden />
+      ) : (
+        <Button
+          render={<Link href={ctaHref} onClick={onNavigate} className="w-full" />}
+          size="lg"
+          className={cn(
+            "w-full",
+            customerCta
+              ? "bg-primary text-primary-foreground hover:bg-primary/90"
+              : "bg-foreground text-background hover:bg-foreground/90",
+          )}
+        >
+          {t(ctaLabel)}
+        </Button>
+      )}
     </>
   );
 }
 
-/** Clean dropdown panel for the desktop navbar. Mobile uses the bottom bar. */
-export function SiteMenu() {
-  const pathname = usePathname();
+/** Scrollable sheet body: role badge, grouped links and the appearance hint.
+ *  Shared by the desktop menu sheet and the mobile More sheet. */
+export function MenuSheetBody({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate: () => void;
+}) {
   const t = useT();
-  const open = useUIStore((state) => state.mobileNavOpen);
-  const setOpen = useUIStore((state) => state.setMobileNavOpen);
-  const locale = useLocaleStore((state) => state.locale);
-  const setLocale = useLocaleStore((state) => state.setLocale);
-  const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
-  const me = useMe();
-  const roleKey =
-    me.data?.profile.role === "admin"
-      ? "nav.admin"
-      : me.data?.professional
-        ? "nav.workspace"
-        : "nav.customer";
-  const panelRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, setOpen]);
+  const { roleKey } = useMenuRole();
 
   return (
-    <div className="relative" ref={panelRef}>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 font-normal text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+    <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+      <div className="mb-3 px-2">
+        <Badge
+          variant="outline"
+          className="border-primary/30 bg-primary/5 text-primary"
+        >
+          {t(roleKey)}
+        </Badge>
+      </div>
+      <MenuSections pathname={pathname} onNavigate={onNavigate} />
+
+      <Separator className="my-4" />
+
+      {/* Theme and language controls live in the navbar; this row only points there. */}
+      <div className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 px-3 py-2.5">
+        <Palette className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+        <div className="min-w-0">
+          <p className="text-sm font-medium">
+            <T k="nav.appearance" />
+          </p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+            <T k="nav.appearanceHint" />
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Menu trigger in the navbar; opens the shared right-side sheet. */
+export function SiteMenu() {
+  const t = useT();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={t("nav.openMenu")}
+            className="h-9 gap-1.5 px-2.5 font-normal"
+          />
+        }
       >
         <Menu className="size-4" aria-hidden />
-        <span className="text-sm">{t("nav.menu")}</span>
-      </button>
+        <span className="hidden sm:inline">{t("nav.menu")}</span>
+      </SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <Logo showName />
+          <SheetClose
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("nav.closeMenu")}
+                className="size-8"
+              />
+            }
+          >
+            <X className="size-4" aria-hidden />
+          </SheetClose>
+        </SheetHeader>
+        <SheetTitle className="sr-only">{t("nav.menu")}</SheetTitle>
 
-      {open ? (
-        <div className="absolute right-0 top-full z-50 mt-2 max-h-[min(70dvh,32rem)] w-[min(calc(100vw-2rem),22rem)] overflow-y-auto rounded-xl border border-border bg-popover p-2 text-popover-foreground">
-          <p className="px-2 pb-1 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-            {t(roleKey)}
-          </p>
-          <MenuLinks pathname={pathname} onNavigate={() => setOpen(false)} />
+        <MenuSheetBody pathname={pathname} onNavigate={() => setOpen(false)} />
 
-          <div className="my-2 h-px bg-border" />
-
-          <section className="flex items-center gap-2 rounded-xl p-2">
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 px-2 pb-1 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-                <Languages className="size-3.5 text-muted-foreground" aria-hidden />
-                <T k="nav.language" />
-              </p>
-              <div className="flex gap-1" role="group" aria-label={t("nav.language")}>
-                {languages.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-label={option.label}
-                    aria-pressed={locale === option.value}
-                    onClick={() => setLocale(option.value)}
-                    className={cn(
-                      "h-8 flex-1 rounded-lg px-2 text-xs font-medium transition-colors",
-                      locale === option.value
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
-                  >
-                    {option.short}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <button
-              type="button"
-              aria-label={t("nav.theme")}
-              onClick={() => setTheme(isDark ? "light" : "dark")}
-              className={cn(controlClass, "size-9 shrink-0 justify-center p-0")}
-            >
-              {isDark ? (
-                <Sun className="size-4" aria-hidden />
-              ) : (
-                <Moon className="size-4" aria-hidden />
-              )}
-            </button>
-          </section>
-        </div>
-      ) : null}
-    </div>
+        <SheetFooter>
+          <MenuFooterActions onNavigate={() => setOpen(false)} />
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

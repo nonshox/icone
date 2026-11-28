@@ -1382,4 +1382,8 @@ export const ru: Record<string, string> = {
   "landing.trust1": "Реальные профили и отзывы",
   "landing.trust2": "Честные цены и точное время",
   "landing.trust3": "Вход в один тап через Telegram",
+
+  /* Shared shell: the sheet points to controls that live in the navbar. */
+  "nav.appearance": "Тема",
+  "nav.appearanceHint": "Тема и язык находятся в верхней панели.",
 };

@@ -37,7 +37,9 @@ type Wait = {
   state: string;
 };
 
-const selectClass = "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm";
+// Empty-string values are reserved for the Select placeholder, so "any day"
+// uses a non-empty sentinel while the stored state stays a number.
+const ANY_DAY = "any";
 
 /** Customer waitlist: join a professional's list and manage open requests. */
 export function WaitlistView() {
@@ -119,22 +121,28 @@ export function WaitlistView() {
             {barbers.isPending ? (
               <LoadingRows count={1} rowClassName="h-9 w-full" />
             ) : (
-              <select
-                id="wait-barber"
-                value={barber}
-                onChange={(event) => {
-                  setBarber(event.target.value);
+              <Select
+                value={barber || undefined}
+                onValueChange={(value) => {
+                  setBarber(value ?? "");
                   setService("");
                 }}
-                className={selectClass}
               >
-                <option value="">{t("waitlist.choose")}</option>
-                {(barbers.data ?? []).map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.name}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  id="wait-barber"
+                  aria-label={t("waitlist.professional")}
+                  className="h-9 w-full"
+                >
+                  <SelectValue placeholder={t("waitlist.choose")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {(barbers.data ?? []).map((row) => (
+                    <SelectItem key={row.id} value={row.id}>
+                      {row.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             )}
           </div>
 
@@ -171,19 +179,24 @@ export function WaitlistView() {
 
           <div className="space-y-2">
             <Label htmlFor="wait-day"><T k="waitlist.day" /></Label>
-            <select
-              id="wait-day"
-              value={day}
-              onChange={(event) => setDay(Number(event.target.value))}
-              className={selectClass}
+            <Select
+              value={day === -1 ? ANY_DAY : String(day)}
+              onValueChange={(value) =>
+                setDay(value === ANY_DAY ? -1 : Number(value))
+              }
             >
-              <option value={-1}>{t("waitlist.anyDay")}</option>
-              {[0, 1, 2, 3, 4, 5, 6].map((value) => (
-                <option key={value} value={value}>
-                  {t(`day.${value}`)}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="wait-day" className="h-9 w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ANY_DAY}>{t("waitlist.anyDay")}</SelectItem>
+                {[0, 1, 2, 3, 4, 5, 6].map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {t(`day.${value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">

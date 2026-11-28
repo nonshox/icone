@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { useT } from "@/lib/i18n/use-t";
+import { cn } from "@/lib/utils";
 
 export type MapPoint = {
   id: string;
@@ -210,21 +213,24 @@ export function MapCanvas({
           }
           const active = selected === point.id;
           return (
-            <button
+            <Button
               key={point.id}
               type="button"
+              variant="outline"
+              size="xs"
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() => onSelect?.(point.id)}
               title={point.label}
-              className={`absolute -translate-x-1/2 -translate-y-full rounded-full border bg-card px-2 py-1 text-xs font-medium shadow-sm transition-transform ${
+              className={cn(
+                "absolute h-auto -translate-x-1/2 -translate-y-full gap-1 rounded-full bg-card px-2 py-1 shadow-sm transition-transform hover:scale-105",
                 active
                   ? "z-10 border-brand text-brand-strong"
-                  : "border-border text-foreground hover:scale-105"
-              }`}
+                  : "border-border text-foreground",
+              )}
               style={{ left: at.x, top: at.y }}
             >
               {point.label}
-            </button>
+            </Button>
           );
         })}
 
@@ -232,7 +238,7 @@ export function MapCanvas({
           <span
             aria-label={t("map.myLocation")}
             title={t("map.myLocation")}
-            className="pointer-events-none absolute z-10 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-blue-600 shadow"
+            className="pointer-events-none absolute z-10 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-primary shadow"
             style={{
               left: project(myLocation.lat, myLocation.lng).x,
               top: project(myLocation.lat, myLocation.lng).y,
@@ -241,45 +247,50 @@ export function MapCanvas({
         ) : null}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2 text-xs text-muted-foreground">
+      <Separator />
+      <div className="flex items-center justify-between gap-3 px-3 py-2 text-xs text-muted-foreground">
         <div className="flex items-center gap-1">
-          <button
+          <Button
             type="button"
+            size="xs"
+            variant="outline"
             onClick={() => setZoom((value) => Math.min(18, value + 1))}
-            className="rounded-lg border border-border px-2 py-1 hover:bg-muted"
             aria-label={t("map.zoomIn")}
             title={t("map.zoomIn")}
           >
             +
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="xs"
+            variant="outline"
             onClick={() => setZoom((value) => Math.max(3, value - 1))}
-            className="rounded-lg border border-border px-2 py-1 hover:bg-muted"
             aria-label={t("map.zoomOut")}
           >
             −
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="xs"
+            variant="outline"
             onClick={locate}
             disabled={locating}
-            className="rounded-lg border border-border px-2 py-1 hover:bg-muted disabled:opacity-50"
             aria-label={t("map.locate")}
           >
             {locating ? t("map.locating") : t("map.locate")}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="xs"
+            variant="outline"
             onClick={() => {
               setView({ key: centerKey, origin: center });
               publish(center);
             }}
-            className="rounded-lg border border-border px-2 py-1 hover:bg-muted"
             aria-label={t("map.reset")}
           >
             {t("map.reset")}
-          </button>
+          </Button>
         </div>
         <span>© OpenStreetMap contributors</span>
       </div>

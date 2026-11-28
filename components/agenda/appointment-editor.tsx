@@ -306,15 +306,16 @@ export function AppointmentEditor({
                 <ul className="max-h-52 space-y-1 overflow-y-auto" aria-label={t("work.customers.title")}>
                   {filteredCustomers.slice(0, 12).map((row) => (
                     <li key={row.id}>
-                      <button
+                      <Button
                         type="button"
+                        variant="outline"
                         aria-pressed={selected === row.id}
                         onClick={() => {
                           setSelected(selected === row.id ? "" : row.id);
                           setSuccess("");
                         }}
                         className={cn(
-                          "flex w-full items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-left text-sm transition-colors hover:bg-brand/10",
+                          "h-auto w-full justify-start gap-2 rounded-lg px-2.5 py-2 text-left font-normal hover:bg-brand/10",
                           selected === row.id && "border-brand-strong bg-muted",
                         )}
                       >
@@ -327,7 +328,7 @@ export function AppointmentEditor({
                         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                           {row.visits}
                         </span>
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>
@@ -493,13 +494,14 @@ export function AppointmentEditor({
                   const blocked = !checked && services.length >= MAX_SERVICES;
                   return (
                     <li key={row.id}>
-                      <button
+                      <Button
                         type="button"
+                        variant="outline"
                         aria-pressed={checked}
                         disabled={blocked}
                         onClick={() => toggleService(row.id)}
                         className={cn(
-                          "flex w-full items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-left text-sm transition-colors hover:bg-brand/10 disabled:cursor-not-allowed disabled:opacity-50",
+                          "h-auto w-full justify-start gap-2 rounded-lg px-2.5 py-2 text-left font-normal hover:bg-brand/10",
                           checked && "border-brand-strong bg-muted",
                         )}
                       >
@@ -519,7 +521,7 @@ export function AppointmentEditor({
                         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                           {row.ownTime} {t("common.minutes")}
                         </span>
-                      </button>
+                      </Button>
                     </li>
                   );
                 })}

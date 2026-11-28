@@ -208,10 +208,11 @@ function SettingsForm({
           <CardDescription className="flex flex-wrap items-center gap-2">
             <T k="work.settings.profileHint" />
             {onSwitchScope ? (
-              <button
+              <Button
                 type="button"
+                size="xs"
+                variant="outline"
                 onClick={onSwitchScope}
-                className="rounded-lg border border-border px-2 py-1 text-xs hover:bg-muted"
               >
                 <T
                   k={
@@ -220,7 +221,7 @@ function SettingsForm({
                       : "work.settings.businessProfile"
                   }
                 />
-              </button>
+              </Button>
             ) : null}
           </CardDescription>
         </CardHeader>

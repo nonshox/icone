@@ -5,36 +5,49 @@ radius or shadow in a component: use the tokens exposed through Tailwind.
 
 ## Visual language
 
-CLEAN, MODERN, MINIMAL, PROFESSIONAL, mostly WHITE.
+CLEAN, MODERN, MINIMAL, PROFESSIONAL, mostly WHITE — inspired by form24, but
+the product remains icone.
 
-- Light surfaces are **solid**: `background` is near-white, `card` and
-  `popover` are solid white with a 1px `border`. There is no translucency,
-  no frosted glass and no large ambient gradient.
+- Light surfaces are **white**: `background` is a clean near-white, `card` and
+  `popover` are solid white with a 1px `border`. Content cards stay solid.
+- Dark mode is a **near-black** canvas with the same token names and solid
+  surfaces, inverted. Check every screen in both themes and at 390px width.
 - Text is restrained charcoal (`foreground`) with quieter secondary copy
-  (`muted-foreground`). One accent only: the existing warm `brand`, used for
-  state, links and small punctuation — not for large colour fields.
-- `glass` and `glass-soft` are plain surface utilities with a hairline edge.
-  They exist for older cards but do not blur. Prefer `bg-card` + `border-border`
-  in new product code.
-- Dark mode uses the same token names and the same solid-surface structure,
-  inverted. Check every screen in both themes and at 390px width.
+  (`muted-foreground`).
+- `primary` is a confident blue (the shadcn Button default). Keep the blue for
+  one main action per view. `foreground`/`background` give a charcoal/black
+  secondary button for balance; do not repaint every control blue.
+- `glass-blur` and `glass-backdrop` are the only blurred surfaces: the sticky
+  navbar and dialog/sheet overlays. They composite a soft, apple-like blur.
+  `glass` and `glass-soft` are plain solid utilities kept for older cards —
+  prefer `bg-card` + `border-border` in new product code. No ambient gradients
+  or neon accents.
 
 ## Tokens
 
-- Surfaces: `background`, `card`, `popover`, `muted` — all solid.
+- Surfaces: `background`, `card`, `popover`, `muted` — solid.
 - Text: `foreground`, `card-foreground`, `muted-foreground`.
-- Controls: `primary`, `secondary`, `accent`, `destructive`, `border`, `input`,
-  `ring`.
-- Brand: `brand`, `brand-foreground`, `brand-strong`, `brand-glow`.
+- Controls: `primary` (blue), `secondary`, `accent`, `destructive`, `border`,
+  `input`, `ring` (blue focus ring).
+- Brand: `brand`, `brand-foreground`, `brand-strong` — the same blue family,
+  used for state, links and small punctuation on top of `primary`.
 - Charts: `chart-1` … `chart-5`; sidebar tokens mirror the control palette.
 - Surface helpers: `--glass-bg`, `--glass-border`, `--glass-shadow`,
   `--surface-sunken` — hairline edges, no blur.
+- Shell blur helpers: `--glass-blur-bg`, `--glass-blur-border`,
+  `--glass-blur-shadow`, `--overlay-bg` — behind the `.glass-blur` and
+  `.glass-backdrop` utilities only.
+- Quiet tints: `--brand-glow`, `--cool-glow` — blue, used sparingly.
 
 ## Component rules
 
-- `components/ui/` is stock shadcn UI. Style from the outside; do not edit the
-  generated primitives to add product-specific behaviour.
-- Product components live in `components/<area>/` and compose the primitives.
+- `components/ui/` is stock shadcn UI (Base UI primitives). Style from the
+  outside; do not edit generated primitives to add product-specific behaviour.
+  `components/ui/sheet.tsx` is the right-side sheet built on Base UI Dialog:
+  blurred backdrop, panel from the right, Escape/backdrop close, focus trap
+  and restore, dialog roles.
+- Product components live in `components/<area>/` and compose the primitives
+  (Button, Input, Select, Badge, Separator, Card, Sheet, DropdownMenu).
 - Every data view has an explicit loading skeleton, an empty state, an error
   state and success feedback. Sensitive screens also have a permission state.
 - Forms use consistent labels, helper text, inline errors and a single primary
@@ -51,16 +64,37 @@ CLEAN, MODERN, MINIMAL, PROFESSIONAL, mostly WHITE.
 
 ## Public shell
 
-- Header: logo, optional breadcrumbs, one search icon. Public and customer
-  pages show discovery links plus **Book**. Private workspace paths show a
-  quiet **Workspace** (or **Admin**) label instead — never marketplace links.
-  `/b/<slug>` is a public booking link, not a workspace.
-- Menu and mobile More sheet open from that same header; both show the current
-  role (`nav.customer`, `nav.workspace`, `nav.admin`) above role-aware links.
-- Footer: three groups only — Help, legal, Telegram — plus a single CTA
-  ("become a barber" for customers, "workspace" for professionals).
-- Mobile bottom bar stays five icon+label tabs plus **More** at 390px, on a
-  solid `bg-card` surface with a hairline top border. No blur in the shell.
+- Header: one full-width bar attached to the top — `sticky top-0 w-full`,
+  hairline bottom border and `glass-blur`. No floating rounded pill.
+- Left: logo + wordmark, then breadcrumbs on desktop. Center/right: discovery
+  links (`Barbers`, `Map`, `Services`) on public pages only. There is **no Book
+  button in the navbar**. Private workspace paths show a quiet Workspace/Admin
+  badge instead of marketplace links; `/b/<slug>` is public.
+- Right controls live in the navbar itself on every viewport: compact UZ/RU/EN
+  dropdown with full language names, a Moon/Sun theme icon button, search and
+  the menu trigger.
+- Menu trigger opens a right-side `Sheet` (~360px, full height, blurred
+  backdrop). Header: logo + "icone" + close X. Body: role badge and collapsible
+  groups with icon + chevron — Discovery (Barbers, Map, Services), Account
+  (Visits, Saved, Messages, Waitlist), For barbers, Admin, Help, Legal,
+  Telegram. The desktop and mobile More sheets share the same role-aware
+  link groups (`MenuSections`) and footer.
+- The sheet does **not** duplicate the theme button: `nav.appearance` is a short
+  label pointing to the navbar controls.
+- Sheet and footer each end with one neutral outlined Sign in link and one
+  role-aware CTA: blue **Become a barber** for customers, charcoal **Workspace**
+  for professionals, charcoal **Admin** for admins. Customers never see
+  workspace or admin links.
+- Footer: three groups only — Help, legal, Telegram — plus that single CTA.
+
+## Mobile
+
+- The bottom bar stays fixed with icon+label tabs and the same role-aware
+  grouping; customers get five tabs plus More, professionals and admins get
+  their own four tabs plus More. It uses a solid `bg-card` surface with a
+  hairline top border.
+- More opens the same right-side Sheet as the desktop menu. Theme and language
+  controls are in the sticky navbar, not in the bottom bar or its sheet.
 
 ## Landing page
 

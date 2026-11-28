@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, Clock3, MapPin, Scissors, ShieldCheck } from "lucide-react";
+import { MapPin, Scissors } from "lucide-react";
 import Link from "next/link";
 
 import { T } from "@/components/i18n/t";
@@ -7,6 +7,7 @@ import { ProfessionalRail } from "@/components/landing/professional-rail";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { buttonVariants } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { routeMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
@@ -23,94 +24,67 @@ const steps = [
   { number: "03", titleKey: "landing.step3", bodyKey: "landing.step3Body" },
 ] as const;
 
-const trust = [
-  { key: "landing.trust1", Icon: BadgeCheck },
-  { key: "landing.trust2", Icon: Clock3 },
-  { key: "landing.trust3", Icon: ShieldCheck },
-] as const;
-
 export default function HomePage() {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <SiteHeader />
 
       <main id="main" className="flex-1">
-        {/* One clear headline, one primary action, one map CTA. */}
-        <section className="mx-auto w-full max-w-5xl px-4 pt-14 pb-10 sm:px-6 sm:pt-20 sm:pb-12">
-          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
-            <span aria-hidden className="size-1.5 rounded-full bg-brand" />
-            <T k="landing.badge" />
-          </p>
-
-          <h1 className="mt-6 max-w-3xl text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.045em] text-balance sm:text-6xl">
+        {/* One headline, one subline, one query, one quiet map CTA. */}
+        <section className="mx-auto w-full max-w-3xl px-4 pt-16 pb-14 text-center sm:px-6 sm:pt-24 sm:pb-16">
+          <h1 className="text-balance text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.05em] sm:text-6xl">
             <T k="landing.headline" />
           </h1>
-
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
+          <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
             <T k="landing.heroBody" />
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-9 text-left">
+            <LandingSearch />
+          </div>
+
+          <div className="mt-5 flex flex-col items-center gap-2">
             <Link
               href="/map"
               className={cn(
-                buttonVariants({ size: "lg" }),
-                "h-12 gap-2 rounded-xl px-6 text-sm",
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "h-11 gap-2 rounded-xl px-6 text-sm",
               )}
             >
               <MapPin className="size-4" aria-hidden />
               <T k="landing.openMap" />
             </Link>
-            <Link
-              href="/barbers"
-              className="inline-flex h-12 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <T k="landing.explore" />
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
+            <p className="text-xs text-muted-foreground">
+              <T k="landing.telegramOnly" />
+            </p>
           </div>
-
-          <p className="mt-5 text-xs text-muted-foreground">
-            <T k="landing.telegramOnly" />
-          </p>
         </section>
 
-        {/* The single discovery query, backed by the shared SearchResults. */}
-        <section className="mx-auto w-full max-w-5xl px-4 pb-12 sm:px-6 sm:pb-14">
-          <LandingSearch />
-        </section>
-
-        {/* One compact rail: who is available now, nothing else. */}
+        {/* The one live rail: barbers with a free slot today. */}
         <section className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6 sm:pb-16">
-          <ProfessionalRail
-            eyebrowKey="landing.availableEyebrow"
-            titleKey="landing.availableTitle"
-            bodyKey="landing.availableBody"
-            endpoint="/api/search?sort=soonest&limit=12"
-            moreHref="/map"
-            todayOnly
-          />
+          <ProfessionalRail />
         </section>
 
         <section className="border-y border-border bg-card">
-          <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
-            <p className="text-xs font-medium tracking-[0.16em] text-brand-strong uppercase">
+          <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-14">
+            <p className="text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
               <T k="landing.how" />
             </p>
             <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">
               <T k="landing.howTitle" />
             </h2>
+            <Separator className="mt-6" />
             <ol className="mt-8 grid gap-8 sm:grid-cols-3">
               {steps.map((step) => (
-                <li key={step.number} className="flex items-start gap-4">
-                  <span className="font-display text-3xl leading-none text-brand-strong/80 italic">
+                <li key={step.number} className="flex gap-4">
+                  <span className="pt-0.5 text-xs font-medium tabular-nums text-muted-foreground">
                     {step.number}
                   </span>
                   <div>
-                    <h3 className="font-medium">
+                    <h3 className="text-sm font-medium">
                       <T k={step.titleKey} />
                     </h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                       <T k={step.bodyKey} />
                     </p>
                   </div>
@@ -120,11 +94,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* One barber CTA, quiet and functional. */}
-        <section className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
-          <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        {/* One quiet, functional CTA for barbers. */}
+        <section className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-14">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-lg">
-              <p className="text-xs font-medium tracking-[0.16em] text-brand-strong uppercase">
+              <p className="text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
                 <T k="nav.forBarbers" />
               </p>
               <h2 className="mt-2 text-xl font-semibold tracking-[-0.035em] sm:text-2xl">
@@ -145,27 +119,6 @@ export default function HomePage() {
               <T k="nav.becomeBarber" />
             </Link>
           </div>
-        </section>
-
-        <section className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6">
-          <h2 className="text-sm font-medium">
-            <T k="landing.trustTitle" />
-          </h2>
-          <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-            {trust.map(({ key, Icon }) => (
-              <li key={key} className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Icon className="size-4 shrink-0 text-brand-strong" aria-hidden />
-                <T k={key} />
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/help"
-            className="mt-5 inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-          >
-            <T k="landing.faqMore" />
-            <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
         </section>
       </main>
 

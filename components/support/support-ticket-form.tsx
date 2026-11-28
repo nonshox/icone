@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import {
   Select,
   SelectContent,
@@ -154,7 +155,8 @@ export function SupportTicketForm() {
         <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
           <T k="support.report.title" />
         </summary>
-        <div className="border-t border-border px-4 py-4">
+        <div className="px-4 py-4">
+          <Separator className="mb-4" />
           <p className="mb-4 text-sm text-muted-foreground">
             <T k="support.report.desc" />
           </p>

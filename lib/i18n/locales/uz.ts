@@ -1382,4 +1382,8 @@ export const uz: Record<string, string> = {
   "landing.trust1": "Haqiqiy profillar va sharhlar",
   "landing.trust2": "Ochiq narxlar, aniq vaqt",
   "landing.trust3": "Telegram bilan bir tegishda kirish",
+
+  /* Shared shell: the sheet points to controls that live in the navbar. */
+  "nav.appearance": "Mavzu",
+  "nav.appearanceHint": "Yorug'lik rejimi va til yuqori panelda.",
 };

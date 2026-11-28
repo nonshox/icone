@@ -43,6 +43,8 @@ function Toggle({
   label: string;
   onChange: (value: boolean) => void;
 }) {
+  // Deliberately raw: `components/ui` has no Switch primitive, and role="switch"
+  // plus aria-checked needs a real button with a custom pill/thumb layout.
   return (
     <button
       type="button"

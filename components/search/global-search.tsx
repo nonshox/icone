@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import { T } from "@/components/i18n/t";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useT } from "@/lib/i18n/use-t";
 
 import { allResultsHref, SearchResults } from "./search-results";
@@ -82,26 +84,29 @@ export function GlobalSearch() {
 
   return (
     <>
-      <button
+      <Button
         ref={triggerRef}
         type="button"
+        variant="ghost"
+        size="icon"
         aria-label={t("search.open")}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="size-9 shrink-0 rounded-xl text-muted-foreground hover:text-foreground"
       >
         <Search className="size-[1.15rem]" aria-hidden />
-      </button>
+      </Button>
 
       {open && mounted
         ? createPortal(
             <div className="fixed inset-0 z-[70] flex items-start justify-center px-3 pt-[max(4.5rem,env(safe-area-inset-top))] sm:pt-20">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 aria-label={t("common.close")}
                 onClick={close}
-                className="absolute inset-0 bg-foreground/20"
+                className="absolute inset-0 h-full w-full cursor-default rounded-none bg-foreground/20 hover:bg-foreground/20"
               />
               <div
                 ref={dialogRef}
@@ -115,7 +120,7 @@ export function GlobalSearch() {
                     {t("search.title")}
                   </label>
                   <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  <input
+                  <Input
                     id="global-search-input"
                     ref={inputRef}
                     type="search"
@@ -123,16 +128,18 @@ export function GlobalSearch() {
                     onChange={(event) => setText(event.target.value)}
                     placeholder={t("search.placeholder")}
                     autoComplete="off"
-                    className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                    className="h-9 min-w-0 flex-1 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:border-0 focus-visible:ring-0"
                   />
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     aria-label={t("common.close")}
                     onClick={close}
-                    className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="text-muted-foreground hover:text-foreground"
                   >
                     <X className="size-4" aria-hidden />
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="min-h-0 flex-1 overflow-y-auto p-2">
