@@ -53,7 +53,7 @@ Old bookmarks and deep links keep working; new links always use one destination.
 | Profile settings | `/settings` | the only editable profile form |
 | Inbox | `/notifications` | `/barber/notifications` redirects there (query preserved) |
 | Shareable profile/booking link | `/b/<slug>` | `/barbers/<slug>` and `/shop/<slug>` still resolve |
-| All discovery results | `/map?q=…` | no query opens the full map |
+| All discovery + booking | `/book` | the only directory, map and service surface |
 | Professional application | `/become-barber` | Model A default, Model B is one explicit option |
 
 `/account` is a summary — name, role, sign-in method and links to visits,
@@ -63,28 +63,26 @@ landing page; the model choice appears once, inside the application form.
 
 ## Navigation
 
-`lib/navigation.ts` is the single source of truth for links. `primaryLinks` are
-the desktop bar; `navSections` drive the desktop menu, the mobile "More" sheet
-and the footer, so all three expose the same destinations (discovery,
-professionals, help/waitlist, legal and the Telegram bot). Labels are
-dictionary keys, never hard-coded copy. `isWorkspacePath()` hides the
-marketplace links inside `/barber`, `/agenda` and `/admin`; public and customer
-pages keep them. `SiteHeader` is mounted exactly once, by
-`app/(site)/layout.tsx`: every screen except the bare `/sign-in`, `/start`,
-legacy `/customer` and `/b/<slug>` redirects lives in that group. There is no
-role pill in the navbar.
+`lib/navigation.ts` is the single source of truth for links. `navSections`
+drive the one menu sheet and the footer (help, legal, Telegram). Discovery is
+not a link group: `/book` is the only directory, map and service surface,
+reached from the landing controls, the navbar search dialog and the bottom tab.
+Labels are dictionary keys, never hard-coded copy. `SiteHeader` is mounted
+exactly once, by `app/(site)/layout.tsx`: every screen except the bare
+`/sign-in`, `/start`, legacy `/customer` and `/b/<slug>` redirects lives in that
+group. There is no role pill in the navbar.
 
 The shared menu sheet renders a section with exactly one link as a direct
-icon + label row (For barbers, Admin); multi-link sections (Discovery, Account,
-Help, Legal) are collapsible and start closed. Telegram is a footer link only —
+icon + label row (For barbers, Admin); multi-link sections (Account, Help,
+Legal) are collapsible and start closed. Telegram is a footer link only —
 there is no Telegram section or link in the menu. Theme stays in the navbar;
 the UZ/RU/EN selector lives in the sheet and updates the store, the HTML
 `lang` attribute and all translated copy in place.
 
-The mobile bottom bar keeps five icon-only quick tabs and no "More" trigger —
+The mobile bottom bar keeps four icon-only quick tabs and no "More" trigger —
 the top navbar's one menu sheet is the full link list. Only the active tab
 expands into a labelled pill, with its label beside the icon. There is no
-separate mini-app navigation. Clients see discovery, Book, Saved and Account. A
+separate mini-app navigation. Clients see Home, Book, Saved and Account. A
 professional (`useMe().professional`) sees Calendar, Bookings, Clients and
 Services instead. The professional workspace itself uses `BarberShell`: its
 pills run Calendar, Appointments, Services, Clients, Settings, then Team and
@@ -101,10 +99,9 @@ links as secondary.
 with the shared discovery location and time controls plus a single **Find
 barbers** CTA. The CTA links to `/book` with `q`, `city`, `district`, `lat`,
 `lng`, `radius`, `from`, `to` and `date` encoded; `/` renders no results,
-rails, steps or FAQ. Header search, `/barbers` and the embedded picker on
-`/book` use the one query/result component in
-`components/search/search-results.tsx`: result rows link to `/b/<slug>`, and
-"all results" links to `/map?q=…`.
+rails, steps or FAQ. Header search and the embedded picker on `/book` use the
+one query/result component in `components/search/search-results.tsx`: result
+rows link to `/b/<slug>`, and "all results" opens `/book?q=…`.
 
 ## Source map
 
@@ -169,11 +166,12 @@ workspace links. Profile editing stays only on `/settings`, and the single
 review form stays on the visit detail route. `/book` runs service →
 professional ("Any available professional" is the default for a shop link) →
 date/time → review → confirm; browsing is public and sign-in happens at
-confirm. Its summary is sticky above the mobile bottom bar. Discovery
-(`/barbers`, public profiles, `/shop/<slug>`, `/map`) always offers a map link;
-public profiles show Book, Message, Favorite and Share, and map cards show
-distance, price, next slot and directions. Support shows one ticket form plus
-public channels; the report form is a secondary collapsed section.
+confirm. Its summary is sticky above the mobile bottom bar. Discovery, map and
+the service picker live on `/book`; public profiles (`/barbers/<id>`,
+`/shop/<slug>`) show Book, Message, Favorite and Share and link back to
+`/book?q=…`. Result cards show distance, price, next slot and directions.
+Support shows one ticket form plus public channels; the report form is a
+secondary collapsed section.
 
 ## Home — one line, three things
 

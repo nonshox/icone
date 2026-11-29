@@ -23,10 +23,10 @@ export default function NotFound() {
               <T k="error.home" />
             </Link>
             <Link
-              href="/barbers"
+              href="/book"
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
-              <T k="nav.barbers" />
+              <T k="nav.book" />
             </Link>
           </div>
         </CardContent>

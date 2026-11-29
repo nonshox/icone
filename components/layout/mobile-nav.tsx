@@ -4,7 +4,6 @@ import {
   CalendarClock,
   CalendarDays,
   ClipboardList,
-  Compass,
   Heart,
   House,
   LayoutDashboard,
@@ -20,17 +19,16 @@ import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
-// Five quick destinations, icons only. The active one expands into a labelled
+// Four quick destinations, icons only. The active one expands into a labelled
 // pill; the full link list lives in the one menu sheet in the top navbar.
 const tabs = [
   { href: "/", key: "nav.home", Icon: House },
-  { href: "/barbers", key: "nav.barbers", Icon: Compass },
   { href: "/book", key: "nav.book", Icon: CalendarDays },
   { href: "/favorites", key: "nav.saved", Icon: Heart },
   { href: "/account", key: "nav.account", Icon: UserRound },
 ] as const;
 
-/** A professional's chair comes first; discovery stays in the navbar menu. */
+/** A professional's chair comes first; discovery stays on /book. */
 const professionalTabs = [
   { href: "/agenda", key: "nav.calendar", Icon: CalendarDays },
   { href: "/bookings", key: "nav.bookings", Icon: CalendarClock },

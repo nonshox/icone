@@ -3,18 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Loader2, MapPin, Star } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { T } from "@/components/i18n/t";
 import { ErrorState, LoadingRows } from "@/components/ui/app-state";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { api } from "@/lib/api/client";
 import { imageUrl } from "@/lib/client/files";
 import { useT } from "@/lib/i18n/use-t";
@@ -40,10 +32,10 @@ export function profileHref(slug: string): string {
   return `/b/${encodeURIComponent(slug || "")}`;
 }
 
-/** The one canonical "all results" link used by every discovery surface. */
+/** The one canonical "all results" link: the single booking/discovery page. */
 export function allResultsHref(query: string): string {
   const text = query.trim();
-  return text ? `/map?q=${encodeURIComponent(text)}` : "/map";
+  return text ? `/book?q=${encodeURIComponent(text)}` : "/book";
 }
 
 export function SearchResults({
@@ -57,7 +49,6 @@ export function SearchResults({
   emptyKey = "search.empty",
   errorKey = "search.error",
   allKey = "search.all",
-  showSpecialtyFilter = false,
   className,
 }: {
   query: string;
@@ -71,12 +62,9 @@ export function SearchResults({
   emptyKey?: string;
   errorKey?: string;
   allKey?: string;
-  /** Directory mode: keep the specialty dropdown the `/barbers` page had. */
-  showSpecialtyFilter?: boolean;
   className?: string;
 }) {
   const t = useT();
-  const [specialty, setSpecialty] = useState("all");
   const text = query.trim();
   const enabled = text.length >= minChars;
 
@@ -91,48 +79,9 @@ export function SearchResults({
   });
 
   const hits = useMemo(() => results.data ?? [], [results.data]);
-  const specialties = useMemo(
-    () =>
-      showSpecialtyFilter
-        ? [...new Set(hits.map((hit) => hit.subtitle).filter(Boolean))].sort()
-        : [],
-    [hits, showSpecialtyFilter],
-  );
-  const visible = useMemo(
-    () =>
-      specialty === "all"
-        ? hits
-        : hits.filter((hit) => hit.subtitle === specialty),
-    [hits, specialty],
-  );
 
   return (
     <div className={className}>
-      {showSpecialtyFilter ? (
-        <div className="mb-3 grid gap-2 sm:grid-cols-[1fr_200px]">
-          <p className="self-end text-xs text-muted-foreground">
-            <T k="barbers.subtitle" />
-          </p>
-          <div className="space-y-1.5">
-            <Label htmlFor="search-specialty"><T k="barbers.speciality" /></Label>
-            <Select
-              value={specialty}
-              onValueChange={(value) => setSpecialty(String(value))}
-            >
-              <SelectTrigger id="search-specialty" className="h-9 w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t("barbers.all")}</SelectItem>
-                {specialties.map((item) => (
-                  <SelectItem key={item} value={item}>{item}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      ) : null}
-
       <div aria-live="polite">
         {!enabled ? (
           hideHint ? null : (
@@ -154,19 +103,13 @@ export function SearchResults({
             fallback={t(errorKey)}
             onRetry={() => void results.refetch()}
           />
-        ) : visible.length === 0 ? (
+        ) : hits.length === 0 ? (
           <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
-            <T
-              k={
-                showSpecialtyFilter && specialty !== "all"
-                  ? "barbers.noMatch"
-                  : emptyKey
-              }
-            />
+            <T k={emptyKey} />
           </p>
         ) : (
           <ul className="divide-y divide-border" aria-label={t("search.title")}>
-            {visible.map((hit) => {
+            {hits.map((hit) => {
               const photo = imageUrl(hit.photo);
               return (
                 <li key={`${hit.kind}-${hit.id}`}>
@@ -237,14 +180,6 @@ export function SearchResults({
             className="rounded-lg px-2 py-1.5 text-sm font-medium text-brand-strong hover:bg-muted"
           >
             <T k={allKey} />
-          </Link>
-          <Link
-            href="/map"
-            onClick={onNavigate}
-            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <MapPin className="size-3.5" aria-hidden />
-            <T k="search.map" />
           </Link>
         </div>
       )}

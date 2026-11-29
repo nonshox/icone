@@ -40,7 +40,6 @@ import { useLocaleStore, type Locale } from "@/lib/store/locale";
 import { cn } from "@/lib/utils";
 
 const sectionIcons = {
-  "nav.discover": Compass,
   "customer.eyebrow": UserRound,
   "nav.forBarbers": BriefcaseBusiness,
   "nav.admin": ShieldCheck,

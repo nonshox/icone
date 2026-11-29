@@ -18,7 +18,12 @@ export function HeaderBreadcrumbs() {
   if (segments.length === 0) return null;
 
   const crumbs = segments.map((segment, index) => {
-    const href = `/${segments.slice(0, index + 1).join("/")}`;
+    // The directory pages are gone: the "barbers" crumb is a shortcut back to
+    // the one discovery surface, while the profile crumb keeps its real URL.
+    const href =
+      segment === "barbers" && index < segments.length - 1
+        ? "/book"
+        : `/${segments.slice(0, index + 1).join("/")}`;
     const dynamic = /^[a-zA-Z0-9_]{10,}$/.test(segment) || segment.includes("_");
     const label = dynamic
       ? index > 0 && segments[index - 1] === "bookings"

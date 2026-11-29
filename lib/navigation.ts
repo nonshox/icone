@@ -24,24 +24,11 @@ export type NavSection = {
   adminOnly?: boolean;
 };
 
-/** Links shown directly in the desktop bar. */
-export const primaryLinks: readonly NavLink[] = [
-  { href: "/barbers", label: "nav.barbers" },
-  { href: "/map", label: "nav.map" },
-  { href: "/services", label: "nav.services" },
-];
-
 /**
- * Marketplace links and the global Book button are hidden inside the private
- * workspaces. Matching is segment-aware so `/barbers` and `/book` stay public.
+ * Discovery is one surface: `/book`, reached from the home controls, the
+ * navbar search dialog and the bottom tab. There are no duplicate directory,
+ * map or service pages to link to.
  */
-const WORKSPACE_PREFIXES = ["/barber", "/agenda", "/admin"] as const;
-
-export function isWorkspacePath(pathname: string): boolean {
-  return WORKSPACE_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
-}
 
 /** The Telegram bot is the one external destination in the shared menu. */
 const telegramLink: NavLink = {
@@ -64,14 +51,6 @@ export const becomeBarberCta: NavLink = {
  * the footer. Every link points at a real route (or the real Telegram bot).
  */
 export const navSections: readonly NavSection[] = [
-  {
-    title: "nav.discover",
-    links: [
-      { href: "/barbers", label: "nav.barbers" },
-      { href: "/map", label: "nav.map" },
-      { href: "/services", label: "nav.services" },
-    ],
-  },
   {
     title: "customer.eyebrow",
     audience: "customer",
@@ -155,7 +134,6 @@ export const segmentLabelKeys: Record<string, string> = {
   help: "nav.help",
   legal: "nav.legal",
   invites: "nav.team",
-  map: "nav.map",
   messages: "nav.messages",
   notifications: "nav.inbox",
   waits: "nav.waitlist",

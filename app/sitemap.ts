@@ -17,11 +17,9 @@ function route(path: string, changeFrequency: Frequency, priority: number) {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    // Public discovery and information pages.
+    // `/book` is the one public discovery-and-booking surface.
     route("/", "weekly", 1),
-    route("/barbers", "weekly", 0.9),
-    route("/map", "weekly", 0.8),
-    route("/services", "monthly", 0.7),
+    route("/book", "weekly", 0.9),
     route("/become-barber", "monthly", 0.7),
     route("/help", "monthly", 0.6),
     route("/support", "monthly", 0.5),
@@ -29,9 +27,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     route("/legal/terms", "yearly", 0.3),
     route("/legal/privacy", "yearly", 0.3),
 
-    // Signed-in surfaces. Listed for completeness; robots keeps them out of
-    // the index because they depend on a session cookie.
-    route("/book", "weekly", 0.6),
+    // Session-bound surfaces. Listed for completeness; robots keeps them out
+    // of the index because they depend on a session cookie.
     route("/bookings", "weekly", 0.4),
     route("/account", "monthly", 0.4),
     route("/agenda", "weekly", 0.3),

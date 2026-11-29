@@ -66,8 +66,8 @@ link keeps its `?next=` through sign-in and returns to the exact booking link.
 | Path | Purpose |
 | --- | --- |
 | `/` | landing page |
-| `/barbers` · `/barbers/:id` | public chair list and profile |
-| `/services` | service catalogue |
+| `/book` | the one discovery-and-booking surface (venues, professionals, map) |
+| `/barbers/:id` · `/shop/:slug` | public profiles |
 | `/sign-in` | Telegram only |
 | `/start` | role-based entry after sign-in |
 | `/account` | customer account (former `/customer`) |

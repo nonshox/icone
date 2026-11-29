@@ -11,6 +11,7 @@ import {
   Navigation,
   Phone,
   Scissors,
+  Search,
   ShieldCheck,
   Sparkles,
   Star,
@@ -235,11 +236,11 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                 </p>
                 <div className="flex flex-wrap items-center gap-4 pl-6 text-xs">
                   <Link
-                    href={`/map?q=${encodeURIComponent(barber.name)}`}
+                    href={`/book?q=${encodeURIComponent(barber.name)}`}
                     className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
                   >
-                    <MapPin className="size-3" aria-hidden />
-                    <T k="search.map" />
+                    <Search className="size-3" aria-hidden />
+                    <T k="search.all" />
                   </Link>
                   {barber.lat && barber.lng ? (
                     <a
@@ -477,10 +478,10 @@ export default function BarberPage({
     <div className="flex flex-1 flex-col">
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
         <Link
-          href="/barbers"
+          href="/book"
           className="text-sm text-muted-foreground hover:text-foreground"
         >
-          ← <T k="barbers.backToList" />
+          ← <T k="search.all" />
         </Link>
 
         <div className="mt-4">

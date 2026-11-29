@@ -59,9 +59,10 @@ the product remains icone.
   profile form, `/notifications` the only inbox. Legacy `/customer` and
   `/barber/notifications` redirect (query string preserved) instead of rendering
   a second view. Do not reintroduce duplicate forms, stats or quick-link cards.
-- Discovery has one query/result component (`components/search/`). Result rows
-  use its `profileHref` helper (`/b/<slug>`) and "all results" uses
-  `allResultsHref` (`/map?q=…`); never build per-surface profile URLs by hand.
+- Discovery has one query/result component (`components/search/`) and one
+  surface (`/book`). Result rows use its `profileHref` helper (`/b/<slug>`) and
+  "all results" uses `allResultsHref` (`/book?q=…`); never build per-surface
+  profile URLs by hand.
 
 ## Public shell
 
@@ -70,10 +71,9 @@ the product remains icone.
   **bottom-only** border and `glass-blur`. No floating rounded pill. The bare
   `/sign-in`, `/start`, `/customer` and `/b/<slug>` redirects stay outside that
   group and render without it.
-- Left: logo + wordmark, then breadcrumbs on desktop. Center/right: discovery
-  links (`Barbers`, `Map`, `Services`) on public pages only. There is **no Book
-  button in the navbar and no Workspace/Admin badge**. Private workspace paths
-  simply leave the centre empty; `/b/<slug>` is public.
+- Left: logo + wordmark, then breadcrumbs on desktop. The centre is empty:
+  discovery lives in `/book`, not in duplicate navbar links. There is **no Book
+  button in the navbar and no Workspace/Admin badge**. `/b/<slug>` is public.
 - Right controls live in the navbar itself on every viewport: an icon-only
   search trigger, a Moon/Sun theme icon button (`ThemeControl`) and the menu
   trigger. No search field in the bar; the dialog owns the input. Language is

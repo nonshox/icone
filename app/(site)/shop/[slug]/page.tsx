@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { MapPin, Navigation } from "lucide-react";
+import { Navigation, Search } from "lucide-react";
 
 import { T } from "@/components/i18n/t";
 import { MessageProfileLink } from "@/components/messages/message-profile-link";
@@ -128,11 +128,11 @@ async function ShopPanel({ slug }: { slug: string }) {
             {business.phone ? <span>{business.phone}</span> : null}
             {business.facilities ? <span>{business.facilities}</span> : null}
             <Link
-              href={`/map?q=${encodeURIComponent(business.name)}`}
+              href={`/book?q=${encodeURIComponent(business.name)}`}
               className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
             >
-              <MapPin className="size-3.5" aria-hidden />
-              <T k="search.map" />
+              <Search className="size-3.5" aria-hidden />
+              <T k="search.all" />
             </Link>
             {business.lat && business.lng ? (
               <a

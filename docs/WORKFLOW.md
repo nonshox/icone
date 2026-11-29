@@ -93,7 +93,7 @@ where sign-in lands and which workspace is offered first (`setRole` on approval)
 
 | Actor | Who they are | Entry point | Home after sign-in | Guarded by |
 | --- | --- | --- | --- | --- |
-| Guest | No session yet | `/`, `/map`, `/barbers`, `/b/<slug>`, `/book` | stays on public page | nothing (`/book` is public until confirm) |
+| Guest | No session yet | `/`, `/b/<slug>`, `/book` | stays on public page | nothing (`/book` is public until confirm) |
 | Customer | Signed-in member, role `client` | `/sign-in?next=…`, Mini App auto sign-in | `/account` (`/customer` redirects) | `proxy.ts` cookie check + `requireUser()` in handlers |
 | Independent barber (Model A) | Approved `barbers` row with empty `business` | `/barber` → calendar | `/agenda` (`homeForRole`) | `getActor()` + `requireCap(cap, { barber })` |
 | Shop owner (Model B) | Business + owner membership + own chair | `/barber`, `BusinessSwitcher` | `/agenda` of active business | `requireCap(cap, { business })` |
@@ -185,11 +185,12 @@ flowchart TD
 
 ## 5. Flow B — Customer: discover
 
-1. **Search** — the header, landing hero and `/barbers` all use the one component
+1. **Search** — the header dialog and `/book` use the one component
    `components/search/search-results.tsx` (`GET /api/search?q=`). Uzbek/Russian
-   aware. Rows link to `/b/<slug>`; "all results" → `/map?q=…`.
-2. **Map** — `/map` renders OpenStreetMap raster tiles with coordinates that
-   come only from real profiles. With a query it becomes the full results page.
+   aware. Rows link to `/b/<slug>`; "all results" → `/book?q=…`.
+2. **One surface** — `/book` holds the venue/professional toggle, filters, day
+   tabs, result list, sticky OpenStreetMap (`MapCanvas`) and the booking sheet.
+   There is no separate directory, map or service catalogue page.
 3. **Public profile** — `/b/<slug>` is the single shareable booking link.
    `resolveBookingTarget()` (`lib/domain/booking-link.ts`) maps:
    - business slug → `/book?business=<id>&any=1` (+ `branch` when a real primary
@@ -563,7 +564,7 @@ extra personal data.
 
 ### Public pages
 `/` · `/start` · `/help` · `/legal/terms` · `/legal/privacy` · `/sign-in` ·
-`/barbers` · `/map` · `/b/<slug>` · `/barbers/<id>` · `/shop/<slug>` · `/book`
+`/book` · `/b/<slug>` · `/barbers/<id>` · `/shop/<slug>`
 
 ### Member pages
 `/account` (`/customer` redirects) · `/settings` · `/bookings` ·

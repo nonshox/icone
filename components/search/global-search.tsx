@@ -23,8 +23,8 @@ const isServer = () => false;
 
 /**
  * Header search. An icon-only trigger opens one dialog on every viewport, so
- * the navbar keeps a single compact rhythm from 390px upward. The query and
- * result rows are the same ones the landing page and `/barbers` use.
+ * the navbar keeps a single compact rhythm from 390px upward. Result rows come
+ * from the same component `/book` uses, and "all results" opens `/book`.
  */
 export function GlobalSearch() {
   const t = useT();
@@ -166,13 +166,6 @@ export function GlobalSearch() {
                     className="rounded-lg px-2 py-1.5 text-sm font-medium text-brand-strong hover:bg-muted"
                   >
                     <T k="search.all" />
-                  </Link>
-                  <Link
-                    href="/map"
-                    onClick={close}
-                    className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                  >
-                    <T k="search.map" />
                   </Link>
                 </div>
               </div>

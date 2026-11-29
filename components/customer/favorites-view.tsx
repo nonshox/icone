@@ -92,7 +92,7 @@ export function FavoritesView() {
             description={<T k="favorites.emptyBody" />}
             action={
               <Link
-                href="/barbers"
+                href="/book"
                 className={cn(buttonVariants({ size: "sm" }), "h-9 rounded-xl")}
               >
                 <T k="favorites.browse" />
