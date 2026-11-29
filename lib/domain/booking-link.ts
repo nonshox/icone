@@ -30,10 +30,28 @@ const FORWARDED_DRAFT_PARAMS = [
 ] as const;
 
 /**
+ * Discovery context from the results page. It rides alongside the draft so a
+ * short link opened from a filtered `/book` view returns to that same view
+ * after the sheet closes. These are the exact params the home screen sends.
+ */
+const FORWARDED_SEARCH_PARAMS = [
+  "q",
+  "city",
+  "district",
+  "lat",
+  "lng",
+  "radius",
+  "from",
+  "to",
+  "sort",
+] as const;
+
+/**
  * The only redirect grammar for `/b/<slug>`. Target scope is authoritative: a
  * shop always opens "any qualified employee" (with its real branch), a chair
  * always names its barber. Any draft fields on the short link are passed
- * through so a shared link can prefill services, date, time and note.
+ * through so a shared link can prefill services, date, time and note; the
+ * discovery filters are preserved verbatim, never re-derived.
  */
 export function bookingRedirectHref(
   target: BookingTarget,
@@ -48,6 +66,9 @@ export function bookingRedirectHref(
     params.set("barber", target.barber);
   }
   if (forwarded) {
+    for (const key of FORWARDED_SEARCH_PARAMS) {
+      for (const value of forwarded.getAll(key)) params.append(key, value);
+    }
     for (const key of FORWARDED_DRAFT_PARAMS) {
       for (const value of forwarded.getAll(key)) params.append(key, value);
     }

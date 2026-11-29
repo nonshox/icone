@@ -1,4 +1,5 @@
 import type { Place } from "@/lib/domain/types";
+import type { Locale } from "@/lib/store/locale";
 
 export type Coords = { lat: number; lng: number };
 
@@ -39,8 +40,25 @@ export function nearestPlace(origin: Coords, places: Place[]): { city: string; d
 }
 
 /** Display name in the visitor's language; queries keep the stored name. */
-export function placeLabel(place: Place, locale: "uz" | "ru" | "en"): string {
+export function placeLabel(place: Place, locale: Locale): string {
   if (locale === "ru" && place.ru) return place.ru;
   if (locale === "en" && place.en) return place.en;
   return place.name;
+}
+
+/** One human-readable location label, never a pair of raw coordinates. */
+export function placeName(
+  city: string,
+  district: string,
+  places: Place[],
+  locale: Locale,
+): string {
+  const cityPlace = places.find((place) => place.name === city);
+  const districtPlace = places.find((place) => place.name === district);
+  return [
+    cityPlace ? placeLabel(cityPlace, locale) : city,
+    districtPlace ? placeLabel(districtPlace, locale) : district,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }

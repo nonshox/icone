@@ -75,6 +75,8 @@ type Props = {
   onSearchArea?: () => void;
   searchAreaActive?: boolean;
   canSearchArea?: boolean;
+  /** Extra styling from the host (e.g. sticky positioning), never a new look. */
+  className?: string;
 };
 
 /**
@@ -95,6 +97,7 @@ export function MapCanvas({
   onSearchArea,
   searchAreaActive,
   canSearchArea = true,
+  className,
 }: Props) {
   const t = useT();
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
@@ -316,7 +319,7 @@ export function MapCanvas({
   const stopPointer = (event: PointerEvent) => event.stopPropagation();
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
+    <div className={cn("overflow-hidden rounded-xl border border-border bg-card", className)}>
       <div
         ref={frame}
         tabIndex={0}

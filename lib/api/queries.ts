@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { SessionUser } from "@/lib/auth/types";
+import type { SearchResult } from "@/lib/domain/discovery";
 import type {
   Barber,
   BookingRow,
@@ -17,6 +18,8 @@ import { api } from "./client";
 
 export const keys = {
   barbers: ["barbers"] as const,
+  /** /book results — one key per fully built /api/search URL. */
+  bookingSearch: (query: string) => ["booking-search", query] as const,
   services: ["services"] as const,
   availability: (barber: string, date: string, services: string[]) =>
     ["availability", barber, date, [...services]] as const,
@@ -38,6 +41,19 @@ export function useBarbers() {
     queryKey: keys.barbers,
     queryFn: () => api<{ barbers: Barber[] }>("/api/barbers").then((r) => r.barbers),
     staleTime: 5 * 60_000,
+  });
+}
+
+/**
+ * The results feed behind /book. The caller owns the exact /api/search URL, so
+ * the response shape stays `{ ok, results: SearchResult[] }` end to end — this
+ * hook only unwraps the envelope and never reshapes a row.
+ */
+export function useBookingSearch(query: string) {
+  return useQuery({
+    queryKey: keys.bookingSearch(query),
+    queryFn: () => api<{ results: SearchResult[] }>(query).then((r) => r.results),
+    staleTime: 30_000,
   });
 }
 

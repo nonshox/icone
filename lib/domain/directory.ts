@@ -118,6 +118,97 @@ export function formatPhone(value: string): string {
   return `+998 ${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5, 7)} ${local.slice(7, 9)}`;
 }
 
+/* -------------------------------------------------------------- geocoding */
+
+/**
+ * Fold a place name so Uzbek, Russian and English spellings of the same place
+ * compare equal: case, diacritics, apostrophes and generic tails such as
+ * "tumani", "shahri" or "viloyati". Cyrillic names are transliterated into the
+ * same Latin space, so a Russian name matches a Latin place row.
+ */
+const CYR_TO_LAT: Record<string, string> = {
+  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z",
+  и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r",
+  с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh",
+  щ: "sch", ъ: "", ы: "y", э: "e", ю: "yu", я: "ya", ь: "",
+  // Uzbek Cyrillic
+  ў: "o", ғ: "g", қ: "q", ҳ: "h",
+};
+
+/** Words OSM appends to a name but the places dataset never stores. */
+const GENERIC_TAIL =
+  /(?:^|\s)(shahri|shaharchasi|shahar|city|tumani|tuman|rayoni|rayon|raion|oblast|viloyati|viloyat|region|qishlogi|qishloq)$/;
+
+/** Spelling variants that neither the raw nor the translated name covers. */
+const PLACE_ALIASES = new Map<string, string>([
+  ["taschkent", "toshkent"],
+  ["chilanzor", "chilonzor"],
+  ["shaykhontohur", "shayxontohur"],
+  ["yakkasaray", "yakkasaroy"],
+]);
+
+function nameForms(value: string): string[] {
+  // Transliterate before NFKD: decomposing a Cyrillic й would leave a
+  // combining mark that corrupts words like "район" when marks are stripped.
+  let base = Array.from(value, (char) => CYR_TO_LAT[char.toLowerCase()] ?? char)
+    .join("")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[ʻʼ’‘`´'"\u2019]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  for (let pass = 0; pass < 3; pass += 1) {
+    const shorter = base.replace(GENERIC_TAIL, "").trim();
+    if (shorter === base) break;
+    base = shorter;
+  }
+  if (!base) return [];
+
+  return [...new Set([base, PLACE_ALIASES.get(base) ?? ""])].filter(Boolean);
+}
+
+/**
+ * Resolve a free-text geocoder name to one row of the places dataset.
+ * Returns the row itself so callers get the canonical `name` and its parent.
+ */
+export function matchPlace(
+  value: string,
+  places: Place[],
+  kind?: Place["kind"],
+): Place | null {
+  const forms = nameForms(value);
+  if (forms.length === 0) return null;
+
+  for (const place of places) {
+    if (kind && place.kind !== kind) continue;
+    const candidates = [place.name, place.ru, place.en].flatMap(nameForms);
+    if (forms.some((form) => candidates.includes(form))) return place;
+  }
+  return null;
+}
+
+/**
+ * Closest seeded place with coordinates. `maxKm` keeps a fallback from
+ * inventing a city for a point far outside the country.
+ */
+export function nearestPlace(
+  origin: { lat: number; lng: number },
+  places: Place[],
+  maxKm = Infinity,
+): { place: Place; km: number } | null {
+  let best: { place: Place; km: number } | null = null;
+  for (const place of places) {
+    if (!place.lat || !place.lng) continue;
+    const km = distanceKm(origin, place);
+    if (km > maxKm) continue;
+    if (!best || km < best.km) best = { place, km };
+  }
+  return best;
+}
+
 /** Straight-line distance in kilometres, good enough for "nearby". */
 export function distanceKm(
   a: { lat: number; lng: number },

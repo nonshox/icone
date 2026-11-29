@@ -70,20 +70,31 @@ per-service or per-employee links as secondary.
 always redirects to `business=<id>&any=1` (plus `branch=<id>` when a real
 primary branch exists); a professional redirects to `barber=<id>`. The short
 link may carry draft fields — `services`, legacy `service`, `date`, `start`
-and `note` — which are forwarded unchanged so a shared link arrives fully
-seeded. Target scope wins: a `barber` query on a short link is ignored.
+and `note` — plus discovery context — `q`, `city`, `district`, `lat`, `lng`,
+`radius`, `from`, `to`, `sort` — all forwarded unchanged so a shared link
+arrives fully seeded in the same results view. Target scope wins: a `barber`
+query on a short link is ignored.
 
-The canonical `/book` draft URL is:
+`/book` now serves discovery and booking in one view, so its canonical URL
+carries two groups of params in a single grammar:
 
 ```
-/book?business=<id>&branch=<id>&any=1&services=<id>&services=<id>&date=<YYYY-MM-DD>&start=<minutes>&note=<text>
+/book?q=<text>&city=<label>&district=<label>&lat=<number>&lng=<number>&radius=<km>&from=<minutes>&to=<minutes>&date=<YYYY-MM-DD>&type=all|barber|shop&sort=<key>&limit=<n>&business=<id>&branch=<id>&any=1&services=<id>&services=<id>&start=<minutes>&note=<text>
 ```
 
-One grammar, with these rules:
+Rules:
 
+- The discovery group is the home screen's exact `/api/search` grammar:
+  `q`, `city`, `district`, `lat`, `lng`, `radius`, `from`, `to`, `date`,
+  `type`, `sort` and `limit`. Unknown or invalid values are ignored by the
+  endpoint. `from`/`to` are minute-of-day bounds (0..1439) and both are
+  required; one alone is ignored. The response remains
+  `{ ok: true, results: SearchResult[] }` for every combination of filters.
+  `date` also seeds the booking draft; day tabs write it into the query.
 - `business`/`branch` scope the server's "any qualified employee" lookup;
   `any=1` is forced for a shop so availability works as soon as a service is
-  picked.
+  picked. A draft target in the URL (or seeded via rebook) opens the booking
+  sheet automatically; clicking a result card writes the same target params.
 - `barber=<id>` is the legacy chair link and still opens that exact chair. An
   explicit barber wins over the shop's `any=1` default.
 - `services` is repeatable (comma-separated values are also accepted); the
@@ -93,12 +104,13 @@ One grammar, with these rules:
 - `note` is optional, capped at 200 characters, and carries the whole draft
   through sign-in.
 
-`/book` is public until confirm: the embedded discovery picker, services and
-live availability work for guests. Only the final submit needs a session — a
-guest goes to `/sign-in?next=<encoded /book?…>` and returns with the draft
-restored from those params (the ephemeral store keeps it during client-side
-hops). All booking writes stay behind `requireUser` in `/api/bookings`; the
-endpoint revalidates the target, prices and slot and never trusts the draft.
+`/book` is public until confirm: results, the map, services and live
+availability work for guests. Only the final submit needs a session — a guest
+goes to `/sign-in?next=<encoded /book?…>` and returns with the draft and the
+discovery filters restored from those params (the ephemeral store keeps the
+draft during client-side hops). All booking writes stay behind `requireUser`
+in `/api/bookings`; the endpoint revalidates the target, prices and slot and
+never trusts the draft.
 
 ## Moderation, support and platform operations
 
@@ -161,3 +173,29 @@ preview hint. Storage is Appwrite; no image is ever passed through JSON.
 
 There is no `/api/payments`, no commission and no subscription check. Customers
 settle directly with the barbershop in cash or by a private arrangement.
+
+## Reverse geocoding
+
+`GET /api/geocode?lat=<number>&lng=<number>` identifies a location without an
+API key. Both coordinates are required and must be in range (`lat` -90..90,
+`lng` -180..180); anything else returns
+`400 { ok: false, error: { message, code: "invalid_coordinates" } }`.
+
+The handler calls OpenStreetMap Nominatim server-side with an identifying
+User-Agent built from public config and a five-second timeout. It folds the
+returned `city`/`town`/`village` and `state_district`/`suburb`/`neighbourhouse`
+names against `/api/places` (case, diacritics, apostrophes and Uzbek/Russian
+spellings are ignored), so `Toshkent`, `Tashkent` and `Ташкент` all resolve to
+the same canonical label. The response is
+`{ ok: true, city, district, label, lat, lng }`: `city` and `district` are
+canonical place names, ready to use as `/api/search` filters, `label` is a
+short human-readable description, and `lat`/`lng` echo the validated input.
+When no place matches, `city` and `district` are empty rather than guessed —
+even for real addresses outside our dataset.
+
+If Nominatim is unavailable or returns no address, the nearest seeded place
+within 250 km is used instead; beyond that the response is still `ok: true`
+with empty `city`/`district` and a descriptive `label`. Results are cached in
+memory for 60 seconds by coordinates rounded to three decimals, and concurrent
+requests for the same rounding share one upstream call. No key, token or
+personal data is logged.

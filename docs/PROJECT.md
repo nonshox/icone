@@ -169,3 +169,24 @@ confirm. Its summary is sticky above the mobile bottom bar. Discovery
 public profiles show Book, Message, Favorite and Share, and map cards show
 distance, price, next slot and directions. Support shows one ticket form plus
 public channels; the report form is a secondary collapsed section.
+
+## Home — one line, three things
+
+`/` is deliberately a single screen: header, a short headline and subtitle, one
+rounded search bar and a trust line, then the footer. The bar holds exactly
+three segments in one row on desktop (stacked on mobile):
+
+- **Service** — a plain input with five live suggestions from
+  `/api/search?q=…&limit=5`; clicking one sets the query.
+- **Location** — device position or a manual city/district pick. A successful
+  fix is resolved through `/api/geocode?lat=&lng=`; if that lookup fails the
+  nearest seeded place is used. The trigger always shows a place label, never
+  raw coordinates. Radius is 1/3/5/10 km.
+- **Time** — Today/Tomorrow and the 08–12, 12–17, 17–22 windows.
+
+A charcoal **Search** button is the only way out: it links to `/book` with
+`q`, `city`, `district`, `lat`, `lng`, `radius`, `from`, `to` and `date` encoded.
+The date comes from `useShopDate()`, so no clock is read during render. There
+are no results, rails, steps or FAQ on the home screen. `components/discovery/`
+owns the main component, its three pickers and the local shadcn-style popover
+wrapper (the stock `components/ui` set is unchanged).

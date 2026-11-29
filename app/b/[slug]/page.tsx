@@ -36,7 +36,9 @@ function forwardedDraft(query: SearchParams): URLSearchParams {
 /**
  * The short link only resolves and redirects. `params`/`searchParams` are URL
  * data, so they are read inside Suspense instead of tying the App Shell to one
- * slug; the target is always revalidated by the booking flow itself.
+ * slug; the target is always revalidated by the booking flow itself. The target
+ * params seeded here are what make `/book` open its booking sheet prefilled —
+ * no second grammar or client-only flag is involved.
  */
 async function ResolveBookingLink({
   params,

@@ -20,12 +20,20 @@ export const TIME_WINDOWS: readonly TimeWindow[] = [
   { id: "evening", from: 17 * 60, to: 22 * 60, labelKey: "discovery.evening" },
 ];
 
+export const WINDOW_RANGE_KEYS: Record<WindowId, string> = {
+  morning: "discovery.rangeMorning",
+  day: "discovery.rangeDay",
+  evening: "discovery.rangeEvening",
+};
+
 export const ALL = "__all__";
 
 export type DiscoveryFilters = {
   q: string;
   city: string;
   district: string;
+  /** Display-only label from geocoding; query params keep the stored names. */
+  label: string;
   lat: number | null;
   lng: number | null;
   radius: number;
@@ -37,6 +45,7 @@ export const INITIAL_FILTERS: DiscoveryFilters = {
   q: "",
   city: "",
   district: "",
+  label: "",
   lat: null,
   lng: null,
   radius: DEFAULT_RADIUS,

@@ -10,8 +10,8 @@ export const metadata = routeMetadata({
   absolute: true,
 });
 
-/** One screen: a short headline and one card that sends the visitor to /book
- *  with every filter in the URL. Results, rails and booking live there only. */
+/** One screen: a short headline and one rounded bar — service, location and
+ *  time — that sends the visitor to /book with every filter in the URL. */
 export default function HomePage() {
   return (
     <div className="flex min-h-dvh flex-col bg-background">

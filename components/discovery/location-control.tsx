@@ -14,14 +14,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useT } from "@/lib/i18n/use-t";
+import { api } from "@/lib/api/client";
 import type { Place } from "@/lib/domain/types";
 import { useLocaleStore } from "@/lib/store/locale";
+import { useT } from "@/lib/i18n/use-t";
 
-import { ALL, RADII, type DiscoveryFilters } from "./config";
-import { nearestPlace, placeLabel } from "./geo";
+import type { DiscoveryFilters } from "./config";
+import { ALL, RADII } from "./config";
+import { nearestPlace, placeName } from "./geo";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
-type Props = Pick<DiscoveryFilters, "city" | "district" | "lat" | "lng" | "radius"> & {
+type Props = Pick<DiscoveryFilters, "city" | "district" | "label" | "radius"> & {
   places: Place[];
   placesLoading: boolean;
   placesError: boolean;
@@ -29,13 +32,20 @@ type Props = Pick<DiscoveryFilters, "city" | "district" | "lat" | "lng" | "radiu
   onChange: (patch: Partial<DiscoveryFilters>) => void;
 };
 
-/** Location is a first-class control: device position first, manual pick always.
- *  It renders as a section inside the one home card, not as its own card. */
+type GeocodeBody = {
+  ok?: boolean;
+  city?: string;
+  district?: string;
+  label?: string;
+};
+
+type LocateStatus = "idle" | "loading" | "found" | "fallback" | "error";
+
+/** The location segment: device position first, manual pick always available. */
 export function LocationControl({
   city,
   district,
-  lat,
-  lng,
+  label,
   radius,
   places,
   placesLoading,
@@ -45,191 +55,222 @@ export function LocationControl({
 }: Props) {
   const t = useT();
   const locale = useLocaleStore((state) => state.locale);
-  const [locating, setLocating] = useState(false);
-  const [geoError, setGeoError] = useState(false);
-  const located = lat !== null && lng !== null;
+  const [status, setStatus] = useState<LocateStatus>("idle");
+
+  const display =
+    label || placeName(city, district, places, locale) || t("discovery.anywhere");
 
   const cityPlace = places.find((place) => place.name === city);
-  const districtPlace = places.find((place) => place.name === district);
   const districts = cityPlace
     ? places.filter((place) => place.kind === "district" && place.parent === cityPlace.id)
     : places.filter((place) => place.kind === "district");
-  const placeText = [
-    cityPlace ? placeLabel(cityPlace, locale) : city,
-    districtPlace ? placeLabel(districtPlace, locale) : district,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   function locate() {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setGeoError(true);
+      setStatus("error");
       return;
     }
-    setGeoError(false);
-    setLocating(true);
+    setStatus("loading");
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
+      async ({ coords }) => {
         const point = { lat: coords.latitude, lng: coords.longitude };
-        const found = nearestPlace(point, places);
-        onChange({ lat: point.lat, lng: point.lng, city: found.city, district: found.district });
-        setLocating(false);
+        const params = new URLSearchParams({
+          lat: String(point.lat),
+          lng: String(point.lng),
+        });
+        try {
+          const result = await api<GeocodeBody>(`/api/geocode?${params.toString()}`);
+          const nextCity = result.city ?? "";
+          const nextDistrict = result.district ?? "";
+          const nextLabel =
+            result.label?.trim() ||
+            placeName(nextCity, nextDistrict, places, locale) ||
+            t("discovery.anywhere");
+          onChange({
+            city: nextCity,
+            district: nextDistrict,
+            label: nextLabel,
+            lat: point.lat,
+            lng: point.lng,
+          });
+          setStatus("found");
+        } catch {
+          const nearest = nearestPlace(point, places);
+          onChange({
+            city: nearest.city,
+            district: nearest.district,
+            label:
+              placeName(nearest.city, nearest.district, places, locale) ||
+              t("discovery.anywhere"),
+            lat: point.lat,
+            lng: point.lng,
+          });
+          setStatus("fallback");
+        }
       },
-      () => {
-        setLocating(false);
-        setGeoError(true);
-      },
+      () => setStatus("error"),
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 60_000 },
     );
   }
 
+  function pickCity(value: string | null) {
+    const next = value ?? "";
+    onChange({
+      city: next === ALL ? "" : next,
+      district: "",
+      label: "",
+      lat: null,
+      lng: null,
+    });
+    setStatus("idle");
+  }
+
+  function pickDistrict(value: string | null) {
+    const next = value ?? "";
+    onChange({
+      district: next === ALL ? "" : next,
+      label: "",
+      lat: null,
+      lng: null,
+    });
+    setStatus("idle");
+  }
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <MapPin className="size-4 shrink-0 text-brand-strong" aria-hidden />
-        <h2 className="text-sm font-medium">
-          <T k="discovery.locationLabel" />
-        </h2>
-      </div>
-
-      <Button
-        type="button"
-        variant="outline"
-        onClick={locate}
-        disabled={placesLoading || locating}
-        className="h-10 w-full gap-2 rounded-xl"
-        aria-label={t("discovery.locate")}
-      >
-        {locating ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden />
-        ) : (
-          <Crosshair className="size-4" aria-hidden />
-        )}
-        {locating ? <T k="discovery.locating" /> : <T k="discovery.locate" />}
-      </Button>
-
-      <p className="text-xs leading-relaxed text-muted-foreground" aria-live="polite">
-        {placeText || t("discovery.anywhere")} · {radius} {t("discovery.km")}
-      </p>
-      {located ? (
-        <p className="text-xs text-brand-strong">
-          <T k="discovery.locationFound" />
-        </p>
-      ) : null}
-
-      {geoError ? (
-        <p role="alert" className="text-xs text-destructive">
-          <T k="discovery.locationError" />
-        </p>
-      ) : null}
-
-      {placesError ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-destructive/5 px-3 py-2 text-xs text-destructive">
-          <span>
-            <T k="discovery.placesError" />
-          </span>
+    <Popover>
+      <PopoverTrigger
+        render={
           <Button
             type="button"
             variant="ghost"
-            size="xs"
-            onClick={onReloadPlaces}
-            className="shrink-0"
+            aria-label={`${t("discovery.locationLabel")}: ${display}`}
+            className="h-12 w-full justify-start gap-2 rounded-2xl px-4 text-sm font-normal sm:text-base"
           >
-            <T k="common.tryAgain" />
+            <MapPin className="size-4 shrink-0 text-brand-strong" aria-hidden />
+            <span className="min-w-0 flex-1 truncate text-left">{display}</span>
           </Button>
-        </div>
-      ) : null}
+        }
+      />
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="discovery-city">
-            <T k="discovery.city" />
-          </Label>
-          {placesLoading ? (
-            <Skeleton className="h-9 w-full rounded-lg" aria-hidden />
+      <PopoverContent className="w-[min(21rem,90vw)]">
+        <h2 className="flex items-center gap-2 text-sm font-medium">
+          <MapPin className="size-4 shrink-0 text-brand-strong" aria-hidden />
+          <T k="discovery.locationLabel" />
+        </h2>
+
+        <Button
+          type="button"
+          variant="outline"
+          onClick={locate}
+          disabled={placesLoading || status === "loading"}
+          className="mt-3 h-9 w-full gap-2 rounded-xl"
+        >
+          {status === "loading" ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden />
           ) : (
-            <Select
-              value={city || ALL}
-              onValueChange={(value) =>
-                onChange({ city: value === ALL ? "" : String(value), district: "" })
-              }
-            >
-              <SelectTrigger id="discovery-city" className="h-9 w-full">
-                <SelectValue placeholder={t("discovery.anyCity")}>
-                  {cityPlace
-                    ? placeLabel(cityPlace, locale)
-                    : city || t("discovery.anyCity")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>{t("discovery.anyCity")}</SelectItem>
-                {places
-                  .filter((place) => place.kind === "city")
-                  .map((place) => (
+            <Crosshair className="size-4" aria-hidden />
+          )}
+          {status === "loading" ? (
+            <T k="discovery.locating" />
+          ) : (
+            <T k="discovery.locate" />
+          )}
+        </Button>
+
+        <p className="mt-2 min-h-4 text-xs leading-relaxed" aria-live="polite">
+          {status === "loading" ? (
+            <span className="text-muted-foreground"><T k="discovery.locating" /></span>
+          ) : status === "error" ? (
+            <span className="text-destructive" role="alert"><T k="discovery.locationError" /></span>
+          ) : status === "found" ? (
+            <span className="text-brand-strong"><T k="discovery.locationFound" /></span>
+          ) : status === "fallback" ? (
+            <span className="text-brand-strong"><T k="discovery.nearestFallback" /></span>
+          ) : null}
+        </p>
+
+        {placesError ? (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-destructive/5 px-3 py-2 text-xs text-destructive">
+            <span><T k="discovery.placesError" /></span>
+            <Button type="button" variant="ghost" size="xs" onClick={onReloadPlaces}>
+              <T k="common.tryAgain" />
+            </Button>
+          </div>
+        ) : null}
+
+        <div className="mt-4">
+          <Label className="text-xs text-muted-foreground"><T k="discovery.radius" /></Label>
+          <div role="group" aria-label={t("discovery.radius")} className="mt-1.5 grid grid-cols-4 gap-1">
+            {RADII.map((km) => (
+              <Button
+                key={km}
+                type="button"
+                size="xs"
+                variant={radius === km ? "secondary" : "outline"}
+                aria-pressed={radius === km}
+                onClick={() => onChange({ radius: km })}
+                className="w-full justify-center px-0 font-normal"
+              >
+                {km} {t("discovery.km")}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="discovery-city" className="text-xs text-muted-foreground">
+              <T k="discovery.city" />
+            </Label>
+            {placesLoading ? (
+              <Skeleton className="h-9 w-full rounded-lg" aria-hidden />
+            ) : (
+              <Select value={city || ALL} onValueChange={pickCity}>
+                <SelectTrigger id="discovery-city" className="h-9 w-full">
+                  <SelectValue placeholder={t("discovery.anyCity")}>
+                    {city ? placeName(city, "", places, locale) : t("discovery.anyCity")}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>{t("discovery.anyCity")}</SelectItem>
+                  {places
+                    .filter((place) => place.kind === "city")
+                    .map((place) => (
+                      <SelectItem key={place.id} value={place.name}>
+                        {placeName(place.name, "", places, locale)}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="discovery-district" className="text-xs text-muted-foreground">
+              <T k="discovery.district" />
+            </Label>
+            {placesLoading ? (
+              <Skeleton className="h-9 w-full rounded-lg" aria-hidden />
+            ) : (
+              <Select value={district || ALL} onValueChange={pickDistrict}>
+                <SelectTrigger id="discovery-district" className="h-9 w-full">
+                  <SelectValue placeholder={t("discovery.anyDistrict")}>
+                    {district || t("discovery.anyDistrict")}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>{t("discovery.anyDistrict")}</SelectItem>
+                  {districts.map((place) => (
                     <SelectItem key={place.id} value={place.name}>
-                      {placeLabel(place, locale)}
+                      {placeName("", place.name, places, locale)}
                     </SelectItem>
                   ))}
-              </SelectContent>
-            </Select>
-          )}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
         </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="discovery-district">
-            <T k="discovery.district" />
-          </Label>
-          {placesLoading ? (
-            <Skeleton className="h-9 w-full rounded-lg" aria-hidden />
-          ) : (
-            <Select
-              value={district || ALL}
-              onValueChange={(value) =>
-                onChange({ district: value === ALL ? "" : String(value) })
-              }
-            >
-              <SelectTrigger id="discovery-district" className="h-9 w-full">
-                <SelectValue placeholder={t("discovery.anyDistrict")}>
-                  {districtPlace
-                    ? placeLabel(districtPlace, locale)
-                    : district || t("discovery.anyDistrict")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>{t("discovery.anyDistrict")}</SelectItem>
-                {districts.map((place) => (
-                  <SelectItem key={place.id} value={place.name}>
-                    {placeLabel(place, locale)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="discovery-radius">
-            <T k="discovery.radius" />
-          </Label>
-          <Select
-            value={String(radius)}
-            onValueChange={(value) => onChange({ radius: Number(value) })}
-          >
-            <SelectTrigger id="discovery-radius" className="h-9 w-full">
-              <SelectValue>
-                {radius} {t("discovery.km")}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {RADII.map((km) => (
-                <SelectItem key={km} value={String(km)}>
-                  {km} {t("discovery.km")}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-    </div>
+      </PopoverContent>
+    </Popover>
   );
 }
