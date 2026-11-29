@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { BookExperience } from "@/components/booking/book-experience";
+import { T } from "@/components/i18n/t";
 import { routeMetadata } from "@/lib/metadata";
 
 export const metadata = routeMetadata({
@@ -26,6 +27,7 @@ export default function BookPage() {
         id="main"
         className="mx-auto w-full max-w-[1600px] flex-1 px-3 pt-3 pb-28 sm:px-6 sm:pt-4 lg:pb-10"
       >
+        <h1 className="sr-only"><T k="booking.title" /></h1>
         <Suspense
           fallback={
             <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]" aria-hidden>

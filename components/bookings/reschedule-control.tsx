@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
+import { message } from "@/components/ui/app-state";
 import { useT } from "@/lib/i18n/use-t";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,8 +61,7 @@ export function RescheduleControl({ booking }: { booking: BookingRow }) {
           setStart(null);
         },
         onError: (cause) => {
-          const text =
-            cause instanceof Error ? cause.message : t("auth.tryAgain");
+          const text = message(cause, t("common.tryAgain"));
           setError(text);
           toast.error(t("visits.rescheduleFailed"), { description: text });
         },
@@ -118,9 +118,7 @@ export function RescheduleControl({ booking }: { booking: BookingRow }) {
             ) : quote.isError ? (
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm text-destructive">
-                  {quote.error instanceof Error
-                    ? quote.error.message
-                    : t("booking.timeLoadError")}
+                  {message(quote.error, t("booking.timeLoadError"))}
                 </p>
                 <Button
                   type="button"

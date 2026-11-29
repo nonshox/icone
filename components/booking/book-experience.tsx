@@ -183,6 +183,8 @@ export function BookExperience() {
 
   /** Merge a patch into the current URL, dropping keys set to null. */
   function patchParams(patch: Record<string, string | null>) {
+    // A saved map box must not silently clip the results of a new search.
+    setAppliedBounds(null);
     const next = new URLSearchParams(params.toString());
     for (const [key, value] of Object.entries(patch)) {
       if (value === null || value === "") next.delete(key);

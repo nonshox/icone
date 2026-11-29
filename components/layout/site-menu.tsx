@@ -15,7 +15,7 @@ import {
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { T } from "@/components/i18n/t";
@@ -61,6 +61,7 @@ export function ThemeControl() {
       variant="ghost"
       size="icon-sm"
       aria-label={t("nav.theme")}
+      aria-pressed={resolvedTheme === "dark"}
       className="size-9"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
@@ -87,10 +88,6 @@ function LanguageSelector() {
   const t = useT();
   const locale = useLocaleStore((state) => state.locale);
   const setLocale = useLocaleStore((state) => state.setLocale);
-
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
 
   function choose(value: Locale) {
     setLocale(value);
@@ -297,14 +294,16 @@ export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <Button
-        render={<Link href="/sign-in" onClick={onNavigate} />}
-        variant="outline"
-        size="lg"
-        className="w-full border-border bg-background text-foreground"
-      >
-        {t("nav.signIn")}
-      </Button>
+      {me.data?.user ? null : (
+        <Button
+          render={<Link href="/sign-in" onClick={onNavigate} />}
+          variant="outline"
+          size="lg"
+          className="w-full border-border bg-background text-foreground"
+        >
+          {t("nav.signIn")}
+        </Button>
+      )}
       {showCta &&
         (me.isPending ? (
           <div className="h-9 animate-pulse rounded-lg bg-muted" aria-hidden />

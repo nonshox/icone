@@ -180,9 +180,9 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                 />
                 <div className="min-w-0 pt-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-2xl font-semibold tracking-[-0.04em]">
+                    <h1 className="text-2xl font-semibold tracking-[-0.04em]">
                       {barber.name}
-                    </h2>
+                    </h1>
                     {barber.featured ? <Badge variant="secondary"><T k="barber.featured" /></Badge> : null}
                   </div>
                   <p className="text-sm text-brand-strong">

@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
+import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,12 +39,12 @@ export function PhoneSignInForm() {
         botLink?: string;
         error?: { message?: string };
       } | null;
-      if (!response.ok) throw new Error(data?.error?.message ?? t("auth.tryAgain"));
+      if (!response.ok) throw new Error(data?.error?.message ?? t("common.tryAgain"));
       setBotLink(data?.botLink ?? "");
       setStep("code");
       toast.success(t("auth.codeSent"));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("auth.tryAgain"));
+      setError(message(cause, t("common.tryAgain")));
     } finally {
       setPending(false);
     }
@@ -62,11 +63,11 @@ export function PhoneSignInForm() {
       const data = (await response.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      if (!response.ok) throw new Error(data?.error?.message ?? t("auth.tryAgain"));
+      if (!response.ok) throw new Error(data?.error?.message ?? t("common.tryAgain"));
       router.push(next);
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("auth.tryAgain"));
+      setError(message(cause, t("common.tryAgain")));
     } finally {
       setPending(false);
     }

@@ -33,7 +33,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <TelegramAutoSignIn />
         <LocaleInitializer />
         {children}
-        <Toaster position="top-center" />
+        <Toaster position="bottom-center" />
       </QueryClientProvider>
     </ThemeProvider>
   );

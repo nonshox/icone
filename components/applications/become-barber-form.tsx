@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
+import { message } from "@/components/ui/app-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -31,10 +32,6 @@ import type { Role } from "@/lib/domain/types";
 
 function isStaff(role: Role | undefined): boolean {
   return role === "barber" || role === "admin";
-}
-
-function failure(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
 }
 
 /**
@@ -73,7 +70,7 @@ function ApplicationForm({
     setDraftSaved(false);
     submit.mutate(values, {
       onSuccess: () => toast.success(t("apply.live")),
-      onError: (error) => toast.error(failure(error, t("apply.tryAgain"))),
+      onError: (error) => toast.error(message(error, t("apply.tryAgain"))),
     });
   }
 
@@ -84,7 +81,7 @@ function ApplicationForm({
         setDraftSaved(true);
         toast.success(t("apply.draftSaved"));
       },
-      onError: (error) => toast.error(failure(error, t("apply.tryAgain"))),
+      onError: (error) => toast.error(message(error, t("apply.tryAgain"))),
     });
   }
 

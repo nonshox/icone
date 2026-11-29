@@ -9,6 +9,7 @@ import {
   EmptyState,
   ErrorState,
   LoadingRows,
+  message,
 } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -83,7 +84,8 @@ export function WaitlistView() {
       setFeedback(t("waitlist.joined"));
       setNote("");
     },
-    onError: (error: Error) => setFeedback(error.message),
+    onError: (error: Error) =>
+      setFeedback(message(error, t("waitlist.joinFailed"))),
   });
 
   const cancel = useMutation({

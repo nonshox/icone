@@ -90,6 +90,12 @@ export function UsersView() {
     (chairs.error ? message(chairs.error, t("admin.loadError")) : null);
 
   function changeRole(user: AdminUser, next: string) {
+    if (next === user.role) return;
+    if (me.data?.id === user.id) {
+      toast.error(t("admin.saveError"));
+      return;
+    }
+    if (!window.confirm(t("admin.roleConfirm"))) return;
     setErrorText(null);
     setRole.mutate(
       { userId: user.id, role: next as Role },
@@ -235,7 +241,7 @@ export function UsersView() {
                     <TableCell>
                       <Select
                         value={user.role}
-                        disabled={busy}
+                        disabled={busy || me.data?.id === user.id}
                         onValueChange={(value) => changeRole(user, String(value))}
                       >
                         <SelectTrigger

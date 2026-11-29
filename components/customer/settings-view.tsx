@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { T } from "@/components/i18n/t";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ClientGate } from "@/components/customer/client-gate";
-import { ErrorState, LoadingRows } from "@/components/ui/app-state";
+import { ErrorState, LoadingRows, message } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -87,8 +87,8 @@ function SettingsForm({
   const [avatar, setAvatar] = useState(data.profile.avatar);
   const [prefs, setPrefs] = useState<NotificationPrefs>(data.prefs);
 
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function save(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
     update.mutate(
       {
         name: name.trim(),
@@ -106,7 +106,7 @@ function SettingsForm({
         },
         onError: (error) =>
           toast.error(t("settings.failed"), {
-            description: error instanceof Error ? error.message : t("auth.tryAgain"),
+            description: message(error, t("common.tryAgain")),
           }),
       },
     );
@@ -193,6 +193,18 @@ function SettingsForm({
                   </li>
                 ))}
               </ul>
+              <Button
+                type="button"
+                size="sm"
+                className="mt-3 h-9 rounded-xl"
+                disabled={update.isPending}
+                onClick={() => save()}
+              >
+                {update.isPending ? (
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                ) : null}
+                <T k="settings.save" />
+              </Button>
             </CardContent>
           </Card>
         </div>

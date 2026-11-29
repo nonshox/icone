@@ -4,7 +4,6 @@ import { Analytics } from "@vercel/analytics/react";
 
 import { T } from "@/components/i18n/t";
 import { Providers } from "@/components/providers";
-import { MobileNav } from "@/components/layout/mobile-nav";
 import { metaText } from "@/lib/metadata";
 
 import "./globals.css";
@@ -130,10 +129,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <T k="nav.skip" />
         </a>
         <Providers>
-          {/* The shared header is mounted once by app/(site)/layout.tsx. */}
+          {/* Shared chrome is mounted once by app/(site)/layout.tsx. Bare auth
+              and redirect routes stay free of the bottom bar too. */}
           {children}
-          {/* Role-aware tabs read useMe(), so they must sit inside Providers. */}
-          <MobileNav />
         </Providers>
         <Analytics />
       </body>

@@ -80,10 +80,11 @@ the product remains icone.
   **not** in the navbar.
 - Menu trigger opens a right-side `Sheet` (~360px, full height, blurred
   backdrop). Header: logo + "icone" + close X. Body: role badge, role-aware
-  links and a UZ/RU/EN language selector. A section with exactly one link
-  (For barbers, Admin) is a direct icon + label row; the one real group
-  (Account) is collapsible with icon + chevron and starts **closed**. Help,
-  legal and Telegram are footer-only — no menu groups or links for them.
+  links and a UZ/RU/EN language selector. Single-link sections (For barbers,
+  Admin) are direct rows; customers get one collapsible Account group, while
+  professionals see the Account group and the five-workspace For barbers group
+  expanded. Help, legal and Telegram are footer-only — no menu groups or links
+  for them.
   The one top-navbar menu sheet supplies the role-aware link groups
   (`visibleNavSections`) on every viewport.
 - The sheet does **not** duplicate the theme button; it owns the language picker.

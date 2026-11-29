@@ -111,9 +111,6 @@ export function ReportsView() {
         <Section title={<T k="admin.byStatus" />}>
           {statuses.length === 0 ? <Empty><T k="admin.noDataInRange" /></Empty> : <Bars points={statuses} />}
         </Section>
-        <Section title={<T k="admin.popularServices" />}>
-          {services.length === 0 ? <Empty><T k="admin.noDataInRange" /></Empty> : <Bars points={services} />}
-        </Section>
         <Section title={<T k="admin.byBarber" />}>
           {barbers.length === 0 ? <Empty><T k="admin.noDataInRange" /></Empty> : <Bars points={barbers} />}
         </Section>

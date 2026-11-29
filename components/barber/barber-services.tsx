@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { ImageUpload } from "@/components/upload/image-upload";
 import { T } from "@/components/i18n/t";
+import { message as errorMessage } from "@/components/ui/app-state";
 import { useT } from "@/lib/i18n/use-t";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -494,7 +495,7 @@ function EmployeeMenuPanel() {
   const active = chosen && members.some((row) => row.barber === chosen) ? chosen : "";
 
   function feedback(error: unknown) {
-    toast.error(error instanceof Error ? error.message : t("work.toast.failed"));
+    toast.error(errorMessage(error, t("work.toast.failed")));
   }
 
   function assign(service?: string) {

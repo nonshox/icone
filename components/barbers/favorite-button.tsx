@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
+import { message } from "@/components/ui/app-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
 import { useFavorites, useToggleFavorite } from "@/lib/api/customer-queries";
@@ -42,7 +43,7 @@ function SavedButton({
           return;
         }
         toast.error(t("inbox.failed"), {
-          description: error instanceof Error ? error.message : t("auth.tryAgain"),
+          description: message(error, t("common.tryAgain")),
         });
       },
     });

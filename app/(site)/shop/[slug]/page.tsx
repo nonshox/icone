@@ -19,6 +19,7 @@ import { shopServices } from "@/lib/domain/discovery";
 import { listBusinessBarbers } from "@/lib/domain/professional";
 import { firstAvailable } from "@/lib/domain/availability";
 import { formatDate, formatPrice, label as timeLabel } from "@/lib/domain/time";
+import { profileHref } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -107,7 +108,7 @@ async function ShopPanel({ slug }: { slug: string }) {
               />
             ) : null}
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">{business.name}</h2>
+              <h1 className="text-2xl font-semibold tracking-tight">{business.name}</h1>
               <p className="text-sm text-muted-foreground">
                 {business.city}
                 {business.district ? `, ${business.district}` : ""}
@@ -227,7 +228,7 @@ async function ShopPanel({ slug }: { slug: string }) {
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3"
               >
                 <Link
-                  href={`/barbers/${barber.slug || barber.id}`}
+                  href={profileHref(barber.slug || barber.id)}
                   className="min-w-0 flex-1 hover:text-brand-strong"
                 >
                   {barber.name}
@@ -235,7 +236,7 @@ async function ShopPanel({ slug }: { slug: string }) {
                   {barber.rating ? ` · ★ ${barber.rating}` : ""}
                 </Link>
                 <Link
-                  href={`/book?barber=${encodeURIComponent(barber.id)}`}
+                  href={profileHref(barber.slug || barber.id)}
                   className="text-xs font-medium text-brand-strong hover:underline"
                 >
                   <T k="common.book" />
@@ -265,7 +266,6 @@ export default async function ShopPage({ params }: Props) {
   return (
     <div className="flex flex-1 flex-col">
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-28 sm:px-6 md:pb-10">
-        <h1 className="text-2xl font-semibold tracking-tight"><T k="shop.title" /></h1>
         <div className="mt-6">
           <Suspense
             fallback={

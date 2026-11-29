@@ -18,6 +18,7 @@ import {
   EmptyState,
   ErrorState,
   LoadingRows,
+  message,
 } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -409,8 +410,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
         return;
       }
       toast.error(t("booking.failed"), {
-        description:
-          error instanceof Error ? error.message : t("auth.tryAgain"),
+        description: message(error, t("common.tryAgain")),
       });
     }
   }

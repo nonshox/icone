@@ -24,7 +24,7 @@ export function StatCard({
   className?: string;
 }) {
   const card = (
-    <Card className={cn("glass", className)}>
+    <Card className={cn("border-border shadow-none ring-0", className)}>
       <CardContent className="flex items-center justify-between gap-3 p-5">
         <div className="min-w-0">
           <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">

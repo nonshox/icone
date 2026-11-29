@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
+import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -32,10 +33,6 @@ import {
 } from "@/lib/api/platform-queries";
 
 const KINDS: ReportKind[] = ["user", "barber", "business", "booking", "review", "other"];
-
-function errorText(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message ? error.message : fallback;
-}
 
 /**
  * One primary ticket form, with the report-a-problem form tucked away so the
@@ -75,7 +72,7 @@ export function SupportTicketForm() {
           toast.success(t("support.ticket.success"));
         },
         onError: (cause) => {
-          const text = errorText(cause, t("support.ticket.error"));
+          const text = message(cause, t("support.ticket.error"));
           setTicketError(text);
           toast.error(text);
         },
@@ -100,7 +97,7 @@ export function SupportTicketForm() {
         toast.success(t("support.report.success"));
       },
       onError: (cause) => {
-        const text = errorText(cause, t("support.report.error"));
+        const text = message(cause, t("support.report.error"));
         setReportError(text);
         toast.error(text);
       },

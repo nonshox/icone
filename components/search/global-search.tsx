@@ -106,6 +106,8 @@ export function GlobalSearch() {
                 variant="ghost"
                 aria-label={t("common.close")}
                 onClick={close}
+                tabIndex={-1}
+                aria-hidden
                 className="absolute inset-0 h-full w-full cursor-default rounded-none bg-foreground/20 hover:bg-foreground/20"
               />
               <div
@@ -115,8 +117,8 @@ export function GlobalSearch() {
                 aria-labelledby="global-search-title"
                 className="relative flex max-h-[min(75dvh,34rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground"
               >
-                <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
-                  <label htmlFor="global-search-input" className="sr-only">
+                <div className="flex items-center gap-2 border-b border-border px-3 py-2.5 focus-within:ring-2 focus-within:ring-ring">
+                  <label htmlFor="global-search-input" id="global-search-title" className="sr-only">
                     {t("search.title")}
                   </label>
                   <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />

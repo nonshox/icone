@@ -69,13 +69,14 @@ filtered by `visibleNavSections()` for the one menu sheet; groups marked
 is not a link group: `/book` is the only directory, map and service surface,
 reached from the landing controls, the navbar search dialog and the bottom tab.
 Labels are dictionary keys, never hard-coded copy. `SiteHeader` is mounted
-exactly once, by `app/(site)/layout.tsx`: every screen except the bare
-`/sign-in`, `/start`, legacy `/customer` and `/b/<slug>` redirects lives in that
-group. There is no role pill in the navbar.
+exactly once, by `app/(site)/layout.tsx`, which also mounts the mobile bottom
+bar: every screen except the bare `/sign-in`, `/start`, legacy `/customer` and
+`/b/<slug>` redirects lives in that group. There is no role pill in the navbar.
 
-The shared menu sheet renders a section with exactly one link as a direct
-icon + label row (For barbers, Admin); the one multi-link section (Account) is
-collapsible and starts closed. Help, legal and Telegram are footer-only — no
+The shared menu sheet renders single-link sections as direct rows (For barbers,
+Admin); customers get a collapsible Account group, while professionals get that
+group plus the five-workspace For barbers group expanded. The customer group
+also exposes the inbox. Help, legal and Telegram are footer-only — no
 help/legal/Telegram groups or links in the menu. Theme stays in the navbar;
 the UZ/RU/EN selector lives in the sheet and updates the store, the HTML
 `lang` attribute and all translated copy in place.

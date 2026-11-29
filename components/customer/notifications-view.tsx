@@ -108,7 +108,9 @@ export function NotificationsView() {
         <ul className="space-y-3">
           {items.map((item) => {
             const title = item.link.startsWith("/") ? (
-              <Link href={item.link} className="hover:underline">{item.title}</Link>
+              <Link href={item.link} className="hover:underline" onClick={() => markOne(item.id)}>
+                {item.title}
+              </Link>
             ) : (
               item.title
             );

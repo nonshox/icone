@@ -90,7 +90,7 @@ export default function SignInPage({
         </aside>
 
         {/* Auth panel */}
-        <section className="flex flex-col px-6 py-8 sm:px-10">
+        <main id="main" className="flex flex-col px-6 py-8 sm:px-10">
           <div className="flex items-center justify-between">
             <Logo className="lg:hidden" />
           </div>
@@ -130,7 +130,7 @@ export default function SignInPage({
               <T k="auth.messageBot" />
             </a>
           </p>
-        </section>
+        </main>
       </div>
     </div>
   );

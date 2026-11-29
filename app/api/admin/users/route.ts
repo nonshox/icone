@@ -105,6 +105,18 @@ export async function PATCH(request: NextRequest) {
     const data = parsed.data;
 
     if (data.op === "role") {
+      if (data.userId === guard.actor.userId) {
+        return apiError("You cannot change your own role.", 400, "self_role");
+      }
+      if (data.role !== "admin") {
+        const admins = await list(TABLES.users, [
+          Query.equal("role", "admin"),
+          Query.limit(2),
+        ]);
+        if (admins.length <= 1) {
+          return apiError("At least one admin must remain.", 400, "last_admin");
+        }
+      }
       await update(TABLES.users, data.userId, { role: data.role });
       await audit({
         actor: guard.actor.userId,
@@ -139,6 +151,21 @@ export async function PATCH(request: NextRequest) {
     } else {
       if (data.userId === guard.actor.userId) {
         return apiError("You cannot change your own account status.", 400, "self_status");
+      }
+      if (!data.active) {
+        const [target] = await list(TABLES.users, [
+          Query.equal("$id", data.userId),
+          Query.limit(1),
+        ]);
+        if (target?.role === "admin") {
+          const admins = await list(TABLES.users, [
+            Query.equal("role", "admin"),
+            Query.limit(2),
+          ]);
+          if (admins.length <= 1) {
+            return apiError("At least one admin must remain.", 400, "last_admin");
+          }
+        }
       }
       // setUserState also suspends or restores every chair the account holds.
       await setUserState(

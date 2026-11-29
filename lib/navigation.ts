@@ -5,6 +5,11 @@
  */
 import { publicConfig } from "@/lib/public-config";
 
+/** The one canonical public profile link used by every discovery surface. */
+export function profileHref(slug: string): string {
+  return `/b/${encodeURIComponent(slug || "")}`;
+}
+
 export type NavLink = {
   href: string;
   label: string;
@@ -59,6 +64,7 @@ export const navSections: readonly NavSection[] = [
     links: [
       { href: "/bookings", label: "nav.myVisits" },
       { href: "/favorites", label: "nav.saved" },
+      { href: "/notifications", label: "nav.inbox" },
       { href: "/messages", label: "nav.messages" },
       { href: "/waits", label: "nav.waitlist" },
     ],

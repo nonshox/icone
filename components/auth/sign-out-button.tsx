@@ -5,9 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
+import { message } from "@/components/ui/app-state";
+import { useT } from "@/lib/i18n/use-t";
 
 export function SignOutButton() {
+  const t = useT();
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
@@ -15,16 +19,16 @@ export function SignOutButton() {
     setPending(true);
     try {
       const response = await fetch("/api/auth/logout", { method: "POST" });
-      if (!response.ok) throw new Error("Sign out failed");
+      if (!response.ok) throw new Error("logout failed");
 
-      toast.success("Signed out", {
-        description: "Your session has been ended.",
+      toast.success(t("auth.signOutDone"), {
+        description: t("auth.signOutDoneBody"),
       });
       router.replace("/");
       router.refresh();
-    } catch {
-      toast.error("Could not sign out", {
-        description: "Check your connection and try again.",
+    } catch (error) {
+      toast.error(t("auth.signOutFailed"), {
+        description: message(error, t("auth.signOutFailedBody")),
       });
       setPending(false);
     }
@@ -44,7 +48,7 @@ export function SignOutButton() {
       ) : (
         <LogOut className="size-4" aria-hidden />
       )}
-      {pending ? "Signing out" : "Sign out"}
+      <T k={pending ? "auth.signingOut" : "nav.signOut"} />
     </Button>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 
 import { Heart, MapPin, Navigation, Star } from "lucide-react";
+import Link from "next/link";
 
 import { T } from "@/components/i18n/t";
+import { profileHref } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { imageUrl } from "@/lib/client/files";
 import type { SearchResult } from "@/lib/domain/discovery";
@@ -133,9 +135,12 @@ export function ResultCard({
       ) : null}
 
       <div className="flex items-center justify-between gap-2 border-t border-border px-2.5 py-1.5">
-        <span className="text-xs text-muted-foreground">
+        <Link
+          href={profileHref(result.slug || result.id)}
+          className="truncate text-xs text-muted-foreground transition-colors hover:text-brand-strong hover:underline"
+        >
           {result.kind === "shop" ? t("map.shops") : t("map.barbers")}
-        </span>
+        </Link>
         <Button type="button" size="sm" onClick={onBook} className="rounded-lg">
           <T k="common.book" />
         </Button>

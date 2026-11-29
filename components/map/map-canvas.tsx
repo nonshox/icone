@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Locate, Minus, Plus, RotateCcw, Search, Star, X } from "lucide-react";
+import Link from "next/link";
 import {
   useCallback,
   useEffect,
@@ -15,6 +16,7 @@ import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
+import { profileHref } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 export type MapPoint = {
@@ -110,7 +112,7 @@ function MarkerCard({
     };
   }, [loadPhotos, point]);
 
-  const cardHeight = photos.length > 0 ? 198 : 104;
+  const cardHeight = photos.length > 0 ? 214 : 120;
   const aboveTop = at.y - 8 - cardHeight;
   const belowTop = at.y + 18;
   const above = aboveTop >= 8;
@@ -125,8 +127,15 @@ function MarkerCard({
 
   return (
     <div
-      role="dialog"
+      role="group"
       aria-label={point.label}
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        }
+      }}
       onPointerDown={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}
       className="absolute z-30 w-64"
@@ -159,7 +168,7 @@ function MarkerCard({
                 type="button"
                 size="icon-xs"
                 variant="ghost"
-                aria-label={t("nav.back")}
+                aria-label={t("common.previousPhoto")}
                 onClick={() => setIndex((current) => (current - 1 + photos.length) % photos.length)}
                 className="absolute top-1/2 left-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 shadow-sm"
               >
@@ -169,7 +178,7 @@ function MarkerCard({
                 type="button"
                 size="icon-xs"
                 variant="ghost"
-                aria-label={t("nav.more")}
+                aria-label={t("common.nextPhoto")}
                 onClick={() => setIndex((current) => (current + 1) % photos.length)}
                 className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 shadow-sm"
               >
@@ -214,6 +223,12 @@ function MarkerCard({
         {point.subtitle ? (
           <p className="truncate text-xs text-muted-foreground">{point.subtitle}</p>
         ) : null}
+        <Link
+          href={profileHref(point.slug || point.id)}
+          className="block text-center text-xs font-medium text-brand-strong hover:underline"
+        >
+          <T k="nav.profile" />
+        </Link>
         {onBook ? (
           <Button
             type="button"

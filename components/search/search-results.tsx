@@ -11,6 +11,7 @@ import { api } from "@/lib/api/client";
 import { imageUrl } from "@/lib/client/files";
 import { useT } from "@/lib/i18n/use-t";
 import { formatPrice } from "@/lib/domain/time";
+import { profileHref } from "@/lib/navigation";
 
 /** The fields the compact result rows use. The API returns a superset. */
 export type SearchHit = {
@@ -27,10 +28,7 @@ export type SearchHit = {
   verified: boolean;
 };
 
-/** The one canonical profile link used by every discovery surface. */
-export function profileHref(slug: string): string {
-  return `/b/${encodeURIComponent(slug || "")}`;
-}
+export { profileHref };
 
 /** The one canonical "all results" link: the single booking/discovery page. */
 export function allResultsHref(query: string): string {

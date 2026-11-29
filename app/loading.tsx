@@ -5,7 +5,6 @@ export default function Loading() {
   return (
     <main
       id="main"
-      lang="uz"
       className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-4 px-6 py-10"
       aria-busy="true"
     >

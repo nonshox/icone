@@ -82,7 +82,11 @@ export function DashboardView() {
   if (query.isError || !query.data) {
     return (
       <Section title={<T k="nav.admin" />}>
-        <ErrorState error={query.error} fallback={t("admin.loadError")} />
+        <ErrorState
+          error={query.error}
+          fallback={t("admin.loadError")}
+          onRetry={() => void query.refetch()}
+        />
       </Section>
     );
   }
@@ -101,6 +105,30 @@ export function DashboardView() {
         <StatCard label={<T k="admin.barbersTotal" />} value={count(stats.barbers)} />
         <StatCard label={<T k="admin.businessesTotal" />} value={count(stats.businesses)} />
         <StatCard label={<T k="admin.bookingsTotal" />} value={count(stats.bookings)} />
+      </div>
+
+      {/* The queues the admin actually works in, linked straight to their view. */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          label={<T k="admin.pendingApplications" />}
+          value={count(stats.pendingApplications)}
+          href="/admin/applications"
+        />
+        <StatCard
+          label={<T k="admin.openReports" />}
+          value={count(stats.openReports)}
+          href="/admin/moderation"
+        />
+        <StatCard
+          label={<T k="admin.openTickets" />}
+          value={count(stats.openTickets)}
+          href="/admin/moderation"
+        />
+        <StatCard
+          label={<T k="admin.flaggedReviews" />}
+          value={count(stats.flaggedReviews)}
+          href="/admin/moderation"
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
