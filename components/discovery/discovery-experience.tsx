@@ -13,12 +13,11 @@ import type { Place } from "@/lib/domain/types";
 import { INITIAL_FILTERS, type DiscoveryFilters } from "./config";
 import { LocationControl } from "./location-control";
 import { bookPath } from "./query";
-import { ServiceControl } from "./service-control";
 import { TimeControl } from "./time-control";
 
 /**
- * One screen: a headline, a subtitle and one rounded bar with service,
- * location and time. Every choice is encoded in the single link to `/book`.
+ * One screen: a headline, a subtitle and one rounded bar with location and
+ * time. Service discovery lives in the navbar search and on `/book`.
  */
 export function DiscoveryExperience() {
   const today = useShopDate();
@@ -55,10 +54,6 @@ export function DiscoveryExperience() {
 
         <div className="mt-8 rounded-3xl border border-border bg-card p-1.5 shadow-sm sm:mt-10">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center">
-            <ServiceControl value={filters.q} onChange={(q) => patch({ q })} />
-
-            <span className="mx-1 hidden h-7 w-px shrink-0 bg-border sm:block" aria-hidden />
-
             <div className="min-w-0 flex-1">
               <LocationControl
                 city={filters.city}
@@ -72,8 +67,6 @@ export function DiscoveryExperience() {
                 onChange={patch}
               />
             </div>
-
-            <span className="mx-1 hidden h-7 w-px shrink-0 bg-border sm:block" aria-hidden />
 
             <div className="min-w-0 flex-1">
               <TimeControl day={filters.day} windowId={filters.windowId} onChange={patch} />

@@ -93,9 +93,12 @@ export function GlobalSearch() {
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="size-9 shrink-0 rounded-xl text-muted-foreground hover:text-foreground"
+        className="size-9 shrink-0 rounded-xl text-muted-foreground transition-colors hover:bg-transparent! hover:text-foreground md:h-9 md:w-auto md:gap-2 md:px-3"
       >
         <Search className="size-[1.15rem]" aria-hidden />
+        <span className="hidden text-sm font-normal md:inline">
+          {t("search.placeholder")}
+        </span>
       </Button>
 
       {open && mounted
