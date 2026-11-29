@@ -157,25 +157,33 @@ export async function matchWaitlist(barberId?: string): Promise<number> {
       serviceDuration = Math.max(1, offer.ownTime + offer.buffer);
     }
     const from = wait.from < clock.date ? clock.date : wait.from;
-    let satisfied = false;
+    let matched: { date: string; start: number } | null = null;
 
-    for (let offset = 0; offset <= daysBetween(from, wait.to) && !satisfied; offset += 1) {
+    for (let offset = 0; offset <= daysBetween(from, wait.to) && !matched; offset += 1) {
       const date = addDaysSafe(from, offset);
 
       if (wait.day >= 0 && weekdayOf(date) !== wait.day) continue;
 
       const slots = await getSlots({ barber: wait.barber, date, time: serviceDuration });
-      satisfied = slots.some(
-        (slot) => wait.before <= 0 || slot.start <= wait.before,
-      );
+      const slot = slots.find((item) => wait.before <= 0 || item.start <= wait.before);
+      if (slot) matched = { date, start: slot.start };
     }
 
-    if (!satisfied) continue;
+    if (!matched) continue;
+
+    // One tap from the alert to a booking sheet already holding the real
+    // service, date and slot. A stale start is rejected safely by the form.
+    const params = new URLSearchParams({
+      barber: wait.barber,
+      date: matched.date,
+      start: String(matched.start),
+    });
+    if (wait.service) params.set("service", wait.service);
 
     const sent = await notify({
       userId: wait.user,
       key: "waitlist",
-      link: `/barbers/${wait.barber}`,
+      link: `/book?${params.toString()}`,
     });
 
     // Only close the request once a channel actually accepted the message;
@@ -187,6 +195,34 @@ export async function matchWaitlist(barberId?: string): Promise<number> {
   }
 
   return notified;
+}
+
+/**
+ * Close the loop: when a customer books after a slot alert, their notified
+ * request becomes `booked`. Best effort — it never blocks the committed booking.
+ */
+export async function claimWaitlistForBooking(input: {
+  user: string;
+  barber: string;
+  service: string;
+  date: string;
+}): Promise<void> {
+  try {
+    const rows = await list(TABLES.waits, [
+      Query.equal("state", "notified"),
+      Query.equal("user", input.user),
+      Query.equal("barber", input.barber),
+      Query.limit(50),
+    ]);
+    for (const raw of rows) {
+      const wait = toWaitlist(raw);
+      if (wait.service && wait.service !== input.service) continue;
+      if (input.date < wait.from || input.date > wait.to) continue;
+      await update(TABLES.waits, wait.id, { state: "booked" });
+    }
+  } catch (error) {
+    console.error("[waitlist] claim failed", error);
+  }
 }
 
 function daysBetween(from: string, to: string): number {

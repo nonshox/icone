@@ -18,6 +18,7 @@ import {
 } from "@/lib/domain/notify";
 import { getBarber, getBarbers } from "@/lib/domain/professional";
 import { isDate } from "@/lib/domain/time";
+import { claimWaitlistForBooking } from "@/lib/domain/waitlist";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -231,6 +232,15 @@ export async function POST(request: NextRequest) {
         console.error("[booking] staff notice failed", error),
       );
     }
+
+    // A slot alert that converted is no longer "waiting" — close the loop so
+    // the barber and the customer both see the truth on their waitlist screens.
+    await claimWaitlistForBooking({
+      user: actor.userId,
+      barber: result.booking.barber,
+      service: services[0] ?? "",
+      date: result.booking.date,
+    });
 
     return NextResponse.json(
       { ok: true as const, booking: { ...row, reviewed: false } },

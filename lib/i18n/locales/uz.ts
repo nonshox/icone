@@ -346,6 +346,7 @@ export const uz: Record<string, string> = {
   "booking.failed": "Bron qilinmadi",
   "booking.timeLoadError": "Vaqtlar yuklanmadi.",
   "booking.slotTaken": "Bu vaqt band bo'lib qoldi. Boshqa vaqtni tanlang.",
+  "booking.cancelPolicy": "Bekor qilish: boshlanishdan kamida 2 soat oldin.",
   "visits.title": "Tashriflarim",
   "visits.subtitle": "Bronlar, bekor qilish va sharhlar.",
   "visits.upcoming": "Kelgusi",

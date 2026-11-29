@@ -696,6 +696,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
             </span>
           </div>
           <p className="text-xs text-muted-foreground">{t("booking.totalHint")}</p>
+          <p className="text-xs text-muted-foreground">{t("booking.cancelPolicy")}</p>
         </div>
         <Button
           className="w-full"

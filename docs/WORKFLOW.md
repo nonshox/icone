@@ -318,7 +318,7 @@ flowchart LR
 | Language | header switcher | Uzbek default; Russian and English load as separate chunks. Copy from `lib/i18n/locales/*`, rendered with `<T k>` / `useT()`. |
 | Inbox | `/notifications` | the only inbox; list/new/read, links into bookings, applications, invites. `/barber/notifications` redirects here. |
 | Messages | `/messages` | conversations between user ids. `?barber=<id>` is resolved to that barber's user id; `?with=<id>` opens a thread directly. Opening clears that participant's unread counter. |
-| Waitlist | `/waits`, `/api/waits` | ask for a window (1/3/7/14/30 days, preferred weekday, before-minute, note) instead of a fixed time. One open request per person per chair; row `open → notified → booked/cancelled/expired`. The app **never** books on their behalf — a Telegram notice tells them a slot opened and they book themselves. |
+| Waitlist | `/waits`, `/api/waits` | ask for a window (1/3/7/14/30 days, preferred weekday, before-minute, note) instead of a fixed time. One open request per person per chair; row `open → notified → booked/cancelled/expired`. The app **never** books on their behalf — the notice deep-links to `/book` with the real service, date and slot prefilled, and a successful booking closes the notified row as `booked`. |
 | Reports | `/api/reports` | report a user, review, booking, business or other → admin moderation queue. |
 | Support | `/support`, `/api/tickets` | create a ticket (`open → answered → closed`) and read replies. |
 | Help / legal | `/help`, `/legal/terms`, `/legal/privacy`, `/start` | static pages, no session lookup. |
