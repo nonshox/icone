@@ -669,7 +669,7 @@ export function MapCanvas({
               title={point.label}
               aria-label={`${point.label}: ${point.rating && point.rating > 0 ? point.rating.toFixed(1) : t("map.rating")}`}
               className={cn(
-                "absolute h-auto -translate-x-1/2 -translate-y-full gap-1 rounded-full bg-primary px-2 py-1 text-xs font-medium tabular-nums text-primary-foreground shadow-md",
+                "absolute h-auto -translate-x-1/2 -translate-y-full gap-1 rounded-full bg-primary px-2 py-1 text-xs font-medium tabular-nums text-primary-foreground shadow-md transition-none active:!-translate-y-full",
                 active ? "z-10 ring-2 ring-card" : "",
               )}
               style={{ left: at.x, top: at.y }}
