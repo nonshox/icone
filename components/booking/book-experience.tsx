@@ -305,15 +305,6 @@ export function BookExperience() {
     }
   }, []);
 
-  useEffect(() => {
-    if (!selected) return;
-    cardRefs.current.get(selected)?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "nearest",
-    });
-  }, [selected, viewMode, results.length]);
-
   // A `/b/<slug>` redirect, a legacy chair link or a rebook all arrive with a
   // draft target. Open the sheet once, without fighting the visitor's close.
   const draftTarget = useBookingDraft((state) => state.barber || state.business);

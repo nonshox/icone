@@ -75,6 +75,7 @@ function MarkerCard({
   point,
   at,
   frameWidth,
+  frameHeight,
   onClose,
   onBook,
   loadPhotos,
@@ -82,6 +83,7 @@ function MarkerCard({
   point: MapPoint;
   at: { x: number; y: number };
   frameWidth: number;
+  frameHeight: number;
   onClose: () => void;
   onBook?: (point: MapPoint) => void;
   loadPhotos?: (point: MapPoint) => Promise<string[]>;
@@ -108,8 +110,18 @@ function MarkerCard({
     };
   }, [loadPhotos, point]);
 
-  const above = at.y > 210;
+  const cardHeight = photos.length > 0 ? 198 : 104;
+  const aboveTop = at.y - 8 - cardHeight;
+  const belowTop = at.y + 18;
+  const above = aboveTop >= 8;
+  const top = above
+    ? aboveTop
+    : belowTop + cardHeight <= frameHeight - 8
+      ? belowTop
+      : Math.max(8, frameHeight - 8 - cardHeight);
+  const tailAtBottom = top + cardHeight <= at.y;
   const left = Math.min(Math.max(at.x, 136), Math.max(136, frameWidth - 136));
+  const tailLeft = Math.min(Math.max(at.x - left, 14), 256 - 14);
 
   return (
     <div
@@ -117,13 +129,10 @@ function MarkerCard({
       aria-label={point.label}
       onPointerDown={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}
-      className="absolute z-30 w-64 overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-lg"
-      style={{
-        left,
-        top: above ? at.y - 14 : at.y + 18,
-        transform: above ? "translate(-50%, -100%)" : "translateX(-50%)",
-      }}
+      className="absolute z-30 w-64"
+      style={{ left, top, transform: "translateX(-50%)" }}
     >
+      <div className="relative overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-lg">
       <Button
         type="button"
         size="icon-xs"
@@ -136,7 +145,7 @@ function MarkerCard({
       </Button>
 
       {photos.length > 0 ? (
-        <div className="relative h-28 bg-muted">
+        <div className="relative h-20 bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={photos[Math.min(index, photos.length - 1)]}
@@ -216,6 +225,17 @@ function MarkerCard({
           </Button>
         ) : null}
       </div>
+      </div>
+      <span
+        aria-hidden
+        className={cn(
+          "absolute h-0 w-0 border-x-[7px] border-x-transparent",
+          tailAtBottom
+            ? "bottom-[-7px] border-t-[7px] border-t-card"
+            : "top-[-7px] border-b-[7px] border-b-card",
+        )}
+        style={{ left: tailLeft, transform: "translateX(-50%)" }}
+      />
     </div>
   );
 }
@@ -557,7 +577,7 @@ export function MapCanvas({
         aria-label={t("nav.map")}
         onKeyDown={onKeyDown}
         onDoubleClick={() => changeZoom(1)}
-        className="relative h-[320px] w-full cursor-grab touch-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing sm:h-[380px] lg:h-[calc(100dvh-6rem)] lg:min-h-[420px]"
+        className="relative h-[320px] w-full cursor-grab touch-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing sm:h-[380px] lg:aspect-square lg:h-auto"
         onPointerDown={(event) => {
           drag.current = {
             x: event.clientX,
@@ -632,15 +652,15 @@ export function MapCanvas({
               onDoubleClick={(event) => event.stopPropagation()}
               onClick={() => onSelect?.(point.id)}
               title={point.label}
+              aria-label={`${point.label}: ${point.rating && point.rating > 0 ? point.rating.toFixed(1) : t("map.rating")}`}
               className={cn(
-                "absolute h-auto -translate-x-1/2 -translate-y-full gap-1 rounded-full bg-card px-2 py-1 shadow-sm transition-transform hover:scale-105",
-                active
-                  ? "z-10 border-brand text-brand-strong"
-                  : "border-border text-foreground",
+                "absolute h-auto -translate-x-1/2 -translate-y-full gap-1 rounded-full bg-foreground px-2 py-1 text-xs font-medium tabular-nums text-background shadow-md transition-transform hover:scale-105",
+                active ? "z-10 ring-2 ring-brand" : "",
               )}
               style={{ left: at.x, top: at.y }}
             >
-              {point.label}
+              <Star className="size-3 fill-background text-background" aria-hidden />
+              {point.rating && point.rating > 0 ? point.rating.toFixed(1) : "—"}
             </Button>
           );
         })}
@@ -655,6 +675,7 @@ export function MapCanvas({
             point={activePoint}
             at={activeAt}
             frameWidth={size.width}
+            frameHeight={size.height}
             onClose={() => onDeselect?.()}
             onBook={onBook}
             loadPhotos={loadPhotos}
