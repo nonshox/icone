@@ -130,6 +130,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <T k="nav.skip" />
         </a>
         <Providers>
+          {/* The shared header is mounted once by app/(site)/layout.tsx. */}
           {children}
           {/* Role-aware tabs read useMe(), so they must sit inside Providers. */}
           <MobileNav />

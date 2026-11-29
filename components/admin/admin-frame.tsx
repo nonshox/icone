@@ -1,6 +1,5 @@
 import { Suspense, type ReactNode } from "react";
 
-import { SiteHeader } from "@/components/layout/site-header";
 import { T } from "@/components/i18n/t";
 
 import { AdminGate } from "./admin-gate";
@@ -26,9 +25,7 @@ export function AdminFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-
+    <div className="flex flex-1 flex-col">
       <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <h1 className="text-2xl font-semibold tracking-tight">
           <T k="nav.admin" />

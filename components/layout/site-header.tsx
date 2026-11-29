@@ -13,10 +13,10 @@ import { useT } from "@/lib/i18n/use-t";
 import { isWorkspacePath, primaryLinks } from "@/lib/navigation";
 
 /**
- * One full-width bar attached to the top of the page. No floating pill and no
- * role pill: discovery links show on public pages only, while private
- * workspaces leave the centre empty. Theme stays here; language lives in the
- * menu sheet.
+ * The one full-width bar, mounted by the `(site)` route-group layout — never
+ * by individual pages. No floating pill and no role pill: discovery links show
+ * on public pages only, while private workspaces leave the centre empty. Theme
+ * stays here; language lives in the menu sheet.
  */
 export function SiteHeader() {
   const t = useT();

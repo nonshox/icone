@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
-import { SiteHeader } from "@/components/layout/site-header";
 import { BusinessSwitcher } from "@/components/barber/business-switcher";
 import { NavPills } from "@/components/barber/barber-ui";
 import { T } from "@/components/i18n/t";
@@ -130,9 +129,7 @@ export function BarberShell({
   signInNext?: string;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-
+    <div className="flex flex-1 flex-col">
       {/* Workspace context — deliberately no marketplace links here. */}
       <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">

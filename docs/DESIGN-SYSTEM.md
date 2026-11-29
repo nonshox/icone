@@ -34,9 +34,10 @@ the product remains icone.
 - Charts: `chart-1` … `chart-5`; sidebar tokens mirror the control palette.
 - Surface helpers: `--glass-bg`, `--glass-border`, `--glass-shadow`,
   `--surface-sunken` — hairline edges, no blur.
-- Shell blur helpers: `--glass-blur-bg`, `--glass-blur-border`,
-  `--glass-blur-shadow`, `--overlay-bg` — behind the `.glass-blur` and
-  `.glass-backdrop` utilities only.
+- Shell blur helpers: `--glass-blur-bg`, `--glass-blur-shadow`, `--overlay-bg` —
+  behind the `.glass-blur` and `.glass-backdrop` utilities only. The header
+  supplies its own hairline `border-b border-border`; `glass-blur` adds no edge
+  of its own.
 - Quiet tints: `--brand-glow`, `--cool-glow` — blue, used sparingly.
 
 ## Component rules
@@ -64,8 +65,11 @@ the product remains icone.
 
 ## Public shell
 
-- Header: one full-width bar attached to the top — `sticky top-0 w-full`,
-  hairline bottom border and `glass-blur`. No floating rounded pill.
+- Header: mounted once by `app/(site)/layout.tsx`, never by a page. One
+  full-width bar attached to the top — `sticky top-0 w-full`, a hairline
+  **bottom-only** border and `glass-blur`. No floating rounded pill. The bare
+  `/sign-in`, `/start`, `/customer` and `/b/<slug>` redirects stay outside that
+  group and render without it.
 - Left: logo + wordmark, then breadcrumbs on desktop. Center/right: discovery
   links (`Barbers`, `Map`, `Services`) on public pages only. There is **no Book
   button in the navbar and no Workspace/Admin badge**. Private workspace paths

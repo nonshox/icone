@@ -68,8 +68,11 @@ the desktop bar; `navSections` drive the desktop menu, the mobile "More" sheet
 and the footer, so all three expose the same destinations (discovery,
 professionals, help/waitlist, legal and the Telegram bot). Labels are
 dictionary keys, never hard-coded copy. `isWorkspacePath()` hides the
-marketplace links inside `/barber`, `/agenda`, `/admin` and `/b`; public and
-customer pages keep them. There is no role pill in the navbar.
+marketplace links inside `/barber`, `/agenda` and `/admin`; public and customer
+pages keep them. `SiteHeader` is mounted exactly once, by
+`app/(site)/layout.tsx`: every screen except the bare `/sign-in`, `/start`,
+legacy `/customer` and `/b/<slug>` redirects lives in that group. There is no
+role pill in the navbar.
 
 The shared menu sheet renders a section with exactly one link as a direct
 icon + label row (For barbers, Admin); multi-link sections (Discovery, Account,
