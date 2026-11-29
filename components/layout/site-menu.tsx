@@ -15,7 +15,7 @@ import {
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { T } from "@/components/i18n/t";
@@ -49,11 +49,18 @@ const languages: Array<{ value: Locale; short: string }> = [
   { value: "en", short: "EN" },
 ];
 
+/** Client-only snapshot guard: SSR and hydration both render `false`, then the
+ *  real theme is applied after mount without a hydration mismatch. */
+const subscribe = () => () => {};
+const isClient = () => true;
+const isServer = () => false;
+
 /** Theme icon button. The two icons are swapped by the `.dark` class so the
  *  button never renders different markup on the server and the client. */
 export function ThemeControl() {
   const t = useT();
   const { setTheme, resolvedTheme } = useTheme();
+  const mounted = useSyncExternalStore(subscribe, isClient, isServer);
 
   return (
     <Button
@@ -61,7 +68,7 @@ export function ThemeControl() {
       variant="ghost"
       size="icon-sm"
       aria-label={t("nav.theme")}
-      aria-pressed={resolvedTheme === "dark"}
+      aria-pressed={mounted && resolvedTheme === "dark"}
       className="size-9"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
