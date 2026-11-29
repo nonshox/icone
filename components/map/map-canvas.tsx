@@ -77,7 +77,6 @@ function MarkerCard({
   point,
   at,
   frameWidth,
-  frameHeight,
   onClose,
   onBook,
   loadPhotos,
@@ -85,7 +84,6 @@ function MarkerCard({
   point: MapPoint;
   at: { x: number; y: number };
   frameWidth: number;
-  frameHeight: number;
   onClose: () => void;
   onBook?: (point: MapPoint) => void;
   loadPhotos?: (point: MapPoint) => Promise<string[]>;
@@ -113,17 +111,9 @@ function MarkerCard({
   }, [loadPhotos, point]);
 
   const cardHeight = photos.length > 0 ? 214 : 120;
-  const aboveTop = at.y - 8 - cardHeight;
-  const belowTop = at.y + 18;
-  const above = aboveTop >= 8;
-  const top = above
-    ? aboveTop
-    : belowTop + cardHeight <= frameHeight - 8
-      ? belowTop
-      : Math.max(8, frameHeight - 8 - cardHeight);
-  const tailAtBottom = top + cardHeight <= at.y;
+  // Always above the marker so the leg sits at the bottom centre of the card.
+  const top = Math.max(8, at.y - 8 - cardHeight);
   const left = Math.min(Math.max(at.x, 136), Math.max(136, frameWidth - 136));
-  const tailLeft = Math.min(Math.max(at.x - left, 14), 256 - 14);
 
   return (
     <div
@@ -243,13 +233,7 @@ function MarkerCard({
       </div>
       <span
         aria-hidden
-        className={cn(
-          "absolute h-0 w-0 border-x-[7px] border-x-transparent",
-          tailAtBottom
-            ? "bottom-[-7px] border-t-[7px] border-t-card"
-            : "top-[-7px] border-b-[7px] border-b-card",
-        )}
-        style={{ left: tailLeft, transform: "translateX(-50%)" }}
+        className="absolute bottom-[-7px] left-1/2 h-0 w-0 -translate-x-1/2 border-x-[7px] border-x-transparent border-t-[7px] border-t-card"
       />
     </div>
   );
@@ -690,7 +674,6 @@ export function MapCanvas({
             point={activePoint}
             at={activeAt}
             frameWidth={size.width}
-            frameHeight={size.height}
             onClose={() => onDeselect?.()}
             onBook={onBook}
             loadPhotos={loadPhotos}
