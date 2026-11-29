@@ -74,9 +74,10 @@ the product remains icone.
   links (`Barbers`, `Map`, `Services`) on public pages only. There is **no Book
   button in the navbar and no Workspace/Admin badge**. Private workspace paths
   simply leave the centre empty; `/b/<slug>` is public.
-- Right controls live in the navbar itself on every viewport: a Moon/Sun theme
-  icon button (`ThemeControl`), search and the menu trigger. Language is **not**
-  in the navbar.
+- Right controls live in the navbar itself on every viewport: an icon-only
+  search trigger, a Moon/Sun theme icon button (`ThemeControl`) and the menu
+  trigger. No search field in the bar; the dialog owns the input. Language is
+  **not** in the navbar.
 - Menu trigger opens a right-side `Sheet` (~360px, full height, blurred
   backdrop). Header: logo + "icone" + close X. Body: role badge, role-aware
   links and a UZ/RU/EN language selector. A section with exactly one link

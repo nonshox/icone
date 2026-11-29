@@ -22,8 +22,8 @@ const isClient = () => true;
 const isServer = () => false;
 
 /**
- * Header search. A single icon opens a dialog on every viewport, so the mobile
- * bar keeps its five tabs and the desktop bar stays uncluttered. The query and
+ * Header search. An icon-only trigger opens one dialog on every viewport, so
+ * the navbar keeps a single compact rhythm from 390px upward. The query and
  * result rows are the same ones the landing page and `/barbers` use.
  */
 export function GlobalSearch() {
@@ -93,12 +93,9 @@ export function GlobalSearch() {
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="size-9 shrink-0 rounded-xl text-muted-foreground transition-colors hover:bg-transparent! hover:text-foreground md:h-9 md:w-auto md:gap-2 md:px-3"
+        className="size-9 shrink-0 rounded-xl text-muted-foreground transition-colors hover:bg-transparent! hover:text-foreground"
       >
         <Search className="size-[1.15rem]" aria-hidden />
-        <span className="hidden text-sm font-normal md:inline">
-          {t("search.placeholder")}
-        </span>
       </Button>
 
       {open && mounted
