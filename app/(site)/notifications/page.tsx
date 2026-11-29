@@ -34,7 +34,7 @@ export default function NotificationsPage() {
   return (
     <div className="flex flex-1 flex-col">
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
-        <h1 className="text-2xl font-semibold tracking-tight"><T k="nav.inbox" /></h1>
+        <h1 className="page-title"><T k="nav.inbox" /></h1>
 
         <div className="mt-6">
           <Suspense fallback={<NotificationsSkeleton />}>

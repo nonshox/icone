@@ -285,4 +285,43 @@
       0 0 0 1px color-mix(in oklab, var(--brand) 24%, transparent),
       0 8px 24px -16px color-mix(in oklab, var(--brand) 45%, transparent);
   }
+
+  /* Typography system. Customer/hero moments use the editorial serif;
+     operational screens use the precise sans hierarchy. */
+  .page-title {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--foreground);
+  }
+
+  .editorial-title {
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    line-height: 1.05;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+
+  .eyebrow {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .eyebrow-brand {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brand-strong);
+  }
+
+  .numeric {
+    font-variant-numeric: tabular-nums;
+  }
 }

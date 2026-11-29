@@ -71,7 +71,7 @@ export default function HelpPage() {
     <div className="flex flex-1 flex-col">
       <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pt-10 pb-12 sm:px-6">
         <div className="space-y-2">
-          <p className="text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
+          <p className="eyebrow-brand">
             <T k="help.eyebrow" />
           </p>
           <h1 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
@@ -121,7 +121,7 @@ export default function HelpPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             {linkGroups.map((group) => (
               <div key={group.title} className="rounded-2xl border border-border/70 bg-card/60 p-4">
-                <h3 className="text-[0.65rem] font-medium tracking-[0.14em] text-brand-strong uppercase">
+                <h3 className="eyebrow-brand">
                   <T k={group.title} />
                 </h3>
                 <ul className="mt-3 grid gap-2">

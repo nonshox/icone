@@ -3,6 +3,7 @@
 import { Heart, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
@@ -13,6 +14,11 @@ import { useFavorites, useToggleFavorite } from "@/lib/api/customer-queries";
 import { useProfile } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
+
+/** The favourites state is client-only; keep the first paint identical. */
+const subscribe = () => () => {};
+const isClient = () => true;
+const isServer = () => false;
 
 function SavedButton({
   barber,
@@ -86,9 +92,10 @@ export function FavoriteButton({
 }) {
   const profile = useProfile();
   const t = useT();
+  const mounted = useSyncExternalStore(subscribe, isClient, isServer);
   const next = encodeURIComponent(`/barbers/${barber}`);
 
-  if (profile.isPending) {
+  if (!mounted || profile.isPending) {
     return (
       <Button
         type="button"

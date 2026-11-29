@@ -49,10 +49,10 @@ export default function AccountPage() {
       <main id="main" className="flex-1">
         <div className="mx-auto w-full max-w-5xl px-4 pt-10 pb-28 sm:px-6 lg:pb-10">
           <div className="mb-6 flex flex-col gap-2">
-            <p className="text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
+            <p className="eyebrow-brand">
               <T k="customer.eyebrow" />
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="page-title">
               <T k="account.goodToSee" />
             </h1>
           </div>

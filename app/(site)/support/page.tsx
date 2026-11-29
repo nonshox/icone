@@ -58,10 +58,10 @@ export default function SupportPage() {
     <div className="flex flex-1 flex-col">
       <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
         <div className="space-y-2">
-          <p className="text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
+          <p className="eyebrow-brand">
             <T k="support.eyebrow" />
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="page-title">
             <T k="support.title" />
           </h1>
         </div>

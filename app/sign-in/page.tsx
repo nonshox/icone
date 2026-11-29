@@ -97,7 +97,7 @@ export default function SignInPage({
 
           <div className="flex flex-1 items-center justify-center py-10">
             <div className="w-full max-w-[26rem]">
-              <p className="text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
+              <p className="eyebrow-brand">
                 <T k="auth.members" />
               </p>
               <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">

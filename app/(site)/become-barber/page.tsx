@@ -22,7 +22,7 @@ export default function BecomeBarberPage() {
   return (
     <div className="flex flex-1 flex-col">
       <main id="main" className="mx-auto w-full max-w-xl flex-1 px-6 py-10">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="page-title">
           <T k="apply.title" />
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

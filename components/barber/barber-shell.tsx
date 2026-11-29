@@ -98,7 +98,7 @@ export function BarberShell({
       </div>
 
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="page-title">{title}</h1>
         <div className="mt-5">
           <Suspense fallback={<BarberSkeleton />}>
             <BarberGate signInNext={signInNext}>{children}</BarberGate>

@@ -69,7 +69,7 @@ export function SiteFooter() {
               <section key={section.title} aria-labelledby={headingId}>
                 <h2
                   id={headingId}
-                  className="mb-3 text-[0.65rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
+                  className="mb-3 eyebrow"
                 >
                   <T k={section.title} />
                 </h2>

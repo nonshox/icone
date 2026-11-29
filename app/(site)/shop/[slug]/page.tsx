@@ -108,7 +108,7 @@ async function ShopPanel({ slug }: { slug: string }) {
               />
             ) : null}
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight">{business.name}</h1>
+              <h1 className="editorial-title">{business.name}</h1>
               <p className="text-sm text-muted-foreground">
                 {business.city}
                 {business.district ? `, ${business.district}` : ""}

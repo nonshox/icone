@@ -23,6 +23,21 @@ the product remains icone.
   prefer `bg-card` + `border-border` in new product code. No ambient gradients
   or neon accents.
 
+## Typography
+
+One editorial layer gives the product its character; the rest stays precise and
+operational.
+
+- `editorial-title` — Instrument Serif, reserved for the landing hero and the
+  two public profile names. It is a commercial signature, not a page template.
+- `page-title` — the one sans heading for every app, workspace and admin page.
+- `eyebrow` / `eyebrow-brand` — tokenised uppercase section labels; the brand
+  variant is used only for customer-facing context, never in dense tables.
+- `numeric` — tabular figures for prices, dates and metrics.
+
+Use the classes instead of repeating font-size/letter-spacing utilities. Font
+sizes, weights and tracking live in `app/globals.css`, not in individual pages.
+
 ## Tokens
 
 - Surfaces: `background`, `card`, `popover`, `muted` — solid.

@@ -177,7 +177,7 @@ export function BookingDetail({ id }: { id: string }) {
         <CardContent className="space-y-5">
           <dl className="grid gap-4 sm:grid-cols-2">
             <div>
-              <dt className="text-xs tracking-[0.18em] text-muted-foreground uppercase">
+              <dt className="eyebrow">
                 <T k="visits.when" />
               </dt>
               <dd className="mt-1 flex items-center gap-2 text-sm font-medium">
@@ -188,7 +188,7 @@ export function BookingDetail({ id }: { id: string }) {
               </dd>
             </div>
             <div>
-              <dt className="text-xs tracking-[0.18em] text-muted-foreground uppercase">
+              <dt className="eyebrow">
                 <T k="visits.duration" />
               </dt>
               <dd className="mt-1 flex items-center gap-2 text-sm font-medium">
@@ -197,7 +197,7 @@ export function BookingDetail({ id }: { id: string }) {
               </dd>
             </div>
             <div>
-              <dt className="text-xs tracking-[0.18em] text-muted-foreground uppercase">
+              <dt className="eyebrow">
                 <T k="visits.price" />
               </dt>
               <dd className="mt-1 text-sm font-medium tabular-nums">
@@ -210,7 +210,7 @@ export function BookingDetail({ id }: { id: string }) {
             <>
               <Separator />
               <div>
-                <p className="text-xs tracking-[0.18em] text-muted-foreground uppercase">
+                <p className="eyebrow">
                   <T k="visits.yourNote" />
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">“{row.note}”</p>

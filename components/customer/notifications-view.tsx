@@ -67,7 +67,7 @@ export function NotificationsView() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
+          <p className="eyebrow-brand">
             <T k="nav.inbox" />
           </p>
           <p className="mt-1 text-sm text-muted-foreground">

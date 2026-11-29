@@ -26,7 +26,7 @@ export default function PrivacyPage() {
     <div className="flex flex-1 flex-col">
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-6 pt-10 pb-10">
         <div className="space-y-2">
-          <p className="text-xs font-medium tracking-[0.18em] text-brand-strong uppercase">
+          <p className="eyebrow-brand">
             <T k="legal.eyebrow" />
           </p>
           <h1 className="text-3xl font-semibold tracking-[-0.04em]">

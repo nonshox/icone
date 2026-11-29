@@ -53,7 +53,7 @@ export default function MessagesPage({ searchParams }: Search) {
   return (
     <div className="flex flex-1 flex-col">
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
-        <h1 className="text-2xl font-semibold tracking-tight"><T k="nav.messages" /></h1>
+        <h1 className="page-title"><T k="nav.messages" /></h1>
         <p className="mt-1 text-sm text-muted-foreground">
           <T k="msg.subtitle" />
         </p>
