@@ -83,8 +83,8 @@ the product remains icone.
   (For barbers, Admin) is a direct icon + label row; real groups (Discovery,
   Account, Help, Legal) are collapsible with icon + chevron and start **closed**.
   Telegram is a footer destination only — no menu section, collapse or link.
-  The desktop and mobile More sheets share the same role-aware link groups
-  (`MenuSections`) and footer.
+  The one top-navbar menu sheet supplies the role-aware link groups
+  (`MenuSections`) and footer on every viewport.
 - The sheet does **not** duplicate the theme button; it owns the language picker.
   Choosing a code calls `setLocale`, updates `document.documentElement.lang`
   and refreshes all `<T>`/`useT()` copy without a second overlay or console
@@ -97,12 +97,12 @@ the product remains icone.
 
 ## Mobile
 
-- The bottom bar stays fixed with icon+label tabs and the same role-aware
-  grouping; customers get five tabs plus More, professionals and admins get
-  their own four tabs plus More. It uses a solid `bg-card` surface with a
-  hairline top border.
-- More opens the same right-side Sheet as the desktop menu, including the
-  language selector. Theme stays in the sticky navbar, not in this sheet.
+- The bottom bar stays fixed with icon-only tabs and the same role-aware
+  grouping; customers get five tabs, professionals and admins their own four.
+  Only the active tab expands into a pill with its label beside the icon;
+  inactive tabs show no text. Solid `bg-card` surface, hairline top border.
+- There is no second "More" sheet. The top navbar's one menu sheet is the full
+  link list, including the language selector; theme stays in the navbar.
 
 ## Landing page
 

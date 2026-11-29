@@ -8,37 +8,20 @@ import {
   Heart,
   House,
   LayoutDashboard,
-  MoreHorizontal,
   Scissors,
   UserRound,
   Users,
-  X,
 } from "lucide-react";
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 
-import { Logo } from "@/components/brand/logo";
-import {
-  MenuFooterActions,
-  MenuSheetBody,
-} from "@/components/layout/site-menu";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
-// Five recognisable destinations with a visible localized label each. Help and
-// the full link list live in More, so the bar stays scannable at 390px.
+// Five quick destinations, icons only. The active one expands into a labelled
+// pill; the full link list lives in the one menu sheet in the top navbar.
 const tabs = [
   { href: "/", key: "nav.home", Icon: House },
   { href: "/barbers", key: "nav.barbers", Icon: Compass },
@@ -47,7 +30,7 @@ const tabs = [
   { href: "/account", key: "nav.account", Icon: UserRound },
 ] as const;
 
-/** A professional's chair comes first; discovery stays in the More sheet. */
+/** A professional's chair comes first; discovery stays in the navbar menu. */
 const professionalTabs = [
   { href: "/agenda", key: "nav.calendar", Icon: CalendarDays },
   { href: "/bookings", key: "nav.bookings", Icon: CalendarClock },
@@ -62,8 +45,7 @@ const adminTabs = [
   { href: "/admin/applications", key: "admin.nav.applications", Icon: ClipboardList },
 ] as const;
 
-/** Mobile-only bottom navigation. Desktop uses the full top bar; theme and
- *  language controls stay in that navbar, not in this sheet. */
+/** Mobile-only quick tabs. The top navbar owns the menu, theme and language. */
 function MobileNavInner() {
   const pathname = usePathname();
   const t = useT();
@@ -71,95 +53,41 @@ function MobileNavInner() {
   const professional = Boolean(me.data?.professional);
   const admin = me.data?.profile.role === "admin";
   const bottomTabs = admin ? adminTabs : professional ? professionalTabs : tabs;
-  const [moreOpen, setMoreOpen] = useState(false);
 
   return (
-    <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-      <SheetContent className="max-w-[min(88vw,360px)]">
-        <SheetHeader>
-          <Logo showName />
-          <SheetClose
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t("nav.closeMenu")}
-                className="size-8"
-              />
-            }
-          >
-            <X className="size-4" aria-hidden />
-          </SheetClose>
-        </SheetHeader>
-        <SheetTitle className="sr-only">{t("nav.menu")}</SheetTitle>
-
-        <MenuSheetBody pathname={pathname} onNavigate={() => setMoreOpen(false)} />
-
-        <SheetFooter>
-          <MenuFooterActions onNavigate={() => setMoreOpen(false)} />
-        </SheetFooter>
-      </SheetContent>
-
-      <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-40 md:hidden">
-        <div className="border-t border-border bg-card">
-          <div
-            className={cn(
-              "mx-auto grid max-w-md gap-0.5 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]",
-              bottomTabs.length === 5 ? "grid-cols-6" : "grid-cols-5",
-            )}
-          >
-            {bottomTabs.map(({ href, key, Icon }) => {
-              const active = pathname === href || pathname.startsWith(`${href}/`);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-label={t(key)}
-                  title={t(key)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex h-14 flex-col items-center justify-center gap-1 rounded-xl px-0.5 transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                    active ? "text-primary" : "text-muted-foreground",
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "h-0.5 w-5 rounded-full transition-colors",
-                      active ? "bg-primary" : "bg-transparent",
-                    )}
-                  />
-                  <Icon className="size-5" aria-hidden />
-                  <span className="w-full truncate text-center text-[0.625rem] leading-none">
-                    {t(key)}
-                  </span>
-                </Link>
-              );
-            })}
-            <SheetTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  aria-label={t("nav.more")}
-                  title={t("nav.more")}
-                  className="flex h-14 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-muted-foreground"
-                />
-              }
-            >
-              <span aria-hidden className="h-0.5 w-5 rounded-full bg-transparent" />
-              <MoreHorizontal className="size-5" aria-hidden />
-              <span className="w-full truncate text-center text-[0.625rem] leading-none">
-                {t("nav.more")}
-              </span>
-            </SheetTrigger>
-          </div>
+    <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-40 md:hidden">
+      <div className="border-t border-border bg-card">
+        <div className="mx-auto flex max-w-md items-stretch gap-1 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+          {bottomTabs.map(({ href, key, Icon }) => {
+            const active = pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-label={t(key)}
+                title={t(key)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                  active
+                    ? "flex-[2] bg-primary/10 text-primary"
+                    : "flex-1 text-muted-foreground",
+                )}
+              >
+                <Icon className="size-5 shrink-0" aria-hidden />
+                {active ? (
+                  <span className="min-w-0 truncate text-xs font-medium">{t(key)}</span>
+                ) : null}
+              </Link>
+            );
+          })}
         </div>
-      </nav>
-    </Sheet>
+      </div>
+    </nav>
   );
 }
 
-/** Mobile-only bottom navigation. Desktop uses the full top bar instead. */
+/** Mobile-only quick tabs. Desktop uses the full top bar instead. */
 export function MobileNav() {
   return (
     <Suspense fallback={null}>

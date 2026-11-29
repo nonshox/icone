@@ -81,8 +81,10 @@ there is no Telegram section or link in the menu. Theme stays in the navbar;
 the UZ/RU/EN selector lives in the sheet and updates the store, the HTML
 `lang` attribute and all translated copy in place.
 
-The mobile bottom bar keeps five primary tabs plus "More"; there is no separate
-mini-app navigation. Clients see discovery, Book, Saved and Account. A
+The mobile bottom bar keeps five icon-only quick tabs and no "More" trigger —
+the top navbar's one menu sheet is the full link list. Only the active tab
+expands into a labelled pill, with its label beside the icon. There is no
+separate mini-app navigation. Clients see discovery, Book, Saved and Account. A
 professional (`useMe().professional`) sees Calendar, Bookings, Clients and
 Services instead. The professional workspace itself uses `BarberShell`: its
 pills run Calendar, Appointments, Services, Clients, Settings, then Team and
