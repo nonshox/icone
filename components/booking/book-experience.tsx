@@ -5,6 +5,7 @@ import {
   ChevronDown,
   List,
   Map as MapIcon,
+  Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -457,6 +458,33 @@ export function BookExperience() {
     <>
       <DraftSync />
 
+      {/* The first thing a visitor can do: type what they need. No hidden panel. */}
+      <div className="relative mb-2">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Input
+          id="book-q"
+          type="search"
+          value={queryValue}
+          onChange={(event) => setQueryDraft(event.target.value)}
+          placeholder={t("discovery.searchPlaceholder")}
+          aria-label={t("discovery.searchLabel")}
+          autoComplete="off"
+          className="h-11 rounded-xl pr-10 pl-9 text-sm shadow-sm"
+        />
+        {queryValue ? (
+          <Button
+            type="button"
+            size="icon-xs"
+            variant="ghost"
+            aria-label={t("common.remove")}
+            onClick={() => setQueryDraft("")}
+            className="absolute top-1/2 right-2 size-7 -translate-y-1/2"
+          >
+            <X aria-hidden />
+          </Button>
+        ) : null}
+      </div>
+
       {/* One compact bar: type, count, filters and the view switch. */}
       <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5">
         <div
@@ -543,18 +571,6 @@ export function BookExperience() {
           id="book-filters"
           className="mt-1.5 grid gap-2.5 rounded-xl border border-border bg-card p-2.5 sm:grid-cols-2 sm:p-3 lg:grid-cols-4"
         >
-          <div className="space-y-1.5 sm:col-span-2 lg:col-span-2">
-            <Label htmlFor="book-q"><T k="discovery.searchLabel" /></Label>
-            <Input
-              id="book-q"
-              type="search"
-              value={queryValue}
-              onChange={(event) => setQueryDraft(event.target.value)}
-              placeholder={t("discovery.searchPlaceholder")}
-              autoComplete="off"
-              className="h-9"
-            />
-          </div>
           <div className="space-y-1.5">
             <Label htmlFor="book-city"><T k="map.allCities" /></Label>
             <Select

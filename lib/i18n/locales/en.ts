@@ -345,6 +345,7 @@ export const en: Record<string, string> = {
   "booking.booked": "Chair booked",
   "booking.failed": "Could not book",
   "booking.timeLoadError": "Could not load times.",
+  "booking.slotTaken": "That time is no longer available. Please choose another.",
   "visits.title": "My visits",
   "visits.subtitle": "Bookings, cancellations and reviews.",
   "visits.upcoming": "Upcoming",

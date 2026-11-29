@@ -27,24 +27,16 @@ export function AdminFrame({
   return (
     <div className="flex flex-1 flex-col">
       <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        <h1 className="page-title">
-          <T k="nav.admin" />
-        </h1>
+        <h1 className="page-title"><T k={titleKey} /></h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          <T k={descriptionKey} />
+        </p>
 
-        <div className="mt-6">
+        <div className="mt-5">
           <AdminNav />
         </div>
 
-        <div className="mt-6 space-y-6">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight">
-              <T k={titleKey} />
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              <T k={descriptionKey} />
-            </p>
-          </div>
-
+        <div className="mt-6">
           <Suspense fallback={<FrameSkeleton />}>
             <AdminGate>{children}</AdminGate>
           </Suspense>

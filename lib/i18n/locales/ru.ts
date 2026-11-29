@@ -345,6 +345,7 @@ export const ru: Record<string, string> = {
   "booking.booked": "Записаны",
   "booking.failed": "Не удалось записать",
   "booking.timeLoadError": "Не удалось загрузить время.",
+  "booking.slotTaken": "Это время уже занято. Выберите другое.",
   "visits.title": "Мои визиты",
   "visits.subtitle": "Записи, отмены и отзывы.",
   "visits.upcoming": "Предстоящие",

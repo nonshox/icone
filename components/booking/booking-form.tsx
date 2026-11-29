@@ -226,9 +226,12 @@ export function BookingForm({ venueName }: { venueName?: string }) {
         .filter((item): item is Service => !!item),
     );
   const matchedBarber = useAny ? quote.data?.barber ?? "" : explicitBarber;
+  // A stale URL/start must never reach the booking endpoint as "ready".
+  const slotValid = quote.data?.slots?.some((slot) => slot.start === start) ?? false;
   const ready =
     servicesInDraft.length > 0 &&
-    Boolean(matchedBarber && date && start !== null);
+    Boolean(matchedBarber && date && start !== null) &&
+    slotValid;
 
   const joinWait = useMutation({
     mutationFn: () =>
@@ -593,6 +596,10 @@ export function BookingForm({ venueName }: { venueName?: string }) {
                 </Button>
               ))}
             </div>
+          ) : start !== null && quote.data ? (
+            <p role="status" className="text-sm text-destructive">
+              <T k="booking.slotTaken" />
+            </p>
           ) : (
             <div className="space-y-3 rounded-lg border border-border p-3">
               <p className="text-sm text-muted-foreground">
