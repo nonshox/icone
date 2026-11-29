@@ -3,12 +3,10 @@
 import {
   BriefcaseBusiness,
   ChevronDown,
-  CircleHelp,
   Compass,
   Globe,
   Menu,
   Moon,
-  Scale,
   ShieldCheck,
   Sun,
   UserRound,
@@ -43,8 +41,6 @@ const sectionIcons = {
   "customer.eyebrow": UserRound,
   "nav.forBarbers": BriefcaseBusiness,
   "nav.admin": ShieldCheck,
-  "nav.help": CircleHelp,
-  "nav.legal": Scale,
 } as const;
 
 const languages: Array<{ value: Locale; short: string; name: string }> = [
@@ -150,9 +146,7 @@ export function MenuSections({
 }) {
   const t = useT();
   const { professional, admin } = useMenuRole();
-  const sections = visibleNavSections({ professional, admin }).filter(
-    (section) => section.title !== "nav.telegram",
-  );
+  const sections = visibleNavSections({ professional, admin });
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   return (

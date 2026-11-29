@@ -22,6 +22,8 @@ export type NavSection = {
   audience?: NavAudience;
   /** Platform management stays separate from the role audiences. */
   adminOnly?: boolean;
+  /** Footer-only groups are defined here but never rendered in the menu sheet. */
+  footerOnly?: boolean;
 };
 
 /**
@@ -73,6 +75,7 @@ export const navSections: readonly NavSection[] = [
   },
   {
     title: "nav.help",
+    footerOnly: true,
     links: [
       { href: "/help", label: "nav.help" },
       { href: "/support", label: "nav.contact" },
@@ -80,6 +83,7 @@ export const navSections: readonly NavSection[] = [
   },
   {
     title: "nav.legal",
+    footerOnly: true,
     links: [
       { href: "/legal/terms", label: "nav.terms" },
       { href: "/legal/privacy", label: "nav.privacy" },
@@ -87,25 +91,24 @@ export const navSections: readonly NavSection[] = [
   },
   {
     title: "nav.telegram",
+    footerOnly: true,
     links: [telegramLink],
   },
 ];
 
 /**
- * The footer stays deliberately short: Help, legal and Telegram only. Role
- * context is expressed by the single barber/workspace link in its bottom row.
+ * The footer stays deliberately short: Help, legal and Telegram only. These
+ * groups live in `navSections` but are never repeated in the menu sheet.
  */
 export const footerSections: readonly NavSection[] = navSections.filter(
-  (section) =>
-    section.title === "nav.help" ||
-    section.title === "nav.legal" ||
-    section.title === "nav.telegram",
+  (section) => section.footerOnly,
 );
 
 /**
- * Pure filter for the shared menu: a plain customer never sees professional
- * links repeated, while an approved professional keeps their customer links
- * *and* gets a workspace. Admins keep platform management.
+ * Pure filter for the menu sheet: footer-only groups (help, legal, Telegram)
+ * are excluded; a plain customer never sees professional links repeated, while
+ * an approved professional keeps their customer links *and* gets a workspace.
+ * Admins keep platform management.
  */
 export function visibleNavSections(input: {
   professional?: boolean;
@@ -114,6 +117,7 @@ export function visibleNavSections(input: {
   const professional = input.professional === true;
 
   return navSections.filter((section) => {
+    if (section.footerOnly) return false;
     if (section.adminOnly) return input.admin === true;
     if (!section.audience || section.audience === "all") return true;
     return section.audience === "professional" ? professional : !professional;

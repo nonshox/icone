@@ -81,11 +81,11 @@ the product remains icone.
 - Menu trigger opens a right-side `Sheet` (~360px, full height, blurred
   backdrop). Header: logo + "icone" + close X. Body: role badge, role-aware
   links and a UZ/RU/EN language selector. A section with exactly one link
-  (For barbers, Admin) is a direct icon + label row; real groups (Discovery,
-  Account, Help, Legal) are collapsible with icon + chevron and start **closed**.
-  Telegram is a footer destination only — no menu section, collapse or link.
+  (For barbers, Admin) is a direct icon + label row; the one real group
+  (Account) is collapsible with icon + chevron and starts **closed**. Help,
+  legal and Telegram are footer-only — no menu groups or links for them.
   The one top-navbar menu sheet supplies the role-aware link groups
-  (`MenuSections`) and footer on every viewport.
+  (`visibleNavSections`) on every viewport.
 - The sheet does **not** duplicate the theme button; it owns the language picker.
   Choosing a code calls `setLocale`, updates `document.documentElement.lang`
   and refreshes all `<T>`/`useT()` copy without a second overlay or console

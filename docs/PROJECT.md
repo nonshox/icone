@@ -63,9 +63,10 @@ landing page; the model choice appears once, inside the application form.
 
 ## Navigation
 
-`lib/navigation.ts` is the single source of truth for links. `navSections`
-drive the one menu sheet and the footer (help, legal, Telegram). Discovery is
-not a link group: `/book` is the only directory, map and service surface,
+`lib/navigation.ts` is the single source of truth for links. `navSections` are
+filtered by `visibleNavSections()` for the one menu sheet; groups marked
+`footerOnly` (help, legal, Telegram) render in `footerSections` only. Discovery
+is not a link group: `/book` is the only directory, map and service surface,
 reached from the landing controls, the navbar search dialog and the bottom tab.
 Labels are dictionary keys, never hard-coded copy. `SiteHeader` is mounted
 exactly once, by `app/(site)/layout.tsx`: every screen except the bare
@@ -73,9 +74,9 @@ exactly once, by `app/(site)/layout.tsx`: every screen except the bare
 group. There is no role pill in the navbar.
 
 The shared menu sheet renders a section with exactly one link as a direct
-icon + label row (For barbers, Admin); multi-link sections (Account, Help,
-Legal) are collapsible and start closed. Telegram is a footer link only —
-there is no Telegram section or link in the menu. Theme stays in the navbar;
+icon + label row (For barbers, Admin); the one multi-link section (Account) is
+collapsible and starts closed. Help, legal and Telegram are footer-only — no
+help/legal/Telegram groups or links in the menu. Theme stays in the navbar;
 the UZ/RU/EN selector lives in the sheet and updates the store, the HTML
 `lang` attribute and all translated copy in place.
 
