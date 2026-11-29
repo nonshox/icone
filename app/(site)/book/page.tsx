@@ -25,7 +25,7 @@ export default function BookPage() {
     <div className="flex flex-1 flex-col">
       <main
         id="main"
-        className="mx-auto w-full max-w-[1600px] flex-1 px-3 pt-3 pb-28 sm:px-6 sm:pt-4 lg:pb-10"
+        className="mx-auto w-full max-w-[1600px] flex-1 px-3 pt-3 pb-4 sm:px-6 sm:pt-4 lg:pb-4"
       >
         <h1 className="sr-only"><T k="booking.title" /></h1>
         <Suspense

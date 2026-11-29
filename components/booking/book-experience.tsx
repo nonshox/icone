@@ -864,7 +864,7 @@ export function BookExperience() {
 
         <div className={cn("min-w-0", viewMode === "list" && "hidden lg:block")}>
           {mapVisible ? (
-            <div className="lg:sticky lg:top-[4.5rem]">
+            <div className="sticky top-[4.5rem]">
               <MapCanvas
                 center={mapCenter}
                 points={points}
