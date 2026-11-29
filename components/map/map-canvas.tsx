@@ -669,12 +669,12 @@ export function MapCanvas({
               title={point.label}
               aria-label={`${point.label}: ${point.rating && point.rating > 0 ? point.rating.toFixed(1) : t("map.rating")}`}
               className={cn(
-                "absolute h-auto -translate-x-1/2 -translate-y-full gap-1 rounded-full bg-foreground px-2 py-1 text-xs font-medium tabular-nums text-background shadow-md transition-transform hover:scale-105",
-                active ? "z-10 ring-2 ring-brand" : "",
+                "absolute h-auto -translate-x-1/2 -translate-y-full gap-1 rounded-full bg-primary px-2 py-1 text-xs font-medium tabular-nums text-primary-foreground shadow-md",
+                active ? "z-10 ring-2 ring-card" : "",
               )}
               style={{ left: at.x, top: at.y }}
             >
-              <Star className="size-3 fill-background text-background" aria-hidden />
+              <Star className="size-3 fill-current" aria-hidden />
               {point.rating && point.rating > 0 ? point.rating.toFixed(1) : "—"}
             </Button>
           );
@@ -768,7 +768,7 @@ export function MapCanvas({
             onClick={onSearchArea}
             disabled={!canSearchArea}
             aria-pressed={searchAreaActive}
-            className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full bg-card/95 px-3 shadow-sm"
+            className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full bg-card px-3 text-card-foreground shadow-md"
           >
             <Search aria-hidden />
             {t("map.searchArea")}
