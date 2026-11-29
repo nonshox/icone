@@ -101,7 +101,9 @@ whose `businesses.owner` field disagrees with memberships surface.
   failed log writes are logged for diagnosis.
 - Appwrite has no transactions. Booking safety is insert-then-verify: every
   competing insert is written, then exactly one deterministic winner (oldest
-  `created`, then lowest `$id`) keeps the slot; the rest are cancelled.
+  `created`, then lowest `$id`) keeps the slot; the losers are removed from
+  `bookings` and recorded in `apptlog`, so a failed attempt never appears as a
+  cancelled visit in anyone's list.
 - Walk-ins are real booking rows (`source: walkin`) and block the same slots as
   online bookings. Deactivated staff and retired services are not bookable.
 - `bookings.items` currently stores a JSON array of service ids.

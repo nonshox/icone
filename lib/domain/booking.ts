@@ -4,7 +4,7 @@ import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
 
-import { count, create, first, get, list, num, str, update, type Row } from "./crud";
+import { count, create, first, get, list, num, remove, str, update, type Row } from "./crud";
 import {
   HORIZON_DAYS,
   LEAD_MINUTES,
@@ -317,7 +317,7 @@ export async function book(input: BookInput): Promise<BookResult> {
   );
 
   if (competing.length > 0 && !winnerOf(competing, booking)) {
-    await cancelBooking(booking.id, input.createdby ?? input.user, "lost_race", booking.status);
+    await discardBooking(booking.id, input.createdby ?? input.user, "lost_race", booking.status);
     return fail(409, "slot_taken", "That slot just went. Pick another time.");
   }
 
@@ -336,7 +336,7 @@ export async function book(input: BookInput): Promise<BookResult> {
       .map(toBooking)
       .filter((row) => start < row.end && row.start < end);
     if (rivals.length > 0 && !winnerOf([...rivals, booking], booking)) {
-      await cancelBooking(booking.id, input.createdby ?? input.user, "duplicate", booking.status);
+      await discardBooking(booking.id, input.createdby ?? input.user, "duplicate", booking.status);
       return fail(409, "already_booked", "You already have an appointment at that time.");
     }
   }
@@ -375,15 +375,20 @@ export async function book(input: BookInput): Promise<BookResult> {
   return { ok: true, booking };
 }
 
-/** Cancel instead of delete: the attempt stays in the audit trail. */
-async function cancelBooking(
+/**
+ * A row that loses a race was never a booking the customer made — it is an
+ * internal artifact. Remove it and keep the decision in the audit log, so the
+ * customer's "my visits" list never shows a cancelled appointment they did not
+ * cancel. Explicit customer/staff cancellations still use `transition()`.
+ */
+async function discardBooking(
   id: string,
   by: string,
   reason: string,
   from: Status = "pending",
 ): Promise<void> {
-  await update(TABLES.bookings, id, { status: "cancelled" });
   await logStatus(id, from, "cancelled", by, "conflict", reason);
+  await remove(TABLES.bookings, id);
 }
 
 /**
@@ -418,8 +423,8 @@ export async function logStatus(
 
 /**
  * Settlement sweep for insert-then-verify races that were interrupted (a
- * worker died after insert, before the loser could be cancelled). Keeps one
- * deterministic winner per overlapping interval and closes the rest, always
+ * worker died after insert, before the loser could be discarded). Keeps one
+ * deterministic winner per overlapping interval and removes the rest, always
  * with an audit row — never a silent delete.
  */
 export async function reconcileBookings(): Promise<number> {
@@ -464,7 +469,7 @@ export async function reconcileBookings(): Promise<number> {
       if (winner.id === row.id) {
         kept.push(row);
       } else {
-        await cancelBooking(row.id, "reconcile", "conflict", row.status);
+        await discardBooking(row.id, "reconcile", "conflict", row.status);
         closed += 1;
       }
     }
