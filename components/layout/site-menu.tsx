@@ -43,10 +43,10 @@ const sectionIcons = {
   "nav.admin": ShieldCheck,
 } as const;
 
-const languages: Array<{ value: Locale; short: string; name: string }> = [
-  { value: "uz", short: "UZ", name: "O'zbekcha" },
-  { value: "ru", short: "RU", name: "Русский" },
-  { value: "en", short: "EN", name: "English" },
+const languages: Array<{ value: Locale; short: string }> = [
+  { value: "uz", short: "UZ" },
+  { value: "ru", short: "RU" },
+  { value: "en", short: "EN" },
 ];
 
 /** Theme icon button. The two icons are swapped by the `.dark` class so the
@@ -87,7 +87,6 @@ function LanguageSelector() {
   const t = useT();
   const locale = useLocaleStore((state) => state.locale);
   const setLocale = useLocaleStore((state) => state.setLocale);
-  const current = languages.find((option) => option.value === locale) ?? languages[0];
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -105,9 +104,6 @@ function LanguageSelector() {
           <T k="nav.language" />
         </p>
       </div>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        <T k="nav.languageHint" />
-      </p>
       <div
         role="group"
         aria-label={t("nav.language")}
@@ -127,7 +123,6 @@ function LanguageSelector() {
           </Button>
         ))}
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">{current.name}</p>
     </div>
   );
 }

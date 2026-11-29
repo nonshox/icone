@@ -156,6 +156,14 @@ export function BookingForm({ venueName }: { venueName?: string }) {
         : (barbers.data ?? []),
     [barbers.data, business],
   );
+
+  /** Never expose an Appwrite document id in place of a person's name. */
+  function barberLabel(item: Barber): string {
+    const name = item.name?.trim();
+    if (!name) return t("booking.barber");
+    return item.title ? `${name} · ${item.title}` : name;
+  }
+
   const visibleServices = useMemo(
     () =>
       (services.data ?? []).filter((item) =>
@@ -484,7 +492,13 @@ export function BookingForm({ venueName }: { venueName?: string }) {
             }}
           >
             <SelectTrigger className="h-9 w-full" aria-label={t("booking.barber")}>
-              <SelectValue placeholder={t("booking.barber")} />
+              <SelectValue placeholder={t("booking.barber")}>
+                {(value) => {
+                  if (value === "any") return t("booking.anyBarber");
+                  const item = barbers.data?.find((row) => row.id === value);
+                  return item ? barberLabel(item) : t("booking.barber");
+                }}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {business ? (
@@ -492,8 +506,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
               ) : null}
               {staff.map((item) => (
                 <SelectItem key={item.id} value={item.id}>
-                  {item.name}
-                  {item.title ? ` · ${item.title}` : ""}
+                  {barberLabel(item)}
                 </SelectItem>
               ))}
             </SelectContent>

@@ -1361,7 +1361,6 @@ export const en: Record<string, string> = {
   "landing.trust3": "One-tap sign-in with Telegram",
 
   /* Shared shell: theme stays in the navbar, language lives in the menu sheet. */
-  "nav.languageHint": "Pick a language — copy changes right away.",
 
   /* Home: one screen, location + time in one card, one CTA into /book. */
   "discovery.eyebrow": "Tashkent · barbers and shops",

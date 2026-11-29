@@ -1361,7 +1361,6 @@ export const uz: Record<string, string> = {
   "landing.trust3": "Telegram bilan bir tegishda kirish",
 
   /* Shared shell: theme stays in the navbar, language lives in the menu sheet. */
-  "nav.languageHint": "Tilni tanlang — matn darhol o'zgaradi.",
 
   /* Home: one screen, location + time in one card, one CTA into /book. */
   "discovery.eyebrow": "Toshkent · sartarosh va salonlar",
