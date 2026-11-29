@@ -92,6 +92,14 @@ const TIME_WINDOWS = [
 ] as const;
 const ALL = "__all__";
 const DEFAULT_CENTER: Coords = { lat: 41.311, lng: 69.24 };
+/** Seed category names are English; show them in the visitor's language. */
+const CATEGORY_KEYS: Record<string, string> = {
+  Hair: "category.Hair",
+  Beard: "category.Beard",
+  Combo: "category.Combo",
+  Kids: "category.Kids",
+  Styling: "category.Styling",
+};
 
 type ViewMode = "list" | "map";
 type ResultType = "all" | "barber" | "shop";
@@ -458,6 +466,10 @@ export function BookExperience() {
     <>
       <DraftSync />
 
+      {/* Two blocks: discovery on the left, the live map on the right. */}
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]">
+        <div className="min-w-0">
+
       {/* The first thing a visitor can do: type what they need. No hidden panel. */}
       <div className="relative mb-2">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -600,7 +612,11 @@ export function BookExperience() {
               <SelectContent>
                 <SelectItem value={ALL}>{t("map.allServices")}</SelectItem>
                 {(places.data?.categories ?? []).map((category) => (
-                  <SelectItem key={category.id} value={category.name}>{category.name}</SelectItem>
+                  <SelectItem key={category.id} value={category.name}>
+                    {CATEGORY_KEYS[category.name]
+                      ? t(CATEGORY_KEYS[category.name])
+                      : category.name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -634,9 +650,14 @@ export function BookExperience() {
             <Label htmlFor="book-radius"><T k="map.radius" /></Label>
             <Select
               value={params.get("radius") || ALL}
+              disabled={!origin}
               onValueChange={(value) => patchParams({ radius: value === ALL ? null : value })}
             >
-              <SelectTrigger id="book-radius" className="h-9 w-full">
+              <SelectTrigger
+                id="book-radius"
+                className="h-9 w-full"
+                title={origin ? undefined : t("map.radiusHint")}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -801,8 +822,7 @@ export function BookExperience() {
         </div>
       ) : null}
 
-      <div className="mt-2.5 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]">
-        <div className={cn("min-w-0", viewMode === "map" && "hidden lg:block")}>
+      <div className={cn("mt-2.5", viewMode === "map" && "hidden lg:block")}>
           {resultsQuery.isLoading ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <LoadingRows count={4} rowClassName="h-64 w-full rounded-xl" />
@@ -839,6 +859,7 @@ export function BookExperience() {
               ))}
             </div>
           )}
+        </div>
         </div>
 
         <div className={cn("min-w-0", viewMode === "list" && "hidden lg:block")}>
