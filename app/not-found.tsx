@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { T } from "@/components/i18n/t";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function NotFound() {
   return (
@@ -11,10 +11,10 @@ export default function NotFound() {
       className="mx-auto flex min-h-dvh w-full max-w-md items-center px-6"
     >
       <Card className="w-full">
-        <CardHeader>
-          <CardTitle><T k="error.notFoundTitle" /></CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-6">
+          <h1 className="font-heading text-lg font-semibold">
+            <T k="error.notFoundTitle" />
+          </h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
             <T k="error.notFoundBody" />
           </p>

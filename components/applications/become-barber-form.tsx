@@ -274,7 +274,7 @@ export function BecomeBarberForm() {
   }
 
   const application = current.data;
-  const role = me.data?.profile.role;
+  const role = me.data?.profile?.role;
   const approved =
     application?.appState === "approved" || application?.state === "approved";
   const promoted = isStaff(role) || me.data?.professional === true || approved;

@@ -150,6 +150,8 @@ export const segmentLabelKeys: Record<string, string> = {
   favorites: "nav.saved",
   help: "nav.help",
   legal: "nav.legal",
+  privacy: "nav.privacy",
+  terms: "nav.terms",
   invites: "nav.team",
   manage: "nav.manage",
   messages: "nav.messages",

@@ -24,9 +24,13 @@ export function HeaderBreadcrumbs() {
       segment === "barbers" && index < segments.length - 1
         ? "/book"
         : `/${segments.slice(0, index + 1).join("/")}`;
-    const dynamic = /^[a-zA-Z0-9_]{10,}$/.test(segment) || segment.includes("_");
+    const previous = segments[index - 1] ?? "";
+    const dynamic =
+      ["b", "shop", "barbers", "bookings"].includes(previous) ||
+      /^[a-f0-9]{20,}$/i.test(segment) ||
+      segment.includes("_");
     const label = dynamic
-      ? index > 0 && segments[index - 1] === "bookings"
+      ? previous === "bookings"
         ? t("nav.visit")
         : t("nav.profile")
       : t(segmentLabelKeys[segment] ?? segment);

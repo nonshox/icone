@@ -74,7 +74,7 @@ export function ThemeControl() {
 function useMenuRole() {
   const me = useMe();
   const professional = Boolean(me.data?.professional);
-  const admin = me.data?.profile.role === "admin";
+  const admin = me.data?.profile?.role === "admin";
   const roleKey = admin ? "nav.admin" : professional ? "nav.workspace" : "nav.customer";
   return { me, professional, admin, roleKey };
 }

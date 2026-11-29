@@ -44,7 +44,7 @@ export function SiteFooter() {
   const t = useT();
   const me = useMe();
   const professional = Boolean(me.data?.professional);
-  const admin = me.data?.profile.role === "admin";
+  const admin = me.data?.profile?.role === "admin";
   const ctaHref = admin ? "/admin" : professional ? "/barber" : becomeBarberCta.href;
   const ctaLabel = admin
     ? "nav.admin"

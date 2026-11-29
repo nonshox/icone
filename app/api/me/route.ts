@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/api/guard";
 import { createAdminClient } from "@/lib/appwrite/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { updateProfile } from "@/lib/domain/account";
+import { getActor } from "@/lib/domain/access";
 import { apiError, apiOk, isSameOrigin } from "@/lib/http";
 
 const bodySchema = z.object({
@@ -20,19 +21,30 @@ const bodySchema = z.object({
     .optional(),
 });
 
-/** GET /api/me — the signed-in profile. */
+/**
+ * GET /api/me — the current account, or a clean guest payload. Guests are an
+ * expected state, not an API failure: returning 401 made every public page log
+ * a console error and made "guest" indistinguishable from a network error.
+ */
 export async function GET() {
-  const guarded = await requireUser();
-  if (!guarded.ok) return guarded.response;
+  const actor = await getActor();
+  if (!actor) {
+    return apiOk({
+      profile: null,
+      user: null,
+      professional: false,
+      businessId: "",
+    });
+  }
 
   const user = await getCurrentUser();
   return apiOk({
-    profile: guarded.actor.profile,
+    profile: actor.profile,
     user,
     /** The real signal for an approved professional row or membership. */
-    professional: guarded.actor.summary.professional,
+    professional: actor.summary.professional,
     /** First owned shop, used by the workspace settings scope switch. */
-    businessId: guarded.actor.owns[0] ?? "",
+    businessId: actor.owns[0] ?? "",
   });
 }
 

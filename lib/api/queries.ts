@@ -191,7 +191,7 @@ export function useReviews(barber: string) {
 
 /** The full /api/me response, including the professional membership signal. */
 export type MeResponse = {
-  profile: Profile;
+  profile: Profile | null;
   user: SessionUser | null;
   /** True when the account has an approved professional row or membership. */
   professional: boolean;

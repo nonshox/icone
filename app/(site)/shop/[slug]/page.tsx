@@ -261,7 +261,7 @@ async function ShopPanel({ slug }: { slug: string }) {
   );
 }
 
-export default async function ShopPage({ params }: Props) {
+async function ShopPageContent({ params }: Props) {
   const { slug } = await params;
   return (
     <div className="flex flex-1 flex-col">
@@ -280,5 +280,20 @@ export default async function ShopPage({ params }: Props) {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function ShopPage({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-5xl flex-1 space-y-3 px-4 py-10" aria-hidden>
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+      }
+    >
+      <ShopPageContent params={params} />
+    </Suspense>
   );
 }

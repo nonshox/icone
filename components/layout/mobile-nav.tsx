@@ -50,7 +50,7 @@ function MobileNavInner() {
   const t = useT();
   const me = useMe();
   const professional = Boolean(me.data?.professional);
-  const admin = me.data?.profile.role === "admin";
+  const admin = me.data?.profile?.role === "admin";
   const bottomTabs = admin ? adminTabs : professional ? professionalTabs : tabs;
 
   return (

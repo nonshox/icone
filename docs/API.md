@@ -30,7 +30,7 @@ professionals and retired services before doing any slot work.
 | `POST /api/auth/telegram/mini`, `POST /api/auth/telegram/phone` | in-app sign-in and phone save |
 | `GET/POST /api/bookings`, `GET/POST/PATCH /api/bookings/:id` | create (one or several services), list, read, cancel and reschedule |
 | `POST /api/reviews`, `GET /api/reviews?barber=` | write and read ratings |
-| `GET/PATCH /api/me`, `/api/settings`, `/api/favorites`, `/api/notifications`, `/api/messages` | account and inbox |
+| `GET/PATCH /api/me`, `/api/settings`, `/api/favorites`, `/api/notifications`, `/api/messages` | account and inbox (`GET /api/me` returns a clean guest payload, not 401) |
 | `GET/POST /api/applications` | professional onboarding with save/resume |
 
 Members may cancel their own future bookings inside the cancellation window.
