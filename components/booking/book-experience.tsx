@@ -39,6 +39,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { api, ApiError } from "@/lib/api/client";
+import { imageUrl } from "@/lib/client/files";
 import { useFavorites, useToggleFavorite } from "@/lib/api/customer-queries";
 import { useBookingSearch, useMe } from "@/lib/api/queries";
 import { useShopDate } from "@/lib/client/date";
@@ -224,15 +225,25 @@ export function BookExperience() {
     staleTime: 10 * 60_000,
   });
 
-  const points: MapPoint[] = results
-    .filter((row) => Number.isFinite(row.lat) && Number.isFinite(row.lng))
-    .map((row) => ({
-      id: row.id,
-      lat: row.lat,
-      lng: row.lng,
-      label: row.name,
-      kind: row.kind,
-    }));
+  const points: MapPoint[] = useMemo(
+    () =>
+      results
+        .filter((row) => Number.isFinite(row.lat) && Number.isFinite(row.lng))
+        .map((row) => ({
+          id: row.id,
+          lat: row.lat,
+          lng: row.lng,
+          label: row.name,
+          kind: row.kind,
+          subtitle: row.subtitle || row.address,
+          rating: row.rating,
+          reviews: row.reviews,
+          price: row.price,
+          slug: row.slug,
+          photos: [...new Set([imageUrl(row.cover), imageUrl(row.photo)].filter(Boolean))],
+        })),
+    [results],
+  );
 
   const firstPlace = raw.find(
     (row) => Number.isFinite(row.lat) && Number.isFinite(row.lng),
@@ -277,8 +288,21 @@ export function BookExperience() {
 
   const handleMarkerSelect = useCallback((id: string) => {
     setSelected(id);
-    // On a phone the list is hidden in map mode — reveal the selected card.
-    setViewMode((mode) => (mode === "map" ? "list" : mode));
+  }, []);
+
+  /** Public portfolio photos, loaded only when a marker card is opened. */
+  const loadPhotos = useCallback(async (point: MapPoint): Promise<string[]> => {
+    if (point.kind !== "barber") return [];
+    try {
+      const body = await api<{ portfolio: Array<{ url: string }> }>(
+        `/api/barbers/${encodeURIComponent(point.id)}`,
+      );
+      return (body.portfolio ?? [])
+        .map((item) => imageUrl(item.url))
+        .filter(Boolean);
+    } catch {
+      return [];
+    }
   }, []);
 
   useEffect(() => {
@@ -814,8 +838,15 @@ export function BookExperience() {
               <MapCanvas
                 center={mapCenter}
                 points={points}
-                selected={hovered ?? selected}
+                selected={selected}
+                hovered={hovered}
                 onSelect={handleMarkerSelect}
+                onDeselect={() => setSelected(null)}
+                onBook={(point) => {
+                  const result = results.find((row) => row.id === point.id);
+                  if (result) openBooking(result);
+                }}
+                loadPhotos={loadPhotos}
                 onMove={onMove}
                 onLocate={onLocate}
                 onSearchArea={searchThisArea}

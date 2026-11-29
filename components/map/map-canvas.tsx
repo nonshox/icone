@@ -1,6 +1,6 @@
 "use client";
 
-import { Locate, Minus, Plus, RotateCcw, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Locate, Minus, Plus, RotateCcw, Search, Star, X } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -11,7 +11,9 @@ import {
   type PointerEvent,
 } from "react";
 
+import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
+import { formatPrice } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +23,12 @@ export type MapPoint = {
   lng: number;
   label: string;
   kind?: string;
+  subtitle?: string;
+  rating?: number;
+  reviews?: number;
+  price?: number;
+  photos?: string[];
+  slug?: string;
 };
 
 export type MapBounds = {
@@ -59,11 +67,171 @@ function metresPerPixel(lat: number, zoom: number) {
   return (EQUATOR_METRES_PER_PIXEL * Math.cos((lat * Math.PI) / 180)) / 2 ** zoom;
 }
 
+/**
+ * Fresha-style card anchored to the clicked marker: a photo carousel when the
+ * profile has several images, rating and reviews, price and one book action.
+ */
+function MarkerCard({
+  point,
+  at,
+  frameWidth,
+  onClose,
+  onBook,
+  loadPhotos,
+}: {
+  point: MapPoint;
+  at: { x: number; y: number };
+  frameWidth: number;
+  onClose: () => void;
+  onBook?: (point: MapPoint) => void;
+  loadPhotos?: (point: MapPoint) => Promise<string[]>;
+}) {
+  const t = useT();
+  const [loaded, setLoaded] = useState<{ id: string; photos: string[] } | null>(null);
+  const [index, setIndex] = useState(0);
+  const photos = loaded?.id === point.id ? loaded.photos : (point.photos ?? []);
+
+  useEffect(() => {
+    if (!loadPhotos || point.kind !== "barber") return;
+    let active = true;
+    void loadPhotos(point)
+      .then((extra) => {
+        if (!active || extra.length === 0) return;
+        setLoaded({
+          id: point.id,
+          photos: [...new Set([...(point.photos ?? []), ...extra])],
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [loadPhotos, point]);
+
+  const above = at.y > 210;
+  const left = Math.min(Math.max(at.x, 136), Math.max(136, frameWidth - 136));
+
+  return (
+    <div
+      role="dialog"
+      aria-label={point.label}
+      onPointerDown={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => event.stopPropagation()}
+      className="absolute z-30 w-64 overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-lg"
+      style={{
+        left,
+        top: above ? at.y - 14 : at.y + 18,
+        transform: above ? "translate(-50%, -100%)" : "translateX(-50%)",
+      }}
+    >
+      <Button
+        type="button"
+        size="icon-xs"
+        variant="ghost"
+        aria-label={t("common.close")}
+        onClick={onClose}
+        className="absolute top-1.5 right-1.5 z-10 size-6 rounded-full bg-card/90 text-muted-foreground shadow-sm"
+      >
+        <X aria-hidden />
+      </Button>
+
+      {photos.length > 0 ? (
+        <div className="relative h-28 bg-muted">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photos[Math.min(index, photos.length - 1)]}
+            alt=""
+            draggable={false}
+            className="size-full object-cover"
+          />
+          {photos.length > 1 ? (
+            <>
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                aria-label={t("nav.back")}
+                onClick={() => setIndex((current) => (current - 1 + photos.length) % photos.length)}
+                className="absolute top-1/2 left-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 shadow-sm"
+              >
+                <ChevronLeft aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                aria-label={t("nav.more")}
+                onClick={() => setIndex((current) => (current + 1) % photos.length)}
+                className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 shadow-sm"
+              >
+                <ChevronRight aria-hidden />
+              </Button>
+              <div className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 gap-1">
+                {photos.map((_, dot) => (
+                  <span
+                    key={dot}
+                    className={cn(
+                      "size-1.5 rounded-full bg-card/60",
+                      dot === index && "bg-card ring-1 ring-foreground/20",
+                    )}
+                  />
+                ))}
+              </div>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="space-y-1.5 p-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <p className="min-w-0 truncate text-sm font-semibold">{point.label}</p>
+          {point.price ? (
+            <span className="shrink-0 text-xs font-medium tabular-nums">
+              {formatPrice(point.price)}
+            </span>
+          ) : null}
+        </div>
+        {point.rating && point.rating > 0 ? (
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Star className="size-3 fill-brand text-brand" aria-hidden />
+            <span className="font-medium tabular-nums text-foreground">
+              {point.rating.toFixed(1)}
+            </span>
+            {typeof point.reviews === "number" ? (
+              <span className="tabular-nums">· {point.reviews} {t("map.reviews")}</span>
+            ) : null}
+          </p>
+        ) : null}
+        {point.subtitle ? (
+          <p className="truncate text-xs text-muted-foreground">{point.subtitle}</p>
+        ) : null}
+        {onBook ? (
+          <Button
+            type="button"
+            size="sm"
+            className="w-full"
+            onClick={() => onBook(point)}
+          >
+            <T k="common.book" />
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 type Props = {
   center: { lat: number; lng: number };
   points: MapPoint[];
+  /** Clicked marker — owns the detail card. */
   selected?: string | null;
+  /** Hovered marker — only highlights the pill, never opens the card. */
+  hovered?: string | null;
   onSelect?: (id: string) => void;
+  onDeselect?: () => void;
+  onBook?: (point: MapPoint) => void;
+  /** Extra public photos loaded on demand when a card opens. */
+  loadPhotos?: (point: MapPoint) => Promise<string[]>;
   onMove?: (bounds: MapBounds) => void;
   onLocate?: (coords: Coords) => void;
   /** Radius filter, in kilometres. Draws a translucent circle around its origin. */
@@ -88,7 +256,11 @@ export function MapCanvas({
   center,
   points,
   selected,
+  hovered,
   onSelect,
+  onDeselect,
+  onBook,
+  loadPhotos,
   onMove,
   onLocate,
   radiusKm,
@@ -346,6 +518,8 @@ export function MapCanvas({
     return { left: point.x, top: point.y, width: diameter, height: diameter };
   }, [radiusKm, radiusCenter, center, project, displayZoom]);
 
+  const activePoint = selected ? points.find((point) => point.id === selected) : undefined;
+  const activeAt = activePoint ? project(activePoint.lat, activePoint.lng) : null;
   const drag = useRef<{ x: number; y: number; lat: number; lng: number } | null>(null);
 
   /** Arrow keys pan the viewport; +/- zoom. Only when the map itself has focus. */
@@ -447,7 +621,7 @@ export function MapCanvas({
           if (at.x < -32 || at.y < -32 || at.x > size.width + 32 || at.y > size.height + 32) {
             return null;
           }
-          const active = selected === point.id;
+          const active = hovered === point.id || selected === point.id;
           return (
             <Button
               key={point.id}
@@ -470,6 +644,22 @@ export function MapCanvas({
             </Button>
           );
         })}
+
+        {activePoint && activeAt &&
+        activeAt.x > -40 &&
+        activeAt.y > -40 &&
+        activeAt.x < size.width + 40 &&
+        activeAt.y < size.height + 40 ? (
+          <MarkerCard
+            key={activePoint.id}
+            point={activePoint}
+            at={activeAt}
+            frameWidth={size.width}
+            onClose={() => onDeselect?.()}
+            onBook={onBook}
+            loadPhotos={loadPhotos}
+          />
+        ) : null}
 
         {myLocation ? (
           <span

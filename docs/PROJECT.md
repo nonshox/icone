@@ -173,7 +173,9 @@ date/time → review → confirm; browsing is public and sign-in happens at
 confirm. Its summary is sticky above the mobile bottom bar. Discovery, map and
 the service picker live on `/book`; public profiles (`/barbers/<id>`,
 `/shop/<slug>`) show Book, Message, Favorite and Share and link back to
-`/book?q=…`. Result cards show distance, price, next slot and directions.
+`/book?q=…`. Result cards show distance, price, next slot and directions. A
+clicked map marker opens a Fresha-style card with rating, reviews, price and a
+photo carousel (public portfolio images load on demand for professionals).
 Support shows one ticket form plus public channels; the report form is a
 secondary collapsed section.
 
