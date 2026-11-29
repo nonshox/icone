@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   ChevronDown,
+  List,
+  Map as MapIcon,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -438,12 +440,12 @@ export function BookExperience() {
     <>
       <DraftSync />
 
-      {/* One top bar: type, count, filters and the map switch. */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-2">
+      {/* One compact bar: type, count, filters and the view switch. */}
+      <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5">
         <div
           role="group"
           aria-label={t("booking.title")}
-          className="flex gap-1 rounded-lg bg-muted/60 p-1"
+          className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto rounded-lg bg-muted/60 p-0.5 sm:flex-none"
         >
           {(["all", "shop", "barber"] as const).map((value) => (
             <Button
@@ -453,7 +455,7 @@ export function BookExperience() {
               variant={type === value ? "secondary" : "ghost"}
               aria-pressed={type === value}
               onClick={() => patchParams({ type: value === "all" ? null : value })}
-              className="h-8 rounded-lg px-2.5 font-normal"
+              className="h-7 shrink-0 rounded-md px-1.5 text-xs font-normal sm:px-2.5 sm:text-sm"
             >
               <T
                 k={
@@ -468,11 +470,14 @@ export function BookExperience() {
           ))}
         </div>
 
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p
+          aria-live="polite"
+          className="sr-only text-xs text-muted-foreground sm:not-sr-only sm:shrink-0"
+        >
           {t("map.results").replace("{n}", String(results.length))}
         </p>
 
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <Button
             type="button"
             size="sm"
@@ -480,15 +485,16 @@ export function BookExperience() {
             aria-expanded={filtersOpen}
             aria-controls="book-filters"
             onClick={() => setFiltersOpen((open) => !open)}
-            className="h-8 gap-1.5 font-normal"
+            className="h-8 gap-1 px-1.5 font-normal sm:px-2.5"
           >
             <SlidersHorizontal className="size-4 text-brand-strong" aria-hidden />
-            {t("map.filters").replace("{n}", String(chips.length))}
+            <span className="hidden sm:inline">{t("map.filters").replace("{n}", String(chips.length))}</span>
             <ChevronDown
-              className={cn("size-4 transition-transform", filtersOpen && "rotate-180")}
+              className={cn("hidden size-4 transition-transform sm:block", filtersOpen && "rotate-180")}
               aria-hidden
             />
           </Button>
+          {/* Desktop: show or hide the sticky map beside the results. */}
           <Button
             type="button"
             size="sm"
@@ -498,6 +504,19 @@ export function BookExperience() {
           >
             <T k={mapVisible ? "map.list" : "map.showMap"} />
           </Button>
+          {/* Phone: swap between the list and the full-width map. */}
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="outline"
+            aria-pressed={viewMode === "map"}
+            aria-label={t(viewMode === "list" ? "map.showMap" : "map.list")}
+            title={t(viewMode === "list" ? "map.showMap" : "map.list")}
+            onClick={() => setViewMode((mode) => (mode === "list" ? "map" : "list"))}
+            className="lg:hidden"
+          >
+            {viewMode === "list" ? <MapIcon aria-hidden /> : <List aria-hidden />}
+          </Button>
         </div>
       </div>
 
@@ -505,7 +524,7 @@ export function BookExperience() {
       {filtersOpen ? (
         <div
           id="book-filters"
-          className="mt-2 grid gap-3 rounded-xl border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-1.5 grid gap-2.5 rounded-xl border border-border bg-card p-2.5 sm:grid-cols-2 sm:p-3 lg:grid-cols-4"
         >
           <div className="space-y-1.5 sm:col-span-2 lg:col-span-2">
             <Label htmlFor="book-q"><T k="discovery.searchLabel" /></Label>
@@ -670,14 +689,14 @@ export function BookExperience() {
       ) : null}
 
       {/* Day tabs — Any day, Today, Tomorrow and seven real dates. */}
-      <div className="mt-3 flex flex-wrap items-center gap-2 overflow-x-auto pb-1" aria-live="polite">
+      <div className="mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-live="polite">
         <Button
           type="button"
           size="sm"
           variant={dateParam ? "outline" : "default"}
           aria-pressed={!dateParam}
           onClick={() => chooseDate("")}
-          className="h-9 shrink-0 rounded-lg font-normal"
+          className="h-8 shrink-0 rounded-lg px-2.5 font-normal"
         >
           <T k="common.all" />
         </Button>
@@ -688,7 +707,7 @@ export function BookExperience() {
           aria-pressed={Boolean(shopDate && dateParam === shopDate)}
           disabled={!shopDate}
           onClick={() => shopDate && chooseDate(shopDate)}
-          className="h-9 shrink-0 rounded-lg font-normal"
+          className="h-8 shrink-0 rounded-lg px-2.5 font-normal"
         >
           <T k="common.today" />
         </Button>
@@ -699,11 +718,11 @@ export function BookExperience() {
           aria-pressed={Boolean(shopDate && dateParam === addDays(shopDate, 1))}
           disabled={!shopDate}
           onClick={() => shopDate && chooseDate(addDays(shopDate, 1))}
-          className="h-9 shrink-0 rounded-lg font-normal"
+          className="h-8 shrink-0 rounded-lg px-2.5 font-normal"
         >
           <T k="discovery.tomorrow" />
         </Button>
-        <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
+        <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border" />
         {days.map((day) => (
           <Button
             key={day}
@@ -713,7 +732,7 @@ export function BookExperience() {
             aria-pressed={dateParam === day}
             aria-label={`${t(`day.${weekday(day)}`)} · ${day}`}
             onClick={() => chooseDate(day)}
-            className="h-9 shrink-0 flex-col gap-0 rounded-lg px-2.5 py-1"
+            className="h-9 shrink-0 flex-col gap-0 rounded-lg px-2 py-0.5"
           >
             <span className="text-[10px] opacity-80">{t(`day.${weekday(day)}`).slice(0, 3)}</span>
             <span className="text-xs font-medium tabular-nums">{Number(day.slice(8))}</span>
@@ -722,7 +741,7 @@ export function BookExperience() {
       </div>
 
       {chips.length > 0 ? (
-        <div className="mt-2 flex flex-wrap items-center gap-2" aria-live="polite">
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5" aria-live="polite">
           {chips.map((item) => (
             <Button
               key={item.id}
@@ -749,27 +768,10 @@ export function BookExperience() {
         </div>
       ) : null}
 
-      {/* Mobile switch: list or a full-width map above the bottom nav. */}
-      <div className="mt-3 flex gap-1 rounded-lg border border-border bg-card p-1 lg:hidden">
-        {(["list", "map"] as const).map((mode) => (
-          <Button
-            key={mode}
-            type="button"
-            size="sm"
-            variant={viewMode === mode ? "secondary" : "ghost"}
-            aria-pressed={viewMode === mode}
-            onClick={() => setViewMode(mode)}
-            className="flex-1 font-normal"
-          >
-            <T k={mode === "list" ? "map.list" : "map.showMap"} />
-          </Button>
-        ))}
-      </div>
-
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]">
+      <div className="mt-2.5 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]">
         <div className={cn("min-w-0", viewMode === "map" && "hidden lg:block")}>
           {resultsQuery.isLoading ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               <LoadingRows count={4} rowClassName="h-64 w-full rounded-xl" />
             </div>
           ) : resultsQuery.isError ? (
@@ -780,7 +782,7 @@ export function BookExperience() {
           ) : results.length === 0 ? (
             <EmptyState description={<T k="search.empty" />} />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {results.map((row) => (
                 <div
                   key={`${row.kind}-${row.id}`}
@@ -808,7 +810,7 @@ export function BookExperience() {
 
         <div className={cn("min-w-0", viewMode === "list" && "hidden lg:block")}>
           {mapVisible ? (
-            <div className="lg:sticky lg:top-20">
+            <div className="lg:sticky lg:top-[4.5rem]">
               <MapCanvas
                 center={mapCenter}
                 points={points}

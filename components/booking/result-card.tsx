@@ -53,7 +53,7 @@ export function ResultCard({
         aria-label={`${t("common.book")} — ${result.name}`}
         className="block w-full cursor-pointer text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className="relative block h-40 w-full overflow-hidden bg-muted sm:h-44">
+        <span className="relative block h-32 w-full overflow-hidden bg-muted sm:h-36">
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -75,7 +75,7 @@ export function ResultCard({
           ) : null}
         </span>
 
-        <span className="block space-y-1.5 p-3">
+        <span className="block space-y-1 p-2.5">
           <span className="flex items-start justify-between gap-2">
             <span className="min-w-0 truncate text-sm font-semibold">{result.name}</span>
             {result.price > 0 ? (
@@ -132,7 +132,7 @@ export function ResultCard({
         </Button>
       ) : null}
 
-      <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
+      <div className="flex items-center justify-between gap-2 border-t border-border px-2.5 py-1.5">
         <span className="text-xs text-muted-foreground">
           {result.kind === "shop" ? t("map.shops") : t("map.barbers")}
         </span>

@@ -12,7 +12,6 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
@@ -100,7 +99,10 @@ export function MapCanvas({
   className,
 }: Props) {
   const t = useT();
-  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+  // `zoomRef` holds the committed integer level; `displayZoom` is the value
+  // actually drawn. Tiles are fetched at the rounded level and scaled to the
+  // fraction between levels, so zooming glides instead of snapping.
+  const [displayZoom, setDisplayZoom] = useState(DEFAULT_ZOOM);
   const centerKey = `${center.lat},${center.lng}`;
   const [view, setView] = useState<{ key: string; origin: Coords }>(() => ({
     key: centerKey,
@@ -119,7 +121,9 @@ export function MapCanvas({
   // synced in effects (never during render) so a bounds publish cannot feed
   // back into this component and restart the render.
   const originRef = useRef(origin);
-  const zoomRef = useRef(zoom);
+  const zoomRef = useRef(DEFAULT_ZOOM);
+  const displayZoomRef = useRef(DEFAULT_ZOOM);
+  const zoomFrame = useRef<number | null>(null);
   const sizeRef = useRef(size);
   const lastCenter = useRef(centerKey);
   const lastPublished = useRef("");
@@ -128,11 +132,17 @@ export function MapCanvas({
     originRef.current = origin;
   }, [origin]);
   useEffect(() => {
-    zoomRef.current = zoom;
-  }, [zoom]);
+    displayZoomRef.current = displayZoom;
+  }, [displayZoom]);
   useEffect(() => {
     sizeRef.current = size;
   }, [size]);
+  useEffect(
+    () => () => {
+      if (zoomFrame.current !== null) cancelAnimationFrame(zoomFrame.current);
+    },
+    [],
+  );
 
   /** Report the visible box once per distinct view (mount, pan, zoom, size). */
   const publishView = useCallback(
@@ -187,15 +197,51 @@ export function MapCanvas({
     return () => observer.disconnect();
   }, []);
 
+  /** Ease the drawn scale towards a level, then publish the final viewport. */
+  const animateZoom = useCallback(
+    (target: number) => {
+      if (zoomFrame.current !== null) cancelAnimationFrame(zoomFrame.current);
+      const from = displayZoomRef.current;
+      const distance = target - from;
+      if (Math.abs(distance) < 0.001) {
+        displayZoomRef.current = target;
+        setDisplayZoom(target);
+        publishView(originRef.current, target);
+        return;
+      }
+      const started = performance.now();
+      const duration = 240;
+      const step = (now: number) => {
+        const progress = Math.min(1, (now - started) / duration);
+        const eased = 1 - (1 - progress) ** 3;
+        const value = from + distance * eased;
+        displayZoomRef.current = value;
+        setDisplayZoom(value);
+        if (progress < 1) {
+          zoomFrame.current = requestAnimationFrame(step);
+        } else {
+          zoomFrame.current = null;
+          displayZoomRef.current = target;
+          setDisplayZoom(target);
+          publishView(originRef.current, target);
+        }
+      };
+      zoomFrame.current = requestAnimationFrame(step);
+    },
+    [publishView],
+  );
+
   const changeZoom = useCallback(
     (delta: number) => {
+      // One level per gesture: a trackpad fires many wheel events and would
+      // otherwise jump several levels before the first frame is drawn.
+      if (zoomFrame.current !== null) return;
       const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomRef.current + delta));
       if (next === zoomRef.current) return;
       zoomRef.current = next;
-      setZoom(next);
-      publishView(originRef.current, next);
+      animateZoom(next);
     },
-    [publishView],
+    [animateZoom],
   );
 
   // React's onWheel is passive, so preventDefault there cannot stop the page
@@ -225,8 +271,11 @@ export function MapCanvas({
         setView({ key: centerKey, origin: point });
         originRef.current = point;
         const nextZoom = DEFAULT_ZOOM + 1;
+        if (zoomFrame.current !== null) cancelAnimationFrame(zoomFrame.current);
+        zoomFrame.current = null;
         zoomRef.current = nextZoom;
-        setZoom(nextZoom);
+        displayZoomRef.current = nextZoom;
+        setDisplayZoom(nextZoom);
         onLocate?.(point);
         publishView(point, nextZoom);
         setLocating(false);
@@ -240,20 +289,28 @@ export function MapCanvas({
   }, [centerKey, onLocate, publishView]);
 
   const resetView = useCallback(() => {
+    if (zoomFrame.current !== null) cancelAnimationFrame(zoomFrame.current);
+    zoomFrame.current = null;
     setView({ key: centerKey, origin: center });
     originRef.current = center;
     zoomRef.current = DEFAULT_ZOOM;
-    setZoom(DEFAULT_ZOOM);
+    displayZoomRef.current = DEFAULT_ZOOM;
+    setDisplayZoom(DEFAULT_ZOOM);
     publishView(center, DEFAULT_ZOOM);
   }, [center, centerKey, publishView]);
 
+  // Tiles only exist at integer levels; the leftover fraction becomes a
+  // transform, so the drawn map stays continuous while its level changes.
+  const tileZoom = Math.round(displayZoom);
+  const tileScale = 2 ** (displayZoom - tileZoom);
+
   const tiles = useMemo(() => {
-    const c = toTile(origin.lat, origin.lng, zoom);
+    const c = toTile(origin.lat, origin.lng, tileZoom);
     const left = Math.floor(c.x - size.width / TILE / 2) - 1;
     const top = Math.floor(c.y - size.height / TILE / 2) - 1;
     const right = Math.ceil(c.x + size.width / TILE / 2) + 1;
     const bottom = Math.ceil(c.y + size.height / TILE / 2) + 1;
-    const n = 2 ** zoom;
+    const n = 2 ** tileZoom;
     const rows: Array<{ x: number; y: number; wrappedX: number; px: number; py: number }> = [];
     for (let y = top; y <= bottom; y += 1) {
       for (let x = left; x <= right; x += 1) {
@@ -267,27 +324,27 @@ export function MapCanvas({
       }
     }
     return rows;
-  }, [origin.lat, origin.lng, zoom, size.width, size.height]);
+  }, [origin.lat, origin.lng, tileZoom, size.width, size.height]);
 
   const project = useCallback(
     (lat: number, lng: number) => {
-      const c = toTile(origin.lat, origin.lng, zoom);
-      const p = toTile(lat, lng, zoom);
+      const c = toTile(origin.lat, origin.lng, displayZoom);
+      const p = toTile(lat, lng, displayZoom);
       return {
         x: (p.x - c.x) * TILE + size.width / 2,
         y: (p.y - c.y) * TILE + size.height / 2,
       };
     },
-    [origin.lat, origin.lng, zoom, size.width, size.height],
+    [origin.lat, origin.lng, displayZoom, size.width, size.height],
   );
 
   const radiusStyle = useMemo(() => {
     if (!radiusKm || !Number.isFinite(radiusKm) || radiusKm <= 0) return null;
     const at = radiusCenter ?? center;
     const point = project(at.lat, at.lng);
-    const diameter = ((radiusKm * 1000) / metresPerPixel(at.lat, zoom)) * 2;
+    const diameter = ((radiusKm * 1000) / metresPerPixel(at.lat, displayZoom)) * 2;
     return { left: point.x, top: point.y, width: diameter, height: diameter };
-  }, [radiusKm, radiusCenter, center, project, zoom]);
+  }, [radiusKm, radiusCenter, center, project, displayZoom]);
 
   const drag = useRef<{ x: number; y: number; lat: number; lng: number } | null>(null);
 
@@ -309,8 +366,8 @@ export function MapCanvas({
     const dy = event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0;
     if (!dx && !dy) return;
     event.preventDefault();
-    const c = toTile(origin.lat, origin.lng, zoom);
-    const moved = fromTile(c.x + dx / TILE, c.y + dy / TILE, zoom);
+    const c = toTile(origin.lat, origin.lng, displayZoomRef.current);
+    const moved = fromTile(c.x + dx / TILE, c.y + dy / TILE, displayZoomRef.current);
     setView({ key: centerKey, origin: moved });
     originRef.current = moved;
     publishView(moved, zoomRef.current);
@@ -325,7 +382,8 @@ export function MapCanvas({
         tabIndex={0}
         aria-label={t("nav.map")}
         onKeyDown={onKeyDown}
-        className="relative h-[360px] w-full cursor-grab touch-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing sm:h-[420px] lg:h-[600px]"
+        onDoubleClick={() => changeZoom(1)}
+        className="relative h-[320px] w-full cursor-grab touch-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing sm:h-[380px] lg:h-[calc(100dvh-6rem)] lg:min-h-[420px]"
         onPointerDown={(event) => {
           drag.current = {
             x: event.clientX,
@@ -337,11 +395,11 @@ export function MapCanvas({
         }}
         onPointerMove={(event) => {
           if (!drag.current) return;
-          const c = toTile(drag.current.lat, drag.current.lng, zoom);
+          const c = toTile(drag.current.lat, drag.current.lng, displayZoomRef.current);
           const moved = fromTile(
             c.x - (event.clientX - drag.current.x) / TILE,
             c.y - (event.clientY - drag.current.y) / TILE,
-            zoom,
+            displayZoomRef.current,
           );
           setView({ key: centerKey, origin: moved });
           originRef.current = moved;
@@ -354,17 +412,23 @@ export function MapCanvas({
           drag.current = null;
         }}
       >
-        {tiles.map((tile) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={`${tile.x}-${tile.y}-${zoom}`}
-            src={`https://tile.openstreetmap.org/${zoom}/${tile.wrappedX}/${tile.y}.png`}
-            alt=""
-            draggable={false}
-            className="pointer-events-none absolute max-w-none select-none"
-            style={{ width: TILE, height: TILE, left: tile.px, top: tile.py }}
-          />
-        ))}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 origin-center will-change-transform"
+          style={{ transform: `scale(${tileScale})` }}
+        >
+          {tiles.map((tile) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={`${tile.x}-${tile.y}-${tileZoom}`}
+              src={`https://tile.openstreetmap.org/${tileZoom}/${tile.wrappedX}/${tile.y}.png`}
+              alt=""
+              draggable={false}
+              className="pointer-events-none absolute max-w-none select-none"
+              style={{ width: TILE, height: TILE, left: tile.px, top: tile.py }}
+            />
+          ))}
+        </div>
 
         {radiusStyle ? (
           <div
@@ -391,6 +455,7 @@ export function MapCanvas({
               variant="outline"
               size="xs"
               onPointerDown={(event) => event.stopPropagation()}
+              onDoubleClick={(event) => event.stopPropagation()}
               onClick={() => onSelect?.(point.id)}
               title={point.label}
               className={cn(
@@ -421,51 +486,48 @@ export function MapCanvas({
         ) : null}
 
         <div
-          className="absolute right-3 top-3 z-20 flex flex-col gap-1.5"
+          className="absolute right-2 top-2 z-20 flex flex-col gap-0.5 rounded-lg border border-border bg-card/90 p-0.5 shadow-sm backdrop-blur-sm"
           onPointerDown={stopPointer}
+          onDoubleClick={(event) => event.stopPropagation()}
         >
           <Button
             type="button"
             size="icon-sm"
-            variant="outline"
+            variant="ghost"
             onClick={() => changeZoom(1)}
             aria-label={t("map.zoomIn")}
             title={t("map.zoomIn")}
-            className="bg-card/90 shadow-sm"
           >
             <Plus aria-hidden />
           </Button>
           <Button
             type="button"
             size="icon-sm"
-            variant="outline"
+            variant="ghost"
             onClick={() => changeZoom(-1)}
             aria-label={t("map.zoomOut")}
             title={t("map.zoomOut")}
-            className="bg-card/90 shadow-sm"
           >
             <Minus aria-hidden />
           </Button>
           <Button
             type="button"
             size="icon-sm"
-            variant="outline"
+            variant="ghost"
             onClick={locate}
             disabled={locating}
             aria-label={t("map.locate")}
             title={t("map.locate")}
-            className="bg-card/90 shadow-sm"
           >
             <Locate aria-hidden />
           </Button>
           <Button
             type="button"
             size="icon-sm"
-            variant="outline"
+            variant="ghost"
             onClick={resetView}
             aria-label={t("map.reset")}
             title={t("map.reset")}
-            className="bg-card/90 shadow-sm"
           >
             <RotateCcw aria-hidden />
           </Button>
@@ -495,15 +557,13 @@ export function MapCanvas({
             {t("map.locationError")}
           </p>
         ) : null}
-      </div>
 
-      <Separator />
-      <div className="flex items-center justify-end gap-3 px-3 py-2 text-xs text-muted-foreground">
         <a
           href="https://www.openstreetmap.org/copyright"
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:underline"
+          onPointerDown={stopPointer}
+          className="absolute bottom-1 right-1.5 z-20 rounded bg-card/85 px-1.5 py-0.5 text-[10px] leading-tight text-muted-foreground backdrop-blur-sm hover:underline"
         >
           © OpenStreetMap contributors
         </a>
