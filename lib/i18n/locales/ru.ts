@@ -12,6 +12,7 @@ export const ru: Record<string, string> = {
   "nav.saved": "Избранное",
   "nav.inbox": "Уведомления",
   "nav.settings": "Настройки",
+  "nav.manage": "Управление",
   "nav.becomeBarber": "Стать мастером",
   "nav.help": "Помощь",
   "nav.contact": "Контакты",

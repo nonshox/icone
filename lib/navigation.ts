@@ -66,7 +66,13 @@ export const navSections: readonly NavSection[] = [
   {
     title: "nav.forBarbers",
     audience: "professional",
-    links: [{ href: "/barber", label: "nav.workspace" }],
+    links: [
+      { href: "/barber", label: "nav.workspace" },
+      { href: "/barber/bookings", label: "nav.bookings" },
+      { href: "/barber/manage", label: "nav.manage" },
+      { href: "/barber/clients", label: "work.customers.title" },
+      { href: "/barber/settings", label: "nav.settings" },
+    ],
   },
   {
     title: "nav.admin",
@@ -131,6 +137,7 @@ export const segmentLabelKeys: Record<string, string> = {
   applications: "nav.applications",
   barber: "nav.workspace",
   barbers: "nav.barbers",
+  clients: "work.customers.title",
   "become-barber": "nav.becomeBarber",
   book: "nav.book",
   bookings: "nav.myVisits",
@@ -138,6 +145,7 @@ export const segmentLabelKeys: Record<string, string> = {
   help: "nav.help",
   legal: "nav.legal",
   invites: "nav.team",
+  manage: "nav.manage",
   messages: "nav.messages",
   notifications: "nav.inbox",
   waits: "nav.waitlist",

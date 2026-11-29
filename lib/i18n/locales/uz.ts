@@ -12,6 +12,7 @@ export const uz: Record<string, string> = {
   "nav.saved": "Saqlanganlar",
   "nav.inbox": "Xabarlar",
   "nav.settings": "Sozlamalar",
+  "nav.manage": "Boshqaruv",
   "nav.becomeBarber": "Sartarosh bo'lish",
   "nav.help": "Yordam",
   "nav.contact": "Aloqa",

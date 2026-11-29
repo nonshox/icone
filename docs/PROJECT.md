@@ -80,15 +80,18 @@ help/legal/Telegram groups or links in the menu. Theme stays in the navbar;
 the UZ/RU/EN selector lives in the sheet and updates the store, the HTML
 `lang` attribute and all translated copy in place.
 
-The mobile bottom bar keeps four icon-only quick tabs and no "More" trigger —
-the top navbar's one menu sheet is the full link list. Only the active tab
-expands into a labelled pill, with its label beside the icon. There is no
-separate mini-app navigation. Clients see Home, Book, Saved and Account. A
-professional (`useMe().professional`) sees Calendar, Bookings, Clients and
-Services instead. The professional workspace itself uses `BarberShell`: its
-pills run Calendar, Appointments, Services, Clients, Settings, then Team and
-Branches for business owners and Analytics for owners or independents with
-`analytics.read`. The calendar is the professional home (`homeForRole`).
+The mobile bottom bar keeps icon-only quick tabs and no "More" trigger — the
+top navbar's one menu sheet is the full link list. Only the active tab expands
+into a labelled pill, with its label beside the icon. Clients see Home, Book,
+Saved and Account. A professional sees Workplace, Bookings, Manage, Clients and
+Settings.
+
+The workspace is five compact pages, all wrapped in `BarberShell` (workspace
+pill and switcher only — no second tab strip): `/barber` (today's work, monthly
+statistics, waitlist), `/barber/bookings` (all appointments), `/barber/manage`
+(menu, team, branches, portfolio), `/barber/clients` (CRM) and
+`/barber/settings` (profile and chair hours). Old `/agenda/*` and single-tool
+barber URLs redirect here with their query string; `homeForRole` opens `/barber`.
 
 Profiles share one canonical booking link, `/b/<slug>`: a business slug opens
 the "any qualified employee" booking draft, a professional slug opens that

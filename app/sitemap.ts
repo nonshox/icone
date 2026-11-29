@@ -31,7 +31,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // of the index because they depend on a session cookie.
     route("/bookings", "weekly", 0.4),
     route("/account", "monthly", 0.4),
-    route("/agenda", "weekly", 0.3),
+    route("/barber/bookings", "monthly", 0.3),
+    route("/barber/manage", "monthly", 0.3),
+    route("/barber/clients", "monthly", 0.3),
+    route("/barber/settings", "monthly", 0.3),
     route("/favorites", "monthly", 0.3),
     route("/messages", "weekly", 0.3),
     route("/notifications", "weekly", 0.3),

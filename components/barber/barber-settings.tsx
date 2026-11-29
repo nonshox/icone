@@ -497,7 +497,7 @@ function SettingsForm({
         </CardHeader>
         <CardContent>
           <Link
-            href="/agenda/me"
+            href="/barber/settings#schedule"
             className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-3 text-sm transition-colors hover:bg-muted"
           >
             <span className="flex items-center gap-2 font-medium">

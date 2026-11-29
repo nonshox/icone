@@ -28,12 +28,13 @@ const tabs = [
   { href: "/account", key: "nav.account", Icon: UserRound },
 ] as const;
 
-/** A professional's chair comes first; discovery stays on /book. */
+/** The five compact workspace surfaces, mirrored in the navbar menu. */
 const professionalTabs = [
-  { href: "/agenda", key: "nav.calendar", Icon: CalendarDays },
-  { href: "/bookings", key: "nav.bookings", Icon: CalendarClock },
-  { href: "/barber/customers", key: "work.customers.title", Icon: Users },
-  { href: "/barber/services", key: "nav.services", Icon: Scissors },
+  { href: "/barber", key: "nav.workspace", Icon: LayoutDashboard },
+  { href: "/barber/bookings", key: "nav.bookings", Icon: CalendarClock },
+  { href: "/barber/manage", key: "nav.manage", Icon: Scissors },
+  { href: "/barber/clients", key: "work.customers.title", Icon: Users },
+  { href: "/barber/settings", key: "nav.settings", Icon: UserRound },
 ] as const;
 
 const adminTabs = [

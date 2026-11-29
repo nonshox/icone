@@ -1,20 +1,10 @@
+import { redirectWithQuery, type RouteParams } from "@/lib/redirect";
 
-import { routeMetadata } from "@/lib/metadata";
-import { BarberCustomers } from "@/components/barber/barber-customers";
-import { BarberShell } from "@/components/barber/barber-shell";
-import { T } from "@/components/i18n/t";
-
-export const metadata = routeMetadata({
-  path: "/barber/customers",
-  titleKey: "work.customers.title",
-  descriptionKey: "work.customers.hint",
-  private: true,
-});
-
-export default function BarberCustomersPage() {
-  return (
-    <BarberShell title={<T k="work.customers.title" />}>
-      <BarberCustomers />
-    </BarberShell>
-  );
+/** Moved to `/barber/clients`; preserves every deep-link query parameter. */
+export default async function RedirectPage({
+  searchParams,
+}: {
+  searchParams: Promise<RouteParams>;
+}) {
+  redirectWithQuery("/barber/clients", await searchParams);
 }

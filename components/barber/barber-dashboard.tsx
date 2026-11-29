@@ -262,7 +262,7 @@ function PendingPanel({
             ))}
           </ul>
         )}
-        <Link href="/agenda" className={linkClass}>
+        <Link href="/barber/bookings" className={linkClass}>
           <T k="work.dashboard.viewAgenda" />
         </Link>
       </CardContent>
@@ -366,7 +366,7 @@ function WorkspacePanel() {
               <Link href="/barber/settings" className={linkClass}>
                 <T k="work.dashboard.editProfile" />
               </Link>
-              <Link href="/agenda/me" className={linkClass}>
+              <Link href="/barber/settings#schedule" className={linkClass}>
                 <Clock3 className="size-4" aria-hidden />
                 <T k="work.staff.hours" />
               </Link>

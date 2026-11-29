@@ -142,7 +142,9 @@ export function MenuSections({
   const t = useT();
   const { professional, admin } = useMenuRole();
   const sections = visibleNavSections({ professional, admin });
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({
+    "nav.forBarbers": true,
+  });
 
   return (
     <div className="space-y-1">
@@ -279,6 +281,8 @@ export function MenuSections({
 export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
   const t = useT();
   const { me, professional, admin } = useMenuRole();
+  // A professional already has the Workplace row in the menu above.
+  const showCta = admin || !professional;
   const customerCta = !professional && !admin;
   const ctaHref = admin
     ? "/admin"
@@ -301,22 +305,23 @@ export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
       >
         {t("nav.signIn")}
       </Button>
-      {me.isPending ? (
-        <div className="h-9 animate-pulse rounded-lg bg-muted" aria-hidden />
-      ) : (
-        <Button
-          render={<Link href={ctaHref} onClick={onNavigate} className="w-full" />}
-          size="lg"
-          className={cn(
-            "w-full",
-            customerCta
-              ? "bg-primary text-primary-foreground hover:bg-primary/90"
-              : "bg-foreground text-background hover:bg-foreground/90",
-          )}
-        >
-          {t(ctaLabel)}
-        </Button>
-      )}
+      {showCta &&
+        (me.isPending ? (
+          <div className="h-9 animate-pulse rounded-lg bg-muted" aria-hidden />
+        ) : (
+          <Button
+            render={<Link href={ctaHref} onClick={onNavigate} className="w-full" />}
+            size="lg"
+            className={cn(
+              "w-full",
+              customerCta
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "bg-foreground text-background hover:bg-foreground/90",
+            )}
+          >
+            {t(ctaLabel)}
+          </Button>
+        ))}
     </>
   );
 }

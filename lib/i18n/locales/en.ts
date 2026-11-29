@@ -12,6 +12,7 @@ export const en: Record<string, string> = {
   "nav.saved": "Saved",
   "nav.inbox": "Inbox",
   "nav.settings": "Settings",
+  "nav.manage": "Manage",
   "nav.becomeBarber": "Become a barber",
   "nav.help": "Help",
   "nav.contact": "Contact",

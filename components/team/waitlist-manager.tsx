@@ -97,7 +97,7 @@ export function WaitlistManager() {
                     ) : null}
                   </div>
                   <Link
-                    href={`/agenda?${params.toString()}`}
+                    href={`/barber?${params.toString()}`}
                     className={linkClass}
                   >
                     <T k="work.waitlist.openAvailability" />

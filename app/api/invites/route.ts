@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
         userId: invite.by,
         key: "team.joined",
         params: { name: profile?.name ?? "A team member" },
-        link: "/barber/team",
+        link: "/barber/manage",
       }).catch((error) => console.error("[invite] notice failed", error));
     }
 

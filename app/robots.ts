@@ -6,7 +6,6 @@ const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone-uz.vercel.app";
 const privatePaths = [
   "/account",
   "/admin",
-  "/agenda",
   "/barber",
   "/bookings",
   "/favorites",

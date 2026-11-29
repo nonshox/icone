@@ -95,8 +95,8 @@ where sign-in lands and which workspace is offered first (`setRole` on approval)
 | --- | --- | --- | --- | --- |
 | Guest | No session yet | `/`, `/b/<slug>`, `/book` | stays on public page | nothing (`/book` is public until confirm) |
 | Customer | Signed-in member, role `client` | `/sign-in?next=…`, Mini App auto sign-in | `/account` (`/customer` redirects) | `proxy.ts` cookie check + `requireUser()` in handlers |
-| Independent barber (Model A) | Approved `barbers` row with empty `business` | `/barber` → calendar | `/agenda` (`homeForRole`) | `getActor()` + `requireCap(cap, { barber })` |
-| Shop owner (Model B) | Business + owner membership + own chair | `/barber`, `BusinessSwitcher` | `/agenda` of active business | `requireCap(cap, { business })` |
+| Independent barber (Model A) | Approved `barbers` row with empty `business` | `/barber` workplace | `/barber` (`homeForRole`) | `getActor()` + `requireCap(cap, { barber })` |
+| Shop owner (Model B) | Business + owner membership + own chair | `/barber`, `BusinessSwitcher` | `/barber` of active business | `requireCap(cap, { business })` |
 | Manager / reception / barber | Active membership in a business | shared workspace | active business root | role grants + per-member `perms` overrides |
 | Platform admin | `users.role = admin` | `/admin` | `/admin` dashboard | `requireAdmin()` inside every `/api/admin/**` |
 
@@ -374,39 +374,25 @@ flowchart TD
 
 ## 10. Flow G — Independent professional workspace (Model A)
 
-1. **Root** — no business; the chair is the root. `getActor()` resolves the
-   barber row; `homeForRole()` opens `/agenda`.
-2. **Calendar** (`/agenda`, also `/agenda/me`) — reads `readableBarbers()`;
-   shows holding appointments, live availability and the professional's own
-   schedule. Staff with `calendar.read.all` see every chair in the business.
-3. **Appointments** — open detail, accept/reject (from `pending`), complete /
-   no-show / cancel (from `confirmed`), reschedule, add internal note. Every
-   change goes through `transition()` and the append-only `apptlog`.
-4. **Walk-ins** (`/agenda/walkin`, `POST /api/walkins`) — staff register a phone
-   or manual customer as a **real booking row** with `source: walkin` and
-   `forceStatus: confirmed`, so it blocks the same slots as online bookings.
-   `innote` is stored on the row; customer linked to canonical `customers` record.
-5. **Services** (`/barber/services`, `/api/barber/services`,
-   `/api/barber/services/assign`) — create own services, or for a business assign
-   shared services and set per-employee price/duration overrides. Writes
-   materialise an `offers` row first, then mirror to legacy `empser`. Inactive
-   offer = explicit unassignment; retired services are not bookable.
-6. **Clients CRM** (`/barber/customers`) — one canonical customer per business,
-   deduplicated by `(business, phone)` / account id, with visit counts from
-   `isVisit()` and private notes. `"done"` stays in history even though it no
-   longer holds a slot.
-7. **Portfolio** (`/barber/portfolio`) — validated image uploads
-   (`POST /api/uploads`, folders `avatar`/`logo`/`cover`/`portfolio`/`service`),
-   rows store file ids, browser resolves them via `lib/client/files.ts`.
-8. **Reviews** — read public reviews and post a public reply
-   (`/api/barber/reviews`). Reports on reviews go to admin moderation.
-9. **Schedule** — weekly `hours`, recurring `breaks`, dated `days` exceptions
-   (`/api/staff/hours`, `/api/staff/breaks`, `/api/staff/days`,
-   `/api/staff/clone` copies the weekly template to next week). Rows carry a
-   generic `owner` + `kind` (`barber` or `branch`); always filter on both.
-10. **Analytics & settings** (`/barber/analytics`, `/barber/settings`) — scoped
-    operational stats (`analytics.read`), profile/business settings, buffer,
-    auto-confirm preference, export (`export` capability).
+1. **Root** — `homeForRole()` opens `/barber`, the single professional home.
+2. **Workplace** (`/barber`) — today's bookings from `useAgenda`, monthly
+   statistics from `/api/barber/analytics`, and the waitlist. Status changes go
+   through `PATCH /api/bookings/:id` → `transition()` and the append-only
+   `apptlog`.
+3. **Bookings** (`/barber/bookings`) — every real appointment in one compact
+   daily list with the same accepted status transitions.
+4. **New booking** — the workplace button opens the one `AppointmentEditor` in
+   a sheet. `POST /api/walkins` creates a real row with `source: walkin` and
+   `forceStatus: confirmed`, linked to the canonical customer record.
+5. **Manage** (`/barber/manage`) — services (`/api/barber/services`,
+   `/api/barber/services/assign`), team, branches and portfolio in one page.
+   Writes materialise an `offers` row first; inactive offer = unassignment.
+   Image uploads go to `/api/uploads` and rows store file ids.
+6. **Clients** (`/barber/clients`) — canonical customers per business with visit
+   counts and private notes; review replies via `/api/barber/reviews`.
+7. **Settings** (`/barber/settings`) — profile/business settings, buffer,
+   auto-confirm, export, plus weekly hours, breaks and dated exceptions
+   (`/api/staff/*`) in the same page at `#schedule`.
 
 ---
 
@@ -433,10 +419,10 @@ flowchart TD
    managers see `BusinessSwitcher`; the choice lives only in plain
    `icone_business` / `icone_branch` cookies and never changes authorization,
    membership, booking context or price. Stale cookie values are ignored.
-2. **Branches** (`/barber/branches`, `/api/barber/branches`) — locations with
+2. **Branches** (`/barber/manage`, `/api/barber/branches`) — locations with
    address, coordinates, primary flag, sort order and active flag; owner-managed
    branch hours through `/api/barber/branches/hours`. Bookings carry `branch`.
-3. **Team** (`/barber/team`, `/api/barber/team`) — owner/manager sends an invite
+3. **Team** (`/barber/manage`, `/api/barber/team`) — owner/manager sends an invite
    addressed to an account or by phone/name. `createInvite()` issues an
    unguessable 48-hex token, `expires` after **INVITE_DAYS = 14**. The invitee sees
    account-addressed invites in `/invites`; a phone-only invite is claimed with
@@ -572,10 +558,12 @@ extra personal data.
 redirects) · `/messages` · `/waits` · `/support` · `/invites` · `/become-barber`
 
 ### Professional workspace
-`/barber` · `/agenda` · `/agenda/me` · `/agenda/walkin` · `/barber/services` ·
-`/barber/customers` · `/barber/portfolio` · `/barber/team` ·
-`/barber/branches` · `/barber/analytics` · `/barber/settings` ·
-`/barber/notifications` (redirects)
+`/barber` · `/barber/bookings` · `/barber/manage` · `/barber/clients` ·
+`/barber/settings`
+
+Legacy `/agenda/*`, `/barber/services`, `/barber/customers`, `/barber/portfolio`,
+`/barber/team`, `/barber/branches` and `/barber/analytics` forward to these five
+with their query string; `/barber/notifications` forwards to `/notifications`.
 
 ### Admin
 `/admin` · `/admin/users` · `/admin/barbers` · `/admin/applications` ·
