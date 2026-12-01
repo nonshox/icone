@@ -644,7 +644,7 @@ export function MapCanvas({
             <Button
               key={point.id}
               type="button"
-              variant="outline"
+              variant="ghost"
               size="xs"
               onPointerDown={(event) => event.stopPropagation()}
               onDoubleClick={(event) => event.stopPropagation()}
@@ -652,7 +652,7 @@ export function MapCanvas({
               title={point.label}
               aria-label={`${point.label}: ${point.rating && point.rating > 0 ? point.rating.toFixed(1) : t("map.rating")}`}
               className={cn(
-                "absolute h-auto -translate-x-1/2 -translate-y-full gap-1 rounded-full bg-primary px-2 py-1 text-xs font-medium tabular-nums text-primary-foreground shadow-md transition-none active:!-translate-y-full",
+                "absolute h-auto -translate-x-1/2 -translate-y-full gap-1 rounded-full bg-primary px-2 py-1 text-xs font-medium tabular-nums text-primary-foreground shadow-md transition-none hover:bg-primary/90 active:!-translate-y-full dark:bg-primary dark:text-primary-foreground",
                 active ? "z-10 ring-2 ring-card" : "",
               )}
               style={{ left: at.x, top: at.y }}
@@ -744,12 +744,12 @@ export function MapCanvas({
           <Button
             type="button"
             size="sm"
-            variant={searchAreaActive ? "secondary" : "outline"}
+            variant="ghost"
             onPointerDown={stopPointer}
             onClick={onSearchArea}
             disabled={!canSearchArea}
             aria-pressed={searchAreaActive}
-            className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full bg-card px-3 text-card-foreground shadow-md"
+            className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full bg-card px-3 text-card-foreground shadow-md hover:bg-muted dark:bg-card dark:text-card-foreground"
           >
             <Search aria-hidden />
             {t("map.searchArea")}
