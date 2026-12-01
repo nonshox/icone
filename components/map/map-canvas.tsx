@@ -622,14 +622,15 @@ export function MapCanvas({
         </div>
 
         {radiusStyle ? (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute z-[1] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand/60 bg-brand/10"
-            style={radiusStyle}
-          >
-            <span className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-brand-strong shadow-sm">
-              {radiusKm} km
-            </span>
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
+            <div
+              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand/60 bg-brand/10"
+              style={radiusStyle}
+            >
+              <span className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-brand-strong shadow-sm">
+                {radiusKm} km
+              </span>
+            </div>
           </div>
         ) : null}
 
