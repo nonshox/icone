@@ -1,7 +1,7 @@
 import { loadCategories, loadPlaces } from "@/lib/domain/directory";
 import { apiError, apiOk } from "@/lib/http";
 
-/** GET /api/places — Uzbekistan cities/districts and service categories. */
+/** GET /api/places — Uzbekistan regions, cities, districts and categories. */
 export async function GET() {
   try {
     const [places, categories] = await Promise.all([
@@ -9,6 +9,7 @@ export async function GET() {
       loadCategories(),
     ]);
     return apiOk({
+      regions: places.regions,
       cities: places.cities,
       districts: places.districts,
       categories,

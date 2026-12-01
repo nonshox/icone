@@ -132,9 +132,9 @@ function LanguageSelector() {
 }
 
 /**
- * Role-aware link groups shared by the desktop sheet and the mobile More
- * sheet. One-link sections are direct rows; real groups start closed. The
- * Telegram destination stays in the footer only, not in this menu.
+ * Role-aware link groups shared by the desktop sheet and mobile menu. One-link
+ * sections are direct rows; only the current audience group starts expanded.
+ * The Telegram destination stays in the footer only, not in this menu.
  */
 export function MenuSections({
   pathname,
@@ -146,9 +146,11 @@ export function MenuSections({
   const t = useT();
   const { professional, admin } = useMenuRole();
   const sections = visibleNavSections({ professional, admin });
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({
-    "nav.forBarbers": true,
-  });
+  const inWorkspace = pathname === "/barber" || pathname.startsWith("/barber/");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>(() => ({
+    "nav.forBarbers": inWorkspace,
+    "customer.eyebrow": !inWorkspace,
+  }));
 
   return (
     <div className="space-y-1">
@@ -332,8 +334,59 @@ export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-/** Scrollable sheet body: role badge, grouped links and the language picker.
- *  Shared by the desktop menu sheet and the mobile More sheet. */
+function ModeSwitcher({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  const t = useT();
+  const { professional, admin } = useMenuRole();
+  if (!professional || admin) return null;
+
+  const inWorkspace = pathname === "/barber" || pathname.startsWith("/barber/");
+  const linkClass =
+    "flex min-h-10 items-center justify-center rounded-lg border px-2 py-2 text-center text-xs font-medium leading-tight transition-colors";
+
+  return (
+    <div className="mb-4 rounded-lg border border-border bg-muted/40 p-2">
+      <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">
+        <T k="nav.chooseMode" />
+      </p>
+      <div role="group" aria-label={t("nav.chooseMode")} className="grid grid-cols-2 gap-2">
+        <Link
+          href="/account"
+          onClick={onNavigate}
+          aria-current={!inWorkspace ? "page" : undefined}
+          className={cn(
+            linkClass,
+            !inWorkspace
+              ? "border-primary/30 bg-primary/10 text-primary"
+              : "border-border bg-card text-foreground hover:bg-muted",
+          )}
+        >
+          <T k="nav.customerMode" />
+        </Link>
+        <Link
+          href="/barber"
+          onClick={onNavigate}
+          aria-current={inWorkspace ? "page" : undefined}
+          className={cn(
+            linkClass,
+            inWorkspace
+              ? "border-primary/30 bg-primary/10 text-primary"
+              : "border-border bg-card text-foreground hover:bg-muted",
+          )}
+        >
+          <T k="nav.professionalMode" />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/** Scrollable sheet body: role badge, mode switch, grouped links and language. */
 export function MenuSheetBody({
   pathname,
   onNavigate,
@@ -354,7 +407,12 @@ export function MenuSheetBody({
           {t(roleKey)}
         </Badge>
       </div>
-      <MenuSections pathname={pathname} onNavigate={onNavigate} />
+      <ModeSwitcher pathname={pathname} onNavigate={onNavigate} />
+      <MenuSections
+        key={pathname}
+        pathname={pathname}
+        onNavigate={onNavigate}
+      />
 
       <Separator className="my-4" />
 

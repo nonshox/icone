@@ -312,12 +312,19 @@ export async function telegram(
   chatId: number,
   text: string,
   link?: string,
+  buttonLabel?: string,
 ): Promise<boolean> {
   if (!Number.isSafeInteger(chatId) || chatId <= 0) return false;
 
   try {
     const env = serverEnv();
-    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, text, link);
+    await sendTelegramMessage(
+      env.TELEGRAM_BOT_TOKEN,
+      chatId,
+      text,
+      link,
+      buttonLabel,
+    );
     return true;
   } catch (error) {
     console.error("[notify] telegram failed", error);
@@ -384,7 +391,8 @@ export async function notify(input: NotifyInput): Promise<boolean> {
     console.error("[notify] inbox write failed", error);
   }
 
-  if (!allowed) return stored;
+  // Keep chat activity in the in-app inbox; Telegram stays for actionable alerts.
+  if (!allowed || input.key === "message") return stored;
 
   const chatId = chatOf(input.userId);
   if (chatId === null) return stored;

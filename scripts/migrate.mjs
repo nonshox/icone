@@ -4,17 +4,17 @@
  *
  *   node scripts/migrate.mjs
  *
- * The current version lives in `migrations/schema`. Every step is additive and
- * idempotent: it creates missing collections, attributes and indexes only.
- * No live row is ever updated, deleted or backfilled. The last step only
- * reports data-quality counts. Keep SCHEMA_VERSION in setup-appwrite.mjs in
- * sync with the last step below.
+ * The current version lives in `migrations/schema`. Schema steps are
+ * additive; the reference-place step also upserts canonical location rows and
+ * hides obsolete Tashkent district rows without deleting historical data.
+ * Keep SCHEMA_VERSION in setup-appwrite.mjs in sync with the last step below.
  */
 import fs from "node:fs";
 import { Client, Databases, Query } from "node-appwrite";
+import { syncPlaces } from "./sync-places.mjs";
 
 /** Must match SCHEMA_VERSION in scripts/setup-appwrite.mjs. */
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 const MIGRATIONS = "migrations";
 const VERSION_DOCUMENT = "schema";
 const PAGE_SIZE = 100;
@@ -409,6 +409,13 @@ const steps = [
     apply: async () => {
       await relationshipReport();
       await businessRootReport();
+    },
+  },
+  {
+    version: 7,
+    name: "Uzbekistan regions and districts",
+    apply: async () => {
+      await syncPlaces({ db, databaseId, log });
     },
   },
 ];

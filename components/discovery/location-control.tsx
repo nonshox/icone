@@ -61,9 +61,26 @@ export function LocationControl({
     label || placeName(city, district, places, locale) || t("discovery.anywhere");
 
   const cityPlace = places.find((place) => place.name === city);
-  const districts = cityPlace
-    ? places.filter((place) => place.kind === "district" && place.parent === cityPlace.id)
+  const selectedRegion =
+    cityPlace?.kind === "region"
+      ? cityPlace
+      : cityPlace?.parent
+        ? places.find((place) => place.id === cityPlace.parent && place.kind === "region")
+        : undefined;
+  const districtParent = selectedRegion ?? cityPlace;
+  const districts = districtParent
+    ? places.filter((place) => place.kind === "district" && place.parent === districtParent.id)
     : places.filter((place) => place.kind === "district");
+  const regionOptions = places.filter((place) => place.kind === "region");
+  const cityOptions = regionOptions.length
+    ? [
+        ...regionOptions,
+        ...(cityPlace?.kind === "city" &&
+        !regionOptions.some((place) => place.name === cityPlace.name)
+          ? [cityPlace]
+          : []),
+      ]
+    : places.filter((place) => place.kind === "city");
 
   function locate() {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -233,9 +250,7 @@ export function LocationControl({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={ALL}>{t("discovery.anyCity")}</SelectItem>
-                  {places
-                    .filter((place) => place.kind === "city")
-                    .map((place) => (
+                  {cityOptions.map((place) => (
                       <SelectItem key={place.id} value={place.name}>
                         {placeName(place.name, "", places, locale)}
                       </SelectItem>

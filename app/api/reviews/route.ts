@@ -11,7 +11,7 @@ import { rateLimit } from "@/lib/rate-limit";
 const bodySchema = z.object({
   booking: z.string().trim().min(1).max(36),
   rate: z.number().int().min(1).max(5),
-  note: z.string().trim().max(400).default(""),
+  note: z.string().trim().max(280).default(""),
 });
 
 /** GET /api/reviews?barber= — public reviews for one chair. */

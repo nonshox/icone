@@ -15,6 +15,8 @@ export type Application = {
   address: string;
   phone: string;
   bio: string;
+  photo: string;
+  portfolio: string[];
   state: "pending" | "approved" | "rejected" | "draft" | "submitted" | "review" | "info" | "suspended";
   /** Canonical state; `state` is the legacy three-value view. */
   appState?: string;
@@ -31,6 +33,8 @@ export type ApplicationInput = {
   address: string;
   phone: string;
   bio: string;
+  photo: string;
+  portfolio: string[];
 };
 
 export const applicationKeys = {

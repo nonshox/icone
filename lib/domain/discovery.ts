@@ -5,7 +5,7 @@ import { Query } from "node-appwrite";
 import { TABLES } from "@/lib/appwrite/db";
 
 import { list, num, str, type Row } from "./crud";
-import { distanceKm } from "./directory";
+import { distanceKm, loadPlaces } from "./directory";
 import { nextFree, getSlots } from "./availability";
 import { isBookable, toBarber, type BarberRow } from "./professional";
 import { toBusiness } from "./business";
@@ -546,10 +546,20 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   if (type === "all" || type === "barber") candidates.push(...(await barberCandidates()));
   if (type === "all" || type === "shop") candidates.push(...(await shopCandidates()));
   await attachIndependentServices(candidates);
+  const cityMatches = new Set(query.city ? [query.city] : []);
+  if (query.city) {
+    const places = await loadPlaces();
+    const region = places.regions.find((place) => place.name === query.city);
+    if (region) {
+      for (const city of places.cities) {
+        if (city.parent === region.id) cityMatches.add(city.name);
+      }
+    }
+  }
 
   const filtered = candidates.filter((candidate) => {
     if (needle && !matches(candidate.haystack, needle)) return false;
-    if (query.city && candidate.city !== query.city) return false;
+    if (query.city && !cityMatches.has(candidate.city)) return false;
     if (query.district && candidate.district !== query.district) return false;
     if (query.verified && !candidate.verified) return false;
     if (typeof query.minPrice === "number" && candidate.price < query.minPrice) return false;

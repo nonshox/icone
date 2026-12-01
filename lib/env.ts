@@ -16,6 +16,10 @@ const serverEnvSchema = z.object({
   APPWRITE_DATABASE_ID: z.string().min(1),
   APPWRITE_BUCKET_ID: z.string().min(1),
   TELEGRAM_BOT_TOKEN: z.string().min(1),
+  TELEGRAM_ADMIN_CHAT_ID: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.coerce.number().int().positive().optional(),
+  ),
   TELEGRAM_WEBHOOK_SECRET: z.string().min(16),
   CRON_SECRET: z.string().min(16).optional(),
   NEXT_PUBLIC_APP_VERSION: z.string().max(32).default("1.0.0"),

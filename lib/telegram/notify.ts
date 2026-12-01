@@ -14,13 +14,14 @@ export async function sendTelegramMessage(
   chatId: number,
   text: string,
   webAppUrl?: string,
+  buttonLabel = "Open icone",
 ): Promise<void> {
   const payload: Record<string, unknown> = { chat_id: chatId, text };
 
   if (webAppUrl) {
     payload.reply_markup = {
       inline_keyboard: [
-        [{ text: "Open icone", web_app: { url: webAppUrl } }],
+        [{ text: buttonLabel, web_app: { url: webAppUrl } }],
       ],
     };
   }

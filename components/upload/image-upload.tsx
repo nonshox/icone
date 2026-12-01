@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { ImageIcon, Loader2 } from "lucide-react";
 import {
   useId,
   useRef,
@@ -85,7 +85,11 @@ export function ImageUpload({
           {src ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={src} alt="" className="size-full object-cover" />
-          ) : null}
+          ) : (
+            <span className="grid size-full place-items-center text-muted-foreground">
+              <ImageIcon className="size-6" aria-hidden />
+            </span>
+          )}
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           <Input

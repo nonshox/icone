@@ -3,14 +3,16 @@ import "server-only";
 import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
+import { serverEnv } from "@/lib/env";
 
+import { getProfiles, setRole } from "./account";
 import { audit } from "./audit";
-import { clean, create, first, list, str, update, type Row } from "./crud";
 import { createBranch, createBusiness, updateBusiness } from "./business";
-import { notify } from "./notify";
-import { addMember } from "./team";
-import { setRole } from "./account";
+import { clean, create, first, list, str, update, type Row } from "./crud";
+import { notify, telegram } from "./notify";
+import { addPortfolioItem, allPortfolio } from "./portfolio";
 import { createBarber, barberForUser, updateBarber } from "./professional";
+import { addMember } from "./team";
 import { shopClock } from "./time";
 import type { Application, AppState, ApplicationStep } from "./types";
 
@@ -65,6 +67,7 @@ export type ApplicationPayload = {
 };
 
 export function toApplication(row: Row): Application {
+  const media = applicationMedia(row.payload);
   return {
     id: row.$id,
     user: str(row.user),
@@ -78,11 +81,32 @@ export function toApplication(row: Row): Application {
     address: str(row.address),
     phone: str(row.phone),
     bio: str(row.bio),
+    photo: media.photo,
+    portfolio: media.portfolio,
     note: str(row.note),
     reason: str(row.reason),
     history: parseHistory(row.history),
     created: row.$createdAt,
   };
+}
+
+function applicationMedia(value: unknown): { photo: string; portfolio: string[] } {
+  if (typeof value !== "string" || !value) return { photo: "", portfolio: [] };
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { photo: "", portfolio: [] };
+    }
+    const payload = parsed as Record<string, unknown>;
+    return {
+      photo: typeof payload.photo === "string" ? payload.photo : "",
+      portfolio: Array.isArray(payload.portfolio)
+        ? payload.portfolio.filter((item): item is string => typeof item === "string")
+        : [],
+    };
+  } catch {
+    return { photo: "", portfolio: [] };
+  }
 }
 
 /**
@@ -272,7 +296,41 @@ export async function submitApplication(userId: string): Promise<Application> {
     detail: application.model === "b" ? "barbershop" : "independent",
   });
 
+  await notifyApplicationAdmin(application);
   return application;
+}
+
+async function notifyApplicationAdmin(application: Application): Promise<void> {
+  try {
+    const chatId = serverEnv().TELEGRAM_ADMIN_CHAT_ID;
+    if (!chatId) {
+      console.warn("[applications] admin Telegram alert is not configured");
+      return;
+    }
+
+    const profiles = await getProfiles([application.user]);
+    const phone = application.phone || profiles.get(application.user)?.phone || "Not provided";
+    const details = [
+      "New barber application",
+      `Name: ${application.name}`,
+      `Phone: ${phone}`,
+      `Type: ${application.model === "b" ? "Barbershop" : "Independent barber"}`,
+      `Location: ${[application.district, application.city].filter(Boolean).join(", ") || "Not provided"}`,
+    ].join("\n");
+    const sent = await telegram(
+      chatId,
+      details,
+      "/admin/applications",
+      "Review application",
+    );
+    if (!sent) {
+      console.error("[applications] admin Telegram alert was not delivered", {
+        applicationId: application.id,
+      });
+    }
+  } catch (error) {
+    console.error("[applications] admin Telegram alert failed", error);
+  }
 }
 
 async function record(
@@ -472,6 +530,7 @@ async function publish(
     if (existing) {
       await updateBarber(existing.id, {
         name: payload.name || existing.name,
+        photo: payload.photo ?? existing.photo,
         bio: payload.bio ?? existing.bio,
         city: payload.city ?? existing.city,
         district: payload.district ?? existing.district,
@@ -482,12 +541,14 @@ async function publish(
         state: "active",
         active: true,
       });
+      await seedPortfolio(existing.id, payload);
       return { id: existing.id };
     }
 
     const barber = await createBarber({
       user: application.user,
       name: payload.name || application.name || "Barber",
+      photo: payload.photo ?? "",
       bio: payload.bio ?? "",
       city: payload.city ?? application.city,
       district: payload.district ?? application.district,
@@ -503,6 +564,7 @@ async function publish(
 
     await seedSchedule(barber.id, "barber", payload);
     await seedServices(barber.id, "", payload);
+    await seedPortfolio(barber.id, payload);
 
     return { id: barber.id };
   }
@@ -545,6 +607,7 @@ async function publish(
     business: business.id,
     branch: branch.id,
     bio: payload.bio ?? "",
+    photo: payload.photo ?? "",
     city: payload.city ?? application.city,
     district: payload.district ?? application.district,
     address: payload.address ?? application.address,
@@ -571,7 +634,19 @@ async function publish(
     state: "active",
   });
 
+  await seedPortfolio(ownerBarber.id, payload);
   return { id: business.id };
+}
+
+async function seedPortfolio(barberId: string, payload: ApplicationPayload): Promise<void> {
+  const images = [...new Set((payload.portfolio ?? []).map((url) => clean(url, 512)).filter(Boolean))].slice(0, 8);
+  if (images.length === 0) return;
+
+  const existing = new Set((await allPortfolio(barberId)).map((item) => item.url));
+  for (const url of images) {
+    if (existing.has(url)) continue;
+    await addPortfolioItem({ barber: barberId, url });
+  }
 }
 
 async function seedSchedule(

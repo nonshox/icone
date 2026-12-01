@@ -30,7 +30,13 @@ async function AccountPanel() {
     redirect(`/sign-in?next=${encodeURIComponent("/account")}`);
   }
 
-  return <AccountView user={user} profile={profile} />;
+  return (
+    <AccountView
+      user={user}
+      profile={profile}
+      professional={Boolean(actor?.summary.professional)}
+    />
+  );
 }
 
 function AccountSkeleton() {

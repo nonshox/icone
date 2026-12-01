@@ -131,9 +131,13 @@ export function parseItems(value: unknown): BookingItemSnapshot[] {
  */
 export function normalizeStatus(value: string): Status {
   switch (value) {
+    case "confirmed":
+      return "confirmed";
     case "booked":
     case "accepted":
       return "confirmed";
+    case "cancelled":
+      return "cancelled";
     case "cancel":
       return "cancelled";
     case "done":

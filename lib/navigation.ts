@@ -17,7 +17,7 @@ export type NavLink = {
   external?: boolean;
 };
 
-/** Who a section is for. "customer" means any account without a professional row. */
+/** Whether a section is for customer-facing or professional work surfaces. */
 export type NavAudience = "all" | "customer" | "professional";
 
 export type NavSection = {
@@ -118,9 +118,9 @@ export const footerSections: readonly NavSection[] = navSections.filter(
 
 /**
  * Pure filter for the menu sheet: footer-only groups (help, legal, Telegram)
- * are excluded; a plain customer never sees professional links repeated, while
- * an approved professional keeps their customer links *and* gets a workspace.
- * Admins keep platform management.
+ * are excluded. Customer surfaces remain available to every signed-in role;
+ * approved professionals additionally get their workspace and admins retain
+ * platform management.
  */
 export function visibleNavSections(input: {
   professional?: boolean;
@@ -132,7 +132,7 @@ export function visibleNavSections(input: {
     if (section.footerOnly) return false;
     if (section.adminOnly) return input.admin === true;
     if (!section.audience || section.audience === "all") return true;
-    return section.audience === "professional" ? professional : !professional;
+    return section.audience === "professional" ? professional : true;
   });
 }
 

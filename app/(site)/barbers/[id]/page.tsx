@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Clock3,
   ExternalLink,
+  ImageIcon,
   MapPin,
   Navigation,
   Phone,
@@ -165,19 +166,24 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
     <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
       <div className="space-y-4">
         <Card className="overflow-hidden">
-          <div
-            aria-hidden
-            className="h-32 w-full bg-muted bg-cover bg-center sm:h-44"
-            style={photoStyle(barber.cover || barber.photo)}
-          />
-          <CardContent className="pt-0">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-4">
                 <span
                   aria-hidden
-                  className="-mt-9 size-20 shrink-0 rounded-full bg-muted bg-cover bg-center ring-4 ring-card"
-                  style={photoStyle(barber.photo)}
-                />
+                  className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-muted-foreground"
+                >
+                  {imageUrl(barber.photo) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={imageUrl(barber.photo)}
+                      alt=""
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="size-8" aria-hidden />
+                  )}
+                </span>
                 <div className="min-w-0 pt-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="editorial-title">

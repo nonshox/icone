@@ -20,7 +20,7 @@ type ReverseResult = { address: Address | null; displayName: string };
 
 const CITY_KEYS = ["city", "town", "village"] as const;
 const DISTRICT_KEYS = ["neighbourhouse", "suburb", "state_district"] as const;
-const STATE_KEYS = ["state_district"] as const;
+const STATE_KEYS = ["state", "state_district"] as const;
 
 const CACHE_MS = 60_000;
 const CACHE_LIMIT = 500;
@@ -84,7 +84,7 @@ async function dataset(): Promise<Place[]> {
   if (placesCache && Date.now() - placesCache.at < CACHE_MS) return placesCache.value;
   try {
     const loaded = await loadPlaces();
-    const value = [...loaded.cities, ...loaded.districts];
+    const value = [...loaded.regions, ...loaded.cities, ...loaded.districts];
     placesCache = { at: Date.now(), value };
     return value;
   } catch {
@@ -169,20 +169,25 @@ async function resolve(lat: number, lng: number): Promise<Resolved> {
 
   if (address && (rawCity || rawDistrict)) {
     const matchedCity = rawCity ? matchPlace(rawCity, list, "city") : null;
-    let cityPlace =
-      matchedCity ?? (address ? matchPlace(firstText(address, STATE_KEYS), list, "city") : null);
+    const cityRegion = matchedCity?.parent
+      ? list.find((place) => place.id === matchedCity.parent && place.kind === "region") ?? null
+      : null;
+    let regionPlace =
+      (rawCity ? matchPlace(rawCity, list, "region") : null) ??
+      matchPlace(firstText(address, STATE_KEYS), list, "region") ??
+      cityRegion;
     let districtPlace = rawDistrict ? matchPlace(rawDistrict, list, "district") : null;
 
-    if (districtPlace && !cityPlace && districtPlace.parent) {
+    if (districtPlace && !regionPlace && districtPlace.parent) {
       const parentId = districtPlace.parent;
-      cityPlace = list.find((place) => place.id === parentId && place.kind === "city") ?? null;
+      regionPlace = list.find((place) => place.id === parentId && place.kind === "region") ?? null;
     }
-    // Never pair a district with a different city.
-    if (districtPlace && cityPlace && districtPlace.parent && districtPlace.parent !== cityPlace.id) {
+    // Never pair a district with a different region.
+    if (districtPlace && regionPlace && districtPlace.parent && districtPlace.parent !== regionPlace.id) {
       districtPlace = null;
     }
 
-    const city = cityPlace?.name ?? "";
+    const city = regionPlace?.name ?? matchedCity?.name ?? "";
     const district = districtPlace?.name ?? "";
     if (city || district) {
       return { city, district, label: describe(city, district) };
@@ -196,7 +201,7 @@ async function resolve(lat: number, lng: number): Promise<Resolved> {
   if (!near) return { city: "", district: "", label: UNKNOWN_LABEL };
 
   const place = near.place;
-  if (place.kind === "city") {
+  if (place.kind !== "district") {
     return { city: place.name, district: "", label: place.name };
   }
   const parent = list.find((candidate) => candidate.id === place.parent);

@@ -4,7 +4,6 @@ import {
   CalendarClock,
   CalendarDays,
   ClipboardList,
-  Heart,
   House,
   LayoutDashboard,
   Scissors,
@@ -24,17 +23,16 @@ import { cn } from "@/lib/utils";
 const tabs = [
   { href: "/", key: "nav.home", Icon: House },
   { href: "/book", key: "nav.book", Icon: CalendarDays },
-  { href: "/favorites", key: "nav.saved", Icon: Heart },
+  { href: "/bookings", key: "nav.myVisits", Icon: CalendarClock },
   { href: "/account", key: "nav.account", Icon: UserRound },
 ] as const;
 
-/** The five compact workspace surfaces, mirrored in the navbar menu. */
+/** The four most-used workspace surfaces; settings remain in the menu. */
 const professionalTabs = [
-  { href: "/barber", key: "nav.workspace", Icon: LayoutDashboard },
+  { href: "/barber", key: "nav.today", Icon: LayoutDashboard },
   { href: "/barber/bookings", key: "nav.bookings", Icon: CalendarClock },
-  { href: "/barber/manage", key: "nav.manage", Icon: Scissors },
   { href: "/barber/clients", key: "work.customers.title", Icon: Users },
-  { href: "/barber/settings", key: "nav.settings", Icon: UserRound },
+  { href: "/barber/manage", key: "nav.manage", Icon: Scissors },
 ] as const;
 
 const adminTabs = [
@@ -58,7 +56,10 @@ function MobileNavInner() {
       <div className="border-t border-border bg-card">
         <div className="mx-auto flex max-w-md items-stretch gap-1 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
           {bottomTabs.map(({ href, key, Icon }) => {
-            const active = pathname === href || pathname.startsWith(`${href}/`);
+            const exactOnly = href === "/" || href === "/barber" || href === "/admin";
+            const active =
+              pathname === href ||
+              (!exactOnly && pathname.startsWith(`${href}/`));
             return (
               <Link
                 key={href}

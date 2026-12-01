@@ -15,6 +15,7 @@
  */
 import fs from "node:fs";
 import { Client, Databases, ID, Query, Storage } from "node-appwrite";
+import { syncPlaces } from "./sync-places.mjs";
 
 function readEnv() {
   const file = fs.readFileSync(".env", "utf8");
@@ -692,7 +693,7 @@ const schema = {
 };
 
 /** Keep in sync with the last step in scripts/migrate.mjs. */
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -884,44 +885,6 @@ async function recordSchemaVersion() {
   log(`schema version: ${SCHEMA_VERSION}`);
 }
 
-/** Uzbekistan reference data: 14 regions are folded into the 12 largest cities. */
-const CITIES = [
-  { id: "toshkent", name: "Toshkent", ru: "Ташкент", en: "Tashkent", lat: 41.311, lng: 69.24 },
-  { id: "samarqand", name: "Samarqand", ru: "Самарканд", en: "Samarkand", lat: 39.627, lng: 66.975 },
-  { id: "buxoro", name: "Buxoro", ru: "Бухара", en: "Bukhara", lat: 39.775, lng: 64.42 },
-  { id: "namangan", name: "Namangan", ru: "Наманган", en: "Namangan", lat: 40.998, lng: 71.672 },
-  { id: "andijon", name: "Andijon", ru: "Андижан", en: "Andijan", lat: 40.65, lng: 72.34 },
-  { id: "navoiy", name: "Navoiy", ru: "Навои", en: "Navoi", lat: 40.084, lng: 65.379 },
-  { id: "fargona", name: "Fargona", ru: "Фергана", en: "Fergana", lat: 40.386, lng: 71.786 },
-  { id: "namozgoh", name: "Namozgoh", ru: "Намозгох", en: "Namozgoh", lat: 39.65, lng: 64.42 },
-  { id: "qarshi", name: "Qarshi", ru: "Карши", en: "Karshi", lat: 38.86, lng: 65.799 },
-  { id: "nukus", name: "Nukus", ru: "Нукус", en: "Nukus", lat: 42.453, lng: 59.61 },
-  { id: "xiva", name: "Xiva", ru: "Хива", en: "Khiva", lat: 41.378, lng: 60.364 },
-  { id: "qoqon", name: "Qoqon", ru: "Коканд", en: "Kokand", lat: 40.533, lng: 71.02 },
-  { id: "guliston", name: "Guliston", ru: "Гулистан", en: "Gulistan", lat: 40.488, lng: 68.785 },
-  { id: "termiz", name: "Termiz", ru: "Термез", en: "Termez", lat: 37.224, lng: 67.278 },
-  { id: "jizzax", name: "Jizzax", ru: "Джизак", en: "Jizzakh", lat: 40.116, lng: 67.842 },
-];
-
-const DISTRICTS = {
-  toshkent: [
-    { id: "yunusobod", name: "Yunusobod", ru: "Юнусабад", en: "Yunusobod", lat: 41.36, lng: 69.28 },
-    { id: "yashnobod", name: "Yashnobod", ru: "Яшнабад", en: "Yashnobod", lat: 41.32, lng: 69.31 },
-    { id: "olmazor", name: "Olmazor", ru: "Олмазор", en: "Olmazor", lat: 41.34, lng: 69.22 },
-    { id: "shayxontohur", name: "Shayxontohur", ru: "Шайхантахур", en: "Shaykhontaur", lat: 41.33, lng: 69.23 },
-    { id: "mirzo_ulugbek", name: "Mirzo Ulug'bek", ru: "Мирзо Улугбек", en: "Mirzo Ulugbek", lat: 41.37, lng: 69.34 },
-    { id: "mirobod", name: "Mirobod", ru: "Миробод", en: "Mirobod", lat: 41.3, lng: 69.28 },
-    { id: "oloniy", name: "O'loniy", ru: "Улугбек", en: "Ulugbek", lat: 41.35, lng: 69.31 },
-    { id: "yaqutavod", name: "Yakkasaroy", ru: "Яккасарай", en: "Yakkasaroy", lat: 41.29, lng: 69.26 },
-    { id: "uchqun", name: "Chilonzor", ru: "Чиланзар", en: "Chilanzar", lat: 41.28, lng: 69.2 },
-    { id: "sergeli", name: "Sergeli", ru: "Сергели", en: "Sergeli", lat: 41.22, lng: 69.22 },
-    { id: "mirobodtosh", name: "Uchtepa", ru: "Учтепа", en: "Uchtepa", lat: 41.3, lng: 69.17 },
-    { id: "bektemir", name: "Bektemir", ru: "Бектемир", en: "Bektemir", lat: 41.25, lng: 69.35 },
-    { id: "yashil", name: "Yashil", ru: "Язь-1", en: "Yashil", lat: 41.39, lng: 69.24 },
-    { id: "shanoyi", name: "Shohona", ru: "Шохона", en: "Shahriston", lat: 41.32, lng: 69.26 },
-  ],
-};
-
 async function seedReference() {
   if (await isEmpty("categories")) {
     for (const name of ["Hair", "Beard", "Combo", "Kids", "Styling"]) {
@@ -935,45 +898,7 @@ async function seedReference() {
     log("  + 5 service categories");
   }
 
-  if (await isEmpty("places")) {
-    for (const city of CITIES) {
-      await db.createDocument({
-        databaseId,
-        collectionId: "places",
-        documentId: city.id,
-        data: {
-          name: city.name,
-          ru: city.ru,
-          en: city.en,
-          kind: "city",
-          parent: "",
-          lat: city.lat,
-          lng: city.lng,
-          sort: 0,
-          active: true,
-        },
-      });
-      for (const district of DISTRICTS[city.id] ?? []) {
-        await db.createDocument({
-          databaseId,
-          collectionId: "places",
-          documentId: district.id,
-          data: {
-            name: district.name,
-            ru: district.ru,
-            en: district.en,
-            kind: "district",
-            parent: city.id,
-            lat: district.lat,
-            lng: district.lng,
-            sort: 0,
-            active: true,
-          },
-        });
-      }
-    }
-    log(`  + ${CITIES.length} cities and ${Object.values(DISTRICTS).flat().length} districts`);
-  }
+  await syncPlaces({ db, databaseId, log });
 }
 
 async function main() {

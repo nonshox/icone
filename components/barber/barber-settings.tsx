@@ -48,7 +48,6 @@ type FormState = {
   bio: string;
   photo: string;
   logo: string;
-  cover: string;
   shop: string;
   address: string;
   city: string;
@@ -72,7 +71,6 @@ function stateFrom(chair: Chair): FormState {
     bio: "bio" in chair ? chair.bio : "",
     photo: "photo" in chair ? chair.photo : "",
     logo: "logo" in chair ? chair.logo : "",
-    cover: chair.cover,
     shop: "shop" in chair ? chair.shop : "",
     address: chair.address,
     city: chair.city,
@@ -169,7 +167,6 @@ function SettingsForm({
           bio: form.bio.trim(),
           photo: form.photo.trim(),
           logo: form.logo.trim(),
-          cover: form.cover.trim(),
           shop: form.shop.trim(),
           address: form.address.trim(),
           city: form.city.trim(),
@@ -277,15 +274,6 @@ function SettingsForm({
                 onChange={(id) => set("photo", id)}
               />
             )}
-          </div>
-          <div className="space-y-1.5">
-            <ImageUpload
-              id="biz-cover"
-              folder="cover"
-              label={<T k="work.settings.cover" />}
-              value={form.cover}
-              onChange={(id) => set("cover", id)}
-            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="biz-shop">

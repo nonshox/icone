@@ -44,11 +44,6 @@ const NEXT: Record<Status, Status[]> = {
 const linkClass =
   "inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground";
 
-/** A real booking that still holds a slot. */
-function isOpen(row: BookingRow): boolean {
-  return row.status === "pending" || row.status === "confirmed";
-}
-
 /* ------------------------------------------------------------- shop clock */
 
 const subscribe = (onChange: () => void) => {
@@ -417,16 +412,47 @@ export function BarberDashboard() {
 
   const sorted = [...(agenda.data ?? [])].sort((a, b) => a.start - b.start);
   const pending = sorted.filter((row) => row.status === "pending");
+  const todayAppointments = sorted.filter((row) => row.status !== "pending");
+  const confirmedToday = sorted.filter((row) => row.status === "confirmed");
   const upcoming = now
-    ? sorted.filter((row) => isOpen(row) && row.end > now.minutes)
-    : sorted.filter(isOpen);
+    ? confirmedToday.filter((row) => row.end > now.minutes)
+    : confirmedToday;
   const next =
     upcoming[0] ??
-    [...(tomorrow.data ?? [])].filter(isOpen).sort((a, b) => a.start - b.start)[0] ??
+    [...(tomorrow.data ?? [])]
+      .filter((row) => row.status === "confirmed")
+      .sort((a, b) => a.start - b.start)[0] ??
     null;
 
   return (
     <div className="space-y-4">
+      <PendingPanel
+        bookings={pending}
+        isPending={agenda.isPending}
+        isError={agenda.isError}
+        busy={setStatus.isPending}
+        onChange={change}
+      />
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <TodayPanel
+          bookings={todayAppointments}
+          isPending={agenda.isPending}
+          isError={agenda.isError}
+          busy={setStatus.isPending}
+          onChange={change}
+        />
+        <div className="space-y-4">
+          <NextPanel
+            booking={next}
+            today={today}
+            isPending={agenda.isPending}
+            isError={agenda.isError && !tomorrow.data}
+          />
+          <WorkspacePanel />
+        </div>
+      </div>
+
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
         <span>
           <T k="common.today" />: {" "}
@@ -447,33 +473,6 @@ export function BarberDashboard() {
           </span>
         </span>
       </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <TodayPanel
-          bookings={sorted}
-          isPending={agenda.isPending}
-          isError={agenda.isError}
-          busy={setStatus.isPending}
-          onChange={change}
-        />
-        <div className="space-y-4">
-          <NextPanel
-            booking={next}
-            today={today}
-            isPending={agenda.isPending}
-            isError={agenda.isError && !tomorrow.data}
-          />
-          <WorkspacePanel />
-        </div>
-      </div>
-
-      <PendingPanel
-        bookings={pending}
-        isPending={agenda.isPending}
-        isError={agenda.isError}
-        busy={setStatus.isPending}
-        onChange={change}
-      />
     </div>
   );
 }

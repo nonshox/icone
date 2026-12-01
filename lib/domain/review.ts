@@ -10,10 +10,10 @@ import { getProfiles } from "./account";
 import { getBarbers, setRating } from "./professional";
 import type { Review } from "./types";
 
-const SIZES = { note: 512, reply: 512 };
+const SIZES = { note: 280, reply: 512 };
 
 /** Only visits that actually happened can be reviewed. */
-const REVIEWABLE = ["done", "noshow"];
+const REVIEWABLE = ["done"];
 
 export function toReview(row: Row): Review {
   return {

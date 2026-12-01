@@ -453,7 +453,7 @@ export type Place = {
   name: string;
   ru: string;
   en: string;
-  kind: "city" | "district";
+  kind: "region" | "city" | "district";
   parent: string;
   lat: number;
   lng: number;
@@ -488,6 +488,8 @@ export type Application = {
   address: string;
   phone: string;
   bio: string;
+  photo: string;
+  portfolio: string[];
   note: string;
   reason: string;
   history: ApplicationStep[];

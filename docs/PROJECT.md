@@ -58,8 +58,9 @@ Old bookmarks and deep links keep working; new links always use one destination.
 
 `/account` is a summary — name, role, sign-in method and links to visits,
 saved, messages and settings. It does not repeat the settings form or booking
-stats. The one "Become a barber" entry lives in the shared navigation and the
-landing page; the model choice appears once, inside the application form.
+stats. Customers get one quiet "Become a barber" link; professionals get a
+direct return to their workspace. The model choice appears once, inside the
+application form.
 
 ## Navigation
 
@@ -73,22 +74,25 @@ exactly once, by `app/(site)/layout.tsx`, which also mounts the mobile bottom
 bar: every screen except the bare `/sign-in`, `/start`, legacy `/customer` and
 `/b/<slug>` redirects lives in that group. There is no role pill in the navbar.
 
-The shared menu sheet renders single-link sections as direct rows (For barbers,
-Admin); customers get a collapsible Account group, while professionals get that
-group plus the five-workspace For barbers group expanded. The customer group
-also exposes the inbox. Help, legal and Telegram are footer-only — no
-help/legal/Telegram groups or links in the menu. Theme stays in the navbar;
-the UZ/RU/EN selector lives in the sheet and updates the store, the HTML
-`lang` attribute and all translated copy in place.
+The shared menu sheet renders single-link sections as direct rows (Admin).
+Customer-facing links stay available to every account, including professionals;
+professionals also get the five-link For barbers group. The group for the
+current area opens by default. Professionals get a clear Customer / Barber
+workspace switch at the top of the sheet. Help, legal and Telegram are
+footer-only — no help/legal/Telegram groups or links in the menu. Theme stays
+in the navbar; the UZ/RU/EN selector lives in the sheet and updates the store,
+the HTML `lang` attribute and all translated copy in place.
 
-The mobile bottom bar keeps icon-only quick tabs and no "More" trigger — the
+The mobile bottom bar keeps four quick tabs and no second "More" sheet — the
 top navbar's one menu sheet is the full link list. Only the active tab expands
-into a labelled pill, with its label beside the icon. Clients see Home, Book,
-Saved and Account. A professional sees Workplace, Bookings, Manage, Clients and
-Settings.
+into a labelled pill, with its label beside the icon. Customers see Home, Book,
+Visits and Account; Saved remains available from Account and the menu.
+Professionals see Today, Bookings, Clients and Manage; settings remain in the
+menu. Admins keep their four admin tabs.
 
 The workspace is five compact pages, all wrapped in `BarberShell` (workspace
-pill and switcher only — no second tab strip): `/barber` (today's work, monthly
+pill, business selector and customer-mode link — no second tab strip):
+`/barber` (today's work, monthly
 statistics, waitlist), `/barber/bookings` (all appointments), `/barber/manage`
 (menu, team, branches, portfolio), `/barber/clients` (CRM) and
 `/barber/settings` (profile and chair hours). Old `/agenda/*` and single-tool
@@ -168,10 +172,11 @@ tiles. One shared empty/error/loading style comes from
 `/account` is the customer home: next visit, recent visits, saved, messages,
 waitlist and settings, with one quiet "Become a barber" text link and no
 workspace links. Profile editing stays only on `/settings`, and the single
-review form stays on the visit detail route. `/book` runs service →
-professional ("Any available professional" is the default for a shop link) →
-date/time → review → confirm; browsing is public and sign-in happens at
-confirm. Its summary is sticky above the mobile bottom bar. Discovery, map and
+review form stays on the visit detail route. `/book` guides customers through service → professional ("Any available
+professional" is the default for a shop link) → date/time → review and optional
+details → confirmation; browsing is public and sign-in happens at confirm. The
+progress steps allow returning to completed choices, and the summary stays
+sticky above the mobile bottom bar. Discovery, map and
 the service picker live on `/book`; public profiles (`/barbers/<id>`,
 `/shop/<slug>`) show Book, Message, Favorite and Share and link back to
 `/book?q=…`. Result cards show distance, price, next slot and directions. A

@@ -30,7 +30,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { SheetFooter } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api/client";
@@ -96,9 +95,9 @@ function Section({
 
 /**
  * The real booking flow, now as a compact panel inside the /book sheet.
- * Nothing here is a wizard step: services, professional, date, live slots and
- * the note are all visible at once. Server availability, prices and the final
- * /api/bookings write stay authoritative; the draft is only UI state.
+ * The four stages keep the next action clear while the sticky summary preserves
+ * context. Availability, prices and the final /api/bookings write stay
+ * authoritative; the draft is only UI state.
  */
 export function BookingForm({ venueName }: { venueName?: string }) {
   const router = useRouter();
@@ -122,6 +121,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
 
   const me = useMe();
   const guest = me.isError || (me.isSuccess && !me.data?.user);
+  const [activeStep, setActiveStep] = useState(0);
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [recovery, setRecovery] = useState("");
   const [waitFeedback, setWaitFeedback] = useState("");
@@ -232,6 +232,32 @@ export function BookingForm({ venueName }: { venueName?: string }) {
     servicesInDraft.length > 0 &&
     Boolean(matchedBarber && date && start !== null) &&
     slotValid;
+  const steps = [
+    "booking.services",
+    "booking.barber",
+    "booking.dateTime",
+    "booking.review",
+  ] as const;
+  const availableSteps = [
+    true,
+    servicesInDraft.length > 0,
+    servicesInDraft.length > 0 && Boolean(matchedBarber),
+    ready,
+  ];
+  const canContinue =
+    activeStep === 0
+      ? servicesInDraft.length > 0
+      : activeStep === 1
+        ? servicesInDraft.length > 0 && Boolean(matchedBarber)
+        : ready;
+  const selectedBarber = barbers.data?.find(
+    (item) => item.id === matchedBarber,
+  );
+  const summaryBarber = useAny
+    ? quote.data?.barberName ?? t("booking.anyBarber")
+    : selectedBarber
+      ? barberLabel(selectedBarber)
+      : t("booking.barber");
 
   const joinWait = useMutation({
     mutationFn: () =>
@@ -420,256 +446,353 @@ export function BookingForm({ venueName }: { venueName?: string }) {
 
   return (
     <>
-      <div className="space-y-6 px-4 py-4">
+      <div className="space-y-3 px-4 pt-4">
         {venueName ? (
           <p className="text-xs text-muted-foreground">{venueName}</p>
         ) : null}
 
-        <Section
-          title={<T k="booking.services" />}
-          action={
-            servicesInDraft.length > 0 ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={() => setServices([])}
-                className="h-6 px-1.5 font-normal text-brand-strong"
-              >
-                <T k="booking.clearServices" />
-              </Button>
-            ) : undefined
-          }
+        <ol
+          aria-label={t("booking.progress")}
+          className="grid grid-cols-4 gap-1"
         >
-          {services.isPending ? (
-            <LoadingRows count={3} rowClassName="h-9 w-full" />
-          ) : services.isError ? (
-            <ErrorState
-              fallback={t("booking.loadError")}
-              onRetry={() => void services.refetch()}
-            />
-          ) : visibleServices.length === 0 ? (
-            <EmptyState description={<T k="booking.noServicesAvailable" />} />
-          ) : (
-            <div className="grid gap-2 sm:grid-cols-2">
-              {visibleServices.map((item) => {
-                const selected = servicesInDraft.includes(item.id);
-                const offer = resolved.find((entry) => entry.id === item.id);
-                return (
-                  <Button
-                    key={item.id}
-                    type="button"
-                    variant={selected ? "default" : "outline"}
-                    size="sm"
-                    aria-pressed={selected}
-                    onClick={() => toggleService(item.id)}
-                    className="h-auto min-h-10 w-full justify-start gap-2 py-2 font-normal"
+          {steps.map((key, index) => {
+            const available = availableSteps[index];
+            const active = activeStep === index;
+
+            return (
+              <li key={key} className="min-w-0">
+                <button
+                  type="button"
+                  aria-current={active ? "step" : undefined}
+                  disabled={!available}
+                  onClick={() => setActiveStep(index)}
+                  className={cn(
+                    "flex min-h-14 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
+                    active
+                      ? "bg-primary/10 text-primary"
+                      : available
+                        ? "text-muted-foreground hover:bg-muted"
+                        : "text-muted-foreground/60",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid size-5 place-items-center rounded-full border text-[10px] font-medium",
+                      active
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-current",
+                    )}
                   >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "grid size-4 shrink-0 place-items-center rounded border",
-                        selected ? "border-primary bg-primary/20" : "border-muted-foreground/40",
-                      )}
+                    {index + 1}
+                  </span>
+                  <span className="w-full truncate text-[10px] leading-tight sm:text-xs">
+                    <T k={key} />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <div className="space-y-6 px-4 py-4">
+        {activeStep === 0 ? (
+          <Section
+            title={<T k="booking.services" />}
+            action={
+              servicesInDraft.length > 0 ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => setServices([])}
+                  className="h-6 px-1.5 font-normal text-brand-strong"
+                >
+                  <T k="booking.clearServices" />
+                </Button>
+              ) : undefined
+            }
+          >
+            {services.isPending ? (
+              <LoadingRows count={3} rowClassName="h-9 w-full" />
+            ) : services.isError ? (
+              <ErrorState
+                fallback={t("booking.loadError")}
+                onRetry={() => void services.refetch()}
+              />
+            ) : visibleServices.length === 0 ? (
+              <EmptyState description={<T k="booking.noServicesAvailable" />} />
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {visibleServices.map((item) => {
+                  const selected = servicesInDraft.includes(item.id);
+                  const offer = resolved.find((entry) => entry.id === item.id);
+                  return (
+                    <Button
+                      key={item.id}
+                      type="button"
+                      variant={selected ? "default" : "outline"}
+                      size="sm"
+                      aria-pressed={selected}
+                      onClick={() => toggleService(item.id)}
+                      className="h-auto min-h-10 w-full justify-start gap-2 py-2 font-normal"
                     >
-                      {selected ? <Check className="size-3" aria-hidden /> : null}
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "grid size-4 shrink-0 place-items-center rounded border",
+                          selected ? "border-primary bg-primary/20" : "border-muted-foreground/40",
+                        )}
+                      >
+                        {selected ? <Check className="size-3" aria-hidden /> : null}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-left">{item.name}</span>
+                      <span className="shrink-0 text-xs tabular-nums">
+                        {formatPrice(priceOf(offer ?? item))}
+                      </span>
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
+          </Section>
+        ) : null}
+
+        {activeStep === 1 ? (
+          <Section title={<T k="booking.barber" />}>
+            <Select
+              value={useAny ? "any" : explicitBarber || null}
+              onValueChange={(value) => {
+                if (value) chooseBarber(value);
+              }}
+            >
+              <SelectTrigger className="h-9 w-full" aria-label={t("booking.barber")}>
+                <SelectValue placeholder={t("booking.barber")}>
+                  {(value) => {
+                    if (value === "any") return t("booking.anyBarber");
+                    const item = barbers.data?.find((row) => row.id === value);
+                    return item ? barberLabel(item) : t("booking.barber");
+                  }}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {business ? (
+                  <SelectItem value="any">{t("booking.anyBarber")}</SelectItem>
+                ) : null}
+                {staff.map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {barberLabel(item)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {useAny && quote.data?.barberName ? (
+              <p role="status" className="text-xs text-muted-foreground">
+                {t("booking.matchedBarber")}: {quote.data.barberName}
+              </p>
+            ) : null}
+            {useAny && quote.data && !quote.data.barber ? (
+              <p className="text-xs text-muted-foreground">
+                {t("booking.noBarberAvailable")}
+              </p>
+            ) : null}
+            {barbers.isError ? (
+              <ErrorState
+                fallback={t("booking.barberLoadError")}
+                onRetry={() => void barbers.refetch()}
+              />
+            ) : null}
+            {barbers.isSuccess && staff.length === 0 ? (
+              <EmptyState description={<T k="booking.noBarbers" />} />
+            ) : null}
+          </Section>
+        ) : null}
+
+        {activeStep === 2 ? (
+          <div className="space-y-6">
+            <Section
+              title={<T k="booking.date" />}
+              action={
+                <span className="text-xs text-muted-foreground">
+                  {t("booking.timezone")}
+                </span>
+              }
+            >
+              <div className="flex flex-wrap gap-2">
+                {days.map((day) => (
+                  <Button
+                    key={day}
+                    type="button"
+                    size="sm"
+                    variant={date === day ? "default" : "outline"}
+                    aria-pressed={date === day}
+                    aria-label={`${t(`day.${weekday(day)}`)} · ${formatDate(day)}`}
+                    onClick={() => setDate(day)}
+                    className="h-8 flex-col gap-0 rounded-lg px-2 py-1"
+                  >
+                    <span className="text-[10px] opacity-80">
+                      {t(`day.${weekday(day)}`).slice(0, 3)}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-left">{item.name}</span>
-                    <span className="shrink-0 text-xs tabular-nums">
-                      {formatPrice(priceOf(offer ?? item))}
+                    <span className="text-xs font-medium tabular-nums">
+                      {Number(day.slice(8))}
                     </span>
                   </Button>
-                );
-              })}
-            </div>
-          )}
-        </Section>
-
-        <Separator />
-
-        <Section title={<T k="booking.barber" />}>
-          <Select
-            value={useAny ? "any" : explicitBarber || null}
-            onValueChange={(value) => {
-              if (value) chooseBarber(value);
-            }}
-          >
-            <SelectTrigger className="h-9 w-full" aria-label={t("booking.barber")}>
-              <SelectValue placeholder={t("booking.barber")}>
-                {(value) => {
-                  if (value === "any") return t("booking.anyBarber");
-                  const item = barbers.data?.find((row) => row.id === value);
-                  return item ? barberLabel(item) : t("booking.barber");
-                }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {business ? (
-                <SelectItem value="any">{t("booking.anyBarber")}</SelectItem>
-              ) : null}
-              {staff.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {barberLabel(item)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {useAny && quote.data?.barberName ? (
-            <p role="status" className="text-xs text-muted-foreground">
-              {t("booking.matchedBarber")}: {quote.data.barberName}
-            </p>
-          ) : null}
-          {useAny && quote.data && !quote.data.barber ? (
-            <p className="text-xs text-muted-foreground">
-              {t("booking.noBarberAvailable")}
-            </p>
-          ) : null}
-          {barbers.isError ? (
-            <ErrorState
-              fallback={t("booking.barberLoadError")}
-              onRetry={() => void barbers.refetch()}
-            />
-          ) : null}
-          {barbers.isSuccess && staff.length === 0 ? (
-            <EmptyState description={<T k="booking.noBarbers" />} />
-          ) : null}
-        </Section>
-
-        <Separator />
-
-        <Section title={<T k="booking.date" />} action={<span className="text-xs text-muted-foreground">{t("booking.timezone")}</span>}>
-          <div className="flex flex-wrap gap-2">
-            {days.map((day) => (
-              <Button
-                key={day}
-                type="button"
-                size="sm"
-                variant={date === day ? "default" : "outline"}
-                aria-pressed={date === day}
-                aria-label={`${t(`day.${weekday(day)}`)} · ${formatDate(day)}`}
-                onClick={() => setDate(day)}
-                className="h-8 flex-col gap-0 rounded-lg px-2 py-1"
-              >
-                <span className="text-[10px] opacity-80">
-                  {t(`day.${weekday(day)}`).slice(0, 3)}
-                </span>
-                <span className="text-xs font-medium tabular-nums">{Number(day.slice(8))}</span>
-              </Button>
-            ))}
-          </div>
-          <Input
-            type="date"
-            value={date}
-            min={shopDate}
-            max={maxDate}
-            onChange={(event) => setDate(event.target.value)}
-            className="h-9 w-44"
-            aria-label={t("booking.orPickDate")}
-          />
-        </Section>
-
-        <Separator />
-
-        <Section title={<T k="booking.time" />}>
-          {servicesInDraft.length === 0 || !matchedBarber ? (
-            <EmptyState description={<T k="booking.pickServiceBarber" />} />
-          ) : quote.isPending ? (
-            <LoadingRows count={2} rowClassName="h-8 w-24" />
-          ) : quote.isError ? (
-            <ErrorState
-              fallback={t("booking.timeLoadError")}
-              onRetry={() => void quote.refetch()}
-            />
-          ) : quote.data && quote.data.slots.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {quote.data.slots.map((slot) => (
-                <Button
-                  key={slot.start}
-                  type="button"
-                  size="sm"
-                  variant={start === slot.start ? "default" : "outline"}
-                  aria-pressed={start === slot.start}
-                  className="w-16 tabular-nums"
-                  onClick={() => setStart(slot.start)}
-                >
-                  {slot.label}
-                </Button>
-              ))}
-            </div>
-          ) : start !== null && quote.data ? (
-            <p role="status" className="text-sm text-destructive">
-              <T k="booking.slotTaken" />
-            </p>
-          ) : (
-            <div className="space-y-3 rounded-lg border border-border p-3">
-              <p className="text-sm text-muted-foreground">
-                <T k="booking.noTimes" />
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={recoveryBusy}
-                  onClick={() => void findNextDate()}
-                >
-                  {recoveryBusy ? t("common.loading") : t("booking.nextAvailable")}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={recoveryBusy}
-                  onClick={() => void checkAllProfessionals()}
-                >
-                  {t("booking.checkAllProfessionals")}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={!matchedBarber || joinWait.isPending}
-                  onClick={() => {
-                    if (guest) router.push(signInHref());
-                    else joinWait.mutate();
-                  }}
-                >
-                  {joinWait.isPending
-                    ? t("common.loading")
-                    : t("booking.joinWaitlist")}
-                </Button>
-                <Link href="/waits" className="text-xs text-brand-strong hover:underline">
-                  <T k="nav.waitlist" />
-                </Link>
+                ))}
               </div>
-              {recovery ? (
-                <p role="status" className="text-xs text-muted-foreground">
-                  {recovery}
-                </p>
-              ) : null}
-              {waitFeedback ? (
-                <p role="status" className="text-xs text-brand-strong">
-                  {waitFeedback}
-                </p>
-              ) : null}
-            </div>
-          )}
-        </Section>
+              <Input
+                type="date"
+                value={date}
+                min={shopDate}
+                max={maxDate}
+                onChange={(event) => setDate(event.target.value)}
+                className="h-9 w-44"
+                aria-label={t("booking.orPickDate")}
+              />
+            </Section>
 
-        <Separator />
-
-        <Section title={<T k="booking.details" />}>
-          <div className="space-y-2">
-            <Label htmlFor="booking-note"><T k="booking.noteOptional" /></Label>
-            <Textarea
-              id="booking-note"
-              value={note}
-              maxLength={200}
-              placeholder={t("booking.notePlaceholder")}
-              onChange={(event) => setNote(event.target.value)}
-            />
+            <Section title={<T k="booking.time" />}>
+              {servicesInDraft.length === 0 || !matchedBarber ? (
+                <EmptyState description={<T k="booking.pickServiceBarber" />} />
+              ) : quote.isPending ? (
+                <LoadingRows count={2} rowClassName="h-8 w-24" />
+              ) : quote.isError ? (
+                <ErrorState
+                  fallback={t("booking.timeLoadError")}
+                  onRetry={() => void quote.refetch()}
+                />
+              ) : quote.data && quote.data.slots.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {quote.data.slots.map((slot) => (
+                    <Button
+                      key={slot.start}
+                      type="button"
+                      size="sm"
+                      variant={start === slot.start ? "default" : "outline"}
+                      aria-pressed={start === slot.start}
+                      className="w-16 tabular-nums"
+                      onClick={() => setStart(slot.start)}
+                    >
+                      {slot.label}
+                    </Button>
+                  ))}
+                </div>
+              ) : start !== null && quote.data ? (
+                <p role="status" className="text-sm text-destructive">
+                  <T k="booking.slotTaken" />
+                </p>
+              ) : (
+                <div className="space-y-3 rounded-lg border border-border p-3">
+                  <p className="text-sm text-muted-foreground">
+                    <T k="booking.noTimes" />
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={recoveryBusy}
+                      onClick={() => void findNextDate()}
+                    >
+                      {recoveryBusy
+                        ? t("common.loading")
+                        : t("booking.nextAvailable")}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={recoveryBusy}
+                      onClick={() => void checkAllProfessionals()}
+                    >
+                      {t("booking.checkAllProfessionals")}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={!matchedBarber || joinWait.isPending}
+                      onClick={() => {
+                        if (guest) router.push(signInHref());
+                        else joinWait.mutate();
+                      }}
+                    >
+                      {joinWait.isPending
+                        ? t("common.loading")
+                        : t("booking.joinWaitlist")}
+                    </Button>
+                    <Link
+                      href="/waits"
+                      className="text-xs text-brand-strong hover:underline"
+                    >
+                      <T k="nav.waitlist" />
+                    </Link>
+                  </div>
+                  {recovery ? (
+                    <p role="status" className="text-xs text-muted-foreground">
+                      {recovery}
+                    </p>
+                  ) : null}
+                  {waitFeedback ? (
+                    <p role="status" className="text-xs text-brand-strong">
+                      {waitFeedback}
+                    </p>
+                  ) : null}
+                </div>
+              )}
+            </Section>
           </div>
-        </Section>
+        ) : null}
+
+        {activeStep === 3 ? (
+          <div className="space-y-4">
+            <Section title={<T k="booking.details" />}>
+              <div className="space-y-2">
+                <Label htmlFor="booking-note">
+                  <T k="booking.noteOptional" />
+                </Label>
+                <Textarea
+                  id="booking-note"
+                  value={note}
+                  maxLength={200}
+                  placeholder={t("booking.notePlaceholder")}
+                  onChange={(event) => setNote(event.target.value)}
+                />
+              </div>
+            </Section>
+            <dl className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm">
+              <div>
+                <dt className="text-xs text-muted-foreground">
+                  <T k="booking.services" />
+                </dt>
+                <dd className="break-words font-medium">
+                  {selectedNames.join(" + ")}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">
+                  <T k="booking.barber" />
+                </dt>
+                <dd className="font-medium">{summaryBarber}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">
+                  <T k="booking.dateTime" />
+                </dt>
+                <dd className="font-medium tabular-nums">
+                  {formatDate(date)} · {start !== null ? label(start) : "—"}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t border-border pt-2">
+                <dt className="text-xs text-muted-foreground">
+                  <T k="common.price" />
+                </dt>
+                <dd className="font-semibold tabular-nums">
+                  {formatPrice(totalPrice)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        ) : null}
       </div>
 
       <SheetFooter className="sticky bottom-0 z-10">
@@ -698,23 +821,34 @@ export function BookingForm({ venueName }: { venueName?: string }) {
           <p className="text-xs text-muted-foreground">{t("booking.totalHint")}</p>
           <p className="text-xs text-muted-foreground">{t("booking.cancelPolicy")}</p>
         </div>
-        <Button
-          className="w-full"
-          size="lg"
-          disabled={!ready || create.isPending}
-          onClick={submit}
-        >
-          {create.isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : null}
-          {create.isPending ? (
-            <T k="common.loading" />
-          ) : guest ? (
-            <T k="booking.signInToConfirm" />
-          ) : (
-            <T k="booking.confirm" />
-          )}
-        </Button>
+        {activeStep < steps.length - 1 ? (
+          <Button
+            className="w-full"
+            size="lg"
+            disabled={!canContinue}
+            onClick={() => setActiveStep((step) => step + 1)}
+          >
+            <T k="common.continue" />
+          </Button>
+        ) : (
+          <Button
+            className="w-full"
+            size="lg"
+            disabled={!ready || create.isPending}
+            onClick={submit}
+          >
+            {create.isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : null}
+            {create.isPending ? (
+              <T k="common.loading" />
+            ) : guest ? (
+              <T k="booking.signInToConfirm" />
+            ) : (
+              <T k="booking.confirm" />
+            )}
+          </Button>
+        )}
       </SheetFooter>
     </>
   );

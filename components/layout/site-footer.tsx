@@ -37,9 +37,7 @@ function FooterLink({ link }: { link: NavLink }) {
   );
 }
 
-/** Solid, quiet footer: Help, legal and Telegram plus exactly one role-aware
- *  CTA. Customers get blue "become a barber"; the workspace side gets a
- *  charcoal button so the primary blue keeps its meaning. */
+/** Compact footer with one Telegram entry and one role-aware CTA. */
 export function SiteFooter() {
   const t = useT();
   const me = useMe();
@@ -54,8 +52,8 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-12 lg:px-8">
+        <div className="grid gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
           <div className="max-w-xs space-y-3">
             <Logo showName />
             <p className="text-sm leading-relaxed text-muted-foreground">
@@ -85,14 +83,11 @@ export function SiteFooter() {
           })}
         </div>
 
-        <Separator className="my-8" />
+        <Separator className="my-5 sm:my-8" />
 
         <div className="flex flex-col gap-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {CURRENT_YEAR} icone</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <p>
-              <T k="landing.telegramOnly" />
-            </p>
             {!me.isPending ? (
               <Button
                 render={<Link href={ctaHref} />}

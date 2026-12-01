@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, MapPin, Navigation, Star } from "lucide-react";
+import { Heart, ImageIcon, MapPin, Navigation, Star } from "lucide-react";
 import Link from "next/link";
 
 import { T } from "@/components/i18n/t";
@@ -35,7 +35,7 @@ export function ResultCard({
   onBook: () => void;
 }) {
   const t = useT();
-  const photo = imageUrl(result.cover || result.photo);
+  const photo = imageUrl(result.photo);
   const address = [result.district, result.city, result.address]
     .filter(Boolean)
     .join(" · ");
@@ -65,8 +65,8 @@ export function ResultCard({
               className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
-            <span className="grid size-full place-items-center text-3xl font-semibold text-muted-foreground/50">
-              {result.name.slice(0, 1).toUpperCase()}
+            <span className="grid size-full place-items-center text-muted-foreground">
+              <ImageIcon className="size-8" aria-hidden />
             </span>
           )}
           {result.rating > 0 ? (

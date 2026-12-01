@@ -1,5 +1,3 @@
-import { CircleHelp } from "lucide-react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
@@ -63,7 +61,7 @@ export function BarberSkeleton() {
 
 /**
  * One compact shell for all five workspace pages. Navigation lives in the
- * shared navbar menu and the mobile bar — no second tab strip inside the page.
+ * shared navbar menu and the mobile bar — no second tab strip or badge.
  */
 export function BarberShell({
   title,
@@ -76,29 +74,13 @@ export function BarberShell({
 }) {
   return (
     <div className="flex flex-1 flex-col">
-      <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-brand-strong" aria-hidden />
-              <T k="nav.workspace" />
-            </span>
-            <Suspense fallback={null}>
-              <WorkspaceSwitcher />
-            </Suspense>
-          </div>
-          <Link
-            href="/help"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <CircleHelp className="size-4" aria-hidden />
-            <T k="auth.needHelp" />
-          </Link>
-        </div>
-      </div>
-
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-        <h1 className="page-title">{title}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="page-title">{title}</h1>
+          <Suspense fallback={null}>
+            <WorkspaceSwitcher />
+          </Suspense>
+        </div>
         <div className="mt-5">
           <Suspense fallback={<BarberSkeleton />}>
             <BarberGate signInNext={signInNext}>{children}</BarberGate>

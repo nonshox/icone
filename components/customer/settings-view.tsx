@@ -73,11 +73,9 @@ function Toggle({
 function SettingsForm({
   data,
   role,
-  profilePhone,
 }: {
   data: SettingsData;
   role: Role;
-  profilePhone: string;
 }) {
   const t = useT();
   const update = useUpdateSettings();
@@ -115,14 +113,14 @@ function SettingsForm({
   return (
     <ClientGate role={role}>
       <div className="grid gap-4 lg:grid-cols-[1fr_0.8fr]">
-        <div className="space-y-4">
+      <form className="space-y-4" onSubmit={save}>
           <Card>
             <CardHeader>
               <CardTitle><T k="settings.details" /></CardTitle>
               <CardDescription><T k="settings.detailsBody" /></CardDescription>
             </CardHeader>
             <CardContent>
-              <form className="space-y-4" onSubmit={save}>
+            <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="settings-name"><T k="settings.displayName" /></Label>
                   <Input
@@ -158,14 +156,7 @@ function SettingsForm({
                     label={<T k="settings.avatar" />}
                   />
                 </div>
-
-                <Button type="submit" size="sm" className="h-9 rounded-xl" disabled={update.isPending}>
-                  {update.isPending ? (
-                    <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                  ) : null}
-                  <T k="settings.save" />
-                </Button>
-              </form>
+              </div>
             </CardContent>
           </Card>
 
@@ -193,13 +184,7 @@ function SettingsForm({
                   </li>
                 ))}
               </ul>
-              <Button
-                type="button"
-                size="sm"
-                className="mt-3 h-9 rounded-xl"
-                disabled={update.isPending}
-                onClick={() => save()}
-              >
+              <Button type="submit" size="sm" className="mt-3 h-9 rounded-xl" disabled={update.isPending}>
                 {update.isPending ? (
                   <Loader2 className="size-3.5 animate-spin" aria-hidden />
                 ) : null}
@@ -207,7 +192,7 @@ function SettingsForm({
               </Button>
             </CardContent>
           </Card>
-        </div>
+        </form>
 
         <div className="space-y-4">
           <Card>
@@ -222,12 +207,6 @@ function SettingsForm({
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-muted-foreground"><T k="settings.role" /></span>
                 <Badge variant="outline">{t(`role.${role}`)}</Badge>
-              </div>
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-muted-foreground"><T k="settings.contact" /></span>
-                <span className="max-w-[60%] truncate">
-                  {profilePhone || t("common.member")}
-                </span>
               </div>
               <SignOutButton />
             </CardContent>
@@ -258,7 +237,6 @@ export function SettingsView() {
       key={`${data.profile.name}|${data.profile.phone}|${JSON.stringify(data.prefs)}`}
       data={data}
       role={profile.data.role}
-      profilePhone={profile.data.phone}
     />
   );
 }

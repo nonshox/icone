@@ -31,12 +31,13 @@ export async function getBranchesSafe(ids: string[]): Promise<Map<string, Branch
 /* ---------------------------------------------------------------- places */
 
 export function toPlace(row: Row): Place {
+  const kind = str(row.kind, "city");
   return {
     id: row.$id,
     name: str(row.name),
     ru: str(row.ru),
     en: str(row.en),
-    kind: str(row.kind, "city") === "district" ? "district" : "city",
+    kind: kind === "region" ? "region" : kind === "district" ? "district" : "city",
     parent: str(row.parent),
     lat: num(row.lat),
     lng: num(row.lng),
@@ -45,8 +46,9 @@ export function toPlace(row: Row): Place {
   };
 }
 
-/** Every active city, districts grouped under their parent. */
+/** Active regional hierarchy, with legacy cities retained for old profiles. */
 export async function loadPlaces(): Promise<{
+  regions: Place[];
   cities: Place[];
   districts: Place[];
   byId: Map<string, Place>;
@@ -60,6 +62,7 @@ export async function loadPlaces(): Promise<{
 
   const all = rows.map(toPlace);
   return {
+    regions: all.filter((place) => place.kind === "region"),
     cities: all.filter((place) => place.kind === "city"),
     districts: all.filter((place) => place.kind === "district"),
     byId: new Map(all.map((place) => [place.id, place])),
@@ -80,10 +83,10 @@ export async function placeLabel(id: string): Promise<{ city: string; district: 
   const place = await getPlace(id);
   if (!place) return { city: "", district: "" };
 
-  if (place.kind === "city") return { city: place.name, district: "" };
+  if (place.kind !== "district") return { city: place.name, district: "" };
 
   const parent = place.parent ? await getPlace(place.parent) : null;
-  return { city: parent?.name ?? "Tashkent", district: place.name };
+  return { city: parent?.name ?? "", district: place.name };
 }
 
 export async function placeCenter(id: string): Promise<{ lat: number; lng: number }> {
@@ -199,8 +202,12 @@ export function nearestPlace(
   places: Place[],
   maxKm = Infinity,
 ): { place: Place; km: number } | null {
+  const regions = places.filter((place) => place.kind === "region");
+  const candidates = regions.length
+    ? regions
+    : places.filter((place) => place.kind === "city");
   let best: { place: Place; km: number } | null = null;
-  for (const place of places) {
+  for (const place of candidates) {
     if (!place.lat || !place.lng) continue;
     const km = distanceKm(origin, place);
     if (km > maxKm) continue;

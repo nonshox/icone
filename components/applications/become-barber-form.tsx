@@ -1,12 +1,13 @@
 "use client";
 
-import { Check, Loader2 } from "lucide-react";
+import { Check, ImageIcon, Loader2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
+import { ImageUpload } from "@/components/upload/image-upload";
 import { message } from "@/components/ui/app-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -20,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { imageUrl } from "@/lib/client/files";
 import {
   type Application,
   useMyApplication,
@@ -59,11 +61,14 @@ function ApplicationForm({
   const [address, setAddress] = useState(application?.address ?? "");
   const [phone, setPhone] = useState(application?.phone ?? "");
   const [bio, setBio] = useState(application?.bio ?? "");
+  const [photo, setPhoto] = useState(application?.photo ?? "");
+  const [portfolio, setPortfolio] = useState(application?.portfolio ?? []);
+  const [portfolioUpload, setPortfolioUpload] = useState("");
   const [draftSaved, setDraftSaved] = useState(false);
 
   const infoNeeded = application?.appState === "info";
   const busy = submit.isPending || draft.isPending;
-  const values = { model, name, shop, city, address, phone, bio };
+  const values = { model, name, shop, city, address, phone, bio, photo, portfolio };
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -223,6 +228,66 @@ function ApplicationForm({
               value={bio}
               onChange={(event) => setBio(event.target.value)}
             />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <ImageUpload
+              id="apply-avatar"
+              folder="avatar"
+              label={<T k="work.settings.photo" />}
+              value={photo}
+              onChange={setPhoto}
+            />
+            <div className="space-y-2">
+              <div>
+                <Label><T k="apply.portfolio" /></Label>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  <T k="apply.portfolioHint" />
+                </p>
+              </div>
+              {portfolio.length < 8 ? (
+                <ImageUpload
+                  id="apply-portfolio"
+                  folder="portfolio"
+                  label={<T k="apply.addWorkPhoto" />}
+                  value={portfolioUpload}
+                  onChange={(id) => {
+                    setPortfolio((current) => [...current, id]);
+                    setPortfolioUpload(id);
+                  }}
+                />
+              ) : null}
+              {portfolio.length > 0 ? (
+                <ul className="flex flex-wrap gap-2">
+                  {portfolio.map((url, index) => (
+                    <li
+                      key={url}
+                      className="relative size-14 overflow-hidden rounded-lg border border-border bg-muted"
+                    >
+                      {imageUrl(url) ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={imageUrl(url)} alt="" className="size-full object-cover" />
+                      ) : (
+                        <span className="grid size-full place-items-center text-muted-foreground">
+                          <ImageIcon className="size-5" aria-hidden />
+                        </span>
+                      )}
+                      <Button
+                        type="button"
+                        size="icon-sm"
+                        variant="destructive"
+                        aria-label={`${t("common.remove")} ${index + 1}`}
+                        onClick={() =>
+                          setPortfolio((current) => current.filter((item) => item !== url))
+                        }
+                        className="absolute top-0.5 right-0.5 size-6 rounded-full"
+                      >
+                        <Trash2 className="size-3" aria-hidden />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           </div>
           {loadError ? (
             <p role="alert" className="text-sm text-destructive">

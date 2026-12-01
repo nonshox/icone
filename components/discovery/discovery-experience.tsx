@@ -2,12 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import { useShopDate } from "@/lib/client/date";
+import { readLocationPreference, saveLocationPreference } from "@/lib/client/location-preference";
 import type { Place } from "@/lib/domain/types";
 
 import { INITIAL_FILTERS, type DiscoveryFilters } from "./config";
@@ -23,14 +24,28 @@ export function DiscoveryExperience() {
   const today = useShopDate();
   const [filters, setFilters] = useState<DiscoveryFilters>(INITIAL_FILTERS);
 
+  useEffect(() => {
+    const saved = readLocationPreference();
+    if (saved) {
+      setFilters((current) => ({ ...current, ...saved }));
+    }
+  }, []);
+
   const patch = (next: Partial<DiscoveryFilters>) => {
+    if ("city" in next || "district" in next) {
+      saveLocationPreference(
+        "city" in next ? next.city ?? "" : filters.city,
+        "district" in next ? next.district ?? "" : filters.district,
+      );
+    }
     setFilters((current) => ({ ...current, ...next }));
   };
 
   const places = useQuery({
     queryKey: ["discovery", "places"],
     queryFn: () =>
-      api<{ cities: Place[]; districts: Place[] }>("/api/places").then((body) => [
+      api<{ regions: Place[]; cities: Place[]; districts: Place[] }>("/api/places").then((body) => [
+        ...body.regions,
         ...body.cities,
         ...body.districts,
       ]),

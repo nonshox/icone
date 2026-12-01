@@ -19,12 +19,12 @@ export function distanceKm(a: Coords, b: Coords): number {
 }
 
 /**
- * Resolve a browser coordinate to the closest real city/district from
- * `/api/places`. Districts win over a distant city; the parent city is copied
- * from the district row so the API's exact-match filters keep working.
+ * Resolve a browser coordinate to a seeded region. Coordinates stay client
+ * side and are never written to the saved location preference.
  */
 export function nearestPlace(origin: Coords, places: Place[]): { city: string; district: string } {
-  const withCoords = places.filter(
+  const regions = places.filter((place) => place.kind === "region");
+  const withCoords = (regions.length ? regions : places.filter((place) => place.kind === "city")).filter(
     (place) => place.lat !== 0 && place.lng !== 0 && Number.isFinite(place.lat) && Number.isFinite(place.lng),
   );
   if (withCoords.length === 0) return { city: "", district: "" };
@@ -32,11 +32,7 @@ export function nearestPlace(origin: Coords, places: Place[]): { city: string; d
   const ranked = withCoords
     .map((place) => ({ place, km: distanceKm(origin, place) }))
     .sort((a, b) => a.km - b.km);
-  const closest = ranked[0].place;
-  if (closest.kind === "city") return { city: closest.name, district: "" };
-
-  const parent = places.find((place) => place.id === closest.parent && place.kind === "city");
-  return { city: parent?.name ?? "", district: closest.name };
+  return { city: ranked[0].place.name, district: "" };
 }
 
 /** Display name in the visitor's language; queries keep the stored name. */

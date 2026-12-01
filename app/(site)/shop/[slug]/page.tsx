@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Navigation, Search } from "lucide-react";
+import { ImageIcon, Navigation, Search } from "lucide-react";
 
 import { T } from "@/components/i18n/t";
 import { MessageProfileLink } from "@/components/messages/message-profile-link";
@@ -89,24 +89,20 @@ async function ShopPanel({ slug }: { slug: string }) {
   return (
     <div className="space-y-6">
       <Card className="overflow-hidden">
-        {business.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={imageUrl(business.cover)}
-            alt=""
-            className="h-48 w-full object-cover"
-          />
-        ) : null}
         <CardContent className="space-y-3 p-6">
           <div className="flex flex-wrap items-center gap-3">
-            {business.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={imageUrl(business.logo)}
-                alt=""
-                className="size-16 rounded-2xl border border-border object-cover"
-              />
-            ) : null}
+            <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-border bg-muted text-muted-foreground">
+              {business.logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={imageUrl(business.logo)}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              ) : (
+                <ImageIcon className="size-6" aria-hidden />
+              )}
+            </span>
             <div>
               <h1 className="editorial-title">{business.name}</h1>
               <p className="text-sm text-muted-foreground">

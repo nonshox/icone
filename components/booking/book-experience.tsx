@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/sheet";
 import { api, ApiError } from "@/lib/api/client";
 import { imageUrl } from "@/lib/client/files";
+import { saveLocationPreference } from "@/lib/client/location-preference";
 import { useFavorites, useToggleFavorite } from "@/lib/api/customer-queries";
 import { useBookingSearch, useMe } from "@/lib/api/queries";
 import { useShopDate } from "@/lib/client/date";
@@ -194,6 +195,12 @@ export function BookExperience() {
   function patchParams(patch: Record<string, string | null>) {
     // A saved map box must not silently clip the results of a new search.
     setAppliedBounds(null);
+    if ("city" in patch || "district" in patch) {
+      saveLocationPreference(
+        "city" in patch ? patch.city ?? "" : params.get("city") ?? "",
+        "district" in patch ? patch.district ?? "" : params.get("district") ?? "",
+      );
+    }
     const next = new URLSearchParams(params.toString());
     for (const [key, value] of Object.entries(patch)) {
       if (value === null || value === "") next.delete(key);
@@ -251,7 +258,7 @@ export function BookExperience() {
           reviews: row.reviews,
           price: row.price,
           slug: row.slug,
-          photos: [...new Set([imageUrl(row.cover), imageUrl(row.photo)].filter(Boolean))],
+          photos: [...new Set([imageUrl(row.photo)].filter(Boolean))],
         })),
     [results],
   );
@@ -527,18 +534,12 @@ export function BookExperience() {
           ))}
         </div>
 
-        <p
-          aria-live="polite"
-          className="sr-only text-xs text-muted-foreground sm:not-sr-only sm:shrink-0"
-        >
-          {t("map.results").replace("{n}", String(results.length))}
-        </p>
-
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <Button
             type="button"
             size="sm"
             variant="outline"
+            aria-label={t("map.filters").replace("{n}", String(chips.length))}
             aria-expanded={filtersOpen}
             aria-controls="book-filters"
             onClick={() => setFiltersOpen((open) => !open)}
@@ -576,6 +577,12 @@ export function BookExperience() {
           </Button>
         </div>
       </div>
+      <p
+        aria-live="polite"
+        className="mt-1 px-1 text-xs text-muted-foreground"
+      >
+        {t("map.results").replace("{n}", String(results.length))}
+      </p>
 
       {/* Collapsible filters — all values are URL params, never local truth. */}
       {filtersOpen ? (
@@ -742,7 +749,7 @@ export function BookExperience() {
         </div>
       ) : null}
 
-      {/* Day tabs — Any day, Today, Tomorrow and seven real dates. */}
+      {/* Day tabs — Any day and seven real dates. */}
       <div className="mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-live="polite">
         <Button
           type="button"
@@ -754,29 +761,6 @@ export function BookExperience() {
         >
           <T k="common.all" />
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={dateParam === shopDate && shopDate ? "default" : "outline"}
-          aria-pressed={Boolean(shopDate && dateParam === shopDate)}
-          disabled={!shopDate}
-          onClick={() => shopDate && chooseDate(shopDate)}
-          className="h-8 shrink-0 rounded-lg px-2.5 font-normal"
-        >
-          <T k="common.today" />
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={dateParam && shopDate && dateParam === addDays(shopDate, 1) ? "default" : "outline"}
-          aria-pressed={Boolean(shopDate && dateParam === addDays(shopDate, 1))}
-          disabled={!shopDate}
-          onClick={() => shopDate && chooseDate(addDays(shopDate, 1))}
-          className="h-8 shrink-0 rounded-lg px-2.5 font-normal"
-        >
-          <T k="discovery.tomorrow" />
-        </Button>
-        <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border" />
         {days.map((day) => (
           <Button
             key={day}

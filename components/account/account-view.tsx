@@ -53,15 +53,16 @@ function initials(name: string) {
 /**
  * The customer home. Everything here is customer-only: the next visit, recent
  * visits, saved professionals, messages, the waitlist and account settings.
- * Editing lives on `/settings`; there are no workspace links or dashboard
- * tiles. The professional invitation is one quiet text link at the end.
+ * Editing lives on `/settings`; the role-specific next step is one quiet link.
  */
 export function AccountView({
   user,
   profile,
+  professional,
 }: {
   user: SessionUser;
   profile: Profile;
+  professional: boolean;
 }) {
   const t = useT();
   const today = useShopDate();
@@ -294,10 +295,10 @@ export function AccountView({
 
       <div className="pt-1">
         <Link
-          href="/become-barber"
+          href={professional ? "/barber" : "/become-barber"}
           className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
         >
-          <T k="customer.becomeBarber" />
+          <T k={professional ? "nav.professionalMode" : "customer.becomeBarber"} />
           <ArrowUpRight className="size-3" aria-hidden />
         </Link>
       </div>

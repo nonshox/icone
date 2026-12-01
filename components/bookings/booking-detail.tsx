@@ -29,13 +29,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -133,7 +126,7 @@ export function BookingDetail({ id }: { id: string }) {
     row.status === "noshow" ||
     row.status === "cancelled" ||
     row.status === "rejected";
-  const canReview = (row.status === "done" || row.status === "noshow") && !row.reviewed;
+  const canReview = row.status === "done" && !row.reviewed;
 
   return (
     <div className="space-y-4">
@@ -255,23 +248,32 @@ export function BookingDetail({ id }: { id: string }) {
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
-                <Label htmlFor={`rate-${row.id}`}><T k="visits.rating" /></Label>
-                <Select
-                  value={rate}
-                  onValueChange={(value) => setRate(String(value))}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium"><T k="visits.rating" /></span>
+                <div
+                  role="radiogroup"
+                  aria-label={t("visits.rating")}
+                  className="flex items-center"
                 >
-                  <SelectTrigger id={`rate-${row.id}`} className="w-28">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {[5, 4, 3, 2, 1].map((value) => (
-                      <SelectItem key={value} value={String(value)}>
-                        {value} {t(value === 1 ? "visits.star" : "visits.stars")}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <Button
+                      key={value}
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      role="radio"
+                      aria-checked={Number(rate) === value}
+                      aria-label={`${value} ${t(value === 1 ? "visits.star" : "visits.stars")}`}
+                      onClick={() => setRate(String(value))}
+                      className="size-9"
+                    >
+                      <Star
+                        className={`size-5 ${Number(rate) >= value ? "fill-brand text-brand-strong" : "text-muted-foreground"}`}
+                        aria-hidden
+                      />
+                    </Button>
+                  ))}
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -279,7 +281,7 @@ export function BookingDetail({ id }: { id: string }) {
                 <Textarea
                   id={`note-${row.id}`}
                   value={note}
-                  maxLength={400}
+                  maxLength={280}
                   placeholder={t("visits.reviewPlaceholder")}
                   onChange={(event) => setNote(event.target.value)}
                 />

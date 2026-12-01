@@ -23,6 +23,8 @@ const schema = z.object({
   address: z.string().trim().max(128).default(""),
   phone: z.string().trim().max(32).regex(/^[+\d\s()-]*$/, "Use digits and + ( ) - only.").default(""),
   bio: z.string().trim().max(512).default(""),
+  photo: z.string().trim().max(512).default(""),
+  portfolio: z.array(z.string().trim().min(1).max(512)).max(8).default([]),
 });
 
 /**
@@ -37,6 +39,8 @@ const draftSchema = z.object({
   address: z.string().trim().max(128).optional(),
   phone: z.string().trim().max(32).regex(/^[+\d\s()-]*$/, "Use digits and + ( ) - only.").optional(),
   bio: z.string().trim().max(512).optional(),
+  photo: z.string().trim().max(512).optional(),
+  portfolio: z.array(z.string().trim().min(1).max(512)).max(8).optional(),
 });
 
 /**

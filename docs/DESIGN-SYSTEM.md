@@ -95,10 +95,10 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
   **not** in the navbar.
 - Menu trigger opens a right-side `Sheet` (~360px, full height, blurred
   backdrop). Header: logo + "icone" + close X. Body: role badge, role-aware
-  links and a UZ/RU/EN language selector. Single-link sections (For barbers,
-  Admin) are direct rows; customers get one collapsible Account group, while
-  professionals see the Account group and the five-workspace For barbers group
-  expanded. Help, legal and Telegram are footer-only — no menu groups or links
+  links and a UZ/RU/EN language selector. Professionals get a clear
+  Customer/Barber workspace switch; customer links remain available alongside
+  workspace links. The group for the current area opens by default. Admin is a
+  direct row. Help, legal and Telegram are footer-only — no menu groups or links
   for them.
   The one top-navbar menu sheet supplies the role-aware link groups
   (`visibleNavSections`) on every viewport.
@@ -115,11 +115,21 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
 ## Mobile
 
 - The bottom bar stays fixed with icon-only tabs and the same role-aware
-  grouping; customers get five tabs, professionals and admins their own four.
+  grouping; customers get Home, Book, Visits and Account; professionals get
+  Today, Bookings, Clients and Manage. Admins keep their four admin tabs.
   Only the active tab expands into a pill with its label beside the icon;
   inactive tabs show no text. Solid `bg-card` surface, hairline top border.
-- There is no second "More" sheet. The top navbar's one menu sheet is the full
+- Saved and workspace settings remain reachable in the menu/account screen.
+  There is no second "More" sheet. The top navbar's one menu sheet is the full
   link list, including the language selector; theme stays in the navbar.
+
+## Booking flow
+
+The booking sheet guides customers through four focused stages: services,
+professional, date and time, then review with optional details and confirmation.
+Completed stages remain directly reachable; the final review shows the service,
+professional, date, time and price while the sticky summary preserves context.
+Discovery filters remain optional and collapsed until requested.
 
 ## Landing page
 
