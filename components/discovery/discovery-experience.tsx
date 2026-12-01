@@ -1,11 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { T } from "@/components/i18n/t";
+import { useT } from "@/lib/i18n/use-t";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api/client";
 import { useShopDate } from "@/lib/client/date";
 import {
@@ -21,10 +25,11 @@ import { bookPath } from "./query";
 import { TimeControl } from "./time-control";
 
 /**
- * One screen: a headline, a subtitle and one rounded bar with location and
- * time. Service discovery lives in the navbar search and on `/book`.
+ * One screen: a headline, then one compact search bar for service, location
+ * and time that sends the visitor to `/book`.
  */
 export function DiscoveryExperience() {
+  const t = useT();
   const today = useShopDate();
   const [filters, setFilters] = useState<DiscoveryFilters>(INITIAL_FILTERS);
   const savedLocation = useSyncExternalStore(
@@ -75,6 +80,25 @@ export function DiscoveryExperience() {
 
         <div className="mt-8 rounded-3xl border border-border bg-card p-1.5 shadow-sm sm:mt-10">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <Label htmlFor="discovery-query" className="sr-only">
+                <T k="discovery.searchLabel" />
+              </Label>
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden
+                />
+                <Input
+                  id="discovery-query"
+                  type="search"
+                  value={filters.q}
+                  onChange={(event) => patch({ q: event.target.value })}
+                  placeholder={t("discovery.servicePlaceholder")}
+                  className="h-12 rounded-2xl border-0 bg-transparent pr-4 pl-11 text-sm shadow-none focus-visible:ring-2 sm:text-base"
+                />
+              </div>
+            </div>
             <div className="min-w-0 flex-1">
               <LocationControl
                 city={activeFilters.city}

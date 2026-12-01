@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Locate, Minus, Plus, RotateCcw, Search, Star, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Locate, MapPin, Minus, Plus, RotateCcw, Search, Star, X } from "lucide-react";
 import Link from "next/link";
 import {
   useCallback,
@@ -16,7 +16,7 @@ import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
-import { profileHref } from "@/lib/navigation";
+import { publicProfileHref } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 export type MapPoint = {
@@ -212,7 +212,11 @@ function MarkerCard({
           <p className="truncate text-xs text-muted-foreground">{point.subtitle}</p>
         ) : null}
         <Link
-          href={profileHref(point.slug || point.id)}
+          href={publicProfileHref(
+            point.kind === "shop" ? "shop" : "barber",
+            point.id,
+            point.slug,
+          )}
           className="block text-center text-xs font-medium text-brand-strong hover:underline"
         >
           <T k="nav.profile" />
@@ -251,6 +255,8 @@ type Props = {
   loadPhotos?: (point: MapPoint) => Promise<string[]>;
   onMove?: (bounds: MapBounds) => void;
   onLocate?: (coords: Coords) => void;
+  onCenterSelect?: (coords: Coords) => void;
+  centerSelectLabel?: string;
   /** Radius filter, in kilometres. Draws a translucent circle around its origin. */
   radiusKm?: number;
   /** Circle origin; falls back to `center` when omitted. */
@@ -280,6 +286,8 @@ export function MapCanvas({
   loadPhotos,
   onMove,
   onLocate,
+  onCenterSelect,
+  centerSelectLabel,
   radiusKm,
   radiusCenter,
   onSearchArea,
@@ -692,6 +700,13 @@ export function MapCanvas({
           </span>
         ) : null}
 
+        {onCenterSelect ? (
+          <MapPin
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-1/2 z-10 size-8 -translate-x-1/2 -translate-y-full fill-primary text-primary-foreground drop-shadow-md"
+          />
+        ) : null}
+
         <div
           className="absolute right-2 top-2 z-20 flex flex-col gap-0.5 rounded-lg border border-border bg-card/90 p-0.5 shadow-sm backdrop-blur-sm"
           onPointerDown={stopPointer}
@@ -749,10 +764,26 @@ export function MapCanvas({
             onClick={onSearchArea}
             disabled={!canSearchArea}
             aria-pressed={searchAreaActive}
-            className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full bg-card px-3 text-card-foreground shadow-md hover:bg-muted dark:bg-card dark:text-card-foreground"
+            className={cn(
+              "absolute left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full bg-card px-3 text-card-foreground shadow-md hover:bg-muted dark:bg-card dark:text-card-foreground",
+              onCenterSelect ? "bottom-14" : "bottom-3",
+            )}
           >
             <Search aria-hidden />
             {t("map.searchArea")}
+          </Button>
+        ) : null}
+
+        {onCenterSelect ? (
+          <Button
+            type="button"
+            size="sm"
+            onPointerDown={stopPointer}
+            onClick={() => onCenterSelect(originRef.current)}
+            className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full shadow-md"
+          >
+            <MapPin aria-hidden />
+            {centerSelectLabel ?? t("location.useMapCenter")}
           </Button>
         ) : null}
 

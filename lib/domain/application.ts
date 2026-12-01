@@ -67,7 +67,7 @@ export type ApplicationPayload = {
 };
 
 export function toApplication(row: Row): Application {
-  const media = applicationMedia(row.payload);
+  const details = applicationFields(row.payload);
   return {
     id: row.$id,
     user: str(row.user),
@@ -82,8 +82,10 @@ export function toApplication(row: Row): Application {
     address: str(row.address),
     phone: str(row.phone),
     bio: str(row.bio),
-    photo: media.photo,
-    portfolio: media.portfolio,
+    photo: details.photo,
+    portfolio: details.portfolio,
+    lat: details.lat,
+    lng: details.lng,
     note: str(row.note),
     reason: str(row.reason),
     history: parseHistory(row.history),
@@ -91,12 +93,15 @@ export function toApplication(row: Row): Application {
   };
 }
 
-function applicationMedia(value: unknown): { photo: string; portfolio: string[] } {
-  if (typeof value !== "string" || !value) return { photo: "", portfolio: [] };
+function applicationFields(
+  value: unknown,
+): { photo: string; portfolio: string[]; lat: number; lng: number } {
+  const empty = { photo: "", portfolio: [], lat: 0, lng: 0 };
+  if (typeof value !== "string" || !value) return empty;
   try {
     const parsed: unknown = JSON.parse(value);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return { photo: "", portfolio: [] };
+      return empty;
     }
     const payload = parsed as Record<string, unknown>;
     return {
@@ -104,9 +109,11 @@ function applicationMedia(value: unknown): { photo: string; portfolio: string[] 
       portfolio: Array.isArray(payload.portfolio)
         ? payload.portfolio.filter((item): item is string => typeof item === "string")
         : [],
+      lat: typeof payload.lat === "number" && Number.isFinite(payload.lat) ? payload.lat : 0,
+      lng: typeof payload.lng === "number" && Number.isFinite(payload.lng) ? payload.lng : 0,
     };
   } catch {
-    return { photo: "", portfolio: [] };
+    return empty;
   }
 }
 
@@ -590,6 +597,8 @@ async function publish(
         city: payload.city ?? existing.city,
         district: payload.district ?? existing.district,
         address: payload.address ?? existing.address,
+        lat: payload.lat ?? existing.lat,
+        lng: payload.lng ?? existing.lng,
         phone: payload.phone ?? existing.phone,
         years: payload.years ?? existing.years,
         confirm: payload.confirm ?? existing.confirm,
@@ -608,6 +617,8 @@ async function publish(
       city: payload.city ?? application.city,
       district: payload.district ?? application.district,
       address: payload.address ?? application.address,
+      lat: payload.lat ?? 0,
+      lng: payload.lng ?? 0,
       phone: payload.phone ?? application.phone,
       years: payload.years ?? 0,
       langs: payload.langs ?? "",
@@ -649,6 +660,10 @@ async function publish(
     business: business.id,
     name: "Main",
     city: payload.city ?? application.city,
+    district: payload.district ?? application.district,
+    address: payload.address ?? application.address,
+    lat: payload.lat ?? 0,
+    lng: payload.lng ?? 0,
     primary: true,
   });
 
@@ -666,6 +681,8 @@ async function publish(
     city: payload.city ?? application.city,
     district: payload.district ?? application.district,
     address: payload.address ?? application.address,
+    lat: payload.lat ?? 0,
+    lng: payload.lng ?? 0,
     phone: payload.phone ?? application.phone,
     years: payload.years ?? 0,
     confirm: false,

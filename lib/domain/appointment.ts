@@ -8,7 +8,7 @@ import { bool, count, create, first, getMany, list, num, str, update, type Row }
 import { toBooking, logStatus, getBooking } from "./booking";
 import { getBarbers } from "./professional";
 import { getBusinessesSafe, getBranchesSafe } from "./directory";
-import { shopClock } from "./time";
+import { canCustomerCancelAt, shopClock } from "./time";
 import { isCancellable, isHolding, type Booking, type BookingRow, type Status } from "./types";
 
 /** Statuses a transition may start from. */
@@ -40,7 +40,7 @@ const fail = (status: number, code: string, message: string): TransitionFailure 
 });
 
 /** How long before the start a customer may still walk away for free. */
-export const CUSTOMER_CANCEL_MINUTES = 120;
+export { CUSTOMER_CANCEL_MINUTES } from "./time";
 
 /**
  * Whether the signed-in customer is allowed to cancel right now.
@@ -50,12 +50,7 @@ export const CUSTOMER_CANCEL_MINUTES = 120;
  */
 export function customerCanCancel(booking: Booking): boolean {
   if (!isCancellable(booking.status)) return false;
-
-  const clock = shopClock();
-  if (booking.date < clock.date) return false;
-  if (booking.date > clock.date) return true;
-
-  return booking.start - clock.minutes >= CUSTOMER_CANCEL_MINUTES;
+  return canCustomerCancelAt(booking.date, booking.start, shopClock());
 }
 
 /** Length of a booking's append-only status trail. */

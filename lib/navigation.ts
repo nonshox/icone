@@ -5,8 +5,19 @@
  */
 import { publicConfig } from "@/lib/public-config";
 
-/** The one canonical public profile link used by every discovery surface. */
-export function profileHref(slug: string): string {
+/** Public profile pages are distinct from the `/b` booking shortcut. */
+export function publicProfileHref(
+  kind: "barber" | "shop",
+  id: string,
+  slug?: string,
+): string {
+  if (kind === "barber") return `/barbers/${encodeURIComponent(id)}`;
+  if (slug) return `/shop/${encodeURIComponent(slug)}`;
+  return `/book?business=${encodeURIComponent(id)}&any=1`;
+}
+
+/** Shareable `/b` links open the booking flow, not the public profile page. */
+export function bookingHref(slug: string): string {
   return `/b/${encodeURIComponent(slug || "")}`;
 }
 

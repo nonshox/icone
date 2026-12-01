@@ -48,12 +48,13 @@ is subscription-ready but the product works fully without billing.
 
 Old bookmarks and deep links keep working; new links always use one destination.
 
-| Surface | Canonical | Legacy compatibility |
+| Surface | Canonical | Notes / compatibility |
 | --- | --- | --- |
 | Account home | `/account` | `/customer` redirects there (query string preserved) |
 | Profile settings | `/settings` | the only editable profile form |
 | Inbox | `/notifications` | `/barber/notifications` redirects there (query preserved) |
-| Shareable profile/booking link | `/b/<slug>` | `/barbers/<slug>` and `/shop/<slug>` still resolve |
+| Shareable booking link | `/b/<slug>` | Opens a barber or shop booking draft |
+| Public profiles | `/barbers/<id>`, `/shop/<slug>` | Separate pages with profile and booking actions |
 | All discovery + booking | `/book` | the only directory, map and service surface |
 | Professional application | `/become-barber` | Model A default, Model B is one explicit option |
 
@@ -102,9 +103,9 @@ barber URLs redirect here with their query string; `homeForRole` opens `/barber`
 
 Profiles share one canonical booking link, `/b/<slug>`: a business slug opens
 the "any qualified employee" booking draft, a professional slug opens that
-chair's draft. `lib/domain/booking-link.ts` resolves both; public profile pages
-use `/b/<slug>` as the primary Book action and keep per-service or per-barber
-links as secondary.
+chair's draft. `lib/domain/booking-link.ts` resolves both. Public profile pages
+remain separate at `/barbers/<id>` and `/shop/<slug>`; discovery links open
+those profiles, while explicit Book actions use `/b/<slug>`.
 
 `/` is one focused screen: a short headline, one subtitle and one compact card
 with the shared discovery location and time controls plus a single **Find
@@ -112,7 +113,8 @@ barbers** CTA. The CTA links to `/book` with `q`, `city`, `district`, `lat`,
 `lng`, `radius`, `from`, `to` and `date` encoded; `/` renders no results,
 rails, steps or FAQ. Header search and the embedded picker on `/book` use the
 one query/result component in `components/search/search-results.tsx`: result
-rows link to `/b/<slug>`, and "all results" opens `/book?q=…`.
+rows link to the public profile, and "all results" opens `/book?q=…`. The home
+search bar sends the service or barber query to the same `/book` results.
 
 ## Source map
 
@@ -199,7 +201,10 @@ three segments in one row on desktop (stacked on mobile):
   fix is resolved through `/api/geocode?lat=&lng=`; if that lookup fails the
   nearest seeded place is used. The trigger always shows a place label, never
   raw coordinates. Radius is optional; when selected it uses the region center
-  or more precise device coordinates.
+  or more precise device coordinates. Barber applications and professional
+  settings use the shared region/district picker and a draggable map center to
+  save exact profile coordinates; submitting a new application requires a
+  valid map pin.
 - **Time** — Today/Tomorrow and the 08–12, 12–17, 17–22 windows.
 
 A charcoal **Search** button is the only way out: it links to `/book` with

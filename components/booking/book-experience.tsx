@@ -538,10 +538,6 @@ export function BookExperience() {
   const chips: Array<{ id: string; label: string; clear: () => void }> = [];
   const chip = (id: string, label: string, clear: () => void) =>
     chips.push({ id, label, clear });
-  if (qParam.trim()) chip("q", `“${qParam.trim()}”`, () => patchParams({ q: null }));
-  if (type !== "all") {
-    chip("type", t(type === "shop" ? "map.shops" : "map.barbers"), () => patchParams({ type: null }));
-  }
   if (params.get("city")) {
     chip("city", params.get("city") ?? "", () => patchParams({ city: null }));
   }
@@ -611,7 +607,7 @@ export function BookExperience() {
           placeholder={t("discovery.searchPlaceholder")}
           aria-label={t("discovery.searchLabel")}
           autoComplete="off"
-          className="h-11 rounded-xl pr-10 pl-9 text-sm shadow-sm"
+          className="h-11 rounded-xl pr-10 pl-9 text-sm shadow-none"
         />
         {queryValue ? (
           <Button
@@ -669,6 +665,9 @@ export function BookExperience() {
             className="h-8 gap-1 px-1.5 font-normal sm:px-2.5"
           >
             <SlidersHorizontal className="size-4 text-brand-strong" aria-hidden />
+            {chips.length > 0 ? (
+              <span className="text-[11px] tabular-nums sm:hidden">{chips.length}</span>
+            ) : null}
             <span className="hidden sm:inline">{t("map.filters").replace("{n}", String(chips.length))}</span>
             <ChevronDown
               className={cn("hidden size-4 transition-transform sm:block", filtersOpen && "rotate-180")}
@@ -700,12 +699,14 @@ export function BookExperience() {
           </Button>
         </div>
       </div>
-      <p
-        aria-live="polite"
-        className="mt-1 px-1 text-xs text-muted-foreground"
-      >
-        {t("map.results").replace("{n}", String(results.length))}
-      </p>
+      {results.length > 0 ? (
+        <p
+          aria-live="polite"
+          className="mt-1 px-1 text-xs text-muted-foreground"
+        >
+          {t("map.results").replace("{n}", String(results.length))}
+        </p>
+      ) : null}
 
       {/* Collapsible filters — all values are URL params, never local truth. */}
       {filtersOpen ? (
@@ -900,9 +901,6 @@ export function BookExperience() {
                 <T k="map.availableNow" />
               </Label>
             </div>
-            <Button type="button" size="sm" variant="outline" onClick={resetFilters}>
-              <T k="map.reset" />
-            </Button>
           </div>
         </div>
       ) : null}
@@ -943,10 +941,10 @@ export function BookExperience() {
               key={item.id}
               type="button"
               size="xs"
-              variant="outline"
+              variant="ghost"
               onClick={item.clear}
               aria-label={`${t("common.remove")} ${item.label}`}
-              className="h-6 gap-1 rounded-full px-2 font-normal"
+              className="h-6 gap-1 rounded-full bg-muted px-2 font-normal text-muted-foreground hover:bg-muted/80 hover:text-foreground"
             >
               {item.label}
               <X className="size-3" aria-hidden />
@@ -975,7 +973,10 @@ export function BookExperience() {
               onRetry={() => void resultsQuery.refetch()}
             />
           ) : results.length === 0 ? (
-            <EmptyState description={<T k="search.empty" />} />
+            <EmptyState
+              description={<T k="search.empty" />}
+              className="gap-2 px-3 py-4"
+            />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {results.map((row) => (

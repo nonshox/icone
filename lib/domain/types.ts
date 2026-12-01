@@ -491,6 +491,8 @@ export type Application = {
   bio: string;
   photo: string;
   portfolio: string[];
+  lat: number;
+  lng: number;
   note: string;
   reason: string;
   history: ApplicationStep[];

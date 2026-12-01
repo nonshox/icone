@@ -120,7 +120,10 @@ export function BookingForm({ venueName }: { venueName?: string }) {
   const hydrate = useBookingDraft((state) => state.hydrate);
 
   const me = useMe();
-  const guest = me.isError || (me.isSuccess && !me.data?.user);
+  const unauthenticated =
+    me.isError && me.error instanceof ApiError && me.error.status === 401;
+  const authUnavailable = me.isError && !unauthenticated;
+  const guest = unauthenticated || (me.isSuccess && !me.data?.user);
   const [activeStep, setActiveStep] = useState(0);
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [recovery, setRecovery] = useState("");
@@ -321,8 +324,14 @@ export function BookingForm({ venueName }: { venueName?: string }) {
     });
     try {
       return await api<AvailabilityQuote>(`/api/availability?${query}`);
-    } catch {
-      return null;
+    } catch (error) {
+      if (
+        error instanceof ApiError &&
+        (error.code === "wrong_chair" || error.code === "no_barber")
+      ) {
+        return null;
+      }
+      throw error;
     }
   }
 
@@ -356,6 +365,9 @@ export function BookingForm({ venueName }: { venueName?: string }) {
         }
       }
       setRecovery(t("booking.noOpeningFound"));
+    } catch (error) {
+      console.error("[booking] next availability search failed", error);
+      setRecovery(t("booking.recoveryError"));
     } finally {
       setRecoveryBusy(false);
     }
@@ -404,6 +416,9 @@ export function BookingForm({ venueName }: { venueName?: string }) {
       // can be browsed, and say why no times appeared.
       hydrate({ business: "", branch: "", barber: "" });
       setRecovery(t("booking.noOpeningFound"));
+    } catch (error) {
+      console.error("[booking] professional availability search failed", error);
+      setRecovery(t("booking.recoveryError"));
     } finally {
       setRecoveryBusy(false);
     }
@@ -411,6 +426,11 @@ export function BookingForm({ venueName }: { venueName?: string }) {
 
   async function submit() {
     if (!matchedBarber || !date || start === null || servicesInDraft.length === 0) return;
+    if (authUnavailable) {
+      toast.error(t("booking.authUnavailable"));
+      void me.refetch();
+      return;
+    }
     if (guest) {
       router.push(signInHref());
       return;
@@ -425,9 +445,14 @@ export function BookingForm({ venueName }: { venueName?: string }) {
         note: note.trim(),
       });
 
-      toast.success(t("booking.booked"), {
-        description: `${selectedNames.join(" + ")} · ${booking.barberName} · ${formatDate(booking.date)} ${label(booking.start)}`,
-      });
+      toast.success(
+        booking.status === "pending"
+          ? t("booking.pendingSuccess")
+          : t("booking.booked"),
+        {
+          description: `${selectedNames.join(" + ")} · ${booking.barberName} · ${formatDate(booking.date)} ${label(booking.start)}`,
+        },
+      );
 
       useBookingDraft.getState().reset();
       router.push("/bookings");
@@ -820,6 +845,19 @@ export function BookingForm({ venueName }: { venueName?: string }) {
           </div>
           <p className="text-xs text-muted-foreground">{t("booking.totalHint")}</p>
           <p className="text-xs text-muted-foreground">{t("booking.cancelPolicy")}</p>
+          {authUnavailable ? (
+            <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive">
+              <span>{t("booking.authUnavailable")}</span>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                onClick={() => void me.refetch()}
+              >
+                <T k="common.tryAgain" />
+              </Button>
+            </div>
+          ) : null}
         </div>
         {activeStep < steps.length - 1 ? (
           <Button
@@ -834,7 +872,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
           <Button
             className="w-full"
             size="lg"
-            disabled={!ready || create.isPending}
+            disabled={!ready || create.isPending || me.isPending || authUnavailable}
             onClick={submit}
           >
             {create.isPending ? (

@@ -4,6 +4,7 @@
  * locale or timezone.
  */
 export const SHOP_TZ = "Asia/Tashkent";
+export const CUSTOMER_CANCEL_MINUTES = 120;
 
 const clock = new Intl.DateTimeFormat("en-GB", {
   timeZone: SHOP_TZ,
@@ -28,6 +29,16 @@ export function shopClock(now: Date = new Date()): {
     date: `${get("year")}-${get("month")}-${get("day")}`,
     minutes: Number(get("hour")) * 60 + Number(get("minute")),
   };
+}
+
+export function canCustomerCancelAt(
+  date: string,
+  start: number,
+  clock: { date: string; minutes: number },
+): boolean {
+  if (date < clock.date) return false;
+  if (date > clock.date) return true;
+  return start - clock.minutes >= CUSTOMER_CANCEL_MINUTES;
 }
 
 export function today(): string {

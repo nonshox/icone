@@ -12,6 +12,9 @@ export type Application = {
   name: string;
   shop: string;
   city: string;
+  district: string;
+  lat: number;
+  lng: number;
   address: string;
   phone: string;
   bio: string;
@@ -30,6 +33,9 @@ export type ApplicationInput = {
   name: string;
   shop: string;
   city: string;
+  district: string;
+  lat: number;
+  lng: number;
   address: string;
   phone: string;
   bio: string;

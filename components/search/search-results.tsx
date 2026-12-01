@@ -11,7 +11,7 @@ import { api } from "@/lib/api/client";
 import { imageUrl } from "@/lib/client/files";
 import { useT } from "@/lib/i18n/use-t";
 import { formatPrice } from "@/lib/domain/time";
-import { profileHref } from "@/lib/navigation";
+import { publicProfileHref } from "@/lib/navigation";
 
 /** The fields the compact result rows use. The API returns a superset. */
 export type SearchHit = {
@@ -27,8 +27,6 @@ export type SearchHit = {
   photo: string;
   verified: boolean;
 };
-
-export { profileHref };
 
 /** The one canonical "all results" link: the single booking/discovery page. */
 export function allResultsHref(query: string): string {
@@ -112,7 +110,7 @@ export function SearchResults({
               return (
                 <li key={`${hit.kind}-${hit.id}`}>
                   <Link
-                    href={profileHref(hit.slug || hit.id)}
+                    href={publicProfileHref(hit.kind, hit.id, hit.slug)}
                     onClick={onNavigate}
                     className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-muted"
                   >

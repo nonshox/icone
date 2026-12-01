@@ -231,6 +231,10 @@ export async function createBranch(input: {
   business: string;
   name: string;
   city?: string;
+  district?: string;
+  address?: string;
+  lat?: number;
+  lng?: number;
   primary?: boolean;
 }): Promise<Branch> {
   const existing = await listBranches(input.business);
@@ -240,10 +244,10 @@ export async function createBranch(input: {
     slug: "",
     phone: "",
     city: clean(input.city, SIZES.city) || "Tashkent",
-    district: "",
-    address: "",
-    lat: 0,
-    lng: 0,
+    district: clean(input.district, SIZES.district),
+    address: clean(input.address, SIZES.address),
+    lat: input.lat ?? 0,
+    lng: input.lng ?? 0,
     note: "",
     active: true,
     primary: input.primary ?? existing.length === 0,

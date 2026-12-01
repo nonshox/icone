@@ -33,8 +33,8 @@ import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useBookings, useCreateReview, useProfile, useSetStatus } from "@/lib/api/queries";
-import { useShopDate } from "@/lib/client/date";
-import { formatDate, formatPrice, label } from "@/lib/domain/time";
+import { useShopClock } from "@/lib/client/date";
+import { canCustomerCancelAt, formatDate, formatPrice, label } from "@/lib/domain/time";
 import { CANCELLABLE, type BookingRow } from "@/lib/domain/types";
 import { RebookButton } from "./rebook-button";
 import { RescheduleControl } from "./reschedule-control";
@@ -42,7 +42,7 @@ import { useServiceNames } from "./use-service-names";
 
 export function BookingDetail({ id }: { id: string }) {
   const t = useT();
-  const todayDate = useShopDate();
+  const clock = useShopClock();
   const bookings = useBookings();
   const setStatus = useSetStatus();
   const review = useCreateReview();
@@ -89,7 +89,7 @@ export function BookingDetail({ id }: { id: string }) {
     );
   }
 
-  if (bookings.isPending || !todayDate) {
+  if (bookings.isPending || !clock) {
     return <LoadingRows count={3} rowClassName="h-24 w-full" />;
   }
 
@@ -120,7 +120,10 @@ export function BookingDetail({ id }: { id: string }) {
     );
   }
 
-  const canCancel = CANCELLABLE.includes(row.status) && row.date >= todayDate;
+  const isStaff = profile.data?.role === "barber" || profile.data?.role === "admin";
+  const insideCustomerWindow = canCustomerCancelAt(row.date, row.start, clock);
+  const canCancel =
+    CANCELLABLE.includes(row.status) && (isStaff || insideCustomerWindow);
   const canRebook =
     row.status === "done" ||
     row.status === "noshow" ||

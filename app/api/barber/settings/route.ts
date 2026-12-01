@@ -36,6 +36,7 @@ const profileSchema = z.object({
   shop: z.string().trim().max(64).optional(),
   address: z.string().trim().max(128).optional(),
   city: z.string().trim().max(64).optional(),
+  district: z.string().trim().max(64).optional(),
   years: z.number().int().min(0).max(80).optional(),
   skills: text.optional(),
   phone: phone.optional(),
@@ -98,6 +99,7 @@ function businessPatch(input: z.infer<typeof profileSchema>): Partial<Business> 
   if (typeof input.logo === "string") patch.logo = input.logo;
   if (typeof input.phone === "string") patch.phone = input.phone;
   if (typeof input.city === "string") patch.city = input.city;
+  if (typeof input.district === "string") patch.district = input.district;
   if (typeof input.address === "string") patch.address = input.address;
   if (typeof input.facilities === "string") patch.facilities = input.facilities;
   if (typeof input.policy === "string") patch.policy = input.policy;

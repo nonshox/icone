@@ -4,7 +4,7 @@ import { Heart, ImageIcon, MapPin, Navigation, Star } from "lucide-react";
 import Link from "next/link";
 
 import { T } from "@/components/i18n/t";
-import { profileHref } from "@/lib/navigation";
+import { publicProfileHref } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { imageUrl } from "@/lib/client/files";
 import type { SearchResult } from "@/lib/domain/discovery";
@@ -136,7 +136,7 @@ export function ResultCard({
 
       <div className="flex items-center justify-between gap-2 border-t border-border px-2.5 py-1.5">
         <Link
-          href={profileHref(result.slug || result.id)}
+          href={publicProfileHref(result.kind, result.id, result.slug)}
           className="truncate text-xs text-muted-foreground transition-colors hover:text-brand-strong hover:underline"
         >
           {result.kind === "shop" ? t("map.shops") : t("map.barbers")}

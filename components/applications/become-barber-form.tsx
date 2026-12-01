@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
+import { LocationPicker } from "@/components/location/location-picker";
 import { ImageUpload } from "@/components/upload/image-upload";
 import { message } from "@/components/ui/app-state";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -58,6 +59,9 @@ function ApplicationForm({
   const [name, setName] = useState(application?.name ?? "");
   const [shop, setShop] = useState(application?.shop ?? "");
   const [city, setCity] = useState(application?.city || "Tashkent");
+  const [district, setDistrict] = useState(application?.district ?? "");
+  const [lat, setLat] = useState(application?.lat ?? 0);
+  const [lng, setLng] = useState(application?.lng ?? 0);
   const [address, setAddress] = useState(application?.address ?? "");
   const [phone, setPhone] = useState(application?.phone ?? "");
   const [bio, setBio] = useState(application?.bio ?? "");
@@ -68,13 +72,26 @@ function ApplicationForm({
 
   const infoNeeded = application?.appState === "info";
   const busy = submit.isPending || draft.isPending;
-  const values = { model, name, shop, city, address, phone, bio, photo, portfolio };
+  const values = {
+    model,
+    name,
+    shop,
+    city,
+    district,
+    lat,
+    lng,
+    address,
+    phone,
+    bio,
+    photo,
+    portfolio,
+  };
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setDraftSaved(false);
     submit.mutate(values, {
-      onSuccess: () => toast.success(t("apply.live")),
+      onSuccess: () => toast.success(t("apply.sent")),
       onError: (error) => toast.error(message(error, t("apply.tryAgain"))),
     });
   }
@@ -184,15 +201,15 @@ function ApplicationForm({
                 onChange={(event) => setShop(event.target.value)}
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="bb-city">
-                <T k="apply.city" />
-              </Label>
-              <Input
-                id="bb-city"
-                maxLength={64}
-                value={city}
-                onChange={(event) => setCity(event.target.value)}
+            <div className="sm:col-span-2">
+              <LocationPicker
+                value={{ city, district, lat, lng }}
+                onChange={(patch) => {
+                  if (patch.city !== undefined) setCity(patch.city);
+                  if (patch.district !== undefined) setDistrict(patch.district);
+                  if (patch.lat !== undefined) setLat(patch.lat);
+                  if (patch.lng !== undefined) setLng(patch.lng);
+                }}
               />
             </div>
             <div className="space-y-1.5">

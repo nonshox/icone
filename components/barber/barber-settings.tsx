@@ -1,11 +1,12 @@
 "use client";
 
-import { Clock3, Loader2, MapPin } from "lucide-react";
+import { Clock3 } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { LocationPicker } from "@/components/location/location-picker";
 import { ImageUpload } from "@/components/upload/image-upload";
 import { T } from "@/components/i18n/t";
 import { useMe } from "@/lib/api/queries";
@@ -51,6 +52,7 @@ type FormState = {
   shop: string;
   address: string;
   city: string;
+  district: string;
   years: string;
   skills: string;
   phone: string;
@@ -74,6 +76,7 @@ function stateFrom(chair: Chair): FormState {
     shop: "shop" in chair ? chair.shop : "",
     address: chair.address,
     city: chair.city,
+    district: chair.district,
     years: String("years" in chair ? chair.years : 0),
     skills: "skills" in chair ? chair.skills : "",
     phone: chair.phone,
@@ -103,7 +106,6 @@ function SettingsForm({
   const [form, setForm] = useState<FormState>(() => stateFrom(chair));
   const [notificationPrefs, setNotificationPrefs] = useState(prefs);
   const [formError, setFormError] = useState<string | null>(null);
-  const [locating, setLocating] = useState(false);
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -111,29 +113,6 @@ function SettingsForm({
 
   function setPref(key: keyof NotificationPrefs, value: boolean) {
     setNotificationPrefs((current) => ({ ...current, [key]: value }));
-  }
-
-  function useMyLocation() {
-    setFormError(null);
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setFormError(t("work.settings.locationError"));
-      return;
-    }
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        set("lat", position.coords.latitude.toFixed(6));
-        set("lng", position.coords.longitude.toFixed(6));
-        setLocating(false);
-        toast.success(t("work.settings.locationFound"));
-      },
-      () => {
-        setLocating(false);
-        setFormError(t("work.settings.locationError"));
-        toast.error(t("work.settings.locationError"));
-      },
-      { enableHighAccuracy: true, timeout: 10_000 },
-    );
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -170,6 +149,7 @@ function SettingsForm({
           shop: form.shop.trim(),
           address: form.address.trim(),
           city: form.city.trim(),
+          district: form.district.trim(),
           years,
           skills: form.skills.trim(),
           phone: form.phone.trim(),
@@ -286,17 +266,6 @@ function SettingsForm({
               onChange={(event) => set("shop", event.target.value)}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="biz-city">
-              <T k="work.settings.city" />
-            </Label>
-            <Input
-              id="biz-city"
-              value={form.city}
-              maxLength={64}
-              onChange={(event) => set("city", event.target.value)}
-            />
-          </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="biz-address">
               <T k="work.settings.address" />
@@ -393,57 +362,21 @@ function SettingsForm({
             <T k="work.settings.locationHint" />
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="biz-lat">
-              <T k="work.settings.latitude" />
-            </Label>
-            <Input
-              id="biz-lat"
-              type="number"
-              inputMode="decimal"
-              step="any"
-              min={-90}
-              max={90}
-              placeholder="41.299500"
-              value={form.lat}
-              onChange={(event) => set("lat", event.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="biz-lng">
-              <T k="work.settings.longitude" />
-            </Label>
-            <Input
-              id="biz-lng"
-              type="number"
-              inputMode="decimal"
-              step="any"
-              min={-180}
-              max={180}
-              placeholder="69.240100"
-              value={form.lng}
-              onChange={(event) => set("lng", event.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={useMyLocation}
-              disabled={locating || save.isPending}
-            >
-              {locating ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-              ) : (
-                <MapPin className="size-4" aria-hidden />
-              )}
-              <T k={locating ? "work.settings.locating" : "work.settings.useMyLocation"} />
-            </Button>
-            <p className="text-xs text-muted-foreground">
-              <T k="work.settings.coordsHint" />
-            </p>
-          </div>
+        <CardContent>
+          <LocationPicker
+            value={{
+              city: form.city,
+              district: form.district,
+              lat: Number(form.lat) || 0,
+              lng: Number(form.lng) || 0,
+            }}
+            onChange={(patch) => {
+              if (patch.city !== undefined) set("city", patch.city);
+              if (patch.district !== undefined) set("district", patch.district);
+              if (patch.lat !== undefined) set("lat", patch.lat.toFixed(6));
+              if (patch.lng !== undefined) set("lng", patch.lng.toFixed(6));
+            }}
+          />
         </CardContent>
       </Card>
 

@@ -75,9 +75,10 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
   `/barber/notifications` redirect (query string preserved) instead of rendering
   a second view. Do not reintroduce duplicate forms, stats or quick-link cards.
 - Discovery has one query/result component (`components/search/`) and one
-  surface (`/book`). Result rows use its `profileHref` helper (`/b/<slug>`) and
-  "all results" uses `allResultsHref` (`/book?q=…`); never build per-surface
-  profile URLs by hand.
+  surface (`/book`). Result rows open the public barber/shop profile; `/b/<slug>`
+  remains a booking shortcut. "All results" uses `allResultsHref`
+  (`/book?q=…`); use the shared navigation helpers rather than building URLs
+  by hand.
 
 ## Public shell
 
