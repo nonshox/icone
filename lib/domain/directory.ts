@@ -229,7 +229,7 @@ export function distanceKm(
   const lat2 = (b.lat * Math.PI) / 180;
   const h =
     Math.sin(dLat / 2) ** 2 + Math.sin(dLng / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
-  return Math.round(2 * R * Math.asin(Math.sqrt(h)) * 10) / 10;
+  return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(Math.max(0, h)))) * 10) / 10;
 }
 
 /** "1.2 km" away, or nothing when we have no coordinates. */

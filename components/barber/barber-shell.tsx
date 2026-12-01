@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { BusinessSwitcher } from "@/components/barber/business-switcher";
-import { T } from "@/components/i18n/t";
 import {
   activeBusiness,
   businessOptions,

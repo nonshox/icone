@@ -569,7 +569,7 @@ export async function toggleCategory(id: string, active: boolean): Promise<void>
 
 export async function createPlace(input: {
   name: string;
-  kind: "city" | "district";
+  kind: "region" | "city" | "district";
   parent?: string;
   ru?: string;
   en?: string;

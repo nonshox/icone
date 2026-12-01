@@ -143,6 +143,7 @@ export const segmentLabelKeys: Record<string, string> = {
   applications: "nav.applications",
   barber: "nav.workspace",
   barbers: "nav.barbers",
+  b: "nav.barbers",
   clients: "work.customers.title",
   "become-barber": "nav.becomeBarber",
   book: "nav.book",

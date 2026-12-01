@@ -480,6 +480,7 @@ export type Application = {
   /** a = independent barber, b = barbershop with a team. */
   model: "a" | "b";
   state: AppState;
+  consoleProcessed: boolean;
   target: string;
   name: string;
   shop: string;

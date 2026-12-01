@@ -35,19 +35,28 @@ training data.
 ## Schema changes
 
 - `npm run db:setup` is for **fresh installs**. It creates the whole schema
-  idempotently, seeds reference data and records the current schema version in
-  the `migrations` collection (document `schema`). It never deletes or rewrites
-  rows, so re-running it after a partial failure is safe.
+  idempotently, synchronizes reference places and records the current schema
+  version in the `migrations` collection (document `schema`). Re-running it is
+  safe; it updates canonical place rows and hides only obsolete seeded
+  Tashkent districts.
 - `npm run db:migrate` is for **deploys**. `scripts/migrate.mjs` reads the stored
-  version and applies only newer steps, forward-only. Every step adds a missing
-  collection, attribute or index; nothing backfills, deletes or rewrites live
-  rows. The final step is report-only: it counts duplicate `clients` by
-  `(business, phone)` and mismatched `barbers.user` / `memberships.barber`
-  links, printing counts without changing data.
+  version and applies only newer steps, forward-only. Schema steps add missing
+  collections, attributes or indexes. Migration 7 synchronizes canonical
+  location reference rows and hides obsolete seeded Tashkent districts without
+  deleting them. Migration 8 adds the idempotency marker for direct Appwrite
+  application decisions and marks existing approved/rejected rows processed.
+  The preceding report step counts duplicate `clients` by `(business, phone)`
+  and mismatched `barbers.user` / `memberships.barber` links, printing counts
+  without changing data.
 - When adding a step, append it to `steps` in `scripts/migrate.mjs`, bump
   `SCHEMA_VERSION` there **and** in `scripts/setup-appwrite.mjs`, and add the
   same collection/attribute definitions to the setup schema so fresh installs
   and deploys converge.
+- Direct Appwrite application approvals use the Git-backed function at
+  `functions/application-review` and the authenticated
+  `/api/hooks/applications` route. Configure the application update event and
+  set `APP_URL` plus the same 32-character `APPWRITE_APPLICATION_HOOK_SECRET`
+  used by the app; never put the secret in a public variable or log it.
 - `ratelimit` holds shared fixed-window counters. Its document id is a hash of
   the caller's key, so no raw key (or personal data) is stored. `offers`,
   `customers` and `conversations` are foundations for the next product model and
@@ -63,9 +72,9 @@ training data.
 - Images go to Appwrite Storage through `/api/uploads` as multipart form data.
   Rows store only the generated file id; `NEXT_PUBLIC_APPWRITE_BUCKET_ID`
   resolves it in the browser. The API key never reaches the client.
-- `APPWRITE_API_KEY`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` are
-  server-only. Never prefix them with `NEXT_PUBLIC_`, log them, or send them to
-  the client.
+- `APPWRITE_API_KEY`, `APPWRITE_APPLICATION_HOOK_SECRET`,
+  `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` are server-only. Never
+  prefix them with `NEXT_PUBLIC_`, log them, or send them to the client.
 - `lib/rate-limit.ts` is `server-only` and async. Counters live in the shared
   `ratelimit` collection, not in a per-instance `Map`. Callers pass the key;
   `rateLimit(key, limit, windowMs)` resolves to `{ ok, remaining, retryAfter }`.

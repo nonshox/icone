@@ -127,8 +127,9 @@ direction; an explicit `false` on your own chair still wins.
    time 30 min, horizon 60 days (constants in `lib/domain/availability.ts`).
 6. **Every write is guarded and rate limited.** Same-origin check, `requireUser`
    / `requireCap` / `requireAdmin`, `lib/rate-limit.ts` Appwrite-backed counters.
-7. **Every notification is localised and preference-aware.** Inbox row always,
-   Telegram only if that category is on (`lib/domain/notify.ts`).
+7. **Every notification is localised and preference-aware.** Inbox row always;
+   Telegram only where configured and enabled. Direct chat messages stay inbox
+   only to avoid one-message-per-alert delivery (`lib/domain/notify.ts`).
 8. **Every data view has** loading skeleton, empty, error and success states;
    sensitive views also a permission state (`docs/DESIGN-SYSTEM.md`).
 9. **No fake data in production.** Only real profiles, services and places.
@@ -283,7 +284,7 @@ flowchart TD
 | Detail | `/bookings/<id>` | owner, staff or admin | booking + append-only `apptlog` trail, review state |
 | Cancel | detail / list | owner only; `pending`/`confirmed`; **≥120 min** before start on the same day, or any time on a later day | `cancelByCustomer()` → `cancelled`, `apptlog kind=customer`, slot released, `matchWaitlist()`, notify customer and staff |
 | Reschedule | detail | owner or staff | `reschedule()` re-checks target slot with the old row excluded, updates `date`/`start`/`end`, logs `rescheduled` with the previous value, notifies customer |
-| Review | detail / public profile | completed visit, signed-in customer | `POST /api/reviews` writes `reviews` row linked to booking and barber; rating appears on public profile; staff can reply (`/api/barber/reviews`) |
+| Review | detail / public profile | completed visit, signed-in customer | customer selects 1–5 stars and may add a short note; `POST /api/reviews` writes a `reviews` row linked to booking and barber; staff can reply (`/api/barber/reviews`) |
 | Too late to cancel | detail | <120 min | `409 too_late` — contact the barber; staff can still cancel on the customer's behalf |
 
 **Staff status machine** (`lib/domain/appointment.ts`, enforced in
@@ -351,7 +352,9 @@ flowchart TD
    `user`). Everything typed is kept in the JSON `payload`, so an applicant can
    leave and resume. `saveDraft()` may omit any field mid-flow.
 3. **Submit** — allowed from `draft`, `info` or `rejected`. State → `submitted`,
-   `apptlog`-style `history` step appended, `audit` row written. States:
+   `apptlog`-style `history` step appended, `audit` row written, and an optional
+   admin Telegram alert includes the applicant's name/phone and review link.
+   States:
    `draft → submitted → review → info → approved / rejected / suspended`
    (`pending` from legacy data reads as `submitted`).
 4. **Admin decides** (`decideApplication()`, `/api/admin/applications`):
@@ -369,6 +372,15 @@ flowchart TD
      `suspended`, `active: false`, application `suspended`.
    `autoVerify` platform setting exists, but the configured default still routes
    applications through review. No verification badge before approval.
+   The owner may also set the Appwrite application `state` directly to
+   `approved` or `rejected`. After migration 8, the
+   `functions/application-review` event function calls the protected internal
+   hook, which performs the same publishing, role, audit and applicant
+   notification effects. Deploy that function with the
+   `databases.<database>.collections.applications.documents.*.update` event,
+   `APP_URL=https://icone-uz.vercel.app`, and the same
+   `APPWRITE_APPLICATION_HOOK_SECRET` configured in Vercel. Do not edit
+   `consoleprocessed`; it is the one-time side-effect latch.
 
 ---
 
@@ -461,7 +473,7 @@ sensitive changes. `/admin` is a separate, guarded application.
 | Reviews | `/admin/reviews`, `/api/admin/reviews` | hide/reveal, state |
 | Reports | `/admin/reports`, `/admin/moderation`, `/api/admin/reports` | `open → review → resolved/rejected`, with `?state=` filter |
 | Tickets | `/api/admin/tickets` | reply and close support requests |
-| Reference data | `/api/admin/places`, `/api/admin/categories`, `/api/admin/services` | cities/districts, categories, catalog oversight |
+| Reference data | `/api/admin/places`, `/api/admin/categories`, `/api/admin/services` | regions/cities/districts, categories, catalog oversight |
 | Settings | `/admin/settings`, `/api/admin/settings` | only `applicationsOpen`, `autoVerify`, `notice` |
 | Announcements | `/api/admin/announcements` | platform notices |
 | Audit | `/api/admin/audit` | append-only trail with filters |
@@ -521,7 +533,8 @@ extra personal data.
 | Application approved/rejected/info | `application.approved` / `.rejected` / `.info` | applicant | forced inbox + Telegram |
 | Team invitation | `invite` | invitee | forced inbox + Telegram |
 | Invite accepted | `team.joined` | new member | inbox + Telegram |
-| New direct message | `message` | thread partner | inbox + Telegram |
+| New barber application | best-effort alert | configured admin chat | Telegram alert with applicant details and review link (optional `TELEGRAM_ADMIN_CHAT_ID`) |
+| New direct message | `message` | thread partner | in-app inbox only |
 | New professional, welcome | `welcome` | approved member | inbox + Telegram |
 
 ---

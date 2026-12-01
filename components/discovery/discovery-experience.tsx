@@ -2,13 +2,17 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import { useShopDate } from "@/lib/client/date";
-import { readLocationPreference, saveLocationPreference } from "@/lib/client/location-preference";
+import {
+  readLocationPreference,
+  saveLocationPreference,
+  subscribeLocationPreference,
+} from "@/lib/client/location-preference";
 import type { Place } from "@/lib/domain/types";
 
 import { INITIAL_FILTERS, type DiscoveryFilters } from "./config";
@@ -23,19 +27,21 @@ import { TimeControl } from "./time-control";
 export function DiscoveryExperience() {
   const today = useShopDate();
   const [filters, setFilters] = useState<DiscoveryFilters>(INITIAL_FILTERS);
-
-  useEffect(() => {
-    const saved = readLocationPreference();
-    if (saved) {
-      setFilters((current) => ({ ...current, ...saved }));
-    }
-  }, []);
+  const savedLocation = useSyncExternalStore(
+    subscribeLocationPreference,
+    readLocationPreference,
+    () => null,
+  );
+  const activeFilters = useMemo(
+    () => ({ ...filters, ...(savedLocation ?? {}) }),
+    [filters, savedLocation],
+  );
 
   const patch = (next: Partial<DiscoveryFilters>) => {
     if ("city" in next || "district" in next) {
       saveLocationPreference(
-        "city" in next ? next.city ?? "" : filters.city,
-        "district" in next ? next.district ?? "" : filters.district,
+        "city" in next ? next.city ?? "" : activeFilters.city,
+        "district" in next ? next.district ?? "" : activeFilters.district,
       );
     }
     setFilters((current) => ({ ...current, ...next }));
@@ -52,7 +58,7 @@ export function DiscoveryExperience() {
     staleTime: 10 * 60_000,
   });
 
-  const href = useMemo(() => bookPath(filters, today), [filters, today]);
+  const href = useMemo(() => bookPath(activeFilters, today), [activeFilters, today]);
 
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
@@ -71,10 +77,12 @@ export function DiscoveryExperience() {
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <LocationControl
-                city={filters.city}
-                district={filters.district}
-                label={filters.label}
-                radius={filters.radius}
+                city={activeFilters.city}
+                district={activeFilters.district}
+                label={activeFilters.label}
+                lat={activeFilters.lat}
+                lng={activeFilters.lng}
+                radius={activeFilters.radius}
                 places={places.data ?? []}
                 placesLoading={places.isPending}
                 placesError={places.isError}

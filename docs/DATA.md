@@ -1,7 +1,7 @@
 # Data
 
 Appwrite Cloud is the only datastore. `scripts/setup-appwrite.mjs` creates the
-schema idempotently and seeds Uzbekistan cities/districts and service
+schema idempotently and seeds Uzbekistan regions, cities, districts and service
 categories. Barbers, businesses and services come from real accounts; the live
 database must never contain fake, seed or QA rows.
 
@@ -22,13 +22,35 @@ checks capabilities before any sensitive domain call.
 | `hours`, `breaks`, `days` | weekly windows, recurring breaks, date exceptions |
 | `bookings`, `apptlog`, `clients` | appointments, status history, customer records/notes |
 | `reviews`, `favorites`, `portfolio` | ratings, saved professionals, image galleries |
-| `categories`, `places` | service categories, Uzbekistan cities/districts |
+| `categories`, `places` | service categories and Uzbekistan's location hierarchy |
 | `waits`, `reminders`, `notifications`, `messages` | waitlist, reminders, inbox, conversations |
 | `applications`, `reports`, `tickets`, `audit`, `settings` | onboarding, moderation, support, audit trail, platform config |
 
 `payments` and `promotions` remain in the live database from the previous
 product but no code touches them: there are no online payments, commissions,
 ads or promotional campaigns.
+
+## Places
+
+`places.kind` is `region`, `city` or `district`; `parent` links cities and
+districts to their containing region. The seeded directory has all 14 regions,
+Tashkent city and 175 districts. Legacy city rows remain active so existing
+barber profiles continue to match; location selection prefers regions and
+their districts. `/api/search?city=<region>` also includes known legacy city
+names inside that region.
+
+Schema migration 7 upserts the canonical reference rows and hides the obsolete
+Tashkent district records without deleting them. Migration 8 adds
+`applications.consoleprocessed` and marks existing terminal decisions so the
+Appwrite approval trigger cannot replay their side effects. Run
+`npm run db:migrate` on an existing database; fresh installations receive the
+same schema and location rows from `npm run db:setup`.
+
+An application changed directly to `approved` or `rejected` in Appwrite is
+processed by the `functions/application-review` event function. It uses the
+server-only `APPWRITE_APPLICATION_HOOK_SECRET` to call the app's internal
+decision route; that route runs the same publishing, role, audit and
+notification effects as the protected admin decision endpoint.
 
 ## Platform settings
 
@@ -124,12 +146,16 @@ handlers only parse numbers and pass them through.
   service, price, rating and verification filters run in memory before any live
   availability read. `q` folds Cyrillic and Latin spellings together;
   `service` matches a service name or category.
+- Location selection stores the chosen region and district names. Reverse
+  geocoding maps a matched legacy city or district to its parent region;
+  precise coordinates remain in the search URL only and are not saved in the
+  location preference cookie.
 - `lat`/`lng` enable distance scoring. Without `radius`, distance only affects
   `sort=nearest` and the recommended score: nothing is filtered out. With a
-  positive `radius` (km), a candidate whose `distanceKm()` from the origin is
-  greater than the radius is dropped. `distanceKm()` reports 0 for rows without
-  coordinates, so those rows remain — the same "unknown distance" rule the
-  recommendation score already uses.
+  positive `radius` (km), a candidate is retained only when it has valid
+  coordinates and its `distanceKm()` from the origin is inside the radius.
+  Unknown coordinates are excluded rather than incorrectly treated as zero
+  distance. Nearest sorting places candidates without coordinates last.
 - Time-of-day filtering needs both `from` and `to` (integer minutes 0..1439).
   The shortlist first resolves each candidate's next real free slot with
   `nextFree()` (`within` days, 7 by default), then reads that date's slot starts

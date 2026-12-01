@@ -89,6 +89,7 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
 - Left: logo + wordmark, then breadcrumbs on desktop. The centre is empty:
   discovery lives in `/book`, not in duplicate navbar links. There is **no Book
   button in the navbar and no Workspace/Admin badge**. `/b/<slug>` is public.
+  Public barber profiles also show a compact breadcrumb on mobile.
 - Right controls live in the navbar itself on every viewport: an icon-only
   search trigger, a Moon/Sun theme icon button (`ThemeControl`) and the menu
   trigger. No search field in the bar; the dialog owns the input. Language is
@@ -136,8 +137,10 @@ Discovery filters remain optional and collapsed until requested.
 One screen, one action, nothing else competing:
 
 1. A short eyebrow, one headline and one line of subtitle copy.
-2. One compact card: a query field, the location control (geolocation, city,
-   district, radius) and the time control (Today/Tomorrow plus three windows).
+2. One compact card: a query field, the location control (geolocation, region,
+   district, optional radius) and the time control (Today/Tomorrow plus three
+   windows). A selected region supplies a radius center; device location is
+   more precise.
 3. One primary **Find barbers** button linking to `/book` with `q`, `city`,
    `district`, `lat`, `lng`, `radius`, `from`, `to` and `date` encoded.
 4. Footer.

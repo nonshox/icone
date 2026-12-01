@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Loader2, MapPin, Star } from "lucide-react";
+import { ArrowRight, ImageIcon, Loader2, MapPin, Star } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
@@ -124,7 +124,7 @@ export function SearchResults({
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={photo} alt="" className="size-full object-cover" />
                       ) : (
-                        hit.name.slice(0, 1).toUpperCase()
+                        <ImageIcon className="size-4" aria-hidden />
                       )}
                     </span>
                     <span className="min-w-0 flex-1">

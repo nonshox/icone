@@ -82,7 +82,7 @@ export function BarberPortfolio() {
     event.preventDefault();
     setFormError(null);
     if (!form.url.trim()) {
-      setFormError(t("work.portfolio.urlRequired"));
+      setFormError(t("work.portfolio.imageRequired"));
       return;
     }
 
@@ -129,22 +129,9 @@ export function BarberPortfolio() {
               <ImageUpload
                 id="portfolio-image"
                 folder="portfolio"
-                label={<T k="admin.image" />}
+                label={<T k="work.portfolio.image" />}
                 value={form.url}
                 onChange={(id) => set("url", id)}
-              />
-            </div>
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="portfolio-url">
-                <T k="work.portfolio.url" />
-              </Label>
-              <Input
-                id="portfolio-url"
-                type="url"
-                value={form.url}
-                maxLength={512}
-                placeholder="https://…"
-                onChange={(event) => set("url", event.target.value)}
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">

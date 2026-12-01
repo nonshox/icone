@@ -502,6 +502,7 @@ type NextSlot = { date: string; start: number };
 type RankedRow = {
   candidate: Candidate;
   distance: number;
+  hasDistance: boolean;
   next?: NextSlot | null;
   open?: boolean;
 };
@@ -518,7 +519,9 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   const needle = query.q?.trim() ?? "";
   const within = query.within ?? 7;
   const origin =
-    typeof query.lat === "number" && typeof query.lng === "number"
+    typeof query.lat === "number" && Number.isFinite(query.lat) &&
+    typeof query.lng === "number" && Number.isFinite(query.lng) &&
+    Math.abs(query.lat) <= 90 && Math.abs(query.lng) <= 180
       ? { lat: query.lat, lng: query.lng }
       : null;
   // A radius is only meaningful with an origin, and only when it is a real
@@ -530,6 +533,12 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   const tooFar =
     radius !== null && origin !== null
       ? (candidate: Candidate) =>
+          candidate.lat === 0 ||
+          candidate.lng === 0 ||
+          !Number.isFinite(candidate.lat) ||
+          !Number.isFinite(candidate.lng) ||
+          Math.abs(candidate.lat) > 90 ||
+          Math.abs(candidate.lng) > 180 ||
           distanceKm(origin, { lat: candidate.lat, lng: candidate.lng }) > radius
       : null;
   // Both ends must be real minute-of-day integers; one alone is no filter.
@@ -540,42 +549,60 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
       ? { from: query.from, to: query.to }
       : null;
 
-  // Pass 1: candidates and their cheap signals. Services, staff, menus and
-  // review counts are loaded per collection, not per candidate.
-  const candidates: Candidate[] = [];
-  if (type === "all" || type === "barber") candidates.push(...(await barberCandidates()));
-  if (type === "all" || type === "shop") candidates.push(...(await shopCandidates()));
-  await attachIndependentServices(candidates);
+  // Fetch independent collections concurrently, then apply cheap location
+  // filters before loading service rows for the remaining barber candidates.
+  const [barbers, shops, placeData] = await Promise.all([
+    type === "all" || type === "barber" ? barberCandidates() : Promise.resolve([]),
+    type === "all" || type === "shop" ? shopCandidates() : Promise.resolve([]),
+    query.city ? loadPlaces() : Promise.resolve(null),
+  ]);
+  const candidates = [...barbers, ...shops];
   const cityMatches = new Set(query.city ? [query.city] : []);
-  if (query.city) {
-    const places = await loadPlaces();
-    const region = places.regions.find((place) => place.name === query.city);
+  if (query.city && placeData) {
+    const region = placeData.regions.find((place) => place.name === query.city);
     if (region) {
-      for (const city of places.cities) {
+      for (const city of placeData.cities) {
         if (city.parent === region.id) cityMatches.add(city.name);
       }
     }
   }
 
-  const filtered = candidates.filter((candidate) => {
-    if (needle && !matches(candidate.haystack, needle)) return false;
+  const located = candidates.filter((candidate) => {
     if (query.city && !cityMatches.has(candidate.city)) return false;
     if (query.district && candidate.district !== query.district) return false;
     if (query.verified && !candidate.verified) return false;
+    if (typeof query.minRating === "number" && candidate.rating < query.minRating) return false;
+    if (tooFar?.(candidate)) return false;
+    return true;
+  });
+  const withServices = await attachIndependentServices(located);
+  const filtered = withServices.filter((candidate) => {
+    if (needle && !matches(candidate.haystack, needle)) return false;
     if (typeof query.minPrice === "number" && candidate.price < query.minPrice) return false;
     if (typeof query.maxPrice === "number" && candidate.price > query.maxPrice) return false;
-    if (typeof query.minRating === "number" && candidate.rating < query.minRating) return false;
     if (query.service && !serviceMatches(candidate, query.service)) return false;
-    if (tooFar?.(candidate)) return false;
     return true;
   });
 
   // Review counts are one paged query for everybody, not one per result.
   const counts = await reviewCounts(filtered.map((row) => row.reviewTarget));
-  const rows: RankedRow[] = filtered.map((candidate) => ({
-    candidate,
-    distance: origin ? distanceKm(origin, { lat: candidate.lat, lng: candidate.lng }) : 0,
-  }));
+  const rows: RankedRow[] = filtered.map((candidate) => {
+    const hasDistance =
+      origin !== null &&
+      candidate.lat !== 0 &&
+      candidate.lng !== 0 &&
+      Number.isFinite(candidate.lat) &&
+      Number.isFinite(candidate.lng) &&
+      Math.abs(candidate.lat) <= 90 &&
+      Math.abs(candidate.lng) <= 180;
+    return {
+      candidate,
+      distance: origin && hasDistance
+        ? distanceKm(origin, { lat: candidate.lat, lng: candidate.lng })
+        : 0,
+      hasDistance,
+    };
+  });
 
   const needsLive =
     query.openNow || sort === "soonest" || !!query.within || !!timeWindow;
@@ -655,6 +682,7 @@ function compareRows(
 ): number {
   switch (sort) {
     case "nearest":
+      if (a.hasDistance !== b.hasDistance) return a.hasDistance ? -1 : 1;
       return a.distance - b.distance;
     case "rating":
       return b.candidate.rating - a.candidate.rating;
@@ -700,7 +728,7 @@ function recommend(
       const days = daysAway(row.next.date);
       total += Math.max(0, 24 - days * 3);
     }
-    if (origin && row.distance > 0) total += Math.max(0, 20 - row.distance * 2);
+    if (origin && row.hasDistance) total += Math.max(0, 20 - row.distance * 2);
     return total;
   };
 

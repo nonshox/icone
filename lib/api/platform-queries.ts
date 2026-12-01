@@ -77,7 +77,7 @@ export type ProfessionalUpdate =
 
 export type NewPlace = {
   name: string;
-  kind: "city" | "district";
+  kind: "region" | "city" | "district";
   parent?: string;
   ru?: string;
   en?: string;

@@ -14,7 +14,7 @@ import { Client, Databases, Query } from "node-appwrite";
 import { syncPlaces } from "./sync-places.mjs";
 
 /** Must match SCHEMA_VERSION in scripts/setup-appwrite.mjs. */
-const SCHEMA_VERSION = 7;
+const SCHEMA_VERSION = 8;
 const MIGRATIONS = "migrations";
 const VERSION_DOCUMENT = "schema";
 const PAGE_SIZE = 100;
@@ -418,6 +418,42 @@ const steps = [
       await syncPlaces({ db, databaseId, log });
     },
   },
+  {
+    version: 8,
+    name: "console application decisions",
+    apply: async () => {
+      await ensureCollection("applications");
+      await ensureAttribute("applications", {
+        key: "consoleprocessed",
+        type: "boolean",
+        default: false,
+      });
+      await waitForAttributes("applications", ["consoleprocessed"]);
+
+      const applications = await allDocuments("applications", [
+        "state",
+        "consoleprocessed",
+      ]);
+      const terminal = applications.filter(
+        (row) =>
+          ["approved", "rejected"].includes(String(row.state)) &&
+          row.consoleprocessed !== true,
+      );
+      for (let offset = 0; offset < terminal.length; offset += 8) {
+        await Promise.all(
+          terminal.slice(offset, offset + 8).map((row) =>
+            db.updateDocument({
+              databaseId,
+              collectionId: "applications",
+              documentId: row.$id,
+              data: { consoleprocessed: true },
+            }),
+          ),
+        );
+      }
+      log(`  applications: ${terminal.length} existing decisions marked processed`);
+    },
+  },
 ];
 
 async function currentVersion() {
@@ -493,7 +529,7 @@ async function main() {
     log(`  ✓ version ${version} recorded\n`);
   }
 
-  log(`done — schema version ${version} (no live rows modified)\n`);
+  log(`done — schema version ${version}\n`);
 }
 
 await main();

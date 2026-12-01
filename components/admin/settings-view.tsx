@@ -46,7 +46,7 @@ import { Empty, FormError, LoadingRows, Section, message } from "./admin-ui";
 
 type PlaceDraft = {
   name: string;
-  kind: "city" | "district";
+  kind: "region" | "city" | "district";
   parent: string;
   ru: string;
   en: string;
@@ -56,7 +56,7 @@ type PlaceDraft = {
 
 const emptyDraft: PlaceDraft = {
   name: "",
-  kind: "city",
+  kind: "region",
   parent: "",
   ru: "",
   en: "",
@@ -74,7 +74,7 @@ function PlacesManager() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const rows = places.data ?? [];
-  const cities = rows.filter((place) => place.kind === "city");
+  const parents = rows.filter((place) => place.kind === "region" || place.kind === "city");
   const busy = create.isPending || toggle.isPending;
 
   function patch<K extends keyof PlaceDraft>(key: K, value: PlaceDraft[K]) {
@@ -94,7 +94,7 @@ function PlacesManager() {
       ru: draft.ru,
       en: draft.en,
     };
-    if (draft.kind === "district" && draft.parent) input.parent = draft.parent;
+    if (draft.kind !== "region" && draft.parent) input.parent = draft.parent;
     if (draft.lat.trim()) input.lat = Number(draft.lat);
     if (draft.lng.trim()) input.lng = Number(draft.lng);
 
@@ -136,12 +136,17 @@ function PlacesManager() {
           <Label htmlFor="place-kind"><T k="padmin.places.kind" /></Label>
           <Select
             value={draft.kind}
-            onValueChange={(value) => patch("kind", value as "city" | "district")}
+            onValueChange={(value) => {
+              if (value === "region" || value === "city" || value === "district") {
+                patch("kind", value);
+              }
+            }}
           >
             <SelectTrigger id="place-kind" className="h-9 w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="region"><T k="padmin.places.region" /></SelectItem>
               <SelectItem value="city"><T k="padmin.places.city" /></SelectItem>
               <SelectItem value="district"><T k="padmin.places.district" /></SelectItem>
             </SelectContent>
@@ -151,7 +156,7 @@ function PlacesManager() {
           <Label htmlFor="place-parent"><T k="padmin.places.parent" /></Label>
           <Select
             value={draft.parent || "none"}
-            disabled={draft.kind !== "district"}
+            disabled={draft.kind === "region"}
             onValueChange={(value) => patch("parent", value === "none" || !value ? "" : value)}
           >
             <SelectTrigger id="place-parent" className="h-9 w-full">
@@ -159,8 +164,8 @@ function PlacesManager() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none"><T k="padmin.places.noParent" /></SelectItem>
-              {cities.map((city) => (
-                <SelectItem key={city.id} value={city.id}>{city.name}</SelectItem>
+              {parents.map((place) => (
+                <SelectItem key={place.id} value={place.id}>{place.name}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -236,7 +241,7 @@ function PlacesManager() {
             </TableHeader>
             <TableBody>
               {rows.map((place) => {
-                const parent = cities.find((city) => city.id === place.parent);
+                const parent = rows.find((row) => row.id === place.parent);
                 return (
                   <TableRow key={place.id}>
                     <TableCell>
@@ -249,9 +254,11 @@ function PlacesManager() {
                     </TableCell>
                     <TableCell>
                       {t(
-                        place.kind === "city"
-                          ? "padmin.places.city"
-                          : "padmin.places.district",
+                        place.kind === "region"
+                          ? "padmin.places.region"
+                          : place.kind === "city"
+                            ? "padmin.places.city"
+                            : "padmin.places.district",
                       )}
                     </TableCell>
                     <TableCell className="text-muted-foreground">

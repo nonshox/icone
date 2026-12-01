@@ -73,6 +73,7 @@ export function toApplication(row: Row): Application {
     user: str(row.user),
     model: str(row.model, "a") === "b" ? "b" : "a",
     state: normalizeState(str(row.state, "draft")),
+    consoleProcessed: row.consoleprocessed === true,
     target: str(row.target),
     name: str(row.name),
     shop: str(row.shop),
@@ -225,6 +226,7 @@ export async function openApplication(
     user: userId,
     model,
     state: "draft",
+    consoleprocessed: false,
     target: "",
     name: "",
     shop: "",
@@ -283,6 +285,7 @@ export async function submitApplication(userId: string): Promise<Application> {
 
   const row = await update(TABLES.applications, current.id, {
     state: "submitted",
+    consoleprocessed: false,
     reason: "",
   });
 
@@ -377,7 +380,21 @@ export async function decideApplication(input: {
   const application = toApplication(raw);
   const payload = payloadOf(application, raw);
 
-  if (input.decision === "approve" && !["submitted", "review"].includes(application.state)) {
+  if (
+    ["approve", "reject"].includes(input.decision) &&
+    application.consoleProcessed
+  ) {
+    return {
+      ok: false,
+      status: 409,
+      code: "already_processed",
+      message: "This application decision has already been processed.",
+    };
+  }
+  if (
+    input.decision === "approve" &&
+    !["submitted", "review", "approved"].includes(application.state)
+  ) {
     return {
       ok: false,
       status: 409,
@@ -396,11 +413,14 @@ export async function decideApplication(input: {
 
   switch (input.decision) {
     case "approve": {
-      const target = await publish(application, payload);
+      const target = application.target
+        ? { id: application.target }
+        : await publish(application, payload);
 
       const row = await update(TABLES.applications, application.id, {
         state: "approved",
         target: target.id,
+        consoleprocessed: true,
         reason: "",
       });
       const approved = toApplication(row);
@@ -431,6 +451,7 @@ export async function decideApplication(input: {
       const reason = clean(input.note, SIZES.reason) || "The application was not approved.";
       const row = await update(TABLES.applications, application.id, {
         state: "rejected",
+        consoleprocessed: true,
         reason,
       });
       const rejected = toApplication(row);
@@ -458,6 +479,7 @@ export async function decideApplication(input: {
       const note = clean(input.note, SIZES.note) || "Please add more detail to your application.";
       const row = await update(TABLES.applications, application.id, {
         state: "info",
+        consoleprocessed: false,
         note,
       });
       const requested = toApplication(row);
@@ -494,6 +516,7 @@ export async function decideApplication(input: {
 
       const row = await update(TABLES.applications, application.id, {
         state: "suspended",
+        consoleprocessed: false,
         reason,
       });
       const suspended = toApplication(row);
@@ -513,6 +536,38 @@ export async function decideApplication(input: {
     default:
       return { ok: false, status: 400, code: "bad_decision", message: "Unknown decision." };
   }
+}
+
+/** Run publishing side effects for a state changed directly in Appwrite. */
+export async function processConsoleApplicationDecision(
+  id: string,
+): Promise<{ processed: boolean }> {
+  const raw = await first(TABLES.applications, [Query.equal("$id", id)]);
+  if (!raw) throw new Error("application_not_found");
+
+  const application = toApplication(raw);
+  if (application.consoleProcessed) return { processed: false };
+  if (application.state !== "approved" && application.state !== "rejected") {
+    return { processed: false };
+  }
+
+  if (application.state === "approved" && application.target) {
+    await update(TABLES.applications, application.id, { consoleprocessed: true });
+    return { processed: false };
+  }
+
+  const result = await decideApplication({
+    id: application.id,
+    decision: application.state === "approved" ? "approve" : "reject",
+    by: "appwrite-console",
+    note: application.reason,
+  });
+  if (!result.ok) {
+    if (result.code === "already_processed") return { processed: false };
+    throw new Error(`application_decision_failed:${result.code}`);
+  }
+
+  return { processed: true };
 }
 
 /**

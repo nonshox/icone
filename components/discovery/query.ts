@@ -21,7 +21,7 @@ export function bookPath(filters: DiscoveryFilters, today: string): string {
   params.set("district", filters.district);
   params.set("lat", filters.lat === null ? "" : String(filters.lat));
   params.set("lng", filters.lng === null ? "" : String(filters.lng));
-  params.set("radius", String(filters.radius));
+  if (filters.radius !== null) params.set("radius", String(filters.radius));
   params.set("from", String(window.from));
   params.set("to", String(window.to));
   params.set("date", targetDate(filters, today));

@@ -12,6 +12,7 @@ Writes check the same-origin header and are rate limited.
 | --- | --- |
 | `GET /api/barbers`, `GET /api/barbers/:id` | bookable professionals and one public profile |
 | `GET /api/services` | active services with resolved prices |
+| `GET /api/places` | active regions, legacy cities, districts and service categories |
 | `GET /api/availability?barber=&date=&services=` | real free slot starts for one professional; several `services` params are combined into one visit duration |
 | `GET /api/availability?any=1&business=&branch=&date=&services=` | picks the first available qualified employee and balances workload across the team |
 | `GET /api/health` | readiness probe |
@@ -32,10 +33,14 @@ professionals and retired services before doing any slot work.
 | `POST /api/reviews`, `GET /api/reviews?barber=` | write and read ratings |
 | `GET/PATCH /api/me`, `/api/settings`, `/api/favorites`, `/api/notifications`, `/api/messages` | account and inbox (`GET /api/me` returns a clean guest payload, not 401) |
 | `GET/POST /api/applications` | professional onboarding with save/resume |
+| `POST /api/hooks/applications` | server-only Appwrite event bridge; requires `APPWRITE_APPLICATION_HOOK_SECRET` |
 
 Members may cancel their own future bookings inside the cancellation window.
 Only authorized staff can accept, reject, complete or mark a no-show. Status
 history is appended to `apptlog` and never rewritten.
+Customers can leave a one-to-five-star review with an optional short note only
+after a completed booking. The note is limited to 280 characters, and each
+booking can be reviewed once.
 
 ## Professional workspace
 
@@ -122,7 +127,7 @@ never trusts the draft.
 | `GET /api/admin/audit` | append-only audit trail with filters |
 | `GET/PATCH /api/admin/settings` | platform switches and notice |
 | `GET/PATCH /api/admin/professionals` | verification and suspension of professionals/businesses |
-| `GET/POST/PATCH /api/admin/places` | cities and districts |
+| `GET/POST/PATCH /api/admin/places` | regions, cities and districts |
 | `POST/PATCH /api/barber/reviews` | public replies to reviews |
 | `GET/POST/PATCH/DELETE /api/barber/team` | invitations, roles, permissions, members |
 | `GET/POST/PATCH/DELETE /api/barber/branches` | locations and branch settings |
@@ -146,7 +151,7 @@ with the same result shape for every combination of filters.
 | Param | Meaning |
 | --- | --- |
 | `q` | fuzzy text over name, title, skills, address and city (Uzbek/Russian spellings fold together) |
-| `city`, `district` | exact location labels |
+| `city`, `district` | canonical region and district labels; a region includes matching known legacy city names |
 | `service` | service id or category/name text |
 | `type` | `all` (default), `barber` (independent chairs) or `shop` (businesses with staff) |
 | `verified` | `1` keeps only verified professionals |
@@ -161,6 +166,9 @@ with the same result shape for every combination of filters.
 
 `radius` and `from`/`to` are hard filters: they remove rows, they do not change
 the response shape. See `docs/DATA.md` ("Discovery filters") for exact semantics.
+Selecting a region supplies its center for radius filtering; device location
+provides a more precise center. Candidates without valid coordinates are
+excluded from radius-limited results.
 
 ## Image uploads
 
@@ -183,17 +191,17 @@ API key. Both coordinates are required and must be in range (`lat` -90..90,
 
 The handler calls OpenStreetMap Nominatim server-side with an identifying
 User-Agent built from public config and a five-second timeout. It folds the
-returned `city`/`town`/`village` and `state_district`/`suburb`/`neighbourhouse`
-names against `/api/places` (case, diacritics, apostrophes and Uzbek/Russian
+returned `city`/`town`/`village`, state and district names against `/api/places`
+(case, diacritics, apostrophes and Uzbek/Russian
 spellings are ignored), so `Toshkent`, `Tashkent` and `Ташкент` all resolve to
-the same canonical label. The response is
+the canonical region/city hierarchy. The response is
 `{ ok: true, city, district, label, lat, lng }`: `city` and `district` are
 canonical place names, ready to use as `/api/search` filters, `label` is a
 short human-readable description, and `lat`/`lng` echo the validated input.
 When no place matches, `city` and `district` are empty rather than guessed —
 even for real addresses outside our dataset.
 
-If Nominatim is unavailable or returns no address, the nearest seeded place
+If Nominatim is unavailable or returns no address, the nearest seeded region
 within 250 km is used instead; beyond that the response is still `ok: true`
 with empty `city`/`district` and a descriptive `label`. Results are cached in
 memory for 60 seconds by coordinates rounded to three decimals, and concurrent

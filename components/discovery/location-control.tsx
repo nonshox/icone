@@ -24,7 +24,10 @@ import { ALL, RADII } from "./config";
 import { nearestPlace, placeName } from "./geo";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
-type Props = Pick<DiscoveryFilters, "city" | "district" | "label" | "radius"> & {
+type Props = Pick<
+  DiscoveryFilters,
+  "city" | "district" | "label" | "lat" | "lng" | "radius"
+> & {
   places: Place[];
   placesLoading: boolean;
   placesError: boolean;
@@ -46,6 +49,8 @@ export function LocationControl({
   city,
   district,
   label,
+  lat,
+  lng,
   radius,
   places,
   placesLoading,
@@ -70,7 +75,7 @@ export function LocationControl({
   const districtParent = selectedRegion ?? cityPlace;
   const districts = districtParent
     ? places.filter((place) => place.kind === "district" && place.parent === districtParent.id)
-    : places.filter((place) => place.kind === "district");
+    : [];
   const regionOptions = places.filter((place) => place.kind === "region");
   const cityOptions = regionOptions.length
     ? [
@@ -81,6 +86,23 @@ export function LocationControl({
           : []),
       ]
     : places.filter((place) => place.kind === "city");
+  const districtPlace = places.find(
+    (place) => place.kind === "district" && place.name === district,
+  );
+  const fallbackCenter = districtPlace?.lat && districtPlace.lng
+    ? districtPlace
+    : selectedRegion ?? cityPlace;
+  const radiusCenter =
+    lat !== null &&
+    lng !== null &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180
+    ? { lat, lng }
+    : fallbackCenter && fallbackCenter.lat !== 0 && fallbackCenter.lng !== 0
+      ? fallbackCenter
+      : null;
 
   function locate() {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -132,25 +154,52 @@ export function LocationControl({
 
   function pickCity(value: string | null) {
     const next = value ?? "";
+    const selected = cityOptions.find((place) => place.name === next);
+    const selectedRegion =
+      selected?.kind === "region"
+        ? selected
+        : selected?.parent
+          ? places.find((place) => place.id === selected.parent && place.kind === "region")
+          : undefined;
+    const center =
+      next === ALL
+        ? lat !== null && lng !== null
+          ? { lat, lng }
+          : null
+        : selectedRegion ?? selected;
     onChange({
       city: next === ALL ? "" : next,
       district: "",
       label: "",
-      lat: null,
-      lng: null,
+      lat: center?.lat || null,
+      lng: center?.lng || null,
     });
     setStatus("idle");
   }
 
   function pickDistrict(value: string | null) {
     const next = value ?? "";
+    const selected = districts.find((place) => place.name === next);
+    const center = selected?.lat && selected.lng ? selected : selectedRegion ?? cityPlace;
     onChange({
       district: next === ALL ? "" : next,
       label: "",
-      lat: null,
-      lng: null,
+      lat: next === ALL ? lat : center?.lat || lat,
+      lng: next === ALL ? lng : center?.lng || lng,
     });
     setStatus("idle");
+  }
+
+  function chooseRadius(value: number | null) {
+    if (value === null || !radiusCenter) {
+      onChange({ radius: null });
+      return;
+    }
+    onChange({
+      radius: value,
+      lat: radiusCenter.lat,
+      lng: radiusCenter.lng,
+    });
   }
 
   return (
@@ -217,7 +266,17 @@ export function LocationControl({
 
         <div className="mt-4">
           <Label className="text-xs text-muted-foreground"><T k="discovery.radius" /></Label>
-          <div role="group" aria-label={t("discovery.radius")} className="mt-1.5 grid grid-cols-4 gap-1">
+          <div role="group" aria-label={t("discovery.radius")} className="mt-1.5 grid grid-cols-5 gap-1">
+            <Button
+              type="button"
+              size="xs"
+              variant={radius === null ? "secondary" : "outline"}
+              aria-pressed={radius === null}
+              onClick={() => chooseRadius(null)}
+              className="w-full justify-center px-0 font-normal"
+            >
+              <T k="map.radius.anyShort" />
+            </Button>
             {RADII.map((km) => (
               <Button
                 key={km}
@@ -225,7 +284,8 @@ export function LocationControl({
                 size="xs"
                 variant={radius === km ? "secondary" : "outline"}
                 aria-pressed={radius === km}
-                onClick={() => onChange({ radius: km })}
+                disabled={!radiusCenter}
+                onClick={() => chooseRadius(km)}
                 className="w-full justify-center px-0 font-normal"
               >
                 {km} {t("discovery.km")}
@@ -237,19 +297,19 @@ export function LocationControl({
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="discovery-city" className="text-xs text-muted-foreground">
-              <T k="discovery.city" />
+              <T k="map.region" />
             </Label>
             {placesLoading ? (
               <Skeleton className="h-9 w-full rounded-lg" aria-hidden />
             ) : (
               <Select value={city || ALL} onValueChange={pickCity}>
                 <SelectTrigger id="discovery-city" className="h-9 w-full">
-                  <SelectValue placeholder={t("discovery.anyCity")}>
-                    {city ? placeName(city, "", places, locale) : t("discovery.anyCity")}
+                  <SelectValue placeholder={t("map.allRegions")}>
+                    {city ? placeName(city, "", places, locale) : t("map.allRegions")}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={ALL}>{t("discovery.anyCity")}</SelectItem>
+                  <SelectItem value={ALL}>{t("map.allRegions")}</SelectItem>
                   {cityOptions.map((place) => (
                       <SelectItem key={place.id} value={place.name}>
                         {placeName(place.name, "", places, locale)}
@@ -267,7 +327,11 @@ export function LocationControl({
             {placesLoading ? (
               <Skeleton className="h-9 w-full rounded-lg" aria-hidden />
             ) : (
-              <Select value={district || ALL} onValueChange={pickDistrict}>
+              <Select
+                value={district || ALL}
+                onValueChange={pickDistrict}
+                disabled={!districtParent}
+              >
                 <SelectTrigger id="discovery-district" className="h-9 w-full">
                   <SelectValue placeholder={t("discovery.anyDistrict")}>
                     {district || t("discovery.anyDistrict")}

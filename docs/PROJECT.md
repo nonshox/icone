@@ -38,8 +38,9 @@ is subscription-ready but the product works fully without billing.
   bot, verified where it was requested. An HttpOnly cookie holds the request id;
   the code lives briefly in an `otp_<nonce>` user's prefs. Inside the Telegram
   Mini App, signed `initData` signs the member in on any page.
-- **Notifications:** Telegram login/notification infrastructure is preserved;
-  booking, reminder, waitlist, application and team-invite messages use it.
+- **Notifications:** booking, reminder, waitlist, application and team-invite
+  alerts use Telegram when appropriate. Direct chat stays in the in-app inbox
+  without sending a Telegram message for every message.
 - **Reminders:** `/api/cron/reminders`, called daily at 06:00 UTC by
   `.github/workflows/reminders.yml` with `CRON_SECRET`. Idempotent.
 
@@ -90,8 +91,9 @@ Visits and Account; Saved remains available from Account and the menu.
 Professionals see Today, Bookings, Clients and Manage; settings remain in the
 menu. Admins keep their four admin tabs.
 
-The workspace is five compact pages, all wrapped in `BarberShell` (workspace
-pill, business selector and customer-mode link — no second tab strip):
+The workspace is five compact pages, all wrapped in `BarberShell` (page title
+and business selector — no second tab strip or redundant workspace/customer
+links):
 `/barber` (today's work, monthly
 statistics, waitlist), `/barber/bookings` (all appointments), `/barber/manage`
 (menu, team, branches, portfolio), `/barber/clients` (CRM) and
@@ -193,10 +195,11 @@ three segments in one row on desktop (stacked on mobile):
 
 - **Service** — a plain input with five live suggestions from
   `/api/search?q=…&limit=5`; clicking one sets the query.
-- **Location** — device position or a manual city/district pick. A successful
+- **Location** — device position or a manual region/district pick. A successful
   fix is resolved through `/api/geocode?lat=&lng=`; if that lookup fails the
   nearest seeded place is used. The trigger always shows a place label, never
-  raw coordinates. Radius is 1/3/5/10 km.
+  raw coordinates. Radius is optional; when selected it uses the region center
+  or more precise device coordinates.
 - **Time** — Today/Tomorrow and the 08–12, 12–17, 17–22 windows.
 
 A charcoal **Search** button is the only way out: it links to `/book` with

@@ -1,6 +1,5 @@
 /** Shared, pure configuration for the home discovery experience. */
 
-export const DEFAULT_RADIUS = 3;
 export const RADII = [1, 3, 5, 10] as const;
 
 export type DayChoice = "today" | "tomorrow";
@@ -36,7 +35,7 @@ export type DiscoveryFilters = {
   label: string;
   lat: number | null;
   lng: number | null;
-  radius: number;
+  radius: number | null;
   day: DayChoice;
   windowId: WindowId;
 };
@@ -48,7 +47,7 @@ export const INITIAL_FILTERS: DiscoveryFilters = {
   label: "",
   lat: null,
   lng: null,
-  radius: DEFAULT_RADIUS,
+  radius: null,
   day: "today",
   windowId: "day",
 };

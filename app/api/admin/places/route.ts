@@ -14,7 +14,7 @@ import { rateLimit } from "@/lib/rate-limit";
 
 const postSchema = z.object({
   name: z.string().trim().min(1, "Give the place a name.").max(64),
-  kind: z.enum(["city", "district"]),
+  kind: z.enum(["region", "city", "district"]),
   parent: z.string().trim().max(36).optional(),
   ru: z.string().trim().max(64).optional(),
   en: z.string().trim().max(64).optional(),
@@ -35,7 +35,7 @@ export async function GET() {
   try {
     const rows = await list(TABLES.places, [
       Query.orderAsc("sort"),
-      Query.limit(200),
+      Query.limit(300),
     ]);
     return apiOk({ places: rows.map(toPlace) });
   } catch (error) {
@@ -44,7 +44,7 @@ export async function GET() {
   }
 }
 
-/** POST /api/admin/places — add a city or district. */
+/** POST /api/admin/places — add a region, city or district. */
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) {
     return apiError("This request came from an unexpected origin.", 403, "bad_origin");

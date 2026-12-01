@@ -15,6 +15,10 @@ const serverEnvSchema = z.object({
   APPWRITE_API_KEY: z.string().min(1),
   APPWRITE_DATABASE_ID: z.string().min(1),
   APPWRITE_BUCKET_ID: z.string().min(1),
+  APPWRITE_APPLICATION_HOOK_SECRET: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(32).optional(),
+  ),
   TELEGRAM_BOT_TOKEN: z.string().min(1),
   TELEGRAM_ADMIN_CHAT_ID: z.preprocess(
     (value) => (value === "" ? undefined : value),

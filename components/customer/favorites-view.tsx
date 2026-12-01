@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, MapPin, Scissors, Star, Trash2 } from "lucide-react";
+import { Heart, ImageIcon, MapPin, Scissors, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -20,12 +20,6 @@ import { useBarbers, useProfile } from "@/lib/api/queries";
 import { imageUrl } from "@/lib/client/files";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
-
-function photoStyle(value: string) {
-  const url = imageUrl(value);
-  if (!/^https?:\/\//.test(url)) return undefined;
-  return { backgroundImage: `url("${url.replace(/"/g, "%22")}")` };
-}
 
 export function FavoritesView() {
   const t = useT();
@@ -104,16 +98,20 @@ export function FavoritesView() {
             {favorites.data.map((item) => {
               const barber = barberById.get(item.barber);
               const name = item.name ?? barber?.name ?? t("favorites.barberFallback");
+              const photo = imageUrl(item.photo ?? barber?.photo ?? "");
               const location = [barber?.shop, barber?.address, barber?.city]
                 .filter(Boolean)
                 .join(" · ");
               return (
                 <Card key={item.id} size="sm" className="h-full">
-                  <div
-                    aria-hidden
-                    className="h-28 w-full shrink-0 bg-muted bg-cover bg-center"
-                    style={photoStyle(item.photo ?? barber?.photo ?? "")}
-                  />
+                  <div className="grid h-28 w-full shrink-0 place-items-center overflow-hidden bg-muted text-muted-foreground">
+                    {photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photo} alt="" className="size-full object-cover" />
+                    ) : (
+                      <ImageIcon className="size-8" aria-hidden />
+                    )}
+                  </div>
                   <CardHeader>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">

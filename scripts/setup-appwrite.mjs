@@ -1,6 +1,6 @@
 /**
  * Creates the Appwrite schema for icone and seeds reference data only
- * (service categories, Uzbekistan cities and districts). Barbers, businesses
+ * (service categories and Uzbekistan's regional location hierarchy). Barbers, businesses
  * and services come from real accounts, not sample rows.
  *
  *   node scripts/setup-appwrite.mjs
@@ -599,6 +599,8 @@ const schema = {
       { key: "model", type: "string", size: 4, default: "a" },
       // The barbers/business document this application created or will create.
       { key: "target", type: "string", size: 36, default: "" },
+      // Latches direct Appwrite-console decisions after side effects run.
+      { key: "consoleprocessed", type: "boolean", default: false },
       { key: "reason", type: "string", size: 512, default: "" },
       // JSON array of { state, at, by, note } review steps.
       { key: "history", type: "string", size: 8192, default: "[]" },
@@ -693,7 +695,7 @@ const schema = {
 };
 
 /** Keep in sync with the last step in scripts/migrate.mjs. */
-const SCHEMA_VERSION = 7;
+const SCHEMA_VERSION = 8;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
