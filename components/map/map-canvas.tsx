@@ -76,14 +76,12 @@ function metresPerPixel(lat: number, zoom: number) {
 function MarkerCard({
   point,
   at,
-  frameWidth,
   onClose,
   onBook,
   loadPhotos,
 }: {
   point: MapPoint;
   at: { x: number; y: number };
-  frameWidth: number;
   onClose: () => void;
   onBook?: (point: MapPoint) => void;
   loadPhotos?: (point: MapPoint) => Promise<string[]>;
@@ -113,7 +111,7 @@ function MarkerCard({
   const cardHeight = photos.length > 0 ? 214 : 120;
   // Always above the marker so the leg sits at the bottom centre of the card.
   const top = Math.max(8, at.y - 8 - cardHeight);
-  const left = Math.min(Math.max(at.x, 136), Math.max(136, frameWidth - 136));
+  const left = at.x;
 
   return (
     <div
@@ -569,7 +567,7 @@ export function MapCanvas({
   const stopPointer = (event: PointerEvent) => event.stopPropagation();
 
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-border bg-card", className)}>
+    <div className={cn("rounded-xl border border-border bg-card", className)}>
       <div
         ref={frame}
         tabIndex={0}
@@ -607,7 +605,7 @@ export function MapCanvas({
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 origin-center will-change-transform"
+          className="pointer-events-none absolute inset-0 origin-center overflow-hidden rounded-xl will-change-transform"
           style={{ transform: `scale(${tileScale})` }}
         >
           {tiles.map((tile) => (
@@ -673,7 +671,6 @@ export function MapCanvas({
             key={activePoint.id}
             point={activePoint}
             at={activeAt}
-            frameWidth={size.width}
             onClose={() => onDeselect?.()}
             onBook={onBook}
             loadPhotos={loadPhotos}
