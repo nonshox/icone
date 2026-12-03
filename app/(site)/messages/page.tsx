@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 
 import { getActor } from "@/lib/domain/access";
 import { getBarber } from "@/lib/domain/professional";
+import { PageMain } from "@/components/layout/page-main";
 
 export const metadata = routeMetadata({
   path: "/messages",
@@ -52,7 +53,7 @@ function MessagesSkeleton() {
 export default function MessagesPage({ searchParams }: Search) {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
+      <PageMain width="default">
         <h1 className="page-title"><T k="nav.messages" /></h1>
         <p className="mt-1 text-sm text-muted-foreground">
           <T k="msg.subtitle" />
@@ -63,7 +64,7 @@ export default function MessagesPage({ searchParams }: Search) {
             <MessagesGate searchParams={searchParams} />
           </Suspense>
         </div>
-      </main>
+      </PageMain>
 
     </div>
   );

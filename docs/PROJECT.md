@@ -11,15 +11,14 @@ Login Widget or separate mini app route. Production:
 
 ## Product surfaces
 
-1. **Customer app** — mobile-first discovery, search, map, public profiles,
-   favorites and a complete, server-validated booking flow.
+1. **Customer app** — mobile-first search, public profiles, favorites and a
+   complete, server-validated booking flow.
 2. **Professional workspace** — one app that adapts to the account:
    - *Model A, independent barber:* profile, services, prices, calendar,
-     customers, portfolio, hours, settings and operational statistics, with no
-     team interfaces.
+     customers, portfolio, hours and settings, with no team interfaces.
    - *Model B, barbershop:* business profile, employees, roles and permissions,
      invitations, branches, shared services with per-employee overrides,
-     multiple calendars, CRM, analytics and operational settings.
+     multiple calendars, CRM and operational settings.
 3. **Platform admin** — separate, guarded application for users, professionals,
    businesses, applications, bookings, reviews, reports, support, reference
    data, settings and audit logs.
@@ -46,60 +45,56 @@ is subscription-ready but the product works fully without billing.
 
 ## Canonical routes and redirects
 
-Old bookmarks and deep links keep working; new links always use one destination.
+Canonical routes are the only supported destinations. Retired route aliases
+are no longer served.
 
 | Surface | Canonical | Notes / compatibility |
 | --- | --- | --- |
-| Account home | `/account` | `/customer` redirects there (query string preserved) |
+| Account home | `/account` | one customer home |
 | Profile settings | `/settings` | the only editable profile form |
-| Inbox | `/notifications` | `/barber/notifications` redirects there (query preserved) |
+| Inbox | `/notifications` | one inbox for every signed-in role |
 | Shareable booking link | `/b/<slug>` | Opens a barber or shop booking draft |
 | Public profiles | `/barbers/<id>`, `/shop/<slug>` | Separate pages with profile and booking actions |
-| All discovery + booking | `/book` | the only directory, map and service surface |
+| All discovery + booking | `/book` | one directory, focused filters and booking flow |
 | Professional application | `/become-barber` | Model A default, Model B is one explicit option |
 
-`/account` is a summary — name, role, sign-in method and links to visits,
-saved, messages and settings. It does not repeat the settings form or booking
-stats. Customers get one quiet "Become a barber" link; professionals get a
-direct return to their workspace. The model choice appears once, inside the
-application form.
+`/account` keeps only the profile, next visit, recent visits and settings
+access. It does not repeat the settings form, booking stats or secondary
+feature links. Customers get one quiet "Become a barber" link; professionals
+get a direct return to their workspace. The model choice appears once, inside
+the application form.
 
 ## Navigation
 
 `lib/navigation.ts` is the single source of truth for links. `navSections` are
 filtered by `visibleNavSections()` for the one menu sheet; groups marked
-`footerOnly` (help, legal, Telegram) render in `footerSections` only. Discovery
-is not a link group: `/book` is the only directory, map and service surface,
-reached from the landing controls, the navbar search dialog and the bottom tab.
-Labels are dictionary keys, never hard-coded copy. `SiteHeader` is mounted
-exactly once, by `app/(site)/layout.tsx`, which also mounts the mobile bottom
-bar: every screen except the bare `/sign-in`, `/start`, legacy `/customer` and
-`/b/<slug>` redirects lives in that group. There is no role pill in the navbar.
+`footerOnly` (help, legal, Telegram) render in `footerSections` only. The home
+page owns one search field and sends its query to `/book`; location, service and
+time filters live on that results surface. Labels are dictionary keys, never
+hard-coded copy. `SiteHeader` is mounted exactly once, by
+`app/(site)/layout.tsx`, which also mounts the mobile bottom bar. The header
+contains the logo, theme switch and menu only; retired route aliases are not
+part of the site route group. There is no role pill in the navbar.
 
-The shared menu sheet renders single-link sections as direct rows (Admin).
-Customer-facing links stay available to every account, including professionals;
-professionals also get the five-link For barbers group. The group for the
-current area opens by default. Professionals get a clear Customer / Barber
-workspace switch at the top of the sheet. Help, legal and Telegram are
-footer-only — no help/legal/Telegram groups or links in the menu. Theme stays
-in the navbar; the UZ/RU/EN selector lives in the sheet and updates the store,
-the HTML `lang` attribute and all translated copy in place.
+The shared menu sheet shows the three customer destinations (Home, Visits,
+Account) and, for professionals, three workspace destinations (Today,
+Bookings, Manage). Professionals get a Customer / Barber workspace switch.
+Help, legal and Telegram are footer-only. The UZ/RU/EN selector lives in the
+sheet and updates the store, the HTML `lang` attribute and translated copy.
 
-The mobile bottom bar keeps four quick tabs and no second "More" sheet — the
-top navbar's one menu sheet is the full link list. Only the active tab expands
-into a labelled pill, with its label beside the icon. Customers see Home, Book,
-Visits and Account; Saved remains available from Account and the menu.
-Professionals see Today, Bookings, Clients and Manage; settings remain in the
-menu. Admins keep their four admin tabs.
+The mobile bottom bar has three destinations and no second "More" sheet. Only
+the active tab expands into a labelled pill. Customers see Home, Visits and
+Account; professionals see Today, Bookings and Manage. Admins retain their
+separate management tabs.
 
 The workspace is five compact pages, all wrapped in `BarberShell` (page title
 and business selector — no second tab strip or redundant workspace/customer
 links):
-`/barber` (today's work, monthly
-statistics, waitlist), `/barber/bookings` (all appointments), `/barber/manage`
+`/barber` (pending decisions, today's bookings, waitlist),
+`/barber/bookings` (all appointments), `/barber/manage`
 (menu, team, branches, portfolio), `/barber/clients` (CRM) and
-`/barber/settings` (profile and chair hours). Old `/agenda/*` and single-tool
-barber URLs redirect here with their query string; `homeForRole` opens `/barber`.
+`/barber/settings` (profile and chair hours). Retired agenda and single-tool
+barber routes are not served; `homeForRole` opens `/barber`.
 
 Profiles share one canonical booking link, `/b/<slug>`: a business slug opens
 the "any qualified employee" booking draft, a professional slug opens that
@@ -107,14 +102,11 @@ chair's draft. `lib/domain/booking-link.ts` resolves both. Public profile pages
 remain separate at `/barbers/<id>` and `/shop/<slug>`; discovery links open
 those profiles, while explicit Book actions use `/b/<slug>`.
 
-`/` is one focused screen: a short headline, one subtitle and one compact card
-with the shared discovery location and time controls plus a single **Find
-barbers** CTA. The CTA links to `/book` with `q`, `city`, `district`, `lat`,
-`lng`, `radius`, `from`, `to` and `date` encoded; `/` renders no results,
-rails, steps or FAQ. Header search and the embedded picker on `/book` use the
-one query/result component in `components/search/search-results.tsx`: result
-rows link to the public profile, and "all results" opens `/book?q=…`. The home
-search bar sends the service or barber query to the same `/book` results.
+`/` is one focused screen: a short headline, one subtitle, one search field and
+one **Search** action. It sends only `q` to `/book`; location and availability
+filters are chosen there, where the results are visible. Header search dialogs,
+breadcrumbs, extra landing-page pickers and the duplicate search-results
+component are removed. `/` renders no results, rails, steps or FAQ.
 
 ## Source map
 
@@ -122,7 +114,7 @@ search bar sends the service or barber query to the same `/book` results.
 | --- | --- |
 | App routes | `app/` |
 | Shared UI | `components/ui/` (stock), `components/` (app-specific) |
-| Home screen | `components/discovery/` — location/time controls and the `/book` link |
+| Home screen | `components/discovery/` — one search field and the `/book` link |
 | Server data | `lib/domain/` — all Appwrite access goes through here |
 | Client queries/state | `lib/api/`, `lib/store/` |
 | Authorization | `lib/domain/access.ts`, `lib/api/guard.ts` |
@@ -173,43 +165,26 @@ generous spacing and quiet accents; no glass panels, gradients or workspace
 tiles. One shared empty/error/loading style comes from
 `components/ui/app-state.tsx` (`EmptyState`, `ErrorState`, `LoadingRows`).
 
-`/account` is the customer home: next visit, recent visits, saved, messages,
-waitlist and settings, with one quiet "Become a barber" text link and no
-workspace links. Profile editing stays only on `/settings`, and the single
-review form stays on the visit detail route. `/book` guides customers through service → professional ("Any available
+`/account` is the customer home: profile, next visit, recent visits and a
+settings link, with one quiet "Become a barber" text link. Profile editing
+stays only on `/settings`, and the single review form stays on the visit detail
+route. `/book` guides customers through service → professional ("Any available
 professional" is the default for a shop link) → date/time → review and optional
 details → confirmation; browsing is public and sign-in happens at confirm. The
 progress steps allow returning to completed choices, and the summary stays
-sticky above the mobile bottom bar. Discovery, map and
-the service picker live on `/book`; public profiles (`/barbers/<id>`,
+sticky above the mobile bottom bar. Search, compact filters and the service
+picker live on `/book`; public profiles (`/barbers/<id>`,
 `/shop/<slug>`) show Book, Message, Favorite and Share and link back to
-`/book?q=…`. Result cards show distance, price, next slot and directions. A
-clicked map marker opens a Fresha-style card with rating, reviews, price and a
-photo carousel (public portfolio images load on demand for professionals).
+`/book?q=…`. Result cards show a photo, location, rating, price, next slot and
+one explicit Book action. Maps are reserved for setting a business location.
 Support shows one ticket form plus public channels; the report form is a
 secondary collapsed section.
 
-## Home — one line, three things
+## Home — one search
 
-`/` is deliberately a single screen: header, a short headline and subtitle, one
-rounded search bar and a trust line, then the footer. The bar holds exactly
-three segments in one row on desktop (stacked on mobile):
-
-- **Service** — a plain input with five live suggestions from
-  `/api/search?q=…&limit=5`; clicking one sets the query.
-- **Location** — device position or a manual region/district pick. A successful
-  fix is resolved through `/api/geocode?lat=&lng=`; if that lookup fails the
-  nearest seeded place is used. The trigger always shows a place label, never
-  raw coordinates. Radius is optional; when selected it uses the region center
-  or more precise device coordinates. Barber applications and professional
-  settings use the shared region/district picker and a draggable map center to
-  save exact profile coordinates; submitting a new application requires a
-  valid map pin.
-- **Time** — Today/Tomorrow and the 08–12, 12–17, 17–22 windows.
-
-A charcoal **Search** button is the only way out: it links to `/book` with
-`q`, `city`, `district`, `lat`, `lng`, `radius`, `from`, `to` and `date` encoded.
-The date comes from `useShopDate()`, so no clock is read during render. There
-are no results, rails, steps or FAQ on the home screen. `components/discovery/`
-owns the main component, its three pickers and the local shadcn-style popover
-wrapper (the stock `components/ui` set is unchanged).
+`/` is deliberately a single-screen entry point: one headline, one search
+field, one **Search** action and a short trust line. Search submits a trimmed
+query as `/book?q=…`, or opens `/book` when empty. Location and availability
+filters are available alongside results on `/book`, so the landing page does
+not load place data or depend on the clock. There are no inline results, rails,
+steps or FAQ on the home screen.

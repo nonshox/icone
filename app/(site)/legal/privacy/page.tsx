@@ -3,6 +3,7 @@ import Link from "next/link";
 import { routeMetadata } from "@/lib/metadata";
 import { T } from "@/components/i18n/t";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageMain } from "@/components/layout/page-main";
 
 export const metadata = routeMetadata({
   path: "/legal/privacy",
@@ -24,7 +25,7 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-6 pt-10 pb-10">
+      <PageMain width="narrow">
         <div className="space-y-2">
           <p className="eyebrow-brand">
             <T k="legal.eyebrow" />
@@ -68,7 +69,7 @@ export default function PrivacyPage() {
             </Link>
           </CardContent>
         </Card>
-      </main>
+      </PageMain>
 
     </div>
   );

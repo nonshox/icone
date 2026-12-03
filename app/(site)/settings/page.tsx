@@ -6,6 +6,7 @@ import { T } from "@/components/i18n/t";
 import { SettingsView } from "@/components/customer/settings-view";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getActor } from "@/lib/domain/access";
+import { PageMain } from "@/components/layout/page-main";
 
 export const metadata = routeMetadata({
   path: "/settings",
@@ -34,7 +35,7 @@ function SettingsSkeleton() {
 export default function SettingsPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
+      <PageMain width="default">
         <h1 className="page-title"><T k="nav.settings" /></h1>
 
         <div className="mt-6">
@@ -42,7 +43,7 @@ export default function SettingsPage() {
             <SettingsPanel />
           </Suspense>
         </div>
-      </main>
+      </PageMain>
     </div>
   );
 }

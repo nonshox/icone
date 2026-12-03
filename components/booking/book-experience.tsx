@@ -1,19 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-  ChevronDown,
-  List,
-  Map as MapIcon,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { MapCanvas, type MapBounds, type MapPoint } from "@/components/map/map-canvas";
 import { T } from "@/components/i18n/t";
 import {
   EmptyState,
@@ -21,7 +12,6 @@ import {
   LoadingRows,
 } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -39,12 +29,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { api, ApiError } from "@/lib/api/client";
-import { imageUrl } from "@/lib/client/files";
+import { api } from "@/lib/api/client";
 import { saveLocationPreference } from "@/lib/client/location-preference";
-import { nearestPlace } from "@/components/discovery/geo";
-import { useFavorites, useToggleFavorite } from "@/lib/api/customer-queries";
-import { useBookingSearch, useMe } from "@/lib/api/queries";
+import { useBookingSearch } from "@/lib/api/queries";
 import { useShopDate } from "@/lib/client/date";
 import type { SearchResult } from "@/lib/domain/discovery";
 import type { Place } from "@/lib/domain/types";
@@ -57,36 +44,38 @@ import { BookingForm } from "./booking-form";
 import { DraftSync } from "./draft-sync";
 import { ResultCard } from "./result-card";
 
-type Coords = { lat: number; lng: number };
-
-/** One results grammar: the home screen and this page speak the same params. */
+/** Keep the public search URL focused on the choices exposed by /book. */
 const SEARCH_PARAMS = [
   "q",
   "city",
   "district",
-  "lat",
-  "lng",
-  "radius",
   "from",
   "to",
   "date",
   "type",
   "service",
+  "maxPrice",
+  "sort",
+] as const;
+
+const FILTER_PARAMS = [
+  "city",
+  "district",
+  "from",
+  "to",
+  "service",
+  "maxPrice",
+  "lat",
+  "lng",
+  "radius",
   "verified",
   "open",
   "minPrice",
-  "maxPrice",
   "minRating",
-  "sort",
   "limit",
 ] as const;
 
-const FILTER_PARAMS = SEARCH_PARAMS.filter(
-  (key) => key !== "date" && key !== "type" && key !== "sort",
-);
-
-const SORTS = ["recommended", "nearest", "rating", "price", "soonest", "reviews"] as const;
-const RADII = [1, 3, 5, 10, 20] as const;
+const SORTS = ["recommended", "soonest", "rating", "price"] as const;
 /** Minute-of-day windows sent as /api/search `from` and `to`. */
 const TIME_WINDOWS = [
   { value: "480-720", key: "discovery.morning" },
@@ -94,7 +83,6 @@ const TIME_WINDOWS = [
   { value: "1020-1320", key: "discovery.evening" },
 ] as const;
 const ALL = "__all__";
-const DEFAULT_CENTER: Coords = { lat: 41.311, lng: 69.24 };
 /** Seed category names are English; show them in the visitor's language. */
 const CATEGORY_KEYS: Record<string, string> = {
   Hair: "category.Hair",
@@ -104,17 +92,7 @@ const CATEGORY_KEYS: Record<string, string> = {
   Styling: "category.Styling",
 };
 
-type ViewMode = "list" | "map";
 type ResultType = "all" | "barber" | "shop";
-
-function inBounds(point: Coords, bounds: MapBounds): boolean {
-  return (
-    point.lat >= bounds.south &&
-    point.lat <= bounds.north &&
-    point.lng >= bounds.west &&
-    point.lng <= bounds.east
-  );
-}
 
 /**
  * /book is the one place to search, compare and book. It owns the URL as the
@@ -127,21 +105,13 @@ export function BookExperience() {
   const params = useSearchParams();
   const t = useT();
 
-  const [viewMode, setViewMode] = useState<ViewMode>("list");
-  const [mapVisible, setMapVisible] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [bounds, setBounds] = useState<MapBounds | null>(null);
-  const [appliedBounds, setAppliedBounds] = useState<MapBounds | null>(null);
-  const [coords, setCoords] = useState<Coords | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [activeResult, setActiveResult] = useState<SearchResult | null>(null);
   // null means "follow the URL"; a string is the in-flight edit before the
   // debounce writes it back. No effect synchronises state during render.
   const [queryDraft, setQueryDraft] = useState<string | null>(null);
   const [maxPriceDraft, setMaxPriceDraft] = useState<string | null>(null);
-  const cardRefs = useRef(new Map<string, HTMLElement>());
   const opened = useRef(false);
 
   const qParam = params.get("q") ?? "";
@@ -155,30 +125,12 @@ export function BookExperience() {
   const dateParam = params.get("date") ?? "";
   const fromParam = params.get("from") ?? "";
   const toParam = params.get("to") ?? "";
-  const lat = Number(params.get("lat"));
-  const lng = Number(params.get("lng"));
-  const origin: Coords | null =
-    Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0
-      ? { lat, lng }
-      : null;
-  const rawRadius = Number(params.get("radius"));
-  const radiusKm =
-    origin && Number.isFinite(rawRadius) && rawRadius > 0 ? rawRadius : undefined;
   const timeWindow = fromParam && toParam ? `${fromParam}-${toParam}` : "";
 
   const shopDate = useShopDate();
   const days = useMemo(
     () => (shopDate ? Array.from({ length: 7 }, (_, index) => addDays(shopDate, index)) : []),
     [shopDate],
-  );
-
-  const me = useMe();
-  const guest = me.isError || (me.isSuccess && !me.data?.user);
-  const favorites = useFavorites();
-  const toggleFavorite = useToggleFavorite();
-  const savedIds = useMemo(
-    () => new Set((favorites.data ?? []).map((item) => item.barber)),
-    [favorites.data],
   );
 
   const queryValue = queryDraft ?? qParam;
@@ -218,8 +170,6 @@ export function BookExperience() {
 
   /** Merge a patch into the current URL, dropping keys set to null. */
   function patchParams(patch: Record<string, string | null>) {
-    // A saved map box must not silently clip the results of a new search.
-    setAppliedBounds(null);
     if ("city" in patch || "district" in patch) {
       saveLocationPreference(
         "city" in patch ? patch.city ?? "" : params.get("city") ?? "",
@@ -242,21 +192,16 @@ export function BookExperience() {
   const searchQuery = useMemo(() => {
     const next = new URLSearchParams();
     for (const key of SEARCH_PARAMS) {
+      if (key === "sort") continue;
       for (const value of params.getAll(key)) next.append(key, value);
     }
+    if (sort !== "recommended") next.set("sort", sort);
     const query = next.toString();
     return query ? `/api/search?${query}` : "/api/search";
-  }, [params]);
+  }, [params, sort]);
 
   const resultsQuery = useBookingSearch(searchQuery);
-  const raw = useMemo(() => resultsQuery.data ?? [], [resultsQuery.data]);
-
-  // "Search this area" is a real bounding box over result coordinates. It
-  // never changes the response shape — it only narrows what this view shows.
-  const results = useMemo(
-    () => (appliedBounds ? raw.filter((row) => inBounds(row, appliedBounds)) : raw),
-    [raw, appliedBounds],
-  );
+  const results = resultsQuery.data ?? [];
 
   const places = useQuery({
     queryKey: ["booking-places"],
@@ -297,147 +242,12 @@ export function BookExperience() {
   function chooseCity(value: string | null) {
     if (!value) return;
     if (value === ALL) {
-      patchParams({
-        city: null,
-        district: null,
-        ...(origin ? {} : { radius: null }),
-      });
+      patchParams({ city: null, district: null });
       return;
     }
 
-    const place = cityOptions.find((option) => option.name === value);
-    const region =
-      place?.kind === "region"
-        ? place
-        : place?.parent
-          ? regionOptions.find((option) => option.id === place.parent)
-          : place;
-    patchParams({
-      city: value,
-      district: null,
-      lat: region?.lat ? String(region.lat) : null,
-      lng: region?.lng ? String(region.lng) : null,
-      ...(origin ? {} : { radius: null }),
-    });
+    patchParams({ city: value, district: null });
   }
-
-  const points: MapPoint[] = useMemo(
-    () =>
-      results
-        .filter((row) => Number.isFinite(row.lat) && Number.isFinite(row.lng))
-        .map((row) => ({
-          id: row.id,
-          lat: row.lat,
-          lng: row.lng,
-          label: row.name,
-          kind: row.kind,
-          subtitle: row.subtitle || row.address,
-          rating: row.rating,
-          reviews: row.reviews,
-          price: row.price,
-          slug: row.slug,
-          photos: [...new Set([imageUrl(row.photo)].filter(Boolean))],
-        })),
-    [results],
-  );
-
-  const firstPlace = raw.find(
-    (row) => Number.isFinite(row.lat) && Number.isFinite(row.lng),
-  );
-  const mapCenter: Coords = coords ??
-    (firstPlace ? { lat: firstPlace.lat, lng: firstPlace.lng } : DEFAULT_CENTER);
-
-  const onMove = useCallback((next: MapBounds) => {
-    setBounds((current) => {
-      const safe = {
-        north: Math.min(90, next.north),
-        south: Math.max(-90, next.south),
-        east: Math.min(180, next.east),
-        west: Math.max(-180, next.west),
-      };
-      if (
-        current &&
-        Math.abs(current.north - safe.north) < 1e-6 &&
-        Math.abs(current.south - safe.south) < 1e-6 &&
-        Math.abs(current.east - safe.east) < 1e-6 &&
-        Math.abs(current.west - safe.west) < 1e-6
-      ) {
-        return current;
-      }
-      return safe;
-    });
-  }, []);
-
-  const onLocate = useCallback((point: Coords) => {
-    setCoords(point);
-    setAppliedBounds(null);
-    const next = new URLSearchParams(params.toString());
-    next.set("lat", String(point.lat));
-    next.set("lng", String(point.lng));
-    next.set("sort", "nearest");
-    router.replace(`/book?${next.toString()}`, { scroll: false });
-
-    const placeList = placeRows
-      ? [...placeRows.regions, ...placeRows.cities, ...placeRows.districts]
-      : [];
-    const remember = (city: string, district: string) => {
-      if (city || district) {
-        saveLocationPreference(city, district);
-        return true;
-      }
-      return false;
-    };
-    const fallback = () => {
-      if (placeList.length === 0) {
-        toast.error(t("discovery.locationError"));
-        return;
-      }
-      const nearest = nearestPlace(point, placeList);
-      if (remember(nearest.city, nearest.district)) {
-        toast.info(t("discovery.nearestFallback"));
-      } else {
-        toast.error(t("discovery.locationError"));
-      }
-    };
-
-    const query = new URLSearchParams({
-      lat: String(point.lat),
-      lng: String(point.lng),
-    });
-    void api<{ city?: string; district?: string }>(
-      `/api/geocode?${query.toString()}`,
-    )
-      .then((place) => {
-        if (!remember(place.city ?? "", place.district ?? "")) fallback();
-      })
-      .catch((error: unknown) => {
-        console.error("[booking] map geocoding failed", error);
-        fallback();
-      });
-  }, [params, placeRows, router, t]);
-
-  const searchThisArea = useCallback(() => {
-    if (bounds) setAppliedBounds(bounds);
-  }, [bounds]);
-
-  const handleMarkerSelect = useCallback((id: string) => {
-    setSelected(id);
-  }, []);
-
-  /** Public portfolio photos, loaded only when a marker card is opened. */
-  const loadPhotos = useCallback(async (point: MapPoint): Promise<string[]> => {
-    if (point.kind !== "barber") return [];
-    try {
-      const body = await api<{ portfolio: Array<{ url: string }> }>(
-        `/api/barbers/${encodeURIComponent(point.id)}`,
-      );
-      return (body.portfolio ?? [])
-        .map((item) => imageUrl(item.url))
-        .filter(Boolean);
-    } catch {
-      return [];
-    }
-  }, []);
 
   // A `/b/<slug>` redirect, a legacy chair link or a rebook all arrive with a
   // draft target. Open the sheet once, without fighting the visitor's close.
@@ -486,34 +296,9 @@ export function BookExperience() {
       );
     }
     router.replace(`/book?${next.toString()}`, { scroll: false });
-    setSelected(result.id);
     setActiveResult(result);
     opened.current = true;
     setSheetOpen(true);
-  }
-
-  function currentHref(): string {
-    const query = params.toString();
-    return query ? `/book?${query}` : "/book";
-  }
-
-  function onFavorite(result: SearchResult) {
-    if (guest) {
-      router.push(`/sign-in?next=${encodeURIComponent(currentHref())}`);
-      return;
-    }
-    toggleFavorite.mutate(result.id, {
-      onSuccess: (body) => {
-        toast.success(body.saved ? t("common.saved") : t("favorites.removed"));
-      },
-      onError: (error) => {
-        if (error instanceof ApiError && error.status === 401) {
-          router.push(`/sign-in?next=${encodeURIComponent(currentHref())}`);
-          return;
-        }
-        toast.error(t("favorites.removeFailed"));
-      },
-    });
   }
 
   function chooseDate(value: string) {
@@ -525,8 +310,6 @@ export function BookExperience() {
     const next = new URLSearchParams(params.toString());
     for (const key of FILTER_PARAMS) next.delete(key);
     next.delete("sort");
-    setAppliedBounds(null);
-    setCoords(null);
     setQueryDraft("");
     setMaxPriceDraft(null);
     router.replace(
@@ -554,17 +337,6 @@ export function BookExperience() {
       patchParams({ from: null, to: null }),
     );
   }
-  if (params.get("radius") && origin) {
-    chip("radius", `${params.get("radius")} ${t("discovery.km")}`, () =>
-      patchParams({
-        radius: null,
-        ...(params.get("city") ? {} : { lat: null, lng: null }),
-      }),
-    );
-  }
-  if (params.get("minRating")) {
-    chip("rating", `★ ${params.get("minRating")}+`, () => patchParams({ minRating: null }));
-  }
   if (params.get("maxPrice")) {
     chip(
       "price",
@@ -575,15 +347,6 @@ export function BookExperience() {
       },
     );
   }
-  if (params.get("verified") === "1") {
-    chip("verified", t("map.verified"), () => patchParams({ verified: null }));
-  }
-  if (params.get("open") === "1") {
-    chip("open", t("map.availableNow"), () => patchParams({ open: null }));
-  }
-  if (appliedBounds) {
-    chip("area", t("map.searchArea"), () => setAppliedBounds(null));
-  }
   if (sort !== "recommended") {
     chip("sort", t(`map.sort.${sort}`), () => patchParams({ sort: null }));
   }
@@ -592,9 +355,7 @@ export function BookExperience() {
     <>
       <DraftSync />
 
-      {/* Two blocks: discovery on the left, the live map on the right. */}
-      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]">
-        <div className="min-w-0">
+      <div className="min-w-0">
 
       {/* The first thing a visitor can do: type what they need. No hidden panel. */}
       <div className="relative mb-2">
@@ -623,7 +384,7 @@ export function BookExperience() {
         ) : null}
       </div>
 
-      {/* One compact bar: type, count, filters and the view switch. */}
+      {/* Keep the primary choices visible; secondary filters stay collapsed. */}
       <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5">
         <div
           role="group"
@@ -674,29 +435,6 @@ export function BookExperience() {
               aria-hidden
             />
           </Button>
-          {/* Desktop: show or hide the sticky map beside the results. */}
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setMapVisible((visible) => !visible)}
-            className="hidden h-8 font-normal lg:inline-flex"
-          >
-            <T k={mapVisible ? "map.list" : "map.showMap"} />
-          </Button>
-          {/* Phone: swap between the list and the full-width map. */}
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="outline"
-            aria-pressed={viewMode === "map"}
-            aria-label={t(viewMode === "list" ? "map.showMap" : "map.list")}
-            title={t(viewMode === "list" ? "map.showMap" : "map.list")}
-            onClick={() => setViewMode((mode) => (mode === "list" ? "map" : "list"))}
-            className="lg:hidden"
-          >
-            {viewMode === "list" ? <MapIcon aria-hidden /> : <List aria-hidden />}
-          </Button>
         </div>
       </div>
       {results.length > 0 ? (
@@ -712,7 +450,7 @@ export function BookExperience() {
       {filtersOpen ? (
         <div
           id="book-filters"
-          className="mt-1.5 grid gap-2.5 rounded-xl border border-border bg-card p-2.5 sm:grid-cols-2 sm:p-3 lg:grid-cols-4"
+          className="mt-1.5 grid gap-2.5 rounded-xl border border-border bg-card p-2.5 sm:grid-cols-2 sm:p-3 lg:grid-cols-3"
         >
           <div className="space-y-1.5">
             <Label htmlFor="book-city"><T k="map.region" /></Label>
@@ -802,56 +540,6 @@ export function BookExperience() {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="book-radius"><T k="map.radius" /></Label>
-            <Select
-              value={origin ? params.get("radius") || ALL : ALL}
-              disabled={!origin}
-              onValueChange={(value) => patchParams({ radius: value === ALL ? null : value })}
-            >
-              <SelectTrigger
-                id="book-radius"
-                className="h-9 w-full"
-                title={origin ? undefined : t("map.radiusHint")}
-              >
-                <SelectValue>
-                  {origin && params.get("radius")
-                    ? `${params.get("radius")} ${t("discovery.km")}`
-                    : t("map.radius.any")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>{t("map.radius.any")}</SelectItem>
-                {RADII.map((km) => (
-                  <SelectItem key={km} value={String(km)}>{km} {t("discovery.km")}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-[11px] leading-snug text-muted-foreground" aria-live="polite">
-              {t(origin ? "map.radiusOrigin" : "map.radiusHint")}
-            </p>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="book-rating"><T k="map.rating" /></Label>
-            <Select
-              value={params.get("minRating") || ALL}
-              onValueChange={(value) => patchParams({ minRating: value === ALL ? null : value })}
-            >
-              <SelectTrigger id="book-rating" className="h-9 w-full">
-                <SelectValue>
-                  {params.get("minRating")
-                    ? `★ ${params.get("minRating")}+`
-                    : t("map.anyRating")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>{t("map.anyRating")}</SelectItem>
-                {[4, 4.5, 4.8].map((rating) => (
-                  <SelectItem key={rating} value={String(rating)}>★ {rating}+</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
             <Label htmlFor="book-price"><T k="map.maxPrice" /></Label>
             <Input
               id="book-price"
@@ -879,28 +567,6 @@ export function BookExperience() {
                 ))}
               </SelectContent>
             </Select>
-          </div>
-          <div className="col-span-full flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="book-verified"
-                checked={params.get("verified") === "1"}
-                onCheckedChange={(value) => patchParams({ verified: value === true ? "1" : null })}
-              />
-              <Label htmlFor="book-verified" className="cursor-pointer font-normal">
-                <T k="map.verified" />
-              </Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="book-open"
-                checked={params.get("open") === "1"}
-                onCheckedChange={(value) => patchParams({ open: value === true ? "1" : null })}
-              />
-              <Label htmlFor="book-open" className="cursor-pointer font-normal">
-                <T k="map.availableNow" />
-              </Label>
-            </div>
           </div>
         </div>
       ) : null}
@@ -962,10 +628,10 @@ export function BookExperience() {
         </div>
       ) : null}
 
-      <div className={cn("mt-2.5", viewMode === "map" && "hidden lg:block")}>
+      <div className="mt-2.5">
           {resultsQuery.isLoading ? (
             <div className="grid gap-3 sm:grid-cols-2">
-              <LoadingRows count={4} rowClassName="h-64 w-full rounded-xl" />
+              <LoadingRows count={4} rowClassName="h-48 w-full rounded-xl" />
             </div>
           ) : resultsQuery.isError ? (
             <ErrorState
@@ -980,57 +646,15 @@ export function BookExperience() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {results.map((row) => (
-                <div
+                <ResultCard
                   key={`${row.kind}-${row.id}`}
-                  ref={(node) => {
-                    if (node) cardRefs.current.set(row.id, node);
-                    else cardRefs.current.delete(row.id);
-                  }}
-                  onMouseEnter={() => setHovered(row.id)}
-                  onMouseLeave={() => setHovered(null)}
-                >
-                  <ResultCard
-                    result={row}
-                    active={row.id === selected}
-                    saved={savedIds.has(row.id)}
-                    favoriteBusy={toggleFavorite.isPending}
-                    onFavorite={row.kind === "barber" ? () => onFavorite(row) : undefined}
-                    onHover={(active) => setHovered(active ? row.id : null)}
-                    onBook={() => openBooking(row)}
-                  />
-                </div>
+                  result={row}
+                  onBook={() => openBooking(row)}
+                />
               ))}
             </div>
           )}
-        </div>
-        </div>
-
-        <div className={cn("min-w-0", viewMode === "list" && "hidden lg:block")}>
-          {mapVisible ? (
-            <div className="sticky top-[4.5rem]">
-              <MapCanvas
-                center={mapCenter}
-                points={points}
-                selected={selected}
-                hovered={hovered}
-                onSelect={handleMarkerSelect}
-                onDeselect={() => setSelected(null)}
-                onBook={(point) => {
-                  const result = results.find((row) => row.id === point.id);
-                  if (result) openBooking(result);
-                }}
-                loadPhotos={loadPhotos}
-                onMove={onMove}
-                onLocate={onLocate}
-                onSearchArea={searchThisArea}
-                searchAreaActive={Boolean(appliedBounds)}
-                canSearchArea={Boolean(bounds)}
-                radiusKm={radiusKm}
-                radiusCenter={origin ?? mapCenter}
-              />
-            </div>
-          ) : null}
-        </div>
+      </div>
       </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>

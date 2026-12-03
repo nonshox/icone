@@ -24,18 +24,6 @@ export type {
   Service,
 };
 
-/** The dashboard only reports real counts — no invented revenue. */
-export type DashboardData = {
-  today: number;
-  upcoming: number;
-  pending: number;
-  completed: number;
-  clients: number;
-  returning: number;
-  rating: number;
-  views: number;
-};
-
 export type Customer = Client & { visits: number; last: string; name: string };
 export type CustomerDetail = Customer & {
   visits: number;
@@ -81,7 +69,6 @@ export type SettingsPatch = {
 };
 
 export const barberKeys = {
-  dashboard: ["barber", "dashboard"] as const,
   services: ["barber", "services"] as const,
   customers: ["barber", "customers"] as const,
   customer: (id: string) => ["barber", "customers", id] as const,
@@ -99,17 +86,6 @@ function refresh(client: QueryClient, catalogue = false) {
 }
 
 /* ------------------------------------------------------------------ reads */
-
-export function useBarberDashboard() {
-  return useQuery({
-    queryKey: barberKeys.dashboard,
-    queryFn: () =>
-      api<{ dashboard: DashboardData }>("/api/barber/dashboard").then(
-        (r) => r.dashboard,
-      ),
-    refetchInterval: 60_000,
-  });
-}
 
 export function useBarberServices() {
   return useQuery({

@@ -65,64 +65,12 @@ export type BranchPatch = {
 
 export type BranchDelete = { id: string; business?: string };
 
-export type HistogramRow = { label: string; value: number };
-export type AnalyticsRange = { from: string; to: string };
-export type AnalyticsKey = "week" | "month" | "quarter";
-
-/** The client mirror of `lib/domain/stats` (that module is server-only). */
-export type AnalyticsStats = {
-  range: AnalyticsRange;
-  total: number;
-  completed: number;
-  cancelled: number;
-  rejected: number;
-  noShow: number;
-  pending: number;
-  confirmed: number;
-  held: number;
-  noShowRate: number;
-  cancelRate: number;
-  newCustomers: number;
-  returningCustomers: number;
-  retention: number;
-  perDay: number;
-  byStatus: HistogramRow[];
-  byDay: HistogramRow[];
-  byService: HistogramRow[];
-  byBarber: HistogramRow[];
-  byBranch: HistogramRow[];
-};
-
-export type AnalyticsData = {
-  range: AnalyticsRange;
-  stats: AnalyticsStats;
-  popular: HistogramRow[];
-  team: Array<{ id: string; name: string }>;
-};
-
-export type AnalyticsParams = {
-  business?: string;
-  barber?: string;
-  branch?: string;
-  range?: AnalyticsKey;
-  service?: string;
-};
-
 /* ------------------------------------------------------------------- keys */
 
 export const teamKeys = {
   team: (business?: string) => ["team", business ?? ""] as const,
   branches: (business?: string) => ["branches", business ?? ""] as const,
   invites: ["invites"] as const,
-  analytics: (params: AnalyticsParams) =>
-    [
-      "analytics",
-      params.business ?? "",
-      params.barber ?? "",
-      params.branch ?? "",
-      params.range ?? "",
-      params.service ?? "",
-    ] as const,
   reviews: (barber?: string) => keys.reviews(barber ?? ""),
 };
 
@@ -141,7 +89,6 @@ function refresh(client: QueryClient) {
     "team",
     "branches",
     "invites",
-    "analytics",
     "reviews",
     "barber",
     "barbers",
@@ -176,23 +123,6 @@ export function useMyInvitations() {
   return useQuery({
     queryKey: teamKeys.invites,
     queryFn: () => api<{ invites: Invite[] }>("/api/invites").then((r) => r.invites),
-  });
-}
-
-export function useAnalytics(params: AnalyticsParams) {
-  return useQuery({
-    queryKey: teamKeys.analytics(params),
-    queryFn: () =>
-      api<AnalyticsData>(
-        `/api/barber/analytics${query({
-          business: params.business,
-          barber: params.barber,
-          branch: params.branch,
-          range: params.range,
-          service: params.service,
-        })}`,
-      ),
-    enabled: Boolean(params.business || params.barber),
   });
 }
 

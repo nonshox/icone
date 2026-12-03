@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { BookExperience } from "@/components/booking/book-experience";
+import { PageMain } from "@/components/layout/page-main";
 import { T } from "@/components/i18n/t";
 import { routeMetadata } from "@/lib/metadata";
 
@@ -23,14 +24,11 @@ export const metadata = routeMetadata({
 export default function BookPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <main
-        id="main"
-        className="mx-auto w-full max-w-[1600px] flex-1 px-3 pt-3 pb-4 sm:px-6 sm:pt-4 lg:pb-4"
-      >
+      <PageMain width="wide" className="pt-3 sm:pt-4">
         <h1 className="sr-only"><T k="booking.title" /></h1>
         <Suspense
           fallback={
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]" aria-hidden>
+            <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]" aria-hidden>
               <div className="h-96 animate-pulse rounded-xl bg-muted" />
               <div className="hidden h-96 animate-pulse rounded-xl bg-muted lg:block" />
             </div>
@@ -38,7 +36,7 @@ export default function BookPage() {
         >
           <BookExperience />
         </Suspense>
-      </main>
+      </PageMain>
     </div>
   );
 }

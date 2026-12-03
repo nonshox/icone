@@ -3,9 +3,6 @@
 import {
   ArrowUpRight,
   CalendarDays,
-  Clock,
-  Heart,
-  MessageSquare,
   Settings,
   UserRound,
 } from "lucide-react";
@@ -28,12 +25,8 @@ import {
 } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
-  useCustomerOverview,
-  useFavorites,
-  useNotifications,
-} from "@/lib/api/customer-queries";
-import { useThreads } from "@/lib/api/message-queries";
-import { useBookings } from "@/lib/api/queries";
+  useBookings,
+} from "@/lib/api/queries";
 import type { SessionUser } from "@/lib/auth/types";
 import { useShopDate } from "@/lib/client/date";
 import { formatDate, label } from "@/lib/domain/time";
@@ -51,9 +44,7 @@ function initials(name: string) {
 }
 
 /**
- * The customer home. Everything here is customer-only: the next visit, recent
- * visits, saved professionals, messages, the waitlist and account settings.
- * Editing lives on `/settings`; the role-specific next step is one quiet link.
+ * The account home keeps the essentials: next visit, history and profile access.
  */
 export function AccountView({
   user,
@@ -67,68 +58,16 @@ export function AccountView({
   const t = useT();
   const today = useShopDate();
   const bookings = useBookings();
-  const favorites = useFavorites();
-  const inbox = useNotifications();
-  const threads = useThreads();
-
-  // Always called, before any early return: the overview is a memoised hook.
-  const overview = useCustomerOverview({
-    bookings: bookings.data ?? [],
-    favorites: favorites.data ?? [],
-    inbox: inbox.data ?? { notifications: [], unread: 0 },
-    today: today ?? "",
-  });
-
-  const contact =
-    profile.phone ||
-    user.email ||
-    (user.telegramUsername ? `@${user.telegramUsername}` : "—");
-
-  const loading =
-    !today || bookings.isPending || favorites.isPending || inbox.isPending;
-  const failed =
-    bookings.isError || favorites.isError || inbox.isError;
-
-  const unreadMessages =
-    threads.data?.reduce((sum, thread) => sum + (thread.unread ?? 0), 0) ?? 0;
-
-  const quickLinks = [
-    {
-      href: "/bookings",
-      key: "nav.myVisits",
-      Icon: CalendarDays,
-      note: `${overview.stats.upcoming} ${t("customer.upcoming")} · ${overview.stats.completed} ${t("customer.completed")}`,
-    },
-    {
-      href: "/favorites",
-      key: "nav.saved",
-      Icon: Heart,
-      note: `${overview.stats.favorites} ${t("favorites.count")}`,
-    },
-    {
-      href: "/messages",
-      key: "nav.messages",
-      Icon: MessageSquare,
-      note:
-        unreadMessages > 0
-          ? `${unreadMessages} ${t("inbox.unread")}`
-          : t("customer.messagesBody"),
-    },
-    {
-      href: "/waits",
-      key: "nav.waitlist",
-      Icon: Clock,
-      note: t("waitlist.pageSubtitle"),
-    },
-    {
-      href: "/settings",
-      key: "nav.settings",
-      Icon: Settings,
-      note: t("settings.detailsBody"),
-    },
-  ] as const;
-
-  const recentVisits = (bookings.data ?? [])
+  const contact = profile.phone || (user.telegramUsername ? `@${user.telegramUsername}` : "—");
+  const visits = bookings.data ?? [];
+  const upcoming = visits
+    .filter(
+      (booking) =>
+        HOLDING_STATUSES.includes(booking.status) && booking.date >= (today ?? ""),
+    )
+    .sort((a, b) => (a.date === b.date ? a.start - b.start : a.date < b.date ? -1 : 1));
+  const nextBooking = upcoming[0] ?? null;
+  const recentVisits = visits
     .filter(
       (booking) =>
         booking.date < (today ?? "") ||
@@ -136,9 +75,10 @@ export function AccountView({
     )
     .sort((a, b) => (a.date === b.date ? b.start - a.start : a.date < b.date ? 1 : -1))
     .slice(0, 2);
+  const loading = !today || bookings.isPending;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Card>
         <CardHeader>
           <div className="flex items-center gap-3">
@@ -167,8 +107,8 @@ export function AccountView({
       </Card>
 
       {loading ? (
-        <LoadingRows count={4} rowClassName="h-20 w-full" />
-      ) : failed ? (
+        <LoadingRows count={2} rowClassName="h-24 w-full" />
+      ) : bookings.isError ? (
         <ErrorState fallback={t("customer.loadError")} />
       ) : (
         <>
@@ -181,24 +121,24 @@ export function AccountView({
                 <T k="customer.nextVisitBody" />
               </p>
             </div>
-            {overview.nextBooking ? (
+            {nextBooking ? (
               <Card size="sm">
                 <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium">{overview.nextBooking.serviceName}</p>
-                      <StatusBadge status={overview.nextBooking.status} />
+                      <p className="font-medium">{nextBooking.serviceName}</p>
+                      <StatusBadge status={nextBooking.status} />
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {overview.nextBooking.barberName} ·{" "}
+                      {nextBooking.barberName} ·{" "}
                       <span className="tabular-nums">
-                        {formatDate(overview.nextBooking.date)} ·{" "}
-                        {label(overview.nextBooking.start)}
+                        {formatDate(nextBooking.date)} ·{" "}
+                        {label(nextBooking.start)}
                       </span>
                     </p>
                   </div>
                   <Link
-                    href={`/bookings/${overview.nextBooking.id}`}
+                    href={`/bookings/${nextBooking.id}`}
                     className={cn(
                       buttonVariants({ size: "sm" }),
                       "shrink-0 rounded-lg",
@@ -222,37 +162,6 @@ export function AccountView({
                 }
               />
             )}
-          </section>
-
-          <section className="space-y-3" aria-labelledby="account-quick-links">
-            <h2 id="account-quick-links" className="text-lg font-medium">
-              <T k="account.subtitle" />
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {quickLinks.map(({ href, key, Icon, note }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="group flex items-start gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/40"
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border text-brand-strong">
-                    <Icon className="size-4" aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1 space-y-1">
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium"><T k={key} /></span>
-                      <ArrowUpRight
-                        className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden
-                      />
-                    </span>
-                    <span className="block text-xs leading-relaxed text-muted-foreground">
-                      {note}
-                    </span>
-                  </span>
-                </Link>
-              ))}
-            </div>
           </section>
 
           <section className="space-y-3" aria-labelledby="account-history">

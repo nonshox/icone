@@ -5,6 +5,7 @@ import { T } from "@/components/i18n/t";
 import { FavoritesView } from "@/components/customer/favorites-view";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/session";
+import { PageMain } from "@/components/layout/page-main";
 
 export const metadata = routeMetadata({
   path: "/favorites",
@@ -30,7 +31,7 @@ function FavoritesSkeleton() {
 export default function FavoritesPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
+      <PageMain width="default">
         <h1 className="page-title"><T k="favorites.title" /></h1>
 
         <div className="mt-6">
@@ -38,7 +39,7 @@ export default function FavoritesPage() {
             <FavoritesPanel />
           </Suspense>
         </div>
-      </main>
+      </PageMain>
     </div>
   );
 }

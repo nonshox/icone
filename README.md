@@ -70,13 +70,12 @@ link keeps its `?next=` through sign-in and returns to the exact booking link.
 | `/barbers/:id` · `/shop/:slug` | public profiles |
 | `/sign-in` | Telegram only |
 | `/start` | role-based entry after sign-in |
-| `/account` | customer account (former `/customer`) |
+| `/account` | customer account |
 | `/become-barber` | apply to run a chair |
-| `/account` | shared profile |
 | `/bookings` · `/bookings/:id` | visits and detail |
 | `/favorites` · `/notifications` · `/settings` | customer extras |
 | `/messages` | private booking conversations |
-| `/agenda` · `/agenda/me` · `/barber/**` | barber tools |
+| `/barber` · `/barber/bookings` · `/barber/manage` · `/barber/settings` | barber workspace |
 | `/admin/**` | platform management |
 | `/help` · `/support` · `/legal/*` | help and policies |
 | `/api/barbers` · `/api/services` · `/api/availability` | catalogue + times |
@@ -86,6 +85,9 @@ link keeps its `?next=` through sign-in and returns to the exact booking link.
 | `/api/cron/reminders` | protected reminder runner |
 | `/api/health` | readiness probe |
 | `/robots.txt` · `/sitemap.xml` · `/manifest.webmanifest` | crawler + PWA files |
+
+Retired route aliases such as `/customer`, `/agenda/*` and the old single-tool
+barber URLs are no longer served. Use the canonical routes above.
 
 ## Languages
 

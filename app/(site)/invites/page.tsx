@@ -5,6 +5,7 @@ import { routeMetadata } from "@/lib/metadata";
 import { T } from "@/components/i18n/t";
 import { Invitations } from "@/components/team/invitations";
 import { getActor } from "@/lib/domain/access";
+import { PageMain } from "@/components/layout/page-main";
 
 async function InvitesGate() {
   const actor = await getActor();
@@ -21,7 +22,7 @@ export const metadata = routeMetadata({
 
 export default function InvitesPage() {
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+    <PageMain width="narrow">
       <h1 className="page-title">
         <T k="invites.title" />
       </h1>
@@ -33,6 +34,6 @@ export default function InvitesPage() {
           <InvitesGate />
         </Suspense>
       </div>
-    </main>
+    </PageMain>
   );
 }

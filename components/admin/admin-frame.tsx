@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 
 import { T } from "@/components/i18n/t";
+import { PageMain } from "@/components/layout/page-main";
 
 import { AdminGate } from "./admin-gate";
 import { AdminNav } from "./admin-nav";
@@ -25,23 +26,21 @@ export function AdminFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        <h1 className="page-title"><T k={titleKey} /></h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          <T k={descriptionKey} />
-        </p>
+    <PageMain width="wide">
+      <h1 className="page-title"><T k={titleKey} /></h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        <T k={descriptionKey} />
+      </p>
 
-        <div className="mt-5">
-          <AdminNav />
-        </div>
+      <div className="mt-5">
+        <AdminNav />
+      </div>
 
-        <div className="mt-6">
-          <Suspense fallback={<FrameSkeleton />}>
-            <AdminGate>{children}</AdminGate>
-          </Suspense>
-        </div>
-      </main>
-    </div>
+      <div className="mt-6">
+        <Suspense fallback={<FrameSkeleton />}>
+          <AdminGate>{children}</AdminGate>
+        </Suspense>
+      </div>
+    </PageMain>
   );
 }

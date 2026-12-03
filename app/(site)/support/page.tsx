@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getActor } from "@/lib/domain/access";
 import { publicConfig } from "@/lib/public-config";
 import { cn } from "@/lib/utils";
+import { PageMain } from "@/components/layout/page-main";
 
 export const metadata = routeMetadata({
   path: "/support",
@@ -56,7 +57,7 @@ async function ContactSupport() {
 export default function SupportPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
+      <PageMain width="default">
         <div className="space-y-2">
           <p className="eyebrow-brand">
             <T k="support.eyebrow" />
@@ -147,7 +148,7 @@ export default function SupportPage() {
             </CardContent>
           </Card>
         </section>
-      </main>
+      </PageMain>
     </div>
   );
 }

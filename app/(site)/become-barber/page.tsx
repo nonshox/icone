@@ -5,6 +5,7 @@ import { BecomeBarberForm } from "@/components/applications/become-barber-form";
 import { T } from "@/components/i18n/t";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/session";
+import { PageMain } from "@/components/layout/page-main";
 
 export const metadata = routeMetadata({
   path: "/become-barber",
@@ -21,7 +22,7 @@ async function ApplyGate() {
 export default function BecomeBarberPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-xl flex-1 px-6 py-10">
+      <PageMain width="narrow">
         <h1 className="page-title">
           <T k="apply.title" />
         </h1>
@@ -33,7 +34,7 @@ export default function BecomeBarberPage() {
             <ApplyGate />
           </Suspense>
         </div>
-      </main>
+      </PageMain>
 
     </div>
   );

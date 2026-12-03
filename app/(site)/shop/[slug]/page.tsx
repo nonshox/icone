@@ -21,6 +21,7 @@ import { firstAvailable } from "@/lib/domain/availability";
 import { formatDate, formatPrice, label as timeLabel } from "@/lib/domain/time";
 import { bookingHref, publicProfileHref } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+import { PageMain } from "@/components/layout/page-main";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -261,7 +262,7 @@ async function ShopPageContent({ params }: Props) {
   const { slug } = await params;
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-28 sm:px-6 md:pb-10">
+      <PageMain width="default">
         <div className="mt-6">
           <Suspense
             fallback={
@@ -274,7 +275,7 @@ async function ShopPageContent({ params }: Props) {
             <ShopPanel slug={slug} />
           </Suspense>
         </div>
-      </main>
+      </PageMain>
     </div>
   );
 }

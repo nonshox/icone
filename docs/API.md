@@ -75,8 +75,8 @@ per-service or per-employee links as secondary.
 always redirects to `business=<id>&any=1` (plus `branch=<id>` when a real
 primary branch exists); a professional redirects to `barber=<id>`. The short
 link may carry draft fields — `services`, legacy `service`, `date`, `start`
-and `note` — plus discovery context — `q`, `city`, `district`, `lat`, `lng`,
-`radius`, `from`, `to`, `sort` — all forwarded unchanged so a shared link
+and `note` — plus the discovery context exposed by `/book` — `q`, `city`,
+`district`, `from`, `to` and `sort` — all forwarded unchanged so a shared link
 arrives fully seeded in the same results view. Target scope wins: a `barber`
 query on a short link is ignored.
 
@@ -84,18 +84,17 @@ query on a short link is ignored.
 carries two groups of params in a single grammar:
 
 ```
-/book?q=<text>&city=<label>&district=<label>&lat=<number>&lng=<number>&radius=<km>&from=<minutes>&to=<minutes>&date=<YYYY-MM-DD>&type=all|barber|shop&sort=<key>&limit=<n>&business=<id>&branch=<id>&any=1&services=<id>&services=<id>&start=<minutes>&note=<text>
+/book?q=<text>&city=<label>&district=<label>&from=<minutes>&to=<minutes>&date=<YYYY-MM-DD>&type=barber|shop&service=<category>&maxPrice=<UZS>&sort=<key>&business=<id>&branch=<id>&any=1&services=<id>&services=<id>&start=<minutes>&note=<text>
 ```
 
 Rules:
 
-- The discovery group is the home screen's exact `/api/search` grammar:
-  `q`, `city`, `district`, `lat`, `lng`, `radius`, `from`, `to`, `date`,
-  `type`, `sort` and `limit`. Unknown or invalid values are ignored by the
-  endpoint. `from`/`to` are minute-of-day bounds (0..1439) and both are
-  required; one alone is ignored. The response remains
-  `{ ok: true, results: SearchResult[] }` for every combination of filters.
-  `date` also seeds the booking draft; day tabs write it into the query.
+- `/book` exposes a focused subset of discovery: `q`, `city`, `district`,
+  `from`, `to`, `date`, `type`, `service`, `maxPrice` and `sort`. The endpoint
+  still accepts the broader filters listed below for direct API clients.
+  `from`/`to` are minute-of-day bounds (0..1439) and both are required; one
+  alone is ignored. `date` also seeds the booking draft; day tabs write it into
+  the query.
 - `business`/`branch` scope the server's "any qualified employee" lookup;
   `any=1` is forced for a shop so availability works as soon as a service is
   picked. A draft target in the URL (or seeded via rebook) opens the booking
@@ -109,8 +108,8 @@ Rules:
 - `note` is optional, capped at 200 characters, and carries the whole draft
   through sign-in.
 
-`/book` is public until confirm: results, the map, services and live
-availability work for guests. Only the final submit needs a session — a guest
+`/book` is public until confirm: results, services and live availability work
+for guests. Only the final submit needs a session — a guest
 goes to `/sign-in?next=<encoded /book?…>` and returns with the draft and the
 discovery filters restored from those params (the ephemeral store keeps the
 draft during client-side hops). All booking writes stay behind `requireUser`
@@ -166,9 +165,9 @@ with the same result shape for every combination of filters.
 
 `radius` and `from`/`to` are hard filters: they remove rows, they do not change
 the response shape. See `docs/DATA.md` ("Discovery filters") for exact semantics.
-Selecting a region supplies its center for radius filtering; device location
-provides a more precise center. Candidates without valid coordinates are
-excluded from radius-limited results.
+The `/book` interface exposes only the focused subset documented above; direct
+API clients may still provide coordinate and radius filters. Candidates without
+valid coordinates are excluded from radius-limited results.
 
 ## Image uploads
 

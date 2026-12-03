@@ -73,11 +73,9 @@ export const navSections: readonly NavSection[] = [
     title: "customer.eyebrow",
     audience: "customer",
     links: [
+      { href: "/", label: "nav.home" },
       { href: "/bookings", label: "nav.myVisits" },
-      { href: "/favorites", label: "nav.saved" },
-      { href: "/notifications", label: "nav.inbox" },
-      { href: "/messages", label: "nav.messages" },
-      { href: "/waits", label: "nav.waitlist" },
+      { href: "/account", label: "nav.account" },
     ],
   },
   {
@@ -87,8 +85,6 @@ export const navSections: readonly NavSection[] = [
       { href: "/barber", label: "nav.workspace" },
       { href: "/barber/bookings", label: "nav.bookings" },
       { href: "/barber/manage", label: "nav.manage" },
-      { href: "/barber/clients", label: "work.customers.title" },
-      { href: "/barber/settings", label: "nav.settings" },
     ],
   },
   {
@@ -146,33 +142,3 @@ export function visibleNavSections(input: {
     return section.audience === "professional" ? professional : true;
   });
 }
-
-/** Breadcrumb segment → dictionary key. Dynamic ids are handled separately. */
-export const segmentLabelKeys: Record<string, string> = {
-  admin: "nav.admin",
-  account: "nav.account",
-  applications: "nav.applications",
-  barber: "nav.workspace",
-  barbers: "nav.barbers",
-  b: "nav.barbers",
-  clients: "work.customers.title",
-  "become-barber": "nav.becomeBarber",
-  book: "nav.book",
-  bookings: "nav.myVisits",
-  favorites: "nav.saved",
-  help: "nav.help",
-  legal: "nav.legal",
-  privacy: "nav.privacy",
-  terms: "nav.terms",
-  invites: "nav.team",
-  manage: "nav.manage",
-  messages: "nav.messages",
-  notifications: "nav.inbox",
-  waits: "nav.waitlist",
-  services: "nav.services",
-  settings: "nav.settings",
-  shop: "nav.business",
-  "sign-in": "nav.signIn",
-  start: "nav.account",
-  support: "nav.contact",
-};

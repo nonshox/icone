@@ -45,6 +45,7 @@ import { getBarberHours } from "@/lib/domain/schedule";
 import { formatDate, formatPrice, label } from "@/lib/domain/time";
 import type { HourRow, PortfolioItem, Review } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
+import { PageMain } from "@/components/layout/page-main";
 
 export async function generateMetadata({
   params,
@@ -482,7 +483,7 @@ export default function BarberPage({
 }) {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
+      <PageMain width="default">
         <Link
           href="/book"
           className="text-sm text-muted-foreground hover:text-foreground"
@@ -495,7 +496,7 @@ export default function BarberPage({
             <BarberDetail params={params} />
           </Suspense>
         </div>
-      </main>
+      </PageMain>
     </div>
   );
 }

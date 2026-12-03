@@ -2,7 +2,6 @@
 
 import {
   CalendarClock,
-  CalendarDays,
   ClipboardList,
   House,
   LayoutDashboard,
@@ -22,16 +21,14 @@ import { cn } from "@/lib/utils";
 // pill; the full link list lives in the one menu sheet in the top navbar.
 const tabs = [
   { href: "/", key: "nav.home", Icon: House },
-  { href: "/book", key: "nav.book", Icon: CalendarDays },
   { href: "/bookings", key: "nav.myVisits", Icon: CalendarClock },
   { href: "/account", key: "nav.account", Icon: UserRound },
 ] as const;
 
-/** The four most-used workspace surfaces; settings remain in the menu. */
+/** Keep the workspace bar focused on today's work, appointments and setup. */
 const professionalTabs = [
   { href: "/barber", key: "nav.today", Icon: LayoutDashboard },
   { href: "/barber/bookings", key: "nav.bookings", Icon: CalendarClock },
-  { href: "/barber/clients", key: "work.customers.title", Icon: Users },
   { href: "/barber/manage", key: "nav.manage", Icon: Scissors },
 ] as const;
 

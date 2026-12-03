@@ -6,6 +6,7 @@ import { T } from "@/components/i18n/t";
 import { LoadingRows } from "@/components/ui/app-state";
 import { WaitlistView } from "@/components/waitlist/waitlist-view";
 import { getActor } from "@/lib/domain/access";
+import { PageMain } from "@/components/layout/page-main";
 
 async function WaitlistGate() {
   const actor = await getActor();
@@ -23,7 +24,7 @@ export const metadata = routeMetadata({
 export default function WaitsPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-28 sm:px-6 md:pb-10">
+      <PageMain width="default">
         <h1 className="page-title"><T k="waitlist.pageTitle" /></h1>
         <p className="mt-1 text-sm text-muted-foreground">
           <T k="waitlist.pageSubtitle" />
@@ -35,7 +36,7 @@ export default function WaitsPage() {
             <WaitlistGate />
           </Suspense>
         </div>
-      </main>
+      </PageMain>
     </div>
   );
 }

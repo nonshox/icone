@@ -7,6 +7,7 @@ import { T } from "@/components/i18n/t";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getActor } from "@/lib/domain/access";
 import { getProfile } from "@/lib/domain/account";
+import { PageMain } from "@/components/layout/page-main";
 
 export const metadata = routeMetadata({
   path: "/account",
@@ -52,7 +53,7 @@ function AccountSkeleton() {
 export default function AccountPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="flex-1">
+      <PageMain width="default">
         <div className="mx-auto w-full max-w-5xl px-4 pt-10 pb-28 sm:px-6 lg:pb-10">
           <div className="mb-6 flex flex-col gap-2">
             <p className="eyebrow-brand">
@@ -67,7 +68,7 @@ export default function AccountPage() {
             <AccountPanel />
           </Suspense>
         </div>
-      </main>
+      </PageMain>
     </div>
   );
 }

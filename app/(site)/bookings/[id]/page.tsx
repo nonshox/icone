@@ -5,6 +5,7 @@ import { T } from "@/components/i18n/t";
 import { BookingDetail } from "@/components/bookings/booking-detail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/session";
+import { PageMain } from "@/components/layout/page-main";
 
 export const metadata = routeMetadata({
   path: "/bookings",
@@ -36,7 +37,7 @@ export default function BookingPage({
 }) {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-10 pb-28 sm:px-6 md:pb-10">
+      <PageMain width="narrow">
         <h1 className="page-title"><T k="visits.details" /></h1>
 
         <div className="mt-6">
@@ -44,7 +45,7 @@ export default function BookingPage({
             <DetailGate params={params} />
           </Suspense>
         </div>
-      </main>
+      </PageMain>
     </div>
   );
 }

@@ -24,7 +24,7 @@ mindmap
     Guest
       Discovery
         Unified search
-        Map and pins
+        Location and service filters
         Public profiles
         Canonical b link
       Public booking
@@ -54,7 +54,6 @@ mindmap
         Clients CRM
         Portfolio
         Hours breaks days
-        Analytics
       Team B
         Invitations
         Roles and permissions
@@ -94,7 +93,7 @@ where sign-in lands and which workspace is offered first (`setRole` on approval)
 | Actor | Who they are | Entry point | Home after sign-in | Guarded by |
 | --- | --- | --- | --- | --- |
 | Guest | No session yet | `/`, `/b/<slug>`, `/book` | stays on public page | nothing (`/book` is public until confirm) |
-| Customer | Signed-in member, role `client` | `/sign-in?next=…`, Mini App auto sign-in | `/account` (`/customer` redirects) | `proxy.ts` cookie check + `requireUser()` in handlers |
+| Customer | Signed-in member, role `client` | `/sign-in?next=…`, Mini App auto sign-in | `/account` | `proxy.ts` cookie check + `requireUser()` in handlers |
 | Independent barber (Model A) | Approved `barbers` row with empty `business` | `/barber` workplace | `/barber` (`homeForRole`) | `getActor()` + `requireCap(cap, { barber })` |
 | Shop owner (Model B) | Business + owner membership + own chair | `/barber`, `BusinessSwitcher` | `/barber` of active business | `requireCap(cap, { business })` |
 | Manager / reception / barber | Active membership in a business | shared workspace | active business root | role grants + per-member `perms` overrides |
@@ -186,12 +185,13 @@ flowchart TD
 
 ## 5. Flow B — Customer: discover
 
-1. **Search** — the header dialog and `/book` use the one component
-   `components/search/search-results.tsx` (`GET /api/search?q=`). Uzbek/Russian
-   aware. Rows link to `/b/<slug>`; "all results" → `/book?q=…`.
-2. **One surface** — `/book` holds the venue/professional toggle, filters, day
-   tabs, result list, sticky OpenStreetMap (`MapCanvas`) and the booking sheet.
-   There is no separate directory, map or service catalogue page.
+1. **Search** — the home field sends a trimmed `q` to `/book?q=…`. Search,
+   filters and results stay together on that page; `GET /api/search?q=` remains
+   Uzbek/Russian aware.
+2. **One surface** — `/book` holds the venue/professional toggle, compact
+   location/service/time/price filters, day tabs, result cards and the booking
+   sheet. Maps are reserved for business location setup; there is no separate
+   directory or service catalogue page.
 3. **Public profile** — `/b/<slug>` is the single shareable booking link.
    `resolveBookingTarget()` (`lib/domain/booking-link.ts`) maps:
    - business slug → `/book?business=<id>&any=1` (+ `branch` when a real primary
@@ -314,10 +314,10 @@ flowchart LR
 
 | Job | Route | What happens |
 | --- | --- | --- |
-| Account home | `/account` | name, role, sign-in method, links to visits / saved / messages / settings. No duplicated form or stats. `/customer` redirects with query preserved. |
+| Account home | `/account` | profile, next visit, recent visits and settings access. No duplicated form, stats or secondary feature links. |
 | Profile | `/settings` | the **only** editable profile form: name, phone, avatar, locale, notification prefs. `/api/me`, `/api/settings`. |
 | Language | header switcher | Uzbek default; Russian and English load as separate chunks. Copy from `lib/i18n/locales/*`, rendered with `<T k>` / `useT()`. |
-| Inbox | `/notifications` | the only inbox; list/new/read, links into bookings, applications, invites. `/barber/notifications` redirects here. |
+| Inbox | `/notifications` | the only inbox; list/new/read, links into bookings, applications, invites. |
 | Messages | `/messages` | conversations between user ids. `?barber=<id>` is resolved to that barber's user id; `?with=<id>` opens a thread directly. Opening clears that participant's unread counter. |
 | Waitlist | `/waits`, `/api/waits` | ask for a window (1/3/7/14/30 days, preferred weekday, before-minute, note) instead of a fixed time. One open request per person per chair; row `open → notified → booked/cancelled/expired`. The app **never** books on their behalf — the notice deep-links to `/book` with the real service, date and slot prefilled, and a successful booking closes the notified row as `booked`. |
 | Reports | `/api/reports` | report a user, review, booking, business or other → admin moderation queue. |
@@ -387,10 +387,9 @@ flowchart TD
 ## 10. Flow G — Independent professional workspace (Model A)
 
 1. **Root** — `homeForRole()` opens `/barber`, the single professional home.
-2. **Workplace** (`/barber`) — today's bookings from `useAgenda`, monthly
-   statistics from `/api/barber/analytics`, and the waitlist. Status changes go
-   through `PATCH /api/bookings/:id` → `transition()` and the append-only
-   `apptlog`.
+2. **Workplace** (`/barber`) — pending decisions, today's bookings and the
+   waitlist. Status changes go through `PATCH /api/bookings/:id` →
+   `transition()` and the append-only `apptlog`.
 3. **Bookings** (`/barber/bookings`) — every real appointment in one compact
    daily list with the same accepted status transitions.
 4. **New booking** — the workplace button opens the one `AppointmentEditor` in
@@ -566,17 +565,17 @@ extra personal data.
 `/book` · `/b/<slug>` · `/barbers/<id>` · `/shop/<slug>`
 
 ### Member pages
-`/account` (`/customer` redirects) · `/settings` · `/bookings` ·
-`/bookings/<id>` · `/favorites` · `/notifications` (`/barber/notifications`
-redirects) · `/messages` · `/waits` · `/support` · `/invites` · `/become-barber`
+`/account` · `/settings` · `/bookings` · `/bookings/<id>` · `/favorites` ·
+`/notifications` · `/messages` · `/waits` · `/support` · `/invites` ·
+`/become-barber`
 
 ### Professional workspace
 `/barber` · `/barber/bookings` · `/barber/manage` · `/barber/clients` ·
 `/barber/settings`
 
-Legacy `/agenda/*`, `/barber/services`, `/barber/customers`, `/barber/portfolio`,
-`/barber/team`, `/barber/branches` and `/barber/analytics` forward to these five
-with their query string; `/barber/notifications` forwards to `/notifications`.
+Retired aliases such as `/agenda/*`, `/barber/services`, `/barber/customers`,
+`/barber/portfolio`, `/barber/team`, `/barber/branches`, `/barber/analytics`,
+`/barber/notifications` and `/customer` are no longer served.
 
 ### Admin
 `/admin` · `/admin/users` · `/admin/barbers` · `/admin/applications` ·

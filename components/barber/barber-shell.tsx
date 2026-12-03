@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { BusinessSwitcher } from "@/components/barber/business-switcher";
+import { PageMain } from "@/components/layout/page-main";
 import {
   activeBusiness,
   businessOptions,
@@ -72,20 +73,18 @@ export function BarberShell({
   signInNext?: string;
 }) {
   return (
-    <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="page-title">{title}</h1>
-          <Suspense fallback={null}>
-            <WorkspaceSwitcher />
-          </Suspense>
-        </div>
-        <div className="mt-5">
-          <Suspense fallback={<BarberSkeleton />}>
-            <BarberGate signInNext={signInNext}>{children}</BarberGate>
-          </Suspense>
-        </div>
-      </main>
-    </div>
+    <PageMain>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">{title}</h1>
+        <Suspense fallback={null}>
+          <WorkspaceSwitcher />
+        </Suspense>
+      </div>
+      <div className="mt-5">
+        <Suspense fallback={<BarberSkeleton />}>
+          <BarberGate signInNext={signInNext}>{children}</BarberGate>
+        </Suspense>
+      </div>
+    </PageMain>
   );
 }

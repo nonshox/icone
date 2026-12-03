@@ -30,17 +30,13 @@ const FORWARDED_DRAFT_PARAMS = [
 ] as const;
 
 /**
- * Discovery context from the results page. It rides alongside the draft so a
- * short link opened from a filtered `/book` view returns to that same view
- * after the sheet closes. These are the exact params the home screen sends.
+ * Discovery context exposed by `/book`. It rides alongside the draft so a
+ * short link opened from a filtered view returns to that same view.
  */
 const FORWARDED_SEARCH_PARAMS = [
   "q",
   "city",
   "district",
-  "lat",
-  "lng",
-  "radius",
   "from",
   "to",
   "sort",

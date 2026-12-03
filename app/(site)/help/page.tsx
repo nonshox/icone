@@ -6,6 +6,7 @@ import { T } from "@/components/i18n/t";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { PageMain } from "@/components/layout/page-main";
 
 export const metadata = routeMetadata({
   path: "/help",
@@ -69,7 +70,7 @@ const linkGroups = [
 export default function HelpPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pt-10 pb-12 sm:px-6">
+      <PageMain width="default">
         <div className="space-y-2">
           <p className="eyebrow-brand">
             <T k="help.eyebrow" />
@@ -171,7 +172,7 @@ export default function HelpPage() {
             </div>
           </div>
         </section>
-      </main>
+      </PageMain>
 
       <SiteFooter />
     </div>

@@ -5,23 +5,18 @@ radius or shadow in a component: use the tokens exposed through Tailwind.
 
 ## Visual language
 
-CLEAN, MODERN, MINIMAL, PROFESSIONAL, mostly WHITE — inspired by form24, but
-the product remains icone.
+CLEAN, MODERN, MINIMAL, PROFESSIONAL — warm paper, dark ink, and a quiet green
+accent. Keep the product recognisably icone rather than copying another brand.
 
-- Light surfaces are **white**: `background` is a clean near-white, `card` and
-  `popover` are solid white with a 1px `border`. Content cards stay solid.
-- Dark mode is a **near-black** canvas with the same token names and solid
-  surfaces, inverted. Check every screen in both themes and at 390px width.
-- Text is restrained charcoal (`foreground`) with quieter secondary copy
-  (`muted-foreground`).
-- `primary` is a confident blue (the shadcn Button default). Keep the blue for
-  one main action per view. `foreground`/`background` give a charcoal/black
-  secondary button for balance; do not repaint every control blue.
+- Light mode uses a warm off-white canvas with slightly brighter solid cards.
+- Dark mode uses deep warm charcoal, not pure black. Keep the same hierarchy.
+- Use the forest-green `primary` for one main action per view; keep secondary
+  actions neutral.
 - `glass-blur` and `glass-backdrop` are the only blurred surfaces: the sticky
-  navbar and dialog/sheet overlays. They composite a soft, apple-like blur.
-  `glass` and `glass-soft` are plain solid utilities kept for older cards —
-  prefer `bg-card` + `border-border` in new product code. No ambient gradients
-  or neon accents.
+  navbar and dialog/sheet overlays. They composite a restrained blur.
+  `glass` is a plain solid utility for the rare floating notice — prefer
+  `bg-card` + `border-border` in product code. No ambient gradients or neon
+  accents. Radius is intentionally small (`--radius: 0.5rem`).
 
 ## Typography
 
@@ -42,9 +37,9 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
 
 - Surfaces: `background`, `card`, `popover`, `muted` — solid.
 - Text: `foreground`, `card-foreground`, `muted-foreground`.
-- Controls: `primary` (blue), `secondary`, `accent`, `destructive`, `border`,
-  `input`, `ring` (blue focus ring).
-- Brand: `brand`, `brand-foreground`, `brand-strong` — the same blue family,
+- Controls: `primary` (green), `secondary`, `accent`, `destructive`, `border`,
+  `input`, `ring` (green focus ring).
+- Brand: `brand`, `brand-foreground`, `brand-strong` — the same green family,
   used for state, links and small punctuation on top of `primary`.
 - Charts: `chart-1` … `chart-5`; sidebar tokens mirror the control palette.
 - Surface helpers: `--glass-bg`, `--glass-border`, `--glass-shadow`,
@@ -53,7 +48,8 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
   behind the `.glass-blur` and `.glass-backdrop` utilities only. The header
   supplies its own hairline `border-b border-border`; `glass-blur` adds no edge
   of its own.
-- Quiet tints: `--brand-glow`, `--cool-glow` — blue, used sparingly.
+- Quiet tints: `--brand-glow`, `--cool-glow` — warm and low-contrast, used
+  sparingly.
 
 ## Component rules
 
@@ -71,30 +67,25 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
 - Customer screens are mobile-first; the professional workspace and admin are
   desktop-optimised but stay usable on a tablet and a 390px phone.
 - One surface per job: `/account` is the account home, `/settings` the only
-  profile form, `/notifications` the only inbox. Legacy `/customer` and
-  `/barber/notifications` redirect (query string preserved) instead of rendering
-  a second view. Do not reintroduce duplicate forms, stats or quick-link cards.
-- Discovery has one query/result component (`components/search/`) and one
-  surface (`/book`). Result rows open the public barber/shop profile; `/b/<slug>`
-  remains a booking shortcut. "All results" uses `allResultsHref`
-  (`/book?q=…`); use the shared navigation helpers rather than building URLs
-  by hand.
+  profile form, `/notifications` the only inbox. Retired aliases are not served.
+  Do not reintroduce duplicate forms, stats or quick-link cards.
+- Discovery results and booking live together on `/book`. Result cards have one
+  explicit Book action and a separate public-profile link; `/b/<slug>` remains
+  a booking shortcut. Home search submits a simple `q` query; compact filters
+  are selected beside results.
 
 ## Public shell
 
 - Header: mounted once by `app/(site)/layout.tsx`, never by a page. One
   full-width bar attached to the top — `sticky top-0 w-full`, a hairline
   **bottom-only** border and `glass-blur`. No floating rounded pill. The bare
-  `/sign-in`, `/start`, `/customer` and `/b/<slug>` redirects stay outside that
-  group and render without it.
-- Left: logo + wordmark, then breadcrumbs on desktop. The centre is empty:
-  discovery lives in `/book`, not in duplicate navbar links. There is **no Book
-  button in the navbar and no Workspace/Admin badge**. `/b/<slug>` is public.
-  Public barber profiles also show a compact breadcrumb on mobile.
-- Right controls live in the navbar itself on every viewport: an icon-only
-  search trigger, a Moon/Sun theme icon button (`ThemeControl`) and the menu
-  trigger. No search field in the bar; the dialog owns the input. Language is
-  **not** in the navbar.
+  `/sign-in`, `/start` and `/b/<slug>` routes stay outside that group and render
+  without it. Retired route aliases are not served.
+- Left: logo + wordmark. The centre is empty: discovery lives on `/` and `/book`.
+  There is **no Book button, breadcrumb, search dialog or Workspace/Admin badge**
+  in the navbar. `/b/<slug>` remains a public booking shortcut.
+- Right controls: a Moon/Sun theme button and one menu trigger. Search starts on
+  the page itself. Language is **not** in the navbar.
 - Menu trigger opens a right-side `Sheet` (~360px, full height, blurred
   backdrop). Header: logo + "icone" + close X. Body: role badge, role-aware
   links and a UZ/RU/EN language selector. Professionals get a clear
@@ -104,10 +95,8 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
   for them.
   The one top-navbar menu sheet supplies the role-aware link groups
   (`visibleNavSections`) on every viewport.
-- The sheet does **not** duplicate the theme button; it owns the language picker.
-  Choosing a code calls `setLocale`, updates `document.documentElement.lang`
-  and refreshes all `<T>`/`useT()` copy without a second overlay or console
-  error.
+- The sheet owns the language picker. Choosing a code calls `setLocale`, updates
+  `document.documentElement.lang` and refreshes translated copy in place.
 - Sheet and footer each end with one neutral outlined Sign in link and one
   role-aware CTA: blue **Become a barber** for customers, charcoal **Workspace**
   for professionals, charcoal **Admin** for admins. Customers never see
@@ -116,14 +105,13 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
 
 ## Mobile
 
-- The bottom bar stays fixed with icon-only tabs and the same role-aware
-  grouping; customers get Home, Book, Visits and Account; professionals get
-  Today, Bookings, Clients and Manage. Admins keep their four admin tabs.
+- The bottom bar stays fixed with three role-aware tabs: customers get Home,
+  Visits and Account; professionals get Today, Bookings and Manage. Admins keep
+  their own management tabs.
   Only the active tab expands into a pill with its label beside the icon;
   inactive tabs show no text. Solid `bg-card` surface, hairline top border.
-- Saved and workspace settings remain reachable in the menu/account screen.
-  There is no second "More" sheet. The top navbar's one menu sheet is the full
-  link list, including the language selector; theme stays in the navbar.
+- The menu sheet is the full link list, including the language selector. There
+  is no second "More" sheet.
 
 ## Booking flow
 
@@ -137,13 +125,10 @@ Discovery filters remain optional and collapsed until requested.
 
 One screen, one action, nothing else competing:
 
-1. A short eyebrow, one headline and one line of subtitle copy.
-2. One compact card: a query field, the location control (geolocation, region,
-   district, optional radius) and the time control (Today/Tomorrow plus three
-   windows). A selected region supplies a radius center; device location is
-   more precise.
-3. One primary **Find barbers** button linking to `/book` with `q`, `city`,
-   `district`, `lat`, `lng`, `radius`, `from`, `to` and `date` encoded.
+1. A short eyebrow, one editorial headline and one line of subtitle copy.
+2. One search field for a barber, shop, service or place.
+3. One primary **Search** action. It sends only `q` to `/book`; location and
+   time filters stay beside the results instead of competing on the home page.
 4. Footer.
 
 There are no inline results, rails, steps or FAQ on `/`. Results and booking
@@ -162,5 +147,6 @@ locales; `npm run check:i18n` enforces parity.
 ## Maps and media
 
 The map uses OpenStreetMap raster tiles (full Uzbekistan coverage, no API key)
-with coordinates that come only from real profiles. Uploads are limited,
-validated as images, and go through `lib/domain/upload.ts` to Appwrite Storage.
+for business location setup; coordinates come only from real profiles. Search
+results stay a compact list. Uploads are limited, validated as images, and go
+through `lib/domain/upload.ts` to Appwrite Storage.

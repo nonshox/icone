@@ -1,10 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 
 /**
  * Shared app surfaces live in `components/ui`. Re-exported here so every
@@ -27,32 +24,6 @@ export { StatusBadge } from "@/components/ui/status-badge";
  */
 export const panelClass =
   "rounded-2xl border border-border bg-card shadow-none ring-0";
-
-/** One KPI tile style, shared by the dashboard and analytics. */
-export function KpiTile({
-  label,
-  value,
-  hint,
-  className,
-}: {
-  label: ReactNode;
-  value: string | number;
-  hint?: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "rounded-xl border border-border bg-background px-4 py-3",
-        className,
-      )}
-    >
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
-      {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
-}
 
 export function ToggleRow({
   label,
