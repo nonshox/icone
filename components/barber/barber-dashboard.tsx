@@ -185,7 +185,8 @@ function TodayPanel({
 
 export function BarberDashboard() {
   const t = useT();
-  const agenda = useAgenda(useShopDate());
+  const today = useShopDate();
+  const agenda = useAgenda(today);
   const setStatus = useSetStatus();
 
   function change(id: string, status: Status) {
@@ -211,7 +212,7 @@ export function BarberDashboard() {
 
   const bookings = [...(agenda.data ?? [])].sort((a, b) => a.start - b.start);
   const pending = bookings.filter((booking) => booking.status === "pending");
-  const today = bookings.filter((booking) => booking.status !== "pending");
+  const todayBookings = bookings.filter((booking) => booking.status !== "pending");
 
   return (
     <div className="space-y-4">
@@ -221,7 +222,7 @@ export function BarberDashboard() {
         onChange={change}
       />
       <TodayPanel
-        bookings={today}
+        bookings={todayBookings}
         busy={setStatus.isPending}
         onChange={change}
       />
