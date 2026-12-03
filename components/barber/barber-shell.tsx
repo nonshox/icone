@@ -1,32 +1,8 @@
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
-import { BusinessSwitcher } from "@/components/barber/business-switcher";
 import { PageMain } from "@/components/layout/page-main";
-import {
-  activeBusiness,
-  businessOptions,
-  canSwitchBusiness,
-  getActor,
-} from "@/lib/domain/access";
-
-/**
- * Owners and managers get a compact business/location picker in the workspace
- * header. The choice is UI-only: it lives in plain cookies and never changes a
- * membership, a booking context or any other server row.
- */
-async function WorkspaceSwitcher() {
-  const actor = await getActor();
-  if (!actor || !canSwitchBusiness(actor)) return null;
-
-  const [active, options] = await Promise.all([
-    activeBusiness(actor),
-    businessOptions(actor),
-  ]);
-  if (options.length === 0) return null;
-
-  return <BusinessSwitcher active={active} options={options} />;
-}
+import { getActor } from "@/lib/domain/access";
 
 /** Session check happens inside Suspense so the page shell stays static. */
 export async function BarberGate({
@@ -60,7 +36,7 @@ export function BarberSkeleton() {
 }
 
 /**
- * One compact shell for all five workspace pages. Navigation lives in the
+ * One compact shell for all professional workspace pages. Navigation lives in the
  * shared navbar menu and the mobile bar — no second tab strip or badge.
  */
 export function BarberShell({
@@ -76,9 +52,6 @@ export function BarberShell({
     <PageMain>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">{title}</h1>
-        <Suspense fallback={null}>
-          <WorkspaceSwitcher />
-        </Suspense>
       </div>
       <div className="mt-5">
         <Suspense fallback={<BarberSkeleton />}>

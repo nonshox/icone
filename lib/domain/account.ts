@@ -1,20 +1,15 @@
 import "server-only";
 
-import { Query } from "node-appwrite";
 import { cache } from "react";
 
 import { TABLES } from "@/lib/appwrite/db";
 
 import {
-  bool,
   clean,
   createOrGet,
-  first,
   get,
   getMany,
   json,
-  list,
-  num,
   str,
   update,
   type Row,
@@ -135,60 +130,4 @@ export async function suspendProfile(userId: string, suspended: boolean): Promis
   await update(TABLES.users, userId, { state: suspended ? "suspended" : "active" });
 }
 
-/* ------------------------------------------------------------- membership */
 
-export type MembershipSummary = {
-  /** Businesses where this person is the owner. */
-  owns: string[];
-  /** Businesses where this person has an active membership. */
-  belongs: string[];
-  /** True when the person is approved to run a professional workspace. */
-  professional: boolean;
-  /** True when the person runs any workspace at all. */
-  staff: boolean;
-};
-
-/**
- * What the signed-in person is allowed to open, derived from their own
- * barber row and their memberships. Used to pick the right workspace shell.
- */
-export const membershipSummary = cache(
-  async (userId: string): Promise<MembershipSummary> => {
-    const [barberRows, membershipRows] = await Promise.all([
-      list(TABLES.barbers, [Query.equal("user", userId), Query.limit(1)]),
-      list(TABLES.memberships, [Query.equal("user", userId), Query.limit(50)]),
-    ]);
-
-    const active = membershipRows.filter(
-      (row) => str(row.state) === "active" && bool(row.active, true),
-    );
-
-    const owns = active
-      .filter((row) => str(row.role) === "owner")
-      .map((row) => str(row.business));
-
-    const belongs = active.map((row) => str(row.business));
-
-    const professional =
-      barberRows.length > 0 ||
-      active.length > 0 ||
-      owns.length > 0;
-
-    return {
-      owns: [...new Set(owns)],
-      belongs: [...new Set(belongs)],
-      professional,
-      staff: professional,
-    };
-  },
-);
-
-/** The professional row linked to an account, if they have one. */
-export async function barberForUser(userId: string): Promise<Row | null> {
-  return first(TABLES.barbers, [Query.equal("user", userId)]);
-}
-
-/** A profile's numeric fields are only ever read through this. */
-export function profileViews(row: Row): number {
-  return num(row.views);
-}

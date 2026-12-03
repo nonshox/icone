@@ -34,7 +34,7 @@ export type AdminUser = {
   barber?: string;
 };
 export type Announcement = { title: string; body: string; created?: string };
-export type Audience = "all" | "clients" | "barbers" | "businesses";
+export type Audience = "all" | "clients" | "barbers";
 export type BookingDetail = {
   booking: BookingRow;
   review: Record<string, unknown> | null;

@@ -94,7 +94,7 @@ export function PhoneSignInForm() {
             href={botLink}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm text-muted-foreground hover:text-foreground"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
             <ExternalLink className="size-4" aria-hidden />
             <T k="auth.openBot" />
@@ -107,7 +107,7 @@ export function PhoneSignInForm() {
         </Button>
         <button
           type="button"
-          className="w-full text-xs text-muted-foreground hover:text-foreground"
+          className="w-full text-sm text-muted-foreground transition-colors hover:text-foreground"
           onClick={() => { setStep("phone"); setCode(""); setError(""); }}
         >
           <T k="auth.useAnotherPhone" />
@@ -160,7 +160,7 @@ export function PhoneSignInForm() {
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <button
         type="button"
-        className="w-full text-xs text-muted-foreground hover:text-foreground"
+        className="w-full text-sm text-muted-foreground transition-colors hover:text-foreground"
         onClick={() => setStep("manual")}
       >
         <T k="auth.manualPhone" />

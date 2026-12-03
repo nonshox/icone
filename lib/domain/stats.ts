@@ -228,12 +228,3 @@ export function appointmentsPerDay(stats: Stats): number {
 export function retentionRate(stats: Stats): number {
   return stats.retention;
 }
-
-/** Every professional in a business, resolved for the workload chart. */
-export async function teamNames(businessId: string): Promise<Map<string, string>> {
-  const rows = await list(TABLES.barbers, [
-    Query.equal("business", businessId),
-    Query.limit(100),
-  ]);
-  return new Map(rows.map((row) => [row.$id, str(row.name)]));
-}

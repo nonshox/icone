@@ -1,7 +1,7 @@
 # icone
 
-Barber booking for Tashkent. Passwordless sign-in, live availability, staff
-agenda, Appwrite backend. Production: <https://icone-uz.vercel.app>.
+Solo-barber booking for Tashkent. Telegram sign-in, live availability and a
+simple barber workspace on Appwrite. Production: <https://icone-uz.vercel.app>.
 
 Auth, booking and daily Telegram reminders are live. See
 [`docs/PROJECT.md`](./docs/PROJECT.md) for the project map and what ships next.
@@ -66,8 +66,8 @@ link keeps its `?next=` through sign-in and returns to the exact booking link.
 | Path | Purpose |
 | --- | --- |
 | `/` | landing page |
-| `/book` | the one discovery-and-booking surface (venues, professionals, map) |
-| `/barbers/:id` · `/shop/:slug` | public profiles |
+| `/book` | discovery and booking for independent barbers |
+| `/barbers/:id` · `/b/:slug` | public barber profile and booking link |
 | `/sign-in` | Telegram only |
 | `/start` | role-based entry after sign-in |
 | `/account` | customer account |

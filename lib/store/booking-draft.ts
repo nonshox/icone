@@ -5,15 +5,12 @@ import { create } from "zustand";
  * here is trusted or sent as a price. One URL grammar seeds it (`DraftSync`);
  * see docs/API.md.
  *
- * `barber` is "" (no choice yet), "any" (the shop picks the first qualified
- * employee) or a real id. A shop defaults to "any"; an explicit barber always
- * wins. `date` starts empty so a prerendered shell never bakes in the build day.
+ * The draft always names one barber. `date` starts empty so a prerendered
+ * shell never bakes in the build day.
  */
 type DraftData = {
   services: string[];
   barber: string;
-  business: string;
-  branch: string;
   date: string;
   start: number | null;
   note: string;
@@ -36,8 +33,6 @@ type BookingDraft = DraftData & {
 const initial: DraftData = {
   services: [],
   barber: "",
-  business: "",
-  branch: "",
   date: "",
   start: null,
   note: "",

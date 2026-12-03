@@ -7,22 +7,20 @@ import { serverEnv } from "@/lib/env";
 
 import { getProfiles, setRole } from "./account";
 import { audit } from "./audit";
-import { createBranch, createBusiness, updateBusiness } from "./business";
 import { clean, create, first, list, str, update, type Row } from "./crud";
 import { notify, telegram } from "./notify";
 import { addPortfolioItem, allPortfolio } from "./portfolio";
 import { createBarber, barberForUser, updateBarber } from "./professional";
-import { addMember } from "./team";
 import { shopClock } from "./time";
 import type { Application, AppState, ApplicationStep } from "./types";
 
 /**
  * Professional onboarding and the platform's review of it.
  *
- * One application per account (the unique index on `user` enforces it) and
- * one of two shapes: model `a` is an independent barber, model `b` is a
- * barbershop with a team. Everything an applicant types is kept in `payload`
- * so they can leave mid-flow and come back to it.
+ * One application per account (the unique index on `user` enforces it).
+ * Everything an applicant types is kept in `payload` so they can leave
+ * mid-flow and come back to it. Legacy shop applications are read as data but
+ * new applications are always published as one solo barber.
  */
 
 const SIZES = {
@@ -41,7 +39,7 @@ const SIZES = {
 
 /** Everything an applicant can enter, stored as one JSON blob. */
 export type ApplicationPayload = {
-  model: "a" | "b";
+  model: "a";
   name: string;
   shop?: string;
   photo?: string;
@@ -71,7 +69,7 @@ export function toApplication(row: Row): Application {
   return {
     id: row.$id,
     user: str(row.user),
-    model: str(row.model, "a") === "b" ? "b" : "a",
+    model: "a",
     state: normalizeState(str(row.state, "draft")),
     consoleProcessed: row.consoleprocessed === true,
     target: str(row.target),
@@ -156,13 +154,13 @@ function parseHistory(value: unknown): ApplicationStep[] {
 
 export function payloadOf(application: Application, raw: Row): ApplicationPayload {
   if (typeof raw.payload !== "string" || !raw.payload) {
-    return { model: application.model, name: application.name };
+    return { model: "a", name: application.name };
   }
   try {
     const parsed = JSON.parse(raw.payload) as ApplicationPayload;
-    return { ...parsed, model: application.model };
+    return { ...parsed, model: "a" };
   } catch {
-    return { model: application.model, name: application.name };
+    return { model: "a", name: application.name };
   }
 }
 
@@ -180,7 +178,6 @@ export async function applicationRow(userId: string): Promise<Row | null> {
 
 export type ApplicationFilter = {
   state?: AppState;
-  model?: "a" | "b";
   q?: string;
   limit?: number;
 };
@@ -190,8 +187,6 @@ export async function listApplications(
 ): Promise<Application[]> {
   const queries: string[] = [];
   if (filter.state) queries.push(Query.equal("state", filter.state));
-  if (filter.model) queries.push(Query.equal("model", filter.model));
-
   const rows = await list(TABLES.applications, [
     ...queries,
     Query.orderDesc("$createdAt"),
@@ -222,16 +217,13 @@ export async function countApplications(state: AppState): Promise<number> {
 /* --------------------------------------------------------------- writing */
 
 /** Open the draft for an account, creating it on first use. */
-export async function openApplication(
-  userId: string,
-  model: "a" | "b" = "a",
-): Promise<Application> {
+export async function openApplication(userId: string): Promise<Application> {
   const existing = await applicationFor(userId);
   if (existing) return existing;
 
   const row = await create(TABLES.applications, {
     user: userId,
-    model,
+    model: "a",
     state: "draft",
     consoleprocessed: false,
     target: "",
@@ -256,19 +248,19 @@ export async function saveDraft(
   userId: string,
   patch: Partial<ApplicationPayload>,
 ): Promise<Application> {
-  const current = await openApplication(userId, patch.model ?? "a");
+  const current = await openApplication(userId);
   const raw = await applicationRow(userId);
-  const payload = raw ? payloadOf(current, raw) : { model: current.model, name: "" };
+  const payload = raw ? payloadOf(current, raw) : { model: "a" as const, name: "" };
 
   const merged: ApplicationPayload = {
     ...payload,
     ...patch,
-    model: patch.model ?? payload.model,
+    model: "a",
   };
 
   const data: Record<string, unknown> = {
     payload: JSON.stringify(merged).slice(0, SIZES.payload),
-    model: merged.model,
+    model: "a",
     name: clean(merged.name, SIZES.name),
     shop: clean(merged.shop ?? "", SIZES.shop),
     city: clean(merged.city ?? "Tashkent", SIZES.city),
@@ -303,7 +295,7 @@ export async function submitApplication(userId: string): Promise<Application> {
     action: "application.submit",
     kind: "application",
     target: application.id,
-    detail: application.model === "b" ? "barbershop" : "independent",
+    detail: "solo barber",
   });
 
   await notifyApplicationAdmin(application);
@@ -324,7 +316,7 @@ async function notifyApplicationAdmin(application: Application): Promise<void> {
       "New barber application",
       `Name: ${application.name}`,
       `Phone: ${phone}`,
-      `Type: ${application.model === "b" ? "Barbershop" : "Independent barber"}`,
+      "Type: Solo barber",
       `Location: ${[application.district, application.city].filter(Boolean).join(", ") || "Not provided"}`,
     ].join("\n");
     const sent = await telegram(
@@ -425,6 +417,7 @@ export async function decideApplication(input: {
         : await publish(application, payload);
 
       const row = await update(TABLES.applications, application.id, {
+        model: "a",
         state: "approved",
         target: target.id,
         consoleprocessed: true,
@@ -514,11 +507,7 @@ export async function decideApplication(input: {
       const reason = clean(input.note, SIZES.reason) || "Suspended by the platform.";
 
       if (application.target) {
-        if (application.model === "b") {
-          await updateBusiness(application.target, { state: "suspended", active: false });
-        } else {
-          await updateBarber(application.target, { state: "suspended", active: false });
-        }
+        await updateBarber(application.target, { state: "suspended", active: false });
       }
 
       const row = await update(TABLES.applications, application.id, {
@@ -578,104 +567,46 @@ export async function processConsoleApplicationDecision(
 }
 
 /**
- * Create the public record an approved application points at.
- *
- * Model A reuses the account's existing professional row when there is one,
- * so re-applying never duplicates a profile.
+ * Create the solo barber profile an approved application points at.
+ * Re-applying updates the existing professional row rather than duplicating it.
  */
 async function publish(
   application: Application,
   payload: ApplicationPayload,
 ): Promise<{ id: string }> {
-  if (application.model !== "b") {
-    const existing = await barberForUser(application.user);
-    if (existing) {
-      await updateBarber(existing.id, {
-        name: payload.name || existing.name,
-        photo: payload.photo ?? existing.photo,
-        bio: payload.bio ?? existing.bio,
-        city: payload.city ?? existing.city,
-        district: payload.district ?? existing.district,
-        address: payload.address ?? existing.address,
-        lat: payload.lat ?? existing.lat,
-        lng: payload.lng ?? existing.lng,
-        phone: payload.phone ?? existing.phone,
-        years: payload.years ?? existing.years,
-        confirm: payload.confirm ?? existing.confirm,
-        state: "active",
-        active: true,
-      });
-      await seedPortfolio(existing.id, payload);
-      return { id: existing.id };
-    }
-
-    const barber = await createBarber({
-      user: application.user,
-      name: payload.name || application.name || "Barber",
-      photo: payload.photo ?? "",
-      bio: payload.bio ?? "",
+  const existing = await barberForUser(application.user);
+  if (existing) {
+    const convertingLegacyShop = Boolean(existing.business);
+    await updateBarber(existing.id, {
+      name: payload.name || existing.name,
+      shop: payload.shop ?? existing.shop,
+      photo: payload.photo ?? existing.photo,
+      bio: payload.bio ?? existing.bio,
       city: payload.city ?? application.city,
       district: payload.district ?? application.district,
       address: payload.address ?? application.address,
       lat: payload.lat ?? 0,
       lng: payload.lng ?? 0,
       phone: payload.phone ?? application.phone,
-      years: payload.years ?? 0,
-      langs: payload.langs ?? "",
-      skills: payload.skills ?? "",
-      policy: payload.policy ?? "",
-      confirm: payload.confirm ?? false,
+      years: payload.years ?? existing.years,
+      confirm: payload.confirm ?? existing.confirm,
+      business: "",
+      branch: "",
       state: "active",
+      active: true,
     });
-
-    await seedSchedule(barber.id, "barber", payload);
-    await seedServices(barber.id, "", payload);
-    await seedPortfolio(barber.id, payload);
-
-    return { id: barber.id };
+    if (convertingLegacyShop) {
+      await seedServices(existing.id, payload);
+      await seedSchedule(existing.id, "barber", payload);
+    }
+    await seedPortfolio(existing.id, payload);
+    return { id: existing.id };
   }
 
-  const business = await createBusiness({
-    owner: application.user,
-    name: payload.shop || payload.name || application.shop || "Barbershop",
-    city: payload.city ?? application.city,
-    phone: payload.phone ?? application.phone,
-    confirm: payload.confirm ?? true,
-  });
-
-  await updateBusiness(business.id, {
-    about: payload.bio ?? "",
-    district: payload.district ?? application.district,
-    address: payload.address ?? application.address,
-    lat: payload.lat ?? 0,
-    lng: payload.lng ?? 0,
-    seats: payload.seats ?? 0,
-    state: "active",
-    active: true,
-    slug: business.slug,
-  });
-
-  // A shop always starts with one branch so bookings have somewhere to land.
-  const branch = await createBranch({
-    business: business.id,
-    name: "Main",
-    city: payload.city ?? application.city,
-    district: payload.district ?? application.district,
-    address: payload.address ?? application.address,
-    lat: payload.lat ?? 0,
-    lng: payload.lng ?? 0,
-    primary: true,
-  });
-
-  await seedSchedule(branch.id, "branch", payload);
-  await seedServices("", business.id, payload);
-
-  // The owner gets their own professional row so they can hold appointments.
-  const ownerBarber = await createBarber({
+  const barber = await createBarber({
     user: application.user,
     name: payload.name || application.name || "Barber",
-    business: business.id,
-    branch: branch.id,
+    shop: payload.shop ?? "",
     bio: payload.bio ?? "",
     photo: payload.photo ?? "",
     city: payload.city ?? application.city,
@@ -689,25 +620,11 @@ async function publish(
     state: "active",
   });
 
-  await seedSchedule(ownerBarber.id, "barber", payload);
+  await seedSchedule(barber.id, "barber", payload);
+  await seedServices(barber.id, payload);
+  await seedPortfolio(barber.id, payload);
 
-  // The shared catalogue has to be assigned to the owner's barber row, or
-  // servicesFor() sees an unqualified employee and bookings cannot be made.
-  await seedServices(ownerBarber.id, business.id, payload, true);
-
-  // Without an owner membership the account has no `owns` scope and cannot
-  // reach the team, branch or export tools in the professional workspace.
-  await addMember({
-    business: business.id,
-    user: application.user,
-    role: "owner",
-    barber: ownerBarber.id,
-    branch: branch.id,
-    state: "active",
-  });
-
-  await seedPortfolio(ownerBarber.id, payload);
-  return { id: business.id };
+  return { id: barber.id };
 }
 
 async function seedPortfolio(barberId: string, payload: ApplicationPayload): Promise<void> {
@@ -723,7 +640,7 @@ async function seedPortfolio(barberId: string, payload: ApplicationPayload): Pro
 
 async function seedSchedule(
   owner: string,
-  scope: "barber" | "branch",
+  scope: "barber",
   payload: ApplicationPayload,
 ): Promise<void> {
   const hours = payload.hours ?? [];
@@ -735,41 +652,21 @@ async function seedSchedule(
 
 async function seedServices(
   barberId: string,
-  businessId: string,
   payload: ApplicationPayload,
-  assignOnly = false,
 ): Promise<void> {
-  if (!assignOnly && (payload.services?.length ?? 0) === 0) return;
+  if ((payload.services?.length ?? 0) === 0) return;
 
-  const { createService, assignService, listBusinessServices } = await import("./catalog");
-
-  if (assignOnly) {
-    if (!barberId || !businessId) return;
-    const catalogue = await listBusinessServices(businessId);
-    for (const service of catalogue) {
-      await assignService({ business: businessId, barber: barberId, service: service.id });
-    }
-    return;
-  }
+  const { createService } = await import("./catalog");
 
   for (const [index, service] of (payload.services ?? []).entries()) {
-    const created = await createService({
+    await createService({
       name: service.name,
       price: service.price,
       time: service.time,
       note: service.note,
-      barber: barberId || undefined,
-      business: businessId || undefined,
+      barber: barberId,
       sort: index,
     });
-
-    if (businessId && barberId) {
-      await assignService({
-        business: businessId,
-        barber: barberId,
-        service: created.id,
-      });
-    }
   }
 }
 

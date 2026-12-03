@@ -8,17 +8,15 @@ import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
 import { audit } from "@/lib/domain/audit";
 import { first, get, list, num, str, type Row } from "@/lib/domain/crud";
-import { getBranchesSafe } from "@/lib/domain/directory";
-import { getBarber } from "@/lib/domain/professional";
+import { getBarber, getBarbers } from "@/lib/domain/professional";
 import { getHours, setHours } from "@/lib/domain/schedule";
-import type { Scope } from "@/lib/domain/types";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
 const createSchema = z
   .object({
     barber: z.string().trim().min(1, "Pick a barber.").max(36),
-    scope: z.enum(["barber", "branch"]).default("barber"),
+    scope: z.literal("barber").optional(),
     day: z
       .number()
       .int("Pick a weekday.")
@@ -40,7 +38,7 @@ function firstIssue(error: z.ZodError, fallback: string): string {
   return error.issues[0]?.message ?? fallback;
 }
 
-function scopeOf(row: Row): Scope {
+function scopeOf(row: Row): "barber" | "branch" {
   return str(row.kind, "barber") === "branch" ? "branch" : "barber";
 }
 
@@ -59,20 +57,22 @@ function signature(window: { day: number; start: number; end: number }): string 
   return `${window.day}:${window.start}:${window.end}`;
 }
 
-async function ownerExists(owner: string, scope: Scope): Promise<boolean> {
-  if (scope === "barber") return Boolean(await getBarber(owner));
-  return (await getBranchesSafe([owner])).has(owner);
-}
-
-/** GET /api/admin/hours — weekly windows for every chair and branch. */
+/** GET /api/admin/hours — weekly windows for independent barbers. */
 export async function GET() {
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
 
   try {
     const rows = await list(TABLES.hours, [Query.limit(200)]);
-    const hours = rows
+    const allHours = rows
       .map(hourOf)
+      .filter((hour) => hour.scope === "barber");
+    const barbers = await getBarbers([...new Set(allHours.map((hour) => hour.barber))]);
+    const hours = allHours
+      .filter((hour) => {
+        const barber = barbers.get(hour.barber);
+        return barber && !barber.business;
+      })
       .sort((a, b) =>
         a.barber === b.barber
           ? a.day - b.day || a.start - b.start
@@ -111,23 +111,24 @@ export async function POST(request: NextRequest) {
 
   try {
     const data = parsed.data;
-    if (!(await ownerExists(data.barber, data.scope))) {
-      return apiError("That owner is not on the catalogue.", 404, "no_barber");
+    const barber = await getBarber(data.barber);
+    if (!barber || barber.business) {
+      return apiError("That solo barber does not exist.", 404, "no_barber");
     }
 
-    const current = await getHours(data.barber, data.scope);
+    const current = await getHours(data.barber, "barber");
     if (current.some((row) => signature(row) === signature(data))) {
       return apiError("That window already exists.", 409, "already_hours");
     }
 
-    await setHours(data.barber, data.scope, [
+    await setHours(data.barber, "barber", [
       ...current.map(({ day, start, end }) => ({ day, start, end })),
       { day: data.day, start: data.start, end: data.end },
     ]);
 
     const row = await first(TABLES.hours, [
       Query.equal("barber", data.barber),
-      Query.equal("kind", data.scope),
+      Query.equal("kind", "barber"),
       Query.equal("day", data.day),
       Query.equal("start", data.start),
       Query.equal("end", data.end),
@@ -135,7 +136,7 @@ export async function POST(request: NextRequest) {
     await audit({
       actor: guard.actor.userId,
       action: "schedule.hour",
-      kind: data.scope,
+      kind: "barber",
       target: data.barber,
       detail: `${data.day} ${data.start}-${data.end}`,
     });
@@ -147,7 +148,7 @@ export async function POST(request: NextRequest) {
           : {
               id: "",
               barber: data.barber,
-              scope: data.scope,
+              scope: "barber",
               day: data.day,
               start: data.start,
               end: data.end,
@@ -186,15 +187,19 @@ export async function DELETE(request: NextRequest) {
 
     const owner = str(row.barber);
     const scope = scopeOf(row);
+    const barber = await getBarber(owner);
+    if (scope !== "barber" || !barber || barber.business) {
+      return apiError("Opening hour not found.", 404, "not_found");
+    }
     const target = signature({
       day: num(row.day),
       start: num(row.start),
       end: num(row.end),
     });
-    const current = await getHours(owner, scope);
+    const current = await getHours(owner, "barber");
     await setHours(
       owner,
-      scope,
+      "barber",
       current
         .filter((window) => signature(window) !== target)
         .map(({ day, start, end }) => ({ day, start, end })),
@@ -202,7 +207,7 @@ export async function DELETE(request: NextRequest) {
     await audit({
       actor: guard.actor.userId,
       action: "schedule.hour",
-      kind: scope,
+      kind: "barber",
       target: owner,
       detail: `${target} removed`,
     });

@@ -5,15 +5,9 @@
  */
 import { publicConfig } from "@/lib/public-config";
 
-/** Public profile pages are distinct from the `/b` booking shortcut. */
-export function publicProfileHref(
-  kind: "barber" | "shop",
-  id: string,
-  slug?: string,
-): string {
-  if (kind === "barber") return `/barbers/${encodeURIComponent(id)}`;
-  if (slug) return `/shop/${encodeURIComponent(slug)}`;
-  return `/book?business=${encodeURIComponent(id)}&any=1`;
+/** Public barber profiles are distinct from the `/b` booking shortcut. */
+export function publicProfileHref(id: string): string {
+  return `/barbers/${encodeURIComponent(id)}`;
 }
 
 /** Shareable `/b` links open the booking flow, not the public profile page. */
@@ -43,9 +37,8 @@ export type NavSection = {
 };
 
 /**
- * Discovery is one surface: `/book`, reached from the home controls, the
- * navbar search dialog and the bottom tab. There are no duplicate directory,
- * map or service pages to link to.
+ * Discovery has one full directory at `/book`; the home page links into it
+ * through search, service shortcuts and direct booking/profile actions.
  */
 
 /** The Telegram bot is the one external destination in the shared menu. */
@@ -85,6 +78,8 @@ export const navSections: readonly NavSection[] = [
       { href: "/barber", label: "nav.workspace" },
       { href: "/barber/bookings", label: "nav.bookings" },
       { href: "/barber/manage", label: "nav.manage" },
+      { href: "/barber/clients", label: "work.customers.title" },
+      { href: "/barber/settings", label: "nav.settings" },
     ],
   },
   {

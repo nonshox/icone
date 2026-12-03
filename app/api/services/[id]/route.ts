@@ -3,6 +3,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 
 import { getService } from "@/lib/domain/catalog";
+import { getBarber, isBookable } from "@/lib/domain/professional";
 import { apiError, apiOk } from "@/lib/http";
 
 type Context = { params: Promise<{ id: string }> };
@@ -13,7 +14,16 @@ export async function GET(_request: NextRequest, context: Context) {
 
   try {
     const service = await getService(id);
-    if (!service) return apiError("Service not found.", 404, "not_found");
+    const barber = service?.barber ? await getBarber(service.barber) : null;
+    if (
+      !service ||
+      !service.active ||
+      service.business ||
+      !barber ||
+      !isBookable(barber)
+    ) {
+      return apiError("Service not found.", 404, "not_found");
+    }
 
     return apiOk({ service });
   } catch (error) {

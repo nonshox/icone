@@ -63,7 +63,7 @@ export function ApplicationsView() {
             <TableHeader>
               <TableRow>
                 <TableHead><T k="common.name" /></TableHead>
-                <TableHead><T k="admin.shop" /></TableHead>
+                <TableHead><T k="apply.shop" /></TableHead>
                 <TableHead><T k="admin.city" /></TableHead>
                 <TableHead><T k="common.status" /></TableHead>
                 <TableHead className="text-right"><T k="admin.actions" /></TableHead>

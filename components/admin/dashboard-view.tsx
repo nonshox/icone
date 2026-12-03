@@ -32,8 +32,6 @@ type Activity = {
 type DashboardSnapshot = {
   users?: number;
   barbers?: number;
-  businesses?: number;
-  branches?: number;
   applications?: number;
   pendingApplications?: number;
   bookings?: number;
@@ -42,7 +40,6 @@ type DashboardSnapshot = {
   flaggedReviews?: number;
   openReports?: number;
   openTickets?: number;
-  pendingInvites?: number;
   bookingsInRange?: number;
   cancellationRate?: number;
   retention?: number;
@@ -100,10 +97,9 @@ export function DashboardView() {
   return (
     <div className="space-y-6">
       {/* Four primary KPIs. The rest live in their own admin sections. */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label={<T k="admin.usersTotal" />} value={count(stats.users)} />
         <StatCard label={<T k="admin.barbersTotal" />} value={count(stats.barbers)} />
-        <StatCard label={<T k="admin.businessesTotal" />} value={count(stats.businesses)} />
         <StatCard label={<T k="admin.bookingsTotal" />} value={count(stats.bookings)} />
       </div>
 

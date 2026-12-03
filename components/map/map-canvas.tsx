@@ -212,11 +212,7 @@ function MarkerCard({
           <p className="truncate text-xs text-muted-foreground">{point.subtitle}</p>
         ) : null}
         <Link
-          href={publicProfileHref(
-            point.kind === "shop" ? "shop" : "barber",
-            point.id,
-            point.slug,
-          )}
+          href={publicProfileHref(point.id)}
           className="block text-center text-xs font-medium text-brand-strong hover:underline"
         >
           <T k="nav.profile" />

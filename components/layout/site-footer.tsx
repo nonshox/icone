@@ -13,7 +13,7 @@ import {
   footerSections,
   type NavLink,
 } from "@/lib/navigation";
-import { cn } from "@/lib/utils";
+
 
 // Kept as a constant so prerendered pages never read the clock. Bump yearly.
 const CURRENT_YEAR = 2026;
@@ -51,12 +51,12 @@ export function SiteFooter() {
       : becomeBarberCta.label;
 
   return (
-    <footer className="border-t border-border bg-background">
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-12 lg:px-8">
-        <div className="grid gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
-          <div className="max-w-xs space-y-3">
+    <footer className="border-t border-border/80 bg-background">
+      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(3,minmax(0,1fr))]">
+          <div className="max-w-sm space-y-4">
             <Logo showName />
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               <T k="footer.tag" />
             </p>
           </div>
@@ -65,10 +65,7 @@ export function SiteFooter() {
             const headingId = `footer-${section.title.replace(/\./g, "-")}`;
             return (
               <section key={section.title} aria-labelledby={headingId}>
-                <h2
-                  id={headingId}
-                  className="mb-3 eyebrow"
-                >
+                <h2 id={headingId} className="mb-3 text-xs font-semibold tracking-[0.04em] text-foreground">
                   <T k={section.title} />
                 </h2>
                 <ul className="space-y-2.5">
@@ -83,21 +80,17 @@ export function SiteFooter() {
           })}
         </div>
 
-        <Separator className="my-5 sm:my-8" />
+        <Separator className="my-8 sm:my-10" />
 
-        <div className="flex flex-col gap-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {CURRENT_YEAR} icone</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {!me.isPending ? (
               <Button
                 render={<Link href={ctaHref} />}
                 size="sm"
-                className={cn(
-                  "h-8",
-                  professional || admin
-                    ? "bg-foreground text-background hover:bg-foreground/90"
-                    : "bg-primary text-primary-foreground hover:bg-primary/90",
-                )}
+                variant={professional || admin ? "outline" : "default"}
+                className="h-9 rounded-full px-4"
               >
                 {t(ctaLabel)}
               </Button>

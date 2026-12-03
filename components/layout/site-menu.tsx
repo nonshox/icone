@@ -35,6 +35,7 @@ import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import { becomeBarberCta, visibleNavSections } from "@/lib/navigation";
 import { useLocaleStore, type Locale } from "@/lib/store/locale";
+import { useModeStore } from "@/lib/store/mode";
 import { cn } from "@/lib/utils";
 
 const sectionIcons = {
@@ -343,6 +344,7 @@ function ModeSwitcher({
 }) {
   const t = useT();
   const { professional, admin } = useMenuRole();
+  const setMode = useModeStore((s) => s.setMode);
   if (!professional || admin) return null;
 
   const inWorkspace = pathname === "/barber" || pathname.startsWith("/barber/");
@@ -357,7 +359,10 @@ function ModeSwitcher({
       <div role="group" aria-label={t("nav.chooseMode")} className="grid grid-cols-2 gap-2">
         <Link
           href="/account"
-          onClick={onNavigate}
+          onClick={() => {
+            setMode("customer");
+            onNavigate();
+          }}
           aria-current={!inWorkspace ? "page" : undefined}
           className={cn(
             linkClass,
@@ -370,7 +375,10 @@ function ModeSwitcher({
         </Link>
         <Link
           href="/barber"
-          onClick={onNavigate}
+          onClick={() => {
+            setMode("barber");
+            onNavigate();
+          }}
           aria-current={inWorkspace ? "page" : undefined}
           className={cn(
             linkClass,

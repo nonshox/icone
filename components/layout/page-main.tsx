@@ -27,7 +27,7 @@ export function PageMain({
     <main
       id={id}
       className={cn(
-        "mx-auto w-full flex-1 px-4 pt-6 pb-8 sm:px-6",
+        "mx-auto w-full flex-1 px-4 pt-8 pb-12 sm:px-6 sm:pt-10 sm:pb-16",
         widths[width],
         className,
       )}

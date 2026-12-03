@@ -33,7 +33,6 @@ export async function GET() {
       profile: null,
       user: null,
       professional: false,
-      businessId: "",
     });
   }
 
@@ -41,10 +40,8 @@ export async function GET() {
   return apiOk({
     profile: actor.profile,
     user,
-    /** The real signal for an approved professional row or membership. */
+    /** The real signal for an approved solo barber profile. */
     professional: actor.summary.professional,
-    /** First owned shop, used by the workspace settings scope switch. */
-    businessId: actor.owns[0] ?? "",
   });
 }
 

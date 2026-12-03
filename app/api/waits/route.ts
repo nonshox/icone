@@ -13,8 +13,6 @@ import { joinWaitlist, myWaits, cancelWait } from "@/lib/domain/waitlist";
 const joinSchema = z.object({
   barber: z.string().trim().min(1).max(36),
   service: z.string().trim().max(36).optional(),
-  business: z.string().trim().max(36).optional(),
-  branch: z.string().trim().max(36).optional(),
   day: z.number().int().min(-1).max(6).optional(),
   before: z.number().int().min(0).max(1439).optional(),
   note: z.string().trim().max(200).optional(),
@@ -55,30 +53,37 @@ export async function POST(request: NextRequest) {
     return apiError("Check the details and try again.", 400, "invalid_wait");
   }
 
-  // A waitlist service is a real id from this professional's menu, never free
-  // text. Reject stale or fabricated ids before writing the request.
-  const serviceId = parsed.data.service;
-  if (serviceId) {
-    const [barber, offered] = await Promise.all([
-      getBarber(parsed.data.barber).catch(() => null),
-      servicesFor(parsed.data.barber).catch(() => []),
-    ]);
-    if (
-      !barber ||
-      !isBookable(barber) ||
-      !offered.some((item) => item.id === serviceId)
-    ) {
-      return apiError(
-        "Pick a service this professional offers.",
-        400,
-        "invalid_service",
-      );
+  try {
+    const barber = await getBarber(parsed.data.barber);
+    if (!barber || !isBookable(barber)) {
+      return apiError("That barber is not taking bookings.", 404, "no_barber");
     }
+
+    // A waitlist service is a real id from this barber's menu, never free text.
+    const serviceId = parsed.data.service;
+    if (serviceId) {
+      const offered = await servicesFor(parsed.data.barber);
+      if (!offered.some((item) => item.id === serviceId)) {
+        return apiError(
+          "Pick a service this professional offers.",
+          400,
+          "invalid_service",
+        );
+      }
+    }
+  } catch (error) {
+    console.error("[api] waitlist target validation failed", error);
+    return apiError("Could not verify the barber and service.", 502, "wait_failed");
   }
 
   try {
     const wait = await joinWaitlist({
-      ...parsed.data,
+      barber: parsed.data.barber,
+      service: parsed.data.service,
+      day: parsed.data.day,
+      before: parsed.data.before,
+      note: parsed.data.note,
+      window: parsed.data.window,
       user: guarded.actor.userId,
     });
     return NextResponse.json({ ok: true as const, wait }, { status: 201 });

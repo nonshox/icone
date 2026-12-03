@@ -5,7 +5,6 @@ import { BarberDashboard } from "@/components/barber/barber-dashboard";
 import { BarberShell } from "@/components/barber/barber-shell";
 import { WorkplaceActions } from "@/components/barber/workplace-actions";
 import { T } from "@/components/i18n/t";
-import { WaitlistManager } from "@/components/team/waitlist-manager";
 
 export const metadata = routeMetadata({
   path: "/barber",
@@ -14,7 +13,7 @@ export const metadata = routeMetadata({
   private: true,
 });
 
-/** The professional home keeps bookings and wait requests in one place. */
+/** The professional home focuses on bookings and the next required action. */
 export default function BarberPage() {
   return (
     <BarberShell title={<T k="nav.workspace" />}>
@@ -25,7 +24,6 @@ export default function BarberPage() {
           </Suspense>
         </div>
         <BarberDashboard />
-        <WaitlistManager />
       </div>
     </BarberShell>
   );

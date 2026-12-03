@@ -52,7 +52,6 @@ const SEARCH_PARAMS = [
   "from",
   "to",
   "date",
-  "type",
   "service",
   "maxPrice",
   "sort",
@@ -92,8 +91,6 @@ const CATEGORY_KEYS: Record<string, string> = {
   Styling: "category.Styling",
 };
 
-type ResultType = "all" | "barber" | "shop";
-
 /**
  * /book is the one place to search, compare and book. It owns the URL as the
  * source of truth for discovery filters and the draft target: the home screen,
@@ -115,10 +112,6 @@ export function BookExperience() {
   const opened = useRef(false);
 
   const qParam = params.get("q") ?? "";
-  const typeParam = params.get("type") ?? "";
-  const type: ResultType = (["all", "barber", "shop"].includes(typeParam)
-    ? typeParam
-    : "all") as ResultType;
   const sort = SORTS.includes(params.get("sort") as (typeof SORTS)[number])
     ? (params.get("sort") as (typeof SORTS)[number])
     : "recommended";
@@ -251,8 +244,8 @@ export function BookExperience() {
 
   // A `/b/<slug>` redirect, a legacy chair link or a rebook all arrive with a
   // draft target. Open the sheet once, without fighting the visitor's close.
-  const draftTarget = useBookingDraft((state) => state.barber || state.business);
-  const urlTarget = params.get("barber") || params.get("business") || "";
+  const draftTarget = useBookingDraft((state) => state.barber);
+  const urlTarget = params.get("barber") || "";
   const hasTarget = Boolean(draftTarget || urlTarget);
   useEffect(() => {
     if (hasTarget && !opened.current) {
@@ -266,22 +259,11 @@ export function BookExperience() {
   /** Opening a card writes the canonical draft params into the same URL. */
   function openBooking(result: SearchResult) {
     const next = new URLSearchParams(params.toString());
-    const sameTarget =
-      result.kind === "shop"
-        ? next.get("business") === result.id && next.get("any") === "1"
-        : next.get("barber") === result.id;
-
-    if (result.kind === "shop") {
-      next.delete("barber");
-      next.delete("branch");
-      next.set("business", result.id);
-      next.set("any", "1");
-    } else {
-      next.delete("business");
-      next.delete("branch");
-      next.delete("any");
-      next.set("barber", result.id);
-    }
+    const sameTarget = next.get("barber") === result.id;
+    next.delete("business");
+    next.delete("branch");
+    next.delete("any");
+    next.set("barber", result.id);
     if (!sameTarget) {
       next.delete("services");
       next.delete("service");
@@ -289,11 +271,7 @@ export function BookExperience() {
       next.delete("note");
       // Seed synchronously so the sheet never flashes the previous venue
       // before DraftSync replays the canonical URL on the next render.
-      useBookingDraft.getState().hydrate(
-        result.kind === "shop"
-          ? { business: result.id, branch: "", barber: "any", services: [] }
-          : { business: "", branch: "", barber: result.id, services: [] },
-      );
+      useBookingDraft.getState().hydrate({ barber: result.id, services: [] });
     }
     router.replace(`/book?${next.toString()}`, { scroll: false });
     setActiveResult(result);
@@ -356,8 +334,8 @@ export function BookExperience() {
       <DraftSync />
 
       {/* The first thing a visitor can do: type what they need. No hidden panel. */}
-      <div className="relative mb-2">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+      <div className="relative mb-3">
+        <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input
           id="book-q"
           type="search"
@@ -366,7 +344,7 @@ export function BookExperience() {
           placeholder={t("discovery.searchPlaceholder")}
           aria-label={t("discovery.searchLabel")}
           autoComplete="off"
-          className="h-11 rounded-xl pr-10 pl-9 text-sm shadow-none"
+          className="h-12 rounded-2xl border-border/80 bg-card pr-11 pl-11 text-[15px] shadow-none"
         />
         {queryValue ? (
           <Button
@@ -375,7 +353,7 @@ export function BookExperience() {
             variant="ghost"
             aria-label={t("common.remove")}
             onClick={() => setQueryDraft("")}
-            className="absolute top-1/2 right-2 size-7 -translate-y-1/2"
+            className="absolute top-1/2 right-2.5 size-7 -translate-y-1/2 rounded-full"
           >
             <X aria-hidden />
           </Button>
@@ -383,66 +361,44 @@ export function BookExperience() {
       </div>
 
       {/* Keep the primary choices visible; secondary filters stay collapsed. */}
-      <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-1.5">
+      <div className="flex items-center gap-2 rounded-2xl border border-border/80 bg-card p-1.5">
         <div
           role="group"
           aria-label={t("booking.title")}
-          className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto rounded-lg bg-muted/60 p-0.5 sm:flex-none"
+          className="flex min-w-0 flex-1 items-center px-2"
         >
-          {(["all", "shop", "barber"] as const).map((value) => (
-            <Button
-              key={value}
-              type="button"
-              size="sm"
-              variant={type === value ? "secondary" : "ghost"}
-              aria-pressed={type === value}
-              onClick={() => patchParams({ type: value === "all" ? null : value })}
-              className="h-7 shrink-0 rounded-md px-1.5 text-xs font-normal sm:px-2.5 sm:text-sm"
-            >
-              <T
-                k={
-                  value === "all"
-                    ? "common.all"
-                    : value === "shop"
-                      ? "map.shops"
-                      : "map.barbers"
-                }
-              />
-            </Button>
-          ))}
+          <span className="text-sm font-medium text-foreground">
+            <T k="map.barbers" />
+          </span>
+          {results.length > 0 ? (
+            <span aria-live="polite" className="ml-2 text-sm text-muted-foreground tabular-nums">
+              {results.length}
+            </span>
+          ) : null}
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <Button
             type="button"
             size="sm"
-            variant="outline"
+            variant={filtersOpen || chips.length > 0 ? "secondary" : "ghost"}
             aria-label={t("map.filters").replace("{n}", String(chips.length))}
             aria-expanded={filtersOpen}
             aria-controls="book-filters"
             onClick={() => setFiltersOpen((open) => !open)}
-            className="h-8 gap-1 px-1.5 font-normal sm:px-2.5"
+            className="h-9 gap-1.5 rounded-xl px-3 font-medium"
           >
-            <SlidersHorizontal className="size-4 text-brand-strong" aria-hidden />
-            {chips.length > 0 ? (
-              <span className="text-[11px] tabular-nums sm:hidden">{chips.length}</span>
-            ) : null}
+            <SlidersHorizontal className="size-4" aria-hidden />
             <span className="hidden sm:inline">{t("map.filters").replace("{n}", String(chips.length))}</span>
+            <span className="sm:hidden">{chips.length > 0 ? chips.length : t("map.filters").replace("{n}", "0").replace(/\D/g, "") || "•"}</span>
             <ChevronDown
-              className={cn("hidden size-4 transition-transform sm:block", filtersOpen && "rotate-180")}
+              className={cn("size-4 transition-transform", filtersOpen && "rotate-180")}
               aria-hidden
             />
           </Button>
         </div>
       </div>
-      {results.length > 0 ? (
-        <p
-          aria-live="polite"
-          className="mt-1 px-1 text-xs text-muted-foreground"
-        >
-          {t("map.results").replace("{n}", String(results.length))}
-        </p>
-      ) : null}
+
 
       {/* Collapsible filters — all values are URL params, never local truth. */}
       {filtersOpen ? (
@@ -645,7 +601,7 @@ export function BookExperience() {
             <div className="grid gap-3 sm:grid-cols-2">
               {results.map((row) => (
                 <ResultCard
-                  key={`${row.kind}-${row.id}`}
+                  key={row.id}
                   result={row}
                   onBook={() => openBooking(row)}
                 />
@@ -677,7 +633,7 @@ export function BookExperience() {
             </SheetClose>
           </SheetHeader>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <BookingForm venueName={activeResult?.name} />
+            <BookingForm />
           </div>
         </SheetContent>
       </Sheet>

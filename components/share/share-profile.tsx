@@ -34,7 +34,7 @@ export function ShareProfile({
   title,
   bookingSlug,
 }: {
-  /** Canonical site path, e.g. `/barbers/<slug>` or `/shop/<slug>`. */
+  /** Canonical solo barber profile path. */
   path: string;
   /** Profile name, used as the share title. */
   title: string;

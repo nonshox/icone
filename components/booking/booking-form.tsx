@@ -23,13 +23,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { SheetFooter } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api/client";
@@ -53,18 +46,14 @@ import { cn } from "@/lib/utils";
 /** Services a given barber can actually perform. */
 function compatible(service: Service, barber: Barber | undefined): boolean {
   if (!barber) return true;
-  if (barber.business) return service.business === barber.business;
-  return service.barber === barber.id;
+  return !barber.business && !service.business && service.barber === barber.id;
 }
 
 /** How far the no-slot recovery looks. Same horizon as the domain helper. */
 const RECOVERY_DAYS = 14;
-const ALL_PROFESSIONALS_DAYS = 7;
+const OTHER_BARBER_DAYS = 7;
 /** Draft params own the sign-in round trip; discovery filters ride along. */
 const DRAFT_PARAMS = new Set([
-  "business",
-  "branch",
-  "any",
   "barber",
   "services",
   "service",
@@ -94,26 +83,21 @@ function Section({
 }
 
 /**
- * The real booking flow, now as a compact panel inside the /book sheet.
- * The four stages keep the next action clear while the sticky summary preserves
- * context. Availability, prices and the final /api/bookings write stay
- * authoritative; the draft is only UI state.
+ * The solo-barber checkout: service, date and time, then confirmation.
+ * Availability, prices and the final write stay server-owned.
  */
-export function BookingForm({ venueName }: { venueName?: string }) {
+export function BookingForm() {
   const router = useRouter();
   const urlParams = useSearchParams();
   const t = useT();
 
   const servicesInDraft = useBookingDraft((state) => state.services);
   const barberId = useBookingDraft((state) => state.barber);
-  const business = useBookingDraft((state) => state.business);
-  const branch = useBookingDraft((state) => state.branch);
   const storedDate = useBookingDraft((state) => state.date);
   const start = useBookingDraft((state) => state.start);
   const note = useBookingDraft((state) => state.note);
   const setServices = useBookingDraft((state) => state.setServices);
   const toggleService = useBookingDraft((state) => state.toggleService);
-  const setBarber = useBookingDraft((state) => state.setBarber);
   const setDate = useBookingDraft((state) => state.setDate);
   const setStart = useBookingDraft((state) => state.setStart);
   const setNote = useBookingDraft((state) => state.setNote);
@@ -149,17 +133,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
   const services = useServices();
   const barbers = useBarbers();
   const barber = barbers.data?.find((item) => item.id === barberId);
-  const explicitBarber = barberId && barberId !== "any" ? barberId : "";
-  // "any" needs a real shop scope on the server; without one the visitor picks
-  // a person from the full catalogue instead.
-  const useAny = barberId === "any" && Boolean(business);
-  const staff = useMemo(
-    () =>
-      business
-        ? (barbers.data ?? []).filter((item) => item.business === business)
-        : (barbers.data ?? []),
-    [barbers.data, business],
-  );
+  const explicitBarber = barberId;
 
   /** Never expose an Appwrite document id in place of a person's name. */
   function barberLabel(item: Barber): string {
@@ -170,12 +144,8 @@ export function BookingForm({ venueName }: { venueName?: string }) {
 
   const visibleServices = useMemo(
     () =>
-      (services.data ?? []).filter((item) =>
-        useAny
-          ? !business || item.business === business
-          : compatible(item, barber),
-      ),
-    [services.data, barber, useAny, business],
+      (services.data ?? []).filter((item) => compatible(item, barber)),
+    [services.data, barber],
   );
 
   // A deep link or a rebook can seed a service that is no longer offered by
@@ -191,26 +161,12 @@ export function BookingForm({ venueName }: { venueName?: string }) {
     if (kept.length !== servicesInDraft.length) setServices(kept);
   }, [explicitBarber, barber, services.data, servicesInDraft, setServices]);
 
-  function chooseBarber(value: string | null) {
-    const id = String(value ?? "");
-    setBarber(id);
-    if (!id || id === "any" || !services.data) return;
-    const next = barbers.data?.find((item) => item.id === id);
-    const allowed = new Set(
-      services.data.filter((item) => compatible(item, next)).map((item) => item.id),
-    );
-    setServices(servicesInDraft.filter((item) => allowed.has(item)));
-  }
-
   // One availability call covers the whole visit: the server resolves every
   // service for this barber and returns slots for the combined duration.
   const quote = useAvailabilityQuote({
-    barber: useAny ? "any" : explicitBarber,
+    barber: explicitBarber,
     date,
     services: servicesInDraft,
-    any: useAny,
-    business,
-    branch,
   });
   const create = useCreateBooking();
 
@@ -228,39 +184,31 @@ export function BookingForm({ venueName }: { venueName?: string }) {
         .map((id) => services.data?.find((item) => item.id === id))
         .filter((item): item is Service => !!item),
     );
-  const matchedBarber = useAny ? quote.data?.barber ?? "" : explicitBarber;
+  const matchedBarber = explicitBarber;
   // A stale URL/start must never reach the booking endpoint as "ready".
   const slotValid = quote.data?.slots?.some((slot) => slot.start === start) ?? false;
   const ready =
     servicesInDraft.length > 0 &&
     Boolean(matchedBarber && date && start !== null) &&
     slotValid;
-  const steps = [
-    "booking.services",
-    "booking.barber",
-    "booking.dateTime",
-    "booking.review",
-  ] as const;
+  const dateStep = 1;
+  const reviewStep = 2;
+  const steps = ["booking.services", "booking.dateTime", "booking.review"] as const;
   const availableSteps = [
     true,
-    servicesInDraft.length > 0,
     servicesInDraft.length > 0 && Boolean(matchedBarber),
     ready,
   ];
   const canContinue =
     activeStep === 0
       ? servicesInDraft.length > 0
-      : activeStep === 1
-        ? servicesInDraft.length > 0 && Boolean(matchedBarber)
-        : ready;
+      : ready;
   const selectedBarber = barbers.data?.find(
     (item) => item.id === matchedBarber,
   );
-  const summaryBarber = useAny
-    ? quote.data?.barberName ?? t("booking.anyBarber")
-    : selectedBarber
-      ? barberLabel(selectedBarber)
-      : t("booking.barber");
+  const summaryBarber = selectedBarber
+    ? barberLabel(selectedBarber)
+    : t("booking.barber");
 
   const joinWait = useMutation({
     mutationFn: () =>
@@ -294,10 +242,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
     urlParams.forEach((value, key) => {
       if (!DRAFT_PARAMS.has(key)) params.append(key, value);
     });
-    if (business) params.set("business", business);
-    if (branch) params.set("branch", branch);
-    if (useAny) params.set("any", "1");
-    else if (explicitBarber) params.set("barber", explicitBarber);
+    if (explicitBarber) params.set("barber", explicitBarber);
     servicesInDraft.forEach((id) => params.append("services", id));
     if (date) params.set("date", date);
     if (start !== null) params.set("start", String(start));
@@ -313,9 +258,6 @@ export function BookingForm({ venueName }: { venueName?: string }) {
   /** One day of real availability, using the same query as the live quote. */
   async function slotsOn(input: {
     barber: string;
-    any: boolean;
-    business: string;
-    branch: string;
     date: string;
   }): Promise<AvailabilityQuote | null> {
     const query = availabilityQuery({
@@ -340,11 +282,10 @@ export function BookingForm({ venueName }: { venueName?: string }) {
     return shopDate ?? (date || "");
   }
 
-  /** `firstAvailable` semantics over the existing endpoint, scoped as today. */
+  /** Find the next real opening for the selected barber. */
   async function findNextDate() {
     const from = recoveryFrom();
-    const scope = useAny ? "any" : explicitBarber;
-    if (!from || servicesInDraft.length === 0 || !scope) return;
+    if (!from || servicesInDraft.length === 0 || !explicitBarber) return;
     setRecoveryBusy(true);
     setRecovery("");
     try {
@@ -352,10 +293,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
         const day = addDays(from, offset);
         if (maxDate && day > maxDate) break;
         const found = await slotsOn({
-          barber: scope,
-          any: useAny,
-          business,
-          branch,
+          barber: explicitBarber,
           date: day,
         });
         if (found && found.slots.length > 0) {
@@ -373,24 +311,21 @@ export function BookingForm({ venueName }: { venueName?: string }) {
     }
   }
 
-  /** Drop the shop scope and find a real professional with a free slot. */
-  async function checkAllProfessionals() {
+  /** Find another solo barber with a real opening. */
+  async function checkOtherBarbers() {
     const from = recoveryFrom();
     const candidates = barbers.data ?? [];
     if (!from || servicesInDraft.length === 0 || candidates.length === 0) return;
     setRecoveryBusy(true);
     setRecovery("");
     try {
-      for (let offset = 0; offset < ALL_PROFESSIONALS_DAYS; offset += 1) {
+      for (let offset = 0; offset < OTHER_BARBER_DAYS; offset += 1) {
         const day = addDays(from, offset);
         if (maxDate && day > maxDate) break;
         const matches = await Promise.all(
           candidates.map(async (candidate) => {
             const found = await slotsOn({
               barber: candidate.id,
-              any: false,
-              business: "",
-              branch: "",
               date: day,
             });
             return found && found.slots.length > 0
@@ -403,8 +338,6 @@ export function BookingForm({ venueName }: { venueName?: string }) {
         );
         if (hit) {
           hydrate({
-            business: "",
-            branch: "",
             barber: hit.barber,
             date: day,
             start: hit.start,
@@ -412,9 +345,6 @@ export function BookingForm({ venueName }: { venueName?: string }) {
           return;
         }
       }
-      // Nothing free nearby: still drop the shop scope so every professional
-      // can be browsed, and say why no times appeared.
-      hydrate({ business: "", branch: "", barber: "" });
       setRecovery(t("booking.noOpeningFound"));
     } catch (error) {
       console.error("[booking] professional availability search failed", error);
@@ -472,13 +402,9 @@ export function BookingForm({ venueName }: { venueName?: string }) {
   return (
     <>
       <div className="space-y-3 px-4 pt-4">
-        {venueName ? (
-          <p className="text-xs text-muted-foreground">{venueName}</p>
-        ) : null}
-
         <ol
           aria-label={t("booking.progress")}
-          className="grid grid-cols-4 gap-1"
+          className="grid grid-cols-3 gap-1"
         >
           {steps.map((key, index) => {
             const available = availableSteps[index];
@@ -583,57 +509,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
           </Section>
         ) : null}
 
-        {activeStep === 1 ? (
-          <Section title={<T k="booking.barber" />}>
-            <Select
-              value={useAny ? "any" : explicitBarber || null}
-              onValueChange={(value) => {
-                if (value) chooseBarber(value);
-              }}
-            >
-              <SelectTrigger className="h-9 w-full" aria-label={t("booking.barber")}>
-                <SelectValue placeholder={t("booking.barber")}>
-                  {(value) => {
-                    if (value === "any") return t("booking.anyBarber");
-                    const item = barbers.data?.find((row) => row.id === value);
-                    return item ? barberLabel(item) : t("booking.barber");
-                  }}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {business ? (
-                  <SelectItem value="any">{t("booking.anyBarber")}</SelectItem>
-                ) : null}
-                {staff.map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
-                    {barberLabel(item)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {useAny && quote.data?.barberName ? (
-              <p role="status" className="text-xs text-muted-foreground">
-                {t("booking.matchedBarber")}: {quote.data.barberName}
-              </p>
-            ) : null}
-            {useAny && quote.data && !quote.data.barber ? (
-              <p className="text-xs text-muted-foreground">
-                {t("booking.noBarberAvailable")}
-              </p>
-            ) : null}
-            {barbers.isError ? (
-              <ErrorState
-                fallback={t("booking.barberLoadError")}
-                onRetry={() => void barbers.refetch()}
-              />
-            ) : null}
-            {barbers.isSuccess && staff.length === 0 ? (
-              <EmptyState description={<T k="booking.noBarbers" />} />
-            ) : null}
-          </Section>
-        ) : null}
-
-        {activeStep === 2 ? (
+        {activeStep === dateStep ? (
           <div className="space-y-6">
             <Section
               title={<T k="booking.date" />}
@@ -727,7 +603,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
                       size="sm"
                       variant="outline"
                       disabled={recoveryBusy}
-                      onClick={() => void checkAllProfessionals()}
+                      onClick={() => void checkOtherBarbers()}
                     >
                       {t("booking.checkAllProfessionals")}
                     </Button>
@@ -768,7 +644,7 @@ export function BookingForm({ venueName }: { venueName?: string }) {
           </div>
         ) : null}
 
-        {activeStep === 3 ? (
+        {activeStep === reviewStep ? (
           <div className="space-y-4">
             <Section title={<T k="booking.details" />}>
               <div className="space-y-2">

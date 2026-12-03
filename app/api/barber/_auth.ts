@@ -4,7 +4,7 @@ import type { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { requireCap, requireUser, type Guarded } from "@/lib/api/guard";
-import { activeBusinessId, type Actor, type Capability, type Scope } from "@/lib/domain/access";
+import { type Actor, type Capability, type Scope } from "@/lib/domain/access";
 import { apiError, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -14,20 +14,12 @@ export type { Guarded };
 /**
  * The workspace a request acts on.
  *
- * Model A (independent barber) has a professional row and no business.
- * Model B (barbershop) has a business and, for barbers, a professional row too.
- * Both fields can be empty only for an account that is not set up yet.
+ * A solo barber's professional row is the only workspace scope.
  */
 export type Workspace = { barber: string; business: string };
 
 export function workspaceOf(actor: Actor): Workspace {
-  if (actor.barber) {
-    return { barber: actor.barber.id, business: actor.barber.business };
-  }
-  return {
-    barber: "",
-    business: activeBusinessId(actor),
-  };
+  return { barber: actor.barber?.id ?? "", business: "" };
 }
 
 export type WorkspaceGuarded =
@@ -45,6 +37,12 @@ export async function requireWorkspace(
   if (!user.ok) return user;
 
   const workspace: Scope = workspaceOf(user.actor);
+  if (!workspace.barber) {
+    return {
+      ok: false,
+      response: apiError("A solo barber profile is required.", 403, "no_workspace"),
+    };
+  }
   const guarded = await requireCap(capability, workspace);
   if (!guarded.ok) return guarded;
 

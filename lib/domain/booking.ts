@@ -15,7 +15,6 @@ import {
 } from "./availability";
 import { resolveOffer, servicesFor } from "./catalog";
 import { getBarber, isBookable } from "./professional";
-import { getBranch, getBusiness } from "./business";
 import { attachCustomer, customerFor, upsertCustomer } from "./customers";
 import { shopClock, today } from "./time";
 import { visitPrice } from "./pricing";
@@ -224,22 +223,8 @@ export async function book(input: BookInput): Promise<BookResult> {
     return fail(404, "no_barber", "That barber is not taking bookings.");
   }
 
-  if (barber.business) {
-    const business = await getBusiness(barber.business);
-    if (!business || business.state !== "active" || !business.active) {
-      return fail(404, "no_barber", "That barbershop is not taking bookings.");
-    }
-  }
-  if (barber.branch) {
-    const branch = await getBranch(barber.branch);
-    if (branch && !branch.active) {
-      return fail(404, "no_barber", "That branch is closed.");
-    }
-  }
-
-  // Resolve each service against this specific employee: a shared service is
-  // only bookable through an employee it is assigned to, and a retired or
-  // unassigned service never reaches the calendar.
+  // Resolve every service against this barber; retired or unassigned services
+  // never reach the calendar.
   const offers: OfferedService[] = [];
   for (const serviceId of input.services) {
     const offer = await resolveOffer(input.barber, serviceId);

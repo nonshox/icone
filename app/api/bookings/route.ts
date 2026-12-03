@@ -6,17 +6,16 @@ import { z } from "zod";
 
 import { requireUser } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
-import { can, inBusiness, onBarber, readableBarbers } from "@/lib/domain/access";
+import { can, onBarber, readableBarbers } from "@/lib/domain/access";
 import { toBooking, book } from "@/lib/domain/booking";
 import { toBookingRow, toBookingRows } from "@/lib/domain/appointment";
 import { list } from "@/lib/domain/crud";
 import {
   appointmentParams,
-  businessAudience,
   notify,
   notifyMany,
 } from "@/lib/domain/notify";
-import { getBarber, getBarbers } from "@/lib/domain/professional";
+import { getBarber } from "@/lib/domain/professional";
 import { isDate } from "@/lib/domain/time";
 import { claimWaitlistForBooking } from "@/lib/domain/waitlist";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
@@ -84,19 +83,11 @@ export async function GET(request: NextRequest) {
         if (!requested) {
           return apiError("Professional not found.", 404, "no_barber");
         }
-        const permitted =
-          onBarber(actor, barberId) ||
-          (Boolean(requested.business) && inBusiness(actor, requested.business));
+        const permitted = onBarber(actor, barberId);
         if (!permitted) {
           return apiError("You do not have access to this calendar.", 403, "forbidden");
         }
-        const readable =
-          actor.barber?.id === barberId
-            ? can(actor, "calendar.read", {
-                barber: barberId,
-                business: requested.business,
-              })
-            : can(actor, "calendar.read.all", { business: requested.business });
+        const readable = can(actor, "calendar.read", { barber: barberId });
         if (!readable) {
           return apiError("You cannot read this calendar.", 403, "forbidden");
         }
@@ -113,14 +104,9 @@ export async function GET(request: NextRequest) {
       }
 
       const candidates = barberId ? [barberId] : await readableBarbers(actor);
-      const resolved = await getBarbers(candidates);
-      const allowed = candidates.filter((id) => {
-        const business = resolved.get(id)?.business;
-        return (
-          can(actor, "calendar.read", { barber: id, business }) ||
-          can(actor, "calendar.read.all", { business })
-        );
-      });
+      const allowed = candidates.filter((id) =>
+        can(actor, "calendar.read", { barber: id }),
+      );
       if (allowed.length === 0 && actor.profile.role !== "admin") {
         return apiOk({ bookings: [] });
       }
@@ -219,14 +205,6 @@ export async function POST(request: NextRequest) {
 
     const chair = await getBarber(result.booking.barber).catch(() => null);
     const staff = new Set<string>(chair?.user ? [chair.user] : []);
-    if (chair?.business) {
-      const audience = await businessAudience(chair.business, [
-        "owner",
-        "manager",
-        "reception",
-      ]).catch(() => []);
-      audience.forEach((id) => staff.add(id));
-    }
     if (staff.size > 0) {
       await notifyMany([...staff], { key: "booked", params, link }).catch((error) =>
         console.error("[booking] staff notice failed", error),

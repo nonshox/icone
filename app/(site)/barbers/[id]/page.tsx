@@ -148,7 +148,7 @@ function ErrorPanel() {
 async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const barber = await getBarber(id).catch(() => null);
-  if (!barber || !barber.active || barber.state !== "active") notFound();
+  if (!barber || barber.business || !barber.active || barber.state !== "active") notFound();
 
   const loaded = await Promise.all([
     getBarberHours(id).catch(() => []),
@@ -187,7 +187,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                 </span>
                 <div className="min-w-0 pt-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="editorial-title">
+                    <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
                       {barber.name}
                     </h1>
                     {barber.featured ? <Badge variant="secondary"><T k="barber.featured" /></Badge> : null}

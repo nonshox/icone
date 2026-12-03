@@ -7,17 +7,16 @@ import { isDate } from "@/lib/domain/time";
 import { useBookingDraft } from "@/lib/store/booking-draft";
 
 /**
- * Copy a booking link into the ephemeral draft. One grammar, documented in
- * docs/API.md: `/book?business=&branch=&any=1&services=<id>&services=<id>&date=&start=&note=`.
+ * Copy a barber booking link into the ephemeral draft. One grammar, documented
+ * in docs/API.md: `/book?barber=&services=<id>&services=<id>&date=&start=&note=`.
  *
  * The same URL can also carry discovery filters (`q`, `city`, `district`,
  * `lat`, `lng`, `radius`, `from`, `to`, `type`, `sort`, `limit`) sent by the
  * home screen. Those are read by the results feed and never hydration data,
  * so they cannot overwrite a draft.
  *
- * Legacy `barber=`/`service=` links keep working. An explicit barber wins over
- * a shop's "any professional" default; `note=` exists for the sign-in round
- * trip. Invalid dates and slot starts are dropped, never trusted.
+ * The legacy single `service=` form remains supported; `note=` exists for the
+ * sign-in round trip. Invalid dates and slot starts are dropped, never trusted.
  *
  * With no booking params we leave the store alone, so a rebook seeded in the
  * store survives a client-side hop to a plain `/book` page.
@@ -30,13 +29,6 @@ function cleanId(value: string): string {
 export function DraftSync() {
   const params = useSearchParams();
   const barber = cleanId(params.get("barber") ?? "");
-  const business = cleanId(params.get("business") ?? "");
-  const branch = cleanId(params.get("branch") ?? "");
-  const explicitBarber = barber && barber !== "any" ? barber : "";
-  const anyBarber =
-    params.get("any") === "1" ||
-    barber === "any" ||
-    (!explicitBarber && Boolean(business || branch));
   const serviceKey = [
     ...params.getAll("services").flatMap((value) => value.split(",")),
     ...params.getAll("service"),
@@ -54,15 +46,12 @@ export function DraftSync() {
       ? parsedStart
       : null;
   const hasDraft = Boolean(
-    barber || business || branch || serviceKey || note || date || start !== null,
+    barber || serviceKey || note || date || start !== null,
   );
   // Discovery filters change the URL too. Only a real change to a draft field
   // may rehydrate — otherwise a filter toggle would wipe a picked slot.
   const signature = [
-    business,
-    branch,
-    explicitBarber,
-    anyBarber ? "1" : "",
+    barber,
     serviceKey,
     date,
     start === null ? "" : String(start),
@@ -75,10 +64,7 @@ export function DraftSync() {
     lastSignature.current = signature;
     if (!hasDraft) return;
     useBookingDraft.getState().hydrate({
-      business,
-      branch,
-      // A shop defaults to "any" only when no person was named explicitly.
-      barber: explicitBarber || (anyBarber && (business || branch) ? "any" : ""),
+      barber,
       services: serviceKey ? serviceKey.split(",") : [],
       date,
       start,
@@ -87,10 +73,7 @@ export function DraftSync() {
   }, [
     hasDraft,
     signature,
-    explicitBarber,
-    anyBarber,
-    business,
-    branch,
+    barber,
     serviceKey,
     date,
     start,

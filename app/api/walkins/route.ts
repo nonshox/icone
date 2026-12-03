@@ -65,16 +65,17 @@ export async function POST(request: NextRequest) {
 
   try {
     const barber = await getBarber(parsed.data.barber);
-    if (!barber) return apiError("Professional not found.", 404, "no_barber");
+    if (!barber || barber.business) {
+      return apiError("Professional not found.", 404, "no_barber");
+    }
 
     const permitted = can(actor, "appointment.create", {
       barber: barber.id,
-      business: barber.business,
     });
     if (!permitted) {
       return apiError("You cannot create visits for this professional.", 403, "forbidden");
     }
-    const business = barber.business;
+    const business = "";
 
     const identity = parsed.data.user || parsed.data.client || "";
     const found = await findClient({

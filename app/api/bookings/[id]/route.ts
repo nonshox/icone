@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/api/guard";
-import { can, inBusiness, onBarber } from "@/lib/domain/access";
+import { can, onBarber } from "@/lib/domain/access";
 import {
   appointmentDetail,
   cancelByCustomer,
@@ -15,7 +15,6 @@ import {
 import { normalizeStatus, reschedule } from "@/lib/domain/booking";
 import {
   appointmentParams,
-  businessAudience,
   notify,
   notifyMany,
 } from "@/lib/domain/notify";
@@ -56,8 +55,7 @@ export async function GET(_request: NextRequest, context: Context) {
     }
     if (
       staff &&
-      !onBarber(actor, detail.booking.barber) &&
-      !inBusiness(actor, detail.booking.business)
+      !onBarber(actor, detail.booking.barber)
     ) {
       return apiError("This booking is not on your chair.", 403, "forbidden");
     }
@@ -65,9 +63,7 @@ export async function GET(_request: NextRequest, context: Context) {
       staff &&
       !can(actor, "calendar.read", {
         barber: detail.booking.barber,
-        business: detail.booking.business,
-      }) &&
-      !can(actor, "calendar.read.all", { business: detail.booking.business })
+      })
     ) {
       return apiError("You cannot read this calendar.", 403, "forbidden");
     }
@@ -130,19 +126,15 @@ export async function POST(request: NextRequest, context: Context) {
     }
     if (
       staff &&
-      !onBarber(actor, booking.barber) &&
-      !inBusiness(actor, booking.business)
+      !onBarber(actor, booking.barber)
     ) {
       return apiError("This booking is not on your chair.", 403, "forbidden");
     }
     if (staff) {
       const own = actor.barber?.id === booking.barber;
-      const permitted = own
-        ? can(actor, "appointment.manage", {
-            barber: booking.barber,
-            business: booking.business,
-          })
-        : can(actor, "appointment.manage.all", { business: booking.business });
+      const permitted = own && can(actor, "appointment.manage", {
+        barber: booking.barber,
+      });
       if (!permitted) {
         return apiError("You cannot change this booking.", 403, "forbidden");
       }
@@ -237,19 +229,15 @@ export async function PATCH(request: NextRequest, context: Context) {
     }
     if (
       staff &&
-      !onBarber(actor, booking.barber) &&
-      !inBusiness(actor, booking.business)
+      !onBarber(actor, booking.barber)
     ) {
       return apiError("This booking is not on your chair.", 403, "forbidden");
     }
     if (staff) {
       const own = actor.barber?.id === booking.barber;
-      const permitted = own
-        ? can(actor, "appointment.manage", {
-            barber: booking.barber,
-            business: booking.business,
-          })
-        : can(actor, "appointment.manage.all", { business: booking.business });
+      const permitted = own && can(actor, "appointment.manage", {
+        barber: booking.barber,
+      });
       if (!permitted) {
         return apiError("You cannot change this booking.", 403, "forbidden");
       }
@@ -292,14 +280,6 @@ export async function PATCH(request: NextRequest, context: Context) {
     if (!staff && target === "cancelled") {
       const chair = await getBarber(booking.barber).catch(() => null);
       const staffIds = new Set<string>(chair?.user ? [chair.user] : []);
-      if (chair?.business) {
-        const audience = await businessAudience(chair.business, [
-          "owner",
-          "manager",
-          "reception",
-        ]).catch(() => []);
-        audience.forEach((person) => staffIds.add(person));
-      }
       if (staffIds.size > 0) {
         await notifyMany([...staffIds], {
           key: "cancelled",

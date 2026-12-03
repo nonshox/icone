@@ -7,14 +7,14 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
 import { createService, getService, toService, updateService } from "@/lib/domain/catalog";
+import { getBarber, getBarbers } from "@/lib/domain/professional";
 import { audit } from "@/lib/domain/audit";
 import { list } from "@/lib/domain/crud";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
 const ownerSchema = {
-  barber: z.string().trim().max(36).optional(),
-  business: z.string().trim().max(36).optional(),
+  barber: z.string().trim().min(1).max(36),
 };
 
 const createSchema = z
@@ -28,10 +28,6 @@ const createSchema = z
       .int("Duration must be a whole number of minutes.")
       .min(5, "Duration must be at least 5 minutes.")
       .max(480, "Duration cannot exceed 8 hours."),
-  })
-  .refine((value) => Boolean(value.barber || value.business), {
-    message: "Choose a barber or business that owns this service.",
-    path: ["barber"],
   });
 
 const serviceId = z.string().trim().min(1, "Pick a service.").max(36);
@@ -85,14 +81,25 @@ export async function GET() {
       Query.orderAsc("sort"),
       Query.limit(200),
     ]);
-    return apiOk({ services: rows.map(toService) });
+    const services = rows
+      .map(toService)
+      .filter((service) => !service.business && Boolean(service.barber));
+    const barbers = await getBarbers([
+      ...new Set(services.map((service) => service.barber)),
+    ]);
+    return apiOk({
+      services: services.filter((service) => {
+        const barber = barbers.get(service.barber);
+        return barber && !barber.business;
+      }),
+    });
   } catch (error) {
     console.error("[admin] services list failed", error);
     return apiError("Could not load services.", 502, "services_failed");
   }
 }
 
-/** POST /api/admin/services — add a service to a barber or business. */
+/** POST /api/admin/services — add a service to a solo barber. */
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) {
     return apiError("This request came from an unexpected origin.", 403, "bad_origin");
@@ -118,13 +125,16 @@ export async function POST(request: NextRequest) {
 
   try {
     const data = parsed.data;
+    const barber = await getBarber(data.barber);
+    if (!barber || barber.business) {
+      return apiError("Choose a solo barber.", 400, "invalid_barber");
+    }
     const service = await createService({
       name: data.name,
       note: data.note,
       price: data.price,
       time: data.time,
-      barber: data.barber ?? "",
-      business: data.business ?? "",
+      barber: data.barber,
     });
     await audit({
       actor: guard.actor.userId,
@@ -166,7 +176,14 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const data = parsed.data;
-    if (!(await getService(data.id))) {
+    const existing = await getService(data.id);
+    const barber = existing?.barber ? await getBarber(existing.barber) : null;
+    if (
+      !existing ||
+      existing.business ||
+      !barber ||
+      barber.business
+    ) {
       return apiError("Service not found.", 404, "not_found");
     }
 

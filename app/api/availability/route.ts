@@ -2,10 +2,10 @@ import "server-only";
 
 import type { NextRequest } from "next/server";
 
-import { busyFor, isBookableDate, getSlots } from "@/lib/domain/availability";
+import { isBookableDate, getSlots } from "@/lib/domain/availability";
 import { visitDuration } from "@/lib/domain/booking";
 import { resolveOffer } from "@/lib/domain/catalog";
-import { getBarber, isBookable, listBusinessBarbers } from "@/lib/domain/professional";
+import { getBarber, isBookable } from "@/lib/domain/professional";
 import { visitPrice } from "@/lib/domain/pricing";
 import { apiError, apiOk } from "@/lib/http";
 import type { BarberRow } from "@/lib/domain/professional";
@@ -18,8 +18,6 @@ import type { OfferedService } from "@/lib/domain/types";
  * resolved against this employee so a multi-service visit gets one duration
  * (buffer included) and one price, computed on the server.
  *
- * `any=1&business=&branch=` asks the server to pick the first qualified
- * employee with a free slot on that date — the "any available barber" flow.
  */
 
 async function offersFor(
@@ -58,9 +56,6 @@ function envelope(
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const requested = params.get("barber") ?? "";
-  const business = params.get("business") ?? "";
-  const branch = params.get("branch") ?? "";
-  const any = params.get("any") === "1" || requested === "any";
   const date = params.get("date") ?? "";
   const listed = params.getAll("services").flatMap((value) => value.split(","));
   const single = params.get("service");
@@ -72,7 +67,7 @@ export async function GET(request: NextRequest) {
     ),
   ].slice(0, 10);
 
-  if (!requested && !any) {
+  if (!requested || requested === "any") {
     return apiError("Pick a barber first.", 400, "no_barber");
   }
   if (!isBookableDate(date)) {
@@ -83,49 +78,6 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    if (any) {
-      if (!business) {
-        return apiError("Pick a barbershop first.", 400, "no_business");
-      }
-      const staff = (await listBusinessBarbers(business))
-        .filter((row) => isBookable(row) && (!branch || row.branch === branch));
-
-      // Fresha-style assignment: among eligible professionals, give the visit
-      // to the one with the most free time that day, not simply the first row.
-      const options: Array<{
-        candidate: (typeof staff)[number];
-        offers: OfferedService[];
-        slots: Awaited<ReturnType<typeof getSlots>>;
-        workload: number;
-      }> = [];
-      for (const candidate of staff) {
-        const offers = await offersFor(candidate.id, services);
-        if (!offers) continue;
-        const time = visitDuration(offers, candidate.buffer);
-        const slots = await getSlots({ barber: candidate.id, date, time });
-        if (slots.length === 0) continue;
-        const busy = await busyFor(candidate.id, date);
-        const workload = busy.reduce(
-          (minutes, row) => minutes + Math.max(0, row.end - row.start),
-          0,
-        );
-        options.push({ candidate, offers, slots, workload });
-      }
-      if (options.length > 0) {
-        options.sort((a, b) => a.workload - b.workload || a.candidate.id.localeCompare(b.candidate.id));
-        const chosen = options[0];
-        return apiOk(envelope(chosen.candidate, chosen.offers, chosen.slots));
-      }
-      return apiOk({
-        barber: "",
-        barberName: "",
-        slots: [],
-        time: 0,
-        price: 0,
-        services: [],
-      });
-    }
-
     const chair = await getBarber(requested);
     if (!chair || !isBookable(chair)) {
       return apiError("That barber is not taking bookings.", 404, "no_barber");

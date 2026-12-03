@@ -9,8 +9,7 @@ export const metadata = routeMetadata({
   absolute: true,
 });
 
-/** One screen: a short headline and one rounded bar — service, location and
- *  time — that sends the visitor to /book with every filter in the URL. */
+/** Marketplace entry: search, service shortcuts and a small live profile sample. */
 export default function HomePage() {
   return (
     <div className="flex flex-1 flex-col bg-background">

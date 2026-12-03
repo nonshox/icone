@@ -8,9 +8,7 @@ import { list, num, str, type Row } from "./crud";
 import { distanceKm, loadPlaces } from "./directory";
 import { nextFree, getSlots } from "./availability";
 import { isBookable, toBarber, type BarberRow } from "./professional";
-import { toBusiness } from "./business";
 import { addDays, shopClock } from "./time";
-import type { Business, Service } from "./types";
 
 /**
  * Discovery: search, filter and sort the marketplace.
@@ -86,7 +84,6 @@ export type SearchQuery = {
   q?: string;
   city?: string;
   district?: string;
-  type?: "all" | "barber" | "shop";
   /** Service id, or a category name such as "Beard". */
   service?: string;
   verified?: boolean;
@@ -109,7 +106,6 @@ export type SearchQuery = {
 };
 
 export type SearchResult = {
-  kind: "barber" | "shop";
   id: string;
   name: string;
   subtitle: string;
@@ -134,7 +130,6 @@ export type SearchResult = {
 /* ----------------------------------------------------------- candidates */
 
 type Candidate = {
-  kind: "barber" | "shop";
   id: string;
   name: string;
   subtitle: string;
@@ -234,7 +229,6 @@ async function barberCandidates(): Promise<Candidate[]> {
     if (barber.business) continue;
 
     out.push({
-      kind: "barber",
       id: barber.id,
       name: barber.name,
       subtitle: barber.title || "Barber",
@@ -275,7 +269,7 @@ async function barberCandidates(): Promise<Candidate[]> {
  * ones would survive filtering.
  */
 async function attachIndependentServices(candidates: Candidate[]): Promise<Candidate[]> {
-  const ids = candidates.filter((row) => row.kind === "barber").map((row) => row.id);
+  const ids = candidates.map((row) => row.id);
   if (ids.length === 0) return candidates;
 
   const rows = await pagedByField(
@@ -287,7 +281,6 @@ async function attachIndependentServices(candidates: Candidate[]): Promise<Candi
   const byBarber = groupBy(rows, (row) => str(row.barber));
 
   return candidates.filter((candidate) => {
-    if (candidate.kind !== "barber") return true;
     const offered = byBarber.get(candidate.id) ?? [];
     if (offered.length === 0) return false;
 
@@ -296,84 +289,6 @@ async function attachIndependentServices(candidates: Candidate[]): Promise<Candi
     candidate.price = prices.length > 0 ? Math.min(...prices) : 0;
     return true;
   });
-}
-
-async function shopCandidates(): Promise<Candidate[]> {
-  const rows = await paged(
-    TABLES.businesses,
-    [Query.equal("state", "active"), Query.equal("active", true)],
-    300,
-    600,
-  );
-  const businesses = rows.map(toBusiness);
-  if (businesses.length === 0) return [];
-
-  const ids = businesses.map((business) => business.id);
-  // Staff and menus are each loaded once for every shop, instead of once per
-  // shop inside the loop.
-  const [staffRows, menuRows] = await Promise.all([
-    pagedByField(
-      TABLES.barbers,
-      "business",
-      ids,
-      [Query.equal("active", true)],
-    ),
-    pagedByField(
-      TABLES.services,
-      "business",
-      ids,
-      [Query.equal("active", true)],
-    ),
-  ]);
-  const staffByShop = groupBy(staffRows, (row) => str(row.business));
-  const menuByShop = groupBy(menuRows, (row) => str(row.business));
-
-  const out: Candidate[] = [];
-  for (const business of businesses) {
-    const professionals = (staffByShop.get(business.id) ?? [])
-      .map(toBarber)
-      .filter(isBookable);
-    if (professionals.length === 0) continue;
-
-    // The shop's own menu is the union of what its staff can do.
-    const menu = menuByShop.get(business.id) ?? [];
-    const names = menu.map((row) => str(row.name)).filter(Boolean);
-    const prices = menu.map((row) => num(row.price)).filter((value) => value > 0);
-
-    out.push({
-      kind: "shop",
-      id: business.id,
-      name: business.name,
-      subtitle: `${professionals.length} ${professionals.length === 1 ? "barber" : "barbers"}`,
-      photo: business.logo,
-      cover: business.cover,
-      rating: business.rating,
-      city: business.city,
-      district: business.district,
-      address: business.address,
-      lat: business.lat,
-      lng: business.lng,
-      verified: business.verified,
-      slug: business.slug || business.id,
-      haystack: [
-        business.name,
-        business.about,
-        business.address,
-        business.district,
-        business.city,
-        business.facilities,
-        ...names,
-        ...professionals.map((row) => row.name),
-      ].join(" "),
-      price: prices.length > 0 ? Math.min(...prices) : 0,
-      services: names,
-      anchor: professionals[0].id,
-      reviewTarget: professionals[0].id,
-      business: business.id,
-    });
-  }
-
-  return out;
 }
 
 /* ----------------------------------------------------------- availability */
@@ -513,7 +428,6 @@ const SHORTLIST_BUFFER = 6;
 const MAX_LIVE_CHECKS = 36;
 
 export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
-  const type = query.type ?? "all";
   const limit = Math.min(100, Math.max(1, query.limit ?? 40));
   const sort = query.sort ?? "recommended";
   const needle = query.q?.trim() ?? "";
@@ -551,12 +465,11 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
 
   // Fetch independent collections concurrently, then apply cheap location
   // filters before loading service rows for the remaining barber candidates.
-  const [barbers, shops, placeData] = await Promise.all([
-    type === "all" || type === "barber" ? barberCandidates() : Promise.resolve([]),
-    type === "all" || type === "shop" ? shopCandidates() : Promise.resolve([]),
+  const [barbers, placeData] = await Promise.all([
+    barberCandidates(),
     query.city ? loadPlaces() : Promise.resolve(null),
   ]);
-  const candidates = [...barbers, ...shops];
+  const candidates = barbers;
   const cityMatches = new Set(query.city ? [query.city] : []);
   if (query.city && placeData) {
     const region = placeData.regions.find((place) => place.name === query.city);
@@ -650,7 +563,6 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   }
 
   return visible.map((row) => ({
-    kind: row.candidate.kind,
     id: row.candidate.id,
     name: row.candidate.name,
     subtitle: row.candidate.subtitle,
@@ -798,30 +710,4 @@ export async function popular(limit = 8): Promise<SearchResult[]> {
 /** The best-rated professionals, for the homepage. */
 export async function topRated(limit = 8): Promise<SearchResult[]> {
   return search({ sort: "rating", limit });
-}
-
-/** A business's own services, used on the public shop profile. */
-export async function shopServices(business: Business): Promise<Service[]> {
-  const rows = await list(TABLES.services, [
-    Query.equal("business", business.id),
-    Query.equal("active", true),
-    Query.orderAsc("sort"),
-    Query.limit(200),
-  ]);
-
-  return rows.map((row) => ({
-    id: row.$id,
-    barber: str(row.barber),
-    business: str(row.business),
-    name: str(row.name),
-    note: str(row.note),
-    price: num(row.price),
-    time: num(row.time, 30) || 30,
-    buffer: num(row.buffer),
-    active: true,
-    image: str(row.image),
-    category: str(row.category, "Hair"),
-    featured: false,
-    sort: num(row.sort),
-  }));
 }

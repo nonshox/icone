@@ -87,7 +87,11 @@ export async function GET() {
       Query.orderDesc("$createdAt"),
       Query.limit(200),
     ]);
-    return apiOk({ barbers: rows.map(toBarber) });
+    return apiOk({
+      barbers: rows
+        .map(toBarber)
+        .filter((barber) => !barber.business),
+    });
   } catch (error) {
     console.error("[admin] barbers list failed", error);
     return apiError("Could not load barbers.", 502, "barbers_failed");
@@ -165,6 +169,10 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const data = parsed.data;
+    const existing = await barberView(data.id);
+    if (!existing || existing.business) {
+      return apiError("Barber not found.", 404, "barber_missing");
+    }
 
     if (data.op === "active") {
       await updateBarber(data.id, { active: data.active });

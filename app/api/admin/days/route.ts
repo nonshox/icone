@@ -8,20 +8,16 @@ import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
 import { audit } from "@/lib/domain/audit";
 import { bool, first, get, list, num, str, type Row } from "@/lib/domain/crud";
-import { getBranchesSafe } from "@/lib/domain/directory";
-import { getBarber } from "@/lib/domain/professional";
+import { getBarber, getBarbers } from "@/lib/domain/professional";
 import { clearDay, setDay } from "@/lib/domain/schedule";
 import { isDate } from "@/lib/domain/time";
-import type { Scope } from "@/lib/domain/types";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
-
-const scopeSchema = z.enum(["barber", "branch"]).default("barber");
 
 const createSchema = z
   .object({
     barber: z.string().trim().min(1, "Pick a barber.").max(36),
-    scope: scopeSchema,
+    scope: z.literal("barber").optional(),
     date: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date as YYYY-MM-DD.")
@@ -44,7 +40,7 @@ function firstIssue(error: z.ZodError, fallback: string): string {
   return error.issues[0]?.message ?? fallback;
 }
 
-function scopeOf(row: Row): Scope {
+function scopeOf(row: Row): "barber" | "branch" {
   return str(row.kind, "barber") === "branch" ? "branch" : "barber";
 }
 
@@ -61,12 +57,7 @@ function dayOf(row: Row) {
   };
 }
 
-async function ownerExists(owner: string, scope: Scope): Promise<boolean> {
-  if (scope === "barber") return Boolean(await getBarber(owner));
-  return (await getBranchesSafe([owner])).has(owner);
-}
-
-/** GET /api/admin/days — every date override, with its owning chair or branch. */
+/** GET /api/admin/days — date overrides for independent barbers. */
 export async function GET() {
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
@@ -76,7 +67,14 @@ export async function GET() {
       Query.orderAsc("date"),
       Query.limit(200),
     ]);
-    return apiOk({ days: rows.map(dayOf) });
+    const allDays = rows.map(dayOf).filter((day) => day.scope === "barber");
+    const barbers = await getBarbers([...new Set(allDays.map((day) => day.barber))]);
+    return apiOk({
+      days: allDays.filter((day) => {
+        const barber = barbers.get(day.barber);
+        return barber && !barber.business;
+      }),
+    });
   } catch (error) {
     console.error("[admin] days list failed", error);
     return apiError("Could not load date overrides.", 502, "days_failed");
@@ -109,13 +107,14 @@ export async function POST(request: NextRequest) {
 
   try {
     const data = parsed.data;
-    if (!(await ownerExists(data.barber, data.scope))) {
-      return apiError("That owner is not on the catalogue.", 404, "no_barber");
+    const barber = await getBarber(data.barber);
+    if (!barber || barber.business) {
+      return apiError("That solo barber does not exist.", 404, "no_barber");
     }
 
     await setDay({
       owner: data.barber,
-      scope: data.scope,
+      scope: "barber",
       date: data.date,
       open: data.open,
       start: data.start,
@@ -125,13 +124,13 @@ export async function POST(request: NextRequest) {
 
     const row = await first(TABLES.days, [
       Query.equal("barber", data.barber),
-      Query.equal("kind", data.scope),
+      Query.equal("kind", "barber"),
       Query.equal("date", data.date),
     ]);
     await audit({
       actor: guard.actor.userId,
       action: "schedule.day",
-      kind: data.scope,
+      kind: "barber",
       target: data.barber,
       detail: `${data.date} ${data.open ? "open" : "closed"}`,
     });
@@ -164,12 +163,18 @@ export async function DELETE(request: NextRequest) {
   try {
     const row = await get(TABLES.days, parsed.data.id);
     if (!row) return apiError("Override not found.", 404, "not_found");
-    await clearDay(str(row.barber), scopeOf(row), str(row.date));
+    const owner = str(row.barber);
+    const scope = scopeOf(row);
+    const barber = await getBarber(owner);
+    if (scope !== "barber" || !barber || barber.business) {
+      return apiError("Override not found.", 404, "not_found");
+    }
+    await clearDay(owner, "barber", str(row.date));
     await audit({
       actor: guard.actor.userId,
       action: "schedule.day",
-      kind: scopeOf(row),
-      target: str(row.barber),
+      kind: "barber",
+      target: owner,
       detail: `${str(row.date)} cleared`,
     });
     return apiOk();

@@ -5,29 +5,29 @@ radius or shadow in a component: use the tokens exposed through Tailwind.
 
 ## Visual language
 
-CLEAN, MODERN, MINIMAL, PROFESSIONAL — warm paper, dark ink, and a quiet green
-accent. Keep the product recognisably icone rather than copying another brand.
+Premium, minimal, Apple-inspired — pure white light mode, deep black dark mode,
+and confident neutral actions. The interface should feel calm, fast, and obvious.
 
-- Light mode uses a warm off-white canvas with slightly brighter solid cards.
-- Dark mode uses deep warm charcoal, not pure black. Keep the same hierarchy.
-- Use the forest-green `primary` for one main action per view; keep secondary
-  actions neutral.
-- `glass-blur` and `glass-backdrop` are the only blurred surfaces: the sticky
-  navbar and dialog/sheet overlays. They composite a restrained blur.
-  `glass` is a plain solid utility for the rare floating notice — prefer
-  `bg-card` + `border-border` in product code. No ambient gradients or neon
-  accents. Radius is intentionally small (`--radius: 0.5rem`).
+- Light mode uses a pure white canvas, subtle borders, and restrained shadows.
+- Dark mode uses true black for the canvas with elevated charcoal surfaces. Keep
+  the same hierarchy and contrast discipline.
+- `primary` is the main action colour: near-black in light mode, white in dark
+  mode. Use it for one primary action per view; keep secondary actions neutral.
+- `glass-blur` and `glass-backdrop` are reserved for the sticky navbar, mobile
+  tab bar, and dialog/sheet overlays. Prefer solid `bg-card` + `border-border`
+  surfaces in product code. No decorative gradients, neon accents, or noisy
+  shadows.
+- Radius is soft and consistent (`--radius: 0.875rem`), with rounded controls and
+  cards that still feel precise.
 
 ## Typography
 
-One editorial layer gives the product its character; the rest stays precise and
-operational.
+Clean, confident sans-serif typography with clear hierarchy and generous spacing.
 
-- `editorial-title` — Instrument Serif, reserved for the landing hero and the
-  two public profile names. It is a commercial signature, not a page template.
-- `page-title` — the one sans heading for every app, workspace and admin page.
-- `eyebrow` / `eyebrow-brand` — tokenised uppercase section labels; the brand
-  variant is used only for customer-facing context, never in dense tables.
+- `editorial-title` — large display heading (sans, bold, tight tracking) used for
+  hero moments and key public names. Keep it sparse and purposeful.
+- `page-title` — the primary heading for app, workspace and admin pages.
+- `eyebrow` / `eyebrow-brand` — compact uppercase section labels; use sparingly.
 - `numeric` — tabular figures for prices, dates and metrics.
 
 Use the classes instead of repeating font-size/letter-spacing utilities. Font
@@ -39,17 +39,17 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
 - Text: `foreground`, `card-foreground`, `muted-foreground`.
 - Controls: `primary` (green), `secondary`, `accent`, `destructive`, `border`,
   `input`, `ring` (green focus ring).
-- Brand: `brand`, `brand-foreground`, `brand-strong` — the same green family,
-  used for state, links and small punctuation on top of `primary`.
-- Charts: `chart-1` … `chart-5`; sidebar tokens mirror the control palette.
+- Brand: `brand`, `brand-foreground`, `brand-strong` — aliases of the primary
+  action family for links, emphasis, and small accents.
+- Charts: `chart-1` … `chart-5` use neutral steps; sidebar tokens mirror the
+  control palette.
 - Surface helpers: `--glass-bg`, `--glass-border`, `--glass-shadow`,
-  `--surface-sunken` — hairline edges, no blur.
+  `--surface-sunken` — subtle edges and elevation.
 - Shell blur helpers: `--glass-blur-bg`, `--glass-blur-shadow`, `--overlay-bg` —
   behind the `.glass-blur` and `.glass-backdrop` utilities only. The header
   supplies its own hairline `border-b border-border`; `glass-blur` adds no edge
   of its own.
-- Quiet tints: `--brand-glow`, `--cool-glow` — warm and low-contrast, used
-  sparingly.
+- Quiet tint: `--brand-glow` — very low-contrast, used sparingly.
 
 ## Component rules
 
@@ -71,8 +71,8 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
   Do not reintroduce duplicate forms, stats or quick-link cards.
 - Discovery results and booking live together on `/book`. Result cards have one
   explicit Book action and a separate public-profile link; `/b/<slug>` remains
-  a booking shortcut. Home search submits a simple `q` query; compact filters
-  are selected beside results.
+  a booking shortcut. The home page offers service shortcuts and a small set of
+  live profiles, with the full directory and compact filters on `/book`.
 
 ## Public shell
 
@@ -98,7 +98,7 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
 - The sheet owns the language picker. Choosing a code calls `setLocale`, updates
   `document.documentElement.lang` and refreshes translated copy in place.
 - Sheet and footer each end with one neutral outlined Sign in link and one
-  role-aware CTA: blue **Become a barber** for customers, charcoal **Workspace**
+  role-aware CTA: brand-colored **Become a barber** for customers, charcoal **Workspace**
   for professionals, charcoal **Admin** for admins. Customers never see
   workspace or admin links.
 - Footer: three groups only — Help, legal, Telegram — plus that single CTA.
@@ -115,24 +115,25 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
 
 ## Booking flow
 
-The booking sheet guides customers through four focused stages: services,
-professional, date and time, then review with optional details and confirmation.
-Completed stages remain directly reachable; the final review shows the service,
-professional, date, time and price while the sticky summary preserves context.
-Discovery filters remain optional and collapsed until requested.
+The booking flow guides customers through a solo barber's services, date and
+time, then review. Completed stages remain directly reachable; the final review
+shows the service, barber, date, time and price while the sticky summary
+preserves context. Discovery filters remain optional and collapsed until
+requested.
 
 ## Landing page
 
-One screen, one action, nothing else competing:
+The home page is a direct marketplace entry:
 
-1. A short eyebrow, one editorial headline and one line of subtitle copy.
-2. One search field for a barber, shop, service or place.
-3. One primary **Search** action. It sends only `q` to `/book`; location and
-   time filters stay beside the results instead of competing on the home page.
-4. Footer.
+1. A short editorial headline and one search field for a barber, service or
+   place.
+2. Service shortcuts to matching `/book` results.
+3. A small, live sample of profiles with a direct booking action and a separate
+   profile link.
+4. The full directory, filters and multi-step booking remain on `/book`.
 
-There are no inline results, rails, steps or FAQ on `/`. Results and booking
-live only on the search/book page. Decorative link cards are out.
+Avoid decorative feature cards or copy that implies a profile, price or
+availability is verified when the underlying data does not say so.
 
 ## Copy and language
 
@@ -147,6 +148,6 @@ locales; `npm run check:i18n` enforces parity.
 ## Maps and media
 
 The map uses OpenStreetMap raster tiles (full Uzbekistan coverage, no API key)
-for business location setup; coordinates come only from real profiles. Search
-results stay a compact list. Uploads are limited, validated as images, and go
-through `lib/domain/upload.ts` to Appwrite Storage.
+for location context; coordinates come only from real profiles. Search results
+use profile cards and live booking links. Uploads are limited, validated as
+images, and go through `lib/domain/upload.ts` to Appwrite Storage.

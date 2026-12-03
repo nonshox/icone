@@ -10,14 +10,15 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
+import { initMode, useModeStore } from "@/lib/store/mode";
 import { cn } from "@/lib/utils";
 
-// Four quick destinations, icons only. The active one expands into a labelled
+// Three quick destinations, icons only. The active one expands into a labelled
 // pill; the full link list lives in the one menu sheet in the top navbar.
 const tabs = [
   { href: "/", key: "nav.home", Icon: House },
@@ -46,12 +47,38 @@ function MobileNavInner() {
   const me = useMe();
   const professional = Boolean(me.data?.professional);
   const admin = me.data?.profile?.role === "admin";
-  const bottomTabs = admin ? adminTabs : professional ? professionalTabs : tabs;
+  const mode = useModeStore((s) => s.mode);
+
+  useEffect(() => {
+    initMode();
+  }, []);
+
+  useEffect(() => {
+    if (!professional || admin) return;
+    if (pathname === "/barber" || pathname.startsWith("/barber/")) {
+      useModeStore.getState().setMode("barber");
+    } else if (
+      pathname === "/" ||
+      pathname === "/book" ||
+      pathname.startsWith("/bookings") ||
+      pathname.startsWith("/account") ||
+      pathname.startsWith("/favorites") ||
+      pathname.startsWith("/messages") ||
+      pathname.startsWith("/notifications") ||
+      pathname.startsWith("/settings")
+    ) {
+      useModeStore.getState().setMode("customer");
+    }
+  }, [pathname, professional, admin]);
+
+  // Professionals can switch modes; admins always see admin tabs.
+  const barberMode = professional && !admin && mode === "barber";
+  const bottomTabs = admin ? adminTabs : barberMode ? professionalTabs : tabs;
 
   return (
     <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-40 md:hidden">
-      <div className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-md items-stretch gap-1 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+      <div className="glass-blur border-t border-border/80">
+        <div className="mx-auto flex max-w-lg items-stretch gap-1 px-3 pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
           {bottomTabs.map(({ href, key, Icon }) => {
             const exactOnly = href === "/" || href === "/barber" || href === "/admin";
             const active =
@@ -65,15 +92,15 @@ function MobileNavInner() {
                 title={t(key)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-11 min-w-0 items-center justify-center gap-2 rounded-2xl px-3 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring",
                   active
-                    ? "flex-[2] bg-primary/10 text-primary"
-                    : "flex-1 text-muted-foreground",
+                    ? "flex-[1.35] bg-foreground text-background shadow-sm"
+                    : "flex-1 text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Icon className="size-5 shrink-0" aria-hidden />
+                <Icon className="size-[18px] shrink-0" aria-hidden />
                 {active ? (
-                  <span className="min-w-0 truncate text-xs font-medium">{t(key)}</span>
+                  <span className="min-w-0 truncate text-[13px] font-medium">{t(key)}</span>
                 ) : null}
               </Link>
             );

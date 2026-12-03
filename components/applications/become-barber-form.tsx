@@ -2,7 +2,6 @@
 
 import { Check, ImageIcon, Loader2, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -44,18 +43,15 @@ function isStaff(role: Role | undefined): boolean {
  */
 function ApplicationForm({
   application,
-  initialModel,
   loadError,
 }: {
   application: Application | null;
-  initialModel: "a" | "b";
   loadError: boolean;
 }) {
   const submit = useSubmitApplication();
   const draft = useSaveApplicationDraft();
   const t = useT();
 
-  const [model, setModel] = useState<"a" | "b">(application?.model ?? initialModel);
   const [name, setName] = useState(application?.name ?? "");
   const [shop, setShop] = useState(application?.shop ?? "");
   const [city, setCity] = useState(application?.city || "Tashkent");
@@ -73,7 +69,7 @@ function ApplicationForm({
   const infoNeeded = application?.appState === "info";
   const busy = submit.isPending || draft.isPending;
   const values = {
-    model,
+    model: "a" as const,
     name,
     shop,
     city,
@@ -140,43 +136,6 @@ function ApplicationForm({
               ) : null}
             </div>
           ) : null}
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">
-              <T k="apply.modelTitle" />
-            </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <button
-                type="button"
-                aria-pressed={model === "a"}
-                onClick={() => setModel("a")}
-                className={`rounded-xl border p-3 text-left text-sm transition-colors ${
-                  model === "a" ? "border-brand bg-brand/10" : "border-border hover:bg-muted"
-                }`}
-              >
-                <span className="block font-medium">
-                  <T k="apply.modelA" />
-                </span>
-                <span className="mt-1 block text-xs text-muted-foreground">
-                  <T k="apply.modelAHint" />
-                </span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={model === "b"}
-                onClick={() => setModel("b")}
-                className={`rounded-xl border p-3 text-left text-sm transition-colors ${
-                  model === "b" ? "border-brand bg-brand/10" : "border-border hover:bg-muted"
-                }`}
-              >
-                <span className="block font-medium">
-                  <T k="apply.modelB" />
-                </span>
-                <span className="mt-1 block text-xs text-muted-foreground">
-                  <T k="apply.modelBHint" />
-                </span>
-              </button>
-            </div>
-          </fieldset>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="bb-name">
@@ -349,7 +308,6 @@ function ApplicationForm({
 export function BecomeBarberForm() {
   const current = useMyApplication();
   const me = useMe();
-  const params = useSearchParams();
 
   if (current.isPending || me.isPending) {
     return <Skeleton className="h-64 w-full" />;
@@ -411,7 +369,6 @@ export function BecomeBarberForm() {
   return (
     <ApplicationForm
       application={application ?? null}
-      initialModel={params.get("model") === "b" ? "b" : "a"}
       loadError={current.isError}
     />
   );

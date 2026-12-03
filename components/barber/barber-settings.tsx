@@ -9,7 +9,6 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 import { LocationPicker } from "@/components/location/location-picker";
 import { ImageUpload } from "@/components/upload/image-upload";
 import { T } from "@/components/i18n/t";
-import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +28,6 @@ import {
   type Barber,
   type NotificationPrefs,
 } from "@/lib/api/barber-queries";
-import type { Business } from "@/lib/domain/types";
 
 import {
   Empty,
@@ -40,15 +38,11 @@ import {
   ToggleRow,
 } from "./barber-ui";
 
-/** The workspace is either an independent professional or a business. */
-type Chair = Barber | Business;
-
 type FormState = {
   name: string;
   title: string;
   bio: string;
   photo: string;
-  logo: string;
   shop: string;
   address: string;
   city: string;
@@ -66,13 +60,12 @@ type FormState = {
   featured: boolean;
 };
 
-function stateFrom(chair: Chair): FormState {
+function stateFrom(chair: Barber): FormState {
   return {
     name: chair.name,
     title: "title" in chair ? chair.title : "",
     bio: "bio" in chair ? chair.bio : "",
     photo: "photo" in chair ? chair.photo : "",
-    logo: "logo" in chair ? chair.logo : "",
     shop: "shop" in chair ? chair.shop : "",
     address: chair.address,
     city: chair.city,
@@ -94,15 +87,12 @@ function stateFrom(chair: Chair): FormState {
 function SettingsForm({
   chair,
   prefs,
-  onSwitchScope,
 }: {
-  chair: Chair;
+  chair: Barber;
   prefs: NotificationPrefs;
-  onSwitchScope?: () => void;
 }) {
-  const save = useUpdateBarberSettings("logo" in chair ? "business" : "barber");
+  const save = useUpdateBarberSettings();
   const t = useT();
-  const isBusiness = "logo" in chair;
   const [form, setForm] = useState<FormState>(() => stateFrom(chair));
   const [notificationPrefs, setNotificationPrefs] = useState(prefs);
   const [formError, setFormError] = useState<string | null>(null);
@@ -145,7 +135,6 @@ function SettingsForm({
           title: form.title.trim(),
           bio: form.bio.trim(),
           photo: form.photo.trim(),
-          logo: form.logo.trim(),
           shop: form.shop.trim(),
           address: form.address.trim(),
           city: form.city.trim(),
@@ -184,22 +173,6 @@ function SettingsForm({
           </CardTitle>
           <CardDescription className="flex flex-wrap items-center gap-2">
             <T k="work.settings.profileHint" />
-            {onSwitchScope ? (
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                onClick={onSwitchScope}
-              >
-                <T
-                  k={
-                    isBusiness
-                      ? "work.settings.personalProfile"
-                      : "work.settings.businessProfile"
-                  }
-                />
-              </Button>
-            ) : null}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
@@ -237,23 +210,13 @@ function SettingsForm({
             />
           </div>
           <div className="space-y-1.5">
-            {isBusiness ? (
-              <ImageUpload
-                id="biz-logo"
-                folder="logo"
-                label={<T k="admin.image" />}
-                value={form.logo}
-                onChange={(id) => set("logo", id)}
-              />
-            ) : (
-              <ImageUpload
-                id="biz-photo"
-                folder="avatar"
-                label={<T k="work.settings.photo" />}
-                value={form.photo}
-                onChange={(id) => set("photo", id)}
-              />
-            )}
+            <ImageUpload
+              id="barber-photo"
+              folder="avatar"
+              label={<T k="work.settings.photo" />}
+              value={form.photo}
+              onChange={(id) => set("photo", id)}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="biz-shop">
@@ -480,11 +443,7 @@ function SettingsForm({
 }
 
 export function BarberSettings() {
-  const me = useMe();
-  const [scope, setScope] = useState<"barber" | "business">(
-    me.data?.businessId ? "business" : "barber",
-  );
-  const settings = useBarberSettings(scope);
+  const settings = useBarberSettings();
   const t = useT();
 
   if (settings.isPending) return <LoadingRows />;
@@ -501,14 +460,9 @@ export function BarberSettings() {
 
   return (
     <SettingsForm
-      key={`${scope}-${settings.data.barber.id}`}
+      key={settings.data.barber.id}
       chair={settings.data.barber}
       prefs={settings.data.prefs}
-      onSwitchScope={
-        me.data?.businessId
-          ? () => setScope((current) => (current === "business" ? "barber" : "business"))
-          : undefined
-      }
     />
   );
 }

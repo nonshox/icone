@@ -63,8 +63,7 @@ export type UploadedFile = { id: string; url: string };
 export type ServicePatch = Partial<ServiceInput> & { id: string };
 export type PortfolioPatch = Partial<PortfolioInput> & { id: string };
 export type SettingsPatch = {
-  /** `logo` applies to a business workspace; `photo` to a professional. */
-  profile?: Partial<Barber> & { logo?: string };
+  profile?: Partial<Barber>;
   prefs?: Partial<NotificationPrefs>;
 };
 
@@ -137,12 +136,12 @@ export function useBarberNotifications() {
   });
 }
 
-export function useBarberSettings(scope: "barber" | "business" | "" = "") {
+export function useBarberSettings() {
   return useQuery({
-    queryKey: [...barberKeys.settings, scope],
+    queryKey: barberKeys.settings,
     queryFn: () =>
       api<{ barber: Barber; prefs: NotificationPrefs; scope?: string }>(
-        `/api/barber/settings${scope ? `?scope=${scope}` : ""}`,
+        "/api/barber/settings",
       ),
   });
 }
@@ -255,12 +254,12 @@ export function useMarkAllBarberNotifications() {
   });
 }
 
-export function useUpdateBarberSettings(scope: "barber" | "business" | "" = "") {
+export function useUpdateBarberSettings() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: SettingsPatch) =>
       api<{ barber: Barber; prefs: NotificationPrefs }>(
-        `/api/barber/settings${scope ? `?scope=${scope}` : ""}`,
+        "/api/barber/settings",
         {
           method: "PATCH",
           body: JSON.stringify(input),

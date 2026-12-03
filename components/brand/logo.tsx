@@ -28,10 +28,10 @@ export function Logo({
         width={192}
         height={192}
         priority
-        className="size-8 rounded-lg border border-border object-cover transition-opacity duration-300 hover:opacity-80"
+        className="size-8 rounded-xl object-cover ring-1 ring-border/60"
       />
       {showName ? (
-        <span className="font-heading text-base font-semibold tracking-tight text-foreground">
+        <span className="text-[15px] font-semibold tracking-[-0.02em] text-foreground">
           icone
         </span>
       ) : null}

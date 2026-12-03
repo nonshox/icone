@@ -7,7 +7,7 @@ import { api } from "./client";
 export type Application = {
   id: string;
   user: string;
-  /** a = independent barber, b = barbershop with a team. */
+  /** Legacy application model field; new applications are always solo barbers. */
   model: "a" | "b";
   name: string;
   shop: string;

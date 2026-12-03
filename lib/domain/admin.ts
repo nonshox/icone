@@ -18,12 +18,11 @@ import {
   update,
   type Row,
 } from "./crud";
-import { toBusiness, updateBusiness } from "./business";
 import { updateBarber } from "./professional";
 import { setReviewState, refreshBarberRating } from "./review";
 import { shopClock } from "./time";
 import { toApplication } from "./application";
-import type { Application, Business, Report, Ticket } from "./types";
+import type { Application, Report, Ticket } from "./types";
 
 /**
  * Platform administration.
@@ -37,7 +36,7 @@ import type { Application, Business, Report, Ticket } from "./types";
 export type PlatformSettings = {
   /** Allow anyone to start a professional application. */
   applicationsOpen: boolean;
-  /** Publish approved businesses without a manual verification pass. */
+  /** Publish approved solo-barber profiles without a manual verification pass. */
   autoVerify: boolean;
   /** Shown on the sign-in page. */
   notice: string;
@@ -113,8 +112,6 @@ export async function updateSettings(
 export type AdminOverview = {
   users: number;
   barbers: number;
-  businesses: number;
-  branches: number;
   applications: number;
   pendingApplications: number;
   bookings: number;
@@ -123,7 +120,6 @@ export type AdminOverview = {
   flaggedReviews: number;
   openReports: number;
   openTickets: number;
-  pendingInvites: number;
 };
 
 export async function overview(): Promise<AdminOverview> {
@@ -132,8 +128,6 @@ export async function overview(): Promise<AdminOverview> {
   const [
     users,
     barbers,
-    businesses,
-    branches,
     applications,
     pending,
     bookings,
@@ -142,12 +136,9 @@ export async function overview(): Promise<AdminOverview> {
     flagged,
     reports,
     tickets,
-    invites,
   ] = await Promise.all([
     count(TABLES.users, []),
     count(TABLES.barbers, []),
-    count(TABLES.businesses, []),
-    count(TABLES.branches, []),
     count(TABLES.applications, []),
     count(TABLES.applications, [Query.equal("state", "submitted")]),
     count(TABLES.bookings, []),
@@ -156,14 +147,11 @@ export async function overview(): Promise<AdminOverview> {
     count(TABLES.reviews, [Query.notEqual("state", "open")]),
     count(TABLES.reports, [Query.equal("state", "open")]),
     count(TABLES.tickets, [Query.equal("state", "open")]),
-    count(TABLES.invites, [Query.equal("state", "pending")]),
   ]);
 
   return {
     users,
     barbers,
-    businesses,
-    branches,
     applications,
     pendingApplications: pending,
     bookings,
@@ -172,7 +160,6 @@ export async function overview(): Promise<AdminOverview> {
     flaggedReviews: flagged,
     openReports: reports,
     openTickets: tickets,
-    pendingInvites: invites,
   };
 }
 
@@ -191,8 +178,6 @@ export type AdminUser = {
   state: string;
   locale: string;
   created: string;
-  barbers: number;
-  businesses: number;
 };
 
 export async function listUsers(filter: {
@@ -218,8 +203,6 @@ export async function listUsers(filter: {
     state: str(row.state, "active"),
     locale: str(row.locale, "uz"),
     created: row.$createdAt,
-    barbers: 0,
-    businesses: 0,
   }));
 
   if (!filter.q) return users;
@@ -260,94 +243,6 @@ export async function setUserState(
     kind: "user",
     target: userId,
     detail: note,
-  });
-}
-
-/* --------------------------------------------------------- businesses */
-
-export type AdminBusiness = Business & {
-  ownerName: string;
-  staff: number;
-  branches: number;
-};
-
-export async function listBusinesses(filter: {
-  state?: string;
-  q?: string;
-  limit?: number;
-}): Promise<AdminBusiness[]> {
-  const queries: string[] = [];
-  if (filter.state) queries.push(Query.equal("state", filter.state));
-
-  const rows = await list(TABLES.businesses, [
-    ...queries,
-    Query.orderDesc("$createdAt"),
-    Query.limit(Math.min(200, filter.limit ?? 100)),
-  ]);
-
-  const businesses = rows.map(toBusiness);
-  const owners = await namesOf(businesses.map((row) => row.owner));
-
-  const out: AdminBusiness[] = [];
-  for (const business of businesses) {
-    const [staff, branches] = await Promise.all([
-      count(TABLES.memberships, [Query.equal("business", business.id)]),
-      count(TABLES.branches, [Query.equal("business", business.id)]),
-    ]);
-    out.push({
-      ...business,
-      ownerName: owners.get(business.owner) ?? "",
-      staff,
-      branches,
-    });
-  }
-
-  if (!filter.q) return out;
-  const needle = filter.q.toLowerCase();
-  return out.filter(
-    (row) =>
-      row.name.toLowerCase().includes(needle) ||
-      row.city.toLowerCase().includes(needle) ||
-      row.ownerName.toLowerCase().includes(needle),
-  );
-}
-
-async function namesOf(ids: string[]): Promise<Map<string, string>> {
-  const unique = [...new Set(ids.filter(Boolean))];
-  if (unique.length === 0) return new Map();
-  const rows = await list(TABLES.users, [Query.equal("$id", unique), Query.limit(100)]);
-  return new Map(rows.map((row) => [row.$id, str(row.name)]));
-}
-
-/** Mark a business as checked by the platform. */
-export async function verifyBusiness(
-  businessId: string,
-  verified: boolean,
-  actor: string,
-): Promise<void> {
-  await updateBusiness(businessId, { verified });
-  await audit({
-    actor,
-    action: "business.verify",
-    kind: "business",
-    target: businessId,
-    detail: verified ? "verified" : "unverified",
-  });
-}
-
-export async function setBusinessState(
-  businessId: string,
-  state: Business["state"],
-  actor: string,
-  note = "",
-): Promise<void> {
-  await updateBusiness(businessId, { state, active: state === "active" });
-  await audit({
-    actor,
-    action: "business.suspend",
-    kind: "business",
-    target: businessId,
-    detail: `${state} ${note}`.trim(),
   });
 }
 
@@ -601,21 +496,15 @@ export async function togglePlace(id: string, active: boolean): Promise<void> {
 export type ExportRow = Record<string, string | number>;
 
 /**
- * Turn appointments into CSV for the business owner who asked.
- *
- * Only the owner's own rows are ever selected — the caller passes the
- * business id it has already authorized — and nothing financial is included,
+ * Turn one solo barber's appointments into CSV. Nothing financial is included,
  * because the platform never handles money.
  */
 export async function exportBookings(
-  businessId: string,
+  barberId: string,
   range: { from: string; to: string },
-  barberId = "",
 ): Promise<string> {
   const rows = await list(TABLES.bookings, [
-    ...(barberId
-      ? [Query.equal("barber", barberId)]
-      : [Query.equal("business", businessId)]),
+    Query.equal("barber", barberId),
     Query.greaterThanEqual("date", range.from),
     Query.lessThanEqual("date", range.to),
     Query.orderAsc("date"),

@@ -12,7 +12,6 @@ import {
   writeDenied,
   type Workspace,
 } from "@/app/api/barber/_auth";
-import type { Actor } from "@/lib/domain/access";
 import { TABLES } from "@/lib/appwrite/db";
 import { getProfiles } from "@/lib/domain/account";
 import { createClient, findClient } from "@/lib/domain/appointment";
@@ -32,14 +31,6 @@ const noteSchema = z
     message: "Pick a customer.",
   });
 
-/** An owner sees everyone in the shop; a barber sees their own visitors. */
-function targetWorkspace(actor: Actor, workspace: Workspace): Workspace {
-  const business = workspace.business || actor.owns[0] || "";
-  return actor.owns.length > 0 || !workspace.barber
-    ? { barber: "", business }
-    : workspace;
-}
-
 type CustomerData = {
   workspace: Workspace;
   bookings: Booking[];
@@ -58,11 +49,8 @@ type CustomerData = {
  * never returned to customers.
  */
 async function loadData(workspace: Workspace): Promise<CustomerData> {
-  const owner = workspace.barber
-    ? Query.equal("barber", workspace.barber)
-    : Query.equal("business", workspace.business);
   const rows = await list(TABLES.bookings, [
-    owner,
+    Query.equal("barber", workspace.barber),
     Query.orderDesc("date"),
     Query.limit(500),
   ]);
@@ -75,9 +63,7 @@ async function loadData(workspace: Workspace): Promise<CustomerData> {
   const [profiles, clientRows, serviceRows] = await Promise.all([
     getProfiles(customerIds),
     list(TABLES.clients, [
-      ...(workspace.barber
-        ? [Query.equal("barber", workspace.barber)]
-        : [Query.equal("business", workspace.business)]),
+      Query.equal("barber", workspace.barber),
       Query.limit(200),
     ]),
     serviceIds.length > 0
@@ -162,9 +148,12 @@ export async function GET(request: NextRequest) {
   const guarded = await requireWorkspace("customer.read");
   if (!guarded.ok) return guarded.response;
 
+  if (!guarded.workspace.barber) {
+    return apiError("No solo barber profile is linked to this account.", 403, "no_workspace");
+  }
   const id = request.nextUrl.searchParams.get("id");
   try {
-    const data = await loadData(targetWorkspace(guarded.actor, guarded.workspace));
+    const data = await loadData(guarded.workspace);
     if (id) {
       if (!data.bookings.some((row) => (row.user || row.client) === id)) {
         return apiError("That member is not a customer here.", 404, "not_found");
@@ -208,7 +197,10 @@ export async function PATCH(request: NextRequest) {
     return apiError(firstIssue(parsed.error, "Check the note."), 400, "invalid_note");
   }
 
-  const workspace = targetWorkspace(guarded.actor, guarded.workspace);
+  const workspace = guarded.workspace;
+  if (!workspace.barber) {
+    return apiError("No solo barber profile is linked to this account.", 403, "no_workspace");
+  }
   const customerId = (parsed.data.userId ?? parsed.data.client)!;
   try {
     const data = await loadData(workspace);

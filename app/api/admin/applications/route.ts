@@ -20,7 +20,6 @@ const stateSchema = z.enum([
 
 const querySchema = z.object({
   state: stateSchema.optional(),
-  model: z.enum(["a", "b"]).optional(),
   q: z.string().trim().max(64).optional(),
   limit: z.coerce.number().int().min(1).max(200).optional(),
 });
@@ -47,7 +46,6 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const parsed = querySchema.safeParse({
     state: params.get("state") ?? undefined,
-    model: params.get("model") ?? undefined,
     q: params.get("q") ?? undefined,
     limit: params.get("limit") ?? undefined,
   });

@@ -53,21 +53,19 @@ function AccountSkeleton() {
 export default function AccountPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="default">
-        <div className="mx-auto w-full max-w-5xl px-4 pt-10 pb-28 sm:px-6 lg:pb-10">
-          <div className="mb-6 flex flex-col gap-2">
-            <p className="eyebrow-brand">
-              <T k="customer.eyebrow" />
-            </p>
-            <h1 className="page-title">
-              <T k="account.goodToSee" />
-            </h1>
-          </div>
-
-          <Suspense fallback={<AccountSkeleton />}>
-            <AccountPanel />
-          </Suspense>
+      <PageMain width="narrow">
+        <div className="mb-8 flex flex-col gap-2">
+          <p className="eyebrow">
+            <T k="customer.eyebrow" />
+          </p>
+          <h1 className="page-title">
+            <T k="account.goodToSee" />
+          </h1>
         </div>
+
+        <Suspense fallback={<AccountSkeleton />}>
+          <AccountPanel />
+        </Suspense>
       </PageMain>
     </div>
   );

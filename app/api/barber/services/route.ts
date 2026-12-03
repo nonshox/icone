@@ -12,12 +12,11 @@ import {
   writeDenied,
   type Workspace,
 } from "@/app/api/barber/_auth";
-import { activeBusinessId, can, type Actor } from "@/lib/domain/access";
+import { can, type Actor } from "@/lib/domain/access";
 import {
   createService,
   getService,
   listBarberServices,
-  listBusinessServices,
   retireService,
   servicesFor,
   updateService,
@@ -44,27 +43,22 @@ const createSchema = z.object({
 const patchSchema = createSchema.partial().extend({ id: idSchema });
 
 function owns(service: Service, workspace: Workspace, actor: Actor): boolean {
-  if (workspace.barber && service.barber === workspace.barber) return true;
-  // A shop employee may not edit the shared catalogue; only someone with
-  // business-scoped service rights may touch rows owned by the business.
   return Boolean(
-    workspace.business &&
-      service.business === workspace.business &&
-      can(actor, "service.write", { business: workspace.business }),
+    workspace.barber &&
+      !service.business &&
+      service.barber === workspace.barber &&
+      can(actor, "service.write", { barber: workspace.barber }),
   );
 }
 
-/** Owners manage the shared catalogue; a barber manages their own menu. */
-function managed(actor: Actor, workspace: Workspace): Workspace {
-  const business = workspace.business || activeBusinessId(actor);
-  return actor.owns.length > 0 || !workspace.barber
-    ? { barber: "", business }
-    : { barber: workspace.barber, business: "" };
+/** Solo barbers manage services attached to their own profile. */
+function managed(workspace: Workspace): Workspace {
+  return { barber: workspace.barber, business: "" };
 }
 
 /**
  * GET /api/barber/services — the menu this account manages. A barber edits
- * their own rows; an owner or manager edits the shared shop catalogue.
+ * their own service rows.
  */
 export async function GET(request: NextRequest) {
   const guarded = await requireWorkspace("service.read");
@@ -75,31 +69,23 @@ export async function GET(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get("barber");
   if (requested) {
     const { getBarber } = await import("@/lib/domain/professional");
-    const { inBusiness, onBarber } = await import("@/lib/domain/access");
+    const { onBarber } = await import("@/lib/domain/access");
     const barber = await getBarber(requested);
-    if (!barber) return apiError("Professional not found.", 404, "no_barber");
-    if (
-      guarded.actor.profile.role !== "admin" &&
-      !onBarber(guarded.actor, requested) &&
-      !(barber.business && inBusiness(guarded.actor, barber.business))
-    ) {
+    if (!barber || barber.business) {
+      return apiError("Professional not found.", 404, "no_barber");
+    }
+    if (guarded.actor.profile.role !== "admin" && !onBarber(guarded.actor, requested)) {
       return apiError("You cannot see this calendar.", 403, "forbidden");
     }
     return apiOk({ services: await servicesFor(requested) });
   }
 
-  const target = managed(guarded.actor, guarded.workspace);
+  const target = managed(guarded.workspace);
   try {
-    if (target.barber) {
-      const own = await listBarberServices(target.barber, true);
-      return apiOk({
-        services: own.length > 0 ? own : await servicesFor(target.barber),
-      });
-    }
-    if (target.business) {
-      return apiOk({ services: await listBusinessServices(target.business, true) });
-    }
-    return apiOk({ services: [] });
+    const own = await listBarberServices(target.barber, true);
+    return apiOk({
+      services: own.length > 0 ? own : await servicesFor(target.barber),
+    });
   } catch (error) {
     return businessFailure(error, "Could not load your services.", "services_failed");
   }
@@ -124,8 +110,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const target = managed(guarded.actor, guarded.workspace);
-  if (!target.barber && !target.business) {
+  const target = managed(guarded.workspace);
+  if (!target.barber) {
     return apiError("Set up your workspace first.", 403, "no_workspace");
   }
 
@@ -137,7 +123,7 @@ export async function POST(request: NextRequest) {
       time: parsed.data.time,
       buffer: parsed.data.buffer,
       category: parsed.data.category,
-      ...(target.barber ? { barber: target.barber } : { business: target.business }),
+      barber: target.barber,
     };
     let service = await createService(input);
     if (parsed.data.image || parsed.data.featured || !parsed.data.active) {
@@ -147,10 +133,7 @@ export async function POST(request: NextRequest) {
         ...(!parsed.data.active ? { active: false } : {}),
       });
     }
-    // An independent chair's own menu is materialised as an offer straight
-    // away, so reads never have to reconstruct its price from legacy rows.
-    // Shared-catalogue services stay unassigned until explicitly given to an
-    // employee by the assign route.
+    // Materialise the solo barber's offer so price and duration stay explicit.
     if (service.barber) {
       await upsertOfferBestEffort({
         barber: service.barber,

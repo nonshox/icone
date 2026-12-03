@@ -126,8 +126,11 @@ export async function PATCH(request: NextRequest) {
         detail: data.role,
       });
     } else if (data.op === "barber") {
-      if (data.barber && !(await getBarber(data.barber))) {
-        return apiError("That chair does not exist.", 404, "no_barber");
+      if (data.barber) {
+        const barber = await getBarber(data.barber);
+        if (!barber || barber.business) {
+          return apiError("That solo barber does not exist.", 404, "no_barber");
+        }
       }
       await update(TABLES.barbers, data.barber, { user: data.userId });
       if (data.userId) {

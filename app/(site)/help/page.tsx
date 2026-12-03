@@ -28,7 +28,6 @@ const faqs = [
   { q: "help.q4", a: "help.a4" },
   { q: "help.q5", a: "help.a5" },
   { q: "help.q6", a: "help.a6" },
-  { q: "help.q7", a: "help.a7" },
   { q: "help.q8", a: "help.a8" },
 ] as const;
 
@@ -53,8 +52,6 @@ const linkGroups = [
     title: "nav.forBarbers",
     links: [
       { href: "/become-barber", label: "nav.becomeBarber" },
-      { href: "/become-barber?model=b", label: "nav.openShop" },
-      { href: "/invites", label: "nav.team" },
     ],
   },
   {

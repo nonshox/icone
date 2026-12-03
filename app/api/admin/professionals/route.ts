@@ -6,12 +6,10 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/api/guard";
 import {
   listProfessionals,
-  setBusinessState,
-  verifyBusiness,
   verifyProfessional,
 } from "@/lib/domain/admin";
 import { audit } from "@/lib/domain/audit";
-import { updateBarber } from "@/lib/domain/professional";
+import { getBarber, updateBarber } from "@/lib/domain/professional";
 import type { ProState } from "@/lib/domain/types";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
@@ -27,20 +25,11 @@ const querySchema = z.object({
 });
 
 /** One operation per professional: a verification flag or an account state. */
-const patchSchema = z.union([
-  z.object({
-    id,
-    kind: z.literal("barber"),
-    verified: z.boolean().optional(),
-    state: z.enum(["draft", "active", "suspended"]).optional(),
-  }),
-  z.object({
-    id,
-    kind: z.literal("business"),
-    verified: z.boolean().optional(),
-    state: z.enum(["draft", "review", "active", "suspended"]).optional(),
-  }),
-]);
+const patchSchema = z.object({
+  id,
+  verified: z.boolean().optional(),
+  state: z.enum(["draft", "active", "suspended"]).optional(),
+});
 
 /** GET /api/admin/professionals?verified=&q= — independent chairs to review. */
 export async function GET(request: NextRequest) {
@@ -103,31 +92,23 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const actor = guard.actor.userId;
+    const barber = await getBarber(data.id);
+    if (!barber || barber.business) {
+      return apiError("Professional not found.", 404, "not_found");
+    }
 
-    if (data.kind === "barber") {
-      // verifyProfessional audits this change itself.
-      if (data.verified !== undefined) {
-        await verifyProfessional(data.id, data.verified, actor);
-      }
-      // updateBarber does not audit, so record the state change here.
-      if (data.state !== undefined) {
-        await updateBarber(data.id, { state: data.state as ProState });
-        await audit({
-          actor,
-          action: data.state === "active" ? "user.restore" : "business.suspend",
-          kind: "barber",
-          target: data.id,
-          detail: data.state,
-        });
-      }
-    } else {
-      // Both functions audit this change themselves.
-      if (data.verified !== undefined) {
-        await verifyBusiness(data.id, data.verified, actor);
-      }
-      if (data.state !== undefined) {
-        await setBusinessState(data.id, data.state, actor);
-      }
+    if (data.verified !== undefined) {
+      await verifyProfessional(data.id, data.verified, actor);
+    }
+    if (data.state !== undefined) {
+      await updateBarber(data.id, { state: data.state as ProState });
+      await audit({
+        actor,
+        action: data.state === "active" ? "user.restore" : "business.suspend",
+        kind: "barber",
+        target: data.id,
+        detail: data.state,
+      });
     }
 
     return apiOk();

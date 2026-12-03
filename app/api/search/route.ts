@@ -11,7 +11,7 @@ function numberParam(params: URLSearchParams, key: string): number | undefined {
   return Number.isFinite(value) ? value : undefined;
 }
 
-/** GET /api/search — discovery across barbers and barbershops. */
+/** GET /api/search — solo-barber discovery. */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const sort = params.get("sort") ?? "";
@@ -26,9 +26,6 @@ export async function GET(request: NextRequest) {
     verified: params.get("verified") === "1",
     openNow: params.get("open") === "1",
     sort: SORT_KEYS.includes(sort as SortKey) ? (sort as SortKey) : undefined,
-    type: (["all", "barber", "shop"].includes(params.get("type") ?? "")
-      ? params.get("type")
-      : "all") as SearchQuery["type"],
     limit: Number(params.get("limit")) || undefined,
   };
 

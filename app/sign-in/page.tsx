@@ -45,93 +45,53 @@ export default function SignInPage({
   searchParams: Promise<{ next?: string | string[] }>;
 }) {
   return (
-    <div className="relative min-h-dvh">
+    <div className="min-h-dvh bg-background">
       <Suspense fallback={null}>
         <RedirectIfSignedIn searchParams={searchParams} />
       </Suspense>
 
-      <div className="mx-auto grid min-h-dvh w-full max-w-7xl lg:grid-cols-[1.02fr_0.98fr]">
-        {/* Brand panel */}
-        <aside className="relative hidden overflow-hidden border-r border-border/60 lg:flex lg:flex-col lg:justify-between lg:p-12">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(110%_90%_at_15%_0%,var(--brand-glow),transparent_62%)]"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-24 bottom-10 size-80 rounded-full border border-brand/20 bg-brand/[0.06] blur-2xl"
-          />
+      <main
+        id="main"
+        className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col px-6 py-8 sm:px-10"
+      >
+        <Logo showName />
 
-          <div className="relative">
-            <Logo />
-          </div>
-
-          <div className="relative max-w-md">
-            <p className="font-display text-5xl leading-[1.05] text-balance xl:text-6xl">
-              <T k="auth.brandLine1" />
-              <br />
-              <span className="text-gradient-brand italic">
-                <T k="auth.brandLine2" />
-              </span>
+        <div className="flex flex-1 items-center justify-center py-10 sm:py-16">
+          <div className="w-full max-w-[28rem]">
+            <p className="eyebrow">
+              <T k="auth.members" />
             </p>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              <T k="auth.brandBody" />
+            <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-5xl">
+              <T k="auth.welcome" />
+            </h1>
+            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+              <T k="auth.subtitle" />
             </p>
 
-          </div>
-
-          <div className="relative flex items-center justify-between text-xs text-muted-foreground">
-            <span><T k="auth.est" /></span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-brand" aria-hidden />
-              <T k="auth.crafted" />
-            </span>
-          </div>
-        </aside>
-
-        {/* Auth panel */}
-        <main id="main" className="flex flex-col px-6 py-8 sm:px-10">
-          <div className="flex items-center justify-between">
-            <Logo className="lg:hidden" />
-          </div>
-
-          <div className="flex flex-1 items-center justify-center py-10">
-            <div className="w-full max-w-[26rem]">
-              <p className="eyebrow-brand">
-                <T k="auth.members" />
-              </p>
-              <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-                <T k="auth.welcome" />
-              </h1>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                <T k="auth.subtitle" />
-              </p>
-
-              <div className="mt-8">
-                <Suspense fallback={<FormSkeleton />}>
-                  <AuthOptions />
-                </Suspense>
-              </div>
-
-              <p className="mt-8 text-center text-[0.7rem] leading-relaxed text-muted-foreground">
-                <T k="auth.legal" />
-              </p>
+            <div className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-[var(--glass-shadow)] sm:p-7">
+              <Suspense fallback={<FormSkeleton />}>
+                <AuthOptions />
+              </Suspense>
             </div>
-          </div>
 
-          <p className="text-center text-[0.7rem] text-muted-foreground">
-            <T k="auth.needHelp" />{" "}
-            <a
-              href={botLink}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="text-foreground underline-offset-4 hover:underline"
-            >
-              <T k="auth.messageBot" />
-            </a>
-          </p>
-        </main>
-      </div>
+            <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
+              <T k="auth.legal" />
+            </p>
+          </div>
+        </div>
+
+        <p className="text-center text-xs text-muted-foreground">
+          <T k="auth.needHelp" />{" "}
+          <a
+            href={botLink}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            <T k="auth.messageBot" />
+          </a>
+        </p>
+      </main>
     </div>
   );
 }

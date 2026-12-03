@@ -83,7 +83,7 @@ export function toBarber(row: Row): BarberRow {
 
 /** Publicly bookable: approved, switched on and not suspended. */
 export function isBookable(barber: BarberRow): boolean {
-  return barber.active && barber.state === "active";
+  return !barber.business && barber.active && barber.state === "active";
 }
 
 /* ------------------------------------------------------------------- reads */
@@ -124,7 +124,9 @@ export async function listBarbers(
     ...queries,
     Query.limit(limit),
   ]);
-  return rows.map(toBarber).filter((row) => row.state === "active");
+  return rows
+    .map(toBarber)
+    .filter((row) => !row.business && row.state === "active");
 }
 
 export async function listBusinessBarbers(businessId: string): Promise<BarberRow[]> {

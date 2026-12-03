@@ -16,22 +16,15 @@ import {
   LoadingRows,
 } from "@/components/ui/app-state";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
-import {
-  useBookings,
-} from "@/lib/api/queries";
+import { useBookings } from "@/lib/api/queries";
 import type { SessionUser } from "@/lib/auth/types";
 import { useShopDate } from "@/lib/client/date";
 import { formatDate, label } from "@/lib/domain/time";
 import { HOLDING_STATUSES, type Profile } from "@/lib/domain/types";
 import { useT } from "@/lib/i18n/use-t";
+import { useModeStore } from "@/lib/store/mode";
 import { cn } from "@/lib/utils";
 
 function initials(name: string) {
@@ -79,30 +72,27 @@ export function AccountView({
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-muted text-sm font-medium">
-              {initials(profile.name) || <UserRound className="size-4" />}
+      <Card className="overflow-hidden">
+        <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-center gap-4 min-w-0">
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-muted text-base font-semibold tracking-tight">
+              {initials(profile.name) || <UserRound className="size-5" />}
             </span>
             <div className="min-w-0">
-              <CardTitle className="truncate">{profile.name}</CardTitle>
-              <CardDescription className="truncate">{contact}</CardDescription>
+              <p className="truncate text-lg font-semibold tracking-tight">{profile.name}</p>
+              <p className="truncate text-sm text-muted-foreground">{contact}</p>
             </div>
           </div>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/settings"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "sm" }),
-              "rounded-lg",
-            )}
-          >
-            <Settings className="size-3.5" aria-hidden />
-            <T k="nav.settings" />
-          </Link>
-          <SignOutButton />
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/settings"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "rounded-full px-4")}
+            >
+              <Settings className="size-3.5" aria-hidden />
+              <T k="nav.settings" />
+            </Link>
+            <SignOutButton />
+          </div>
         </CardContent>
       </Card>
 
@@ -205,6 +195,9 @@ export function AccountView({
       <div className="pt-1">
         <Link
           href={professional ? "/barber" : "/become-barber"}
+          onClick={() => {
+            if (professional) useModeStore.getState().setMode("barber");
+          }}
           className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
         >
           <T k={professional ? "nav.professionalMode" : "customer.becomeBarber"} />

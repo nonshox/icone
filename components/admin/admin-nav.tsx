@@ -19,7 +19,7 @@ const LINKS = [
 ] as const;
 
 const pillClass =
-  "inline-flex items-center rounded-xl border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-brand/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex shrink-0 items-center rounded-full px-3.5 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring";
 
 export function AdminNav() {
   const pathname = usePathname();
@@ -34,7 +34,7 @@ export function AdminNav() {
   return (
     <nav
       aria-label={t("nav.admin")}
-      className="flex flex-wrap gap-2 border-b border-border pb-4"
+      className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {LINKS.map((link) => (
         <Link
@@ -43,8 +43,9 @@ export function AdminNav() {
           aria-current={active === link.href ? "page" : undefined}
           className={cn(
             pillClass,
-            active === link.href &&
-              "border-brand/50 bg-brand/10 text-foreground",
+            active === link.href
+              ? "bg-foreground text-background"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
           <T k={link.key} />

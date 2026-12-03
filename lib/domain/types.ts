@@ -477,8 +477,8 @@ export type AppState = (typeof APP_STATES)[number];
 export type Application = {
   id: string;
   user: string;
-  /** a = independent barber, b = barbershop with a team. */
-  model: "a" | "b";
+  /** Applications create one solo barber profile. */
+  model: "a";
   state: AppState;
   consoleProcessed: boolean;
   target: string;

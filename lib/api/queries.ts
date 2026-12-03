@@ -73,17 +73,12 @@ export type AvailabilityInput = {
   services?: string[];
   /** Legacy single-service callers keep working unchanged. */
   service?: string;
-  /** Server picks the first qualified employee in this business/branch. */
-  any?: boolean;
-  business?: string;
-  branch?: string;
 };
 
 /** The server's answer for a whole visit: real slots plus resolved totals. */
 export type AvailabilityQuote = {
-  /** The employee the server matched when `any` was requested. */
-  barber?: string;
-  barberName?: string;
+  barber: string;
+  barberName: string;
   slots: Slot[];
   /** Total minutes the visit occupies, buffer included. */
   time: number;
@@ -109,12 +104,6 @@ function availabilityIds(input: AvailabilityInput): string[] {
  */
 export function availabilityQuery(input: AvailabilityInput): string {
   const query = new URLSearchParams({ barber: input.barber, date: input.date });
-  if (input.any) {
-    query.set("barber", "any");
-    query.set("any", "1");
-    if (input.business) query.set("business", input.business);
-    if (input.branch) query.set("branch", input.branch);
-  }
   availabilityIds(input).forEach((id) => query.append("services", id));
   return query.toString();
 }
@@ -138,12 +127,7 @@ export function useAvailability(input: AvailabilityInput) {
 export function useAvailabilityQuote(input: AvailabilityInput) {
   const ids = availabilityIds(input);
   return useQuery({
-    queryKey: keys.availabilityQuote(
-      input.barber,
-      input.date,
-      ids,
-      `${input.business ?? ""}|${input.branch ?? ""}`,
-    ),
+    queryKey: keys.availabilityQuote(input.barber, input.date, ids),
     queryFn: () =>
       api<AvailabilityQuote>(`/api/availability?${availabilityQuery(input)}`),
     enabled: Boolean(input.barber && input.date && ids.length > 0),
@@ -189,14 +173,12 @@ export function useReviews(barber: string) {
   });
 }
 
-/** The full /api/me response, including the professional membership signal. */
+/** The full /api/me response, including the solo professional signal. */
 export type MeResponse = {
   profile: Profile | null;
   user: SessionUser | null;
-  /** True when the account has an approved professional row or membership. */
+  /** True when the account has an approved barber profile. */
   professional: boolean;
-  /** First business this account owns, or "" for an independent barber. */
-  businessId: string;
 };
 
 /** Shared cached read behind both the role-aware navigation and the profile. */

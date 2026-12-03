@@ -27,16 +27,19 @@ export function AdminFrame({
 }) {
   return (
     <PageMain width="wide">
-      <h1 className="page-title"><T k={titleKey} /></h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        <T k={descriptionKey} />
-      </p>
-
-      <div className="mt-5">
-        <AdminNav />
+      <div className="space-y-1">
+        <p className="eyebrow"><T k="nav.admin" /></p>
+        <h1 className="page-title"><T k={titleKey} /></h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <T k={descriptionKey} />
+        </p>
       </div>
 
       <div className="mt-6">
+        <AdminNav />
+      </div>
+
+      <div className="mt-8">
         <Suspense fallback={<FrameSkeleton />}>
           <AdminGate>{children}</AdminGate>
         </Suspense>

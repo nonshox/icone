@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 
 import { servicesFor } from "@/lib/domain/catalog";
 import { publicPortfolio } from "@/lib/domain/portfolio";
-import { getBarber } from "@/lib/domain/professional";
+import { getBarber, isBookable } from "@/lib/domain/professional";
 import { reviewsWithAuthors } from "@/lib/domain/review";
 import { getBarberHours } from "@/lib/domain/schedule";
 import { apiError, apiOk } from "@/lib/http";
@@ -21,7 +21,9 @@ export async function GET(_request: NextRequest, context: Context) {
 
   try {
     const barber = await getBarber(id);
-    if (!barber) return apiError("Barber not found.", 404, "not_found");
+    if (!barber || !isBookable(barber)) {
+      return apiError("Barber not found.", 404, "not_found");
+    }
 
     const [hours, reviews, services, portfolio] = await Promise.all([
       getBarberHours(id),

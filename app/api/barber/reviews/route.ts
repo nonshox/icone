@@ -49,20 +49,13 @@ async function answer(request: NextRequest) {
     return apiError("Could not load the review.", 502, "review_failed");
   }
 
-  // The business scope lets shop staff answer reviews for chairs that are not
-  // explicitly linked to their membership row.
   const guard = await requireCap("settings.profile", {
     barber: review.barber,
-    business: review.business,
   });
   if (!guard.ok) return guard.response;
 
   const actor = guard.actor;
-  const inBusiness = Boolean(
-    review.business &&
-      actor.memberships.some((member) => member.business === review.business),
-  );
-  if (!onBarber(actor, review.barber) && !inBusiness) {
+  if (!onBarber(actor, review.barber)) {
     return apiError("You cannot reply to this review.", 403, "forbidden");
   }
 

@@ -13,16 +13,13 @@ import {
   writeDenied,
 } from "@/app/api/barber/_auth";
 import { TABLES } from "@/lib/appwrite/db";
-import { can, type Actor } from "@/lib/domain/access";
-import { listBranches } from "@/lib/domain/business";
 import { get, list, num, str, type Row } from "@/lib/domain/crud";
 import { addBreak, getBreaks, removeBreak } from "@/lib/domain/schedule";
-import type { Scope } from "@/lib/domain/types";
 import { apiError, apiOk } from "@/lib/http";
 
 const createSchema = z
   .object({
-    day: z.number().int().min(0, "Pick a weekday.").max(6, "Pick a weekday."),
+    day: z.number().int().min(0).max(6),
     start: z.number().int().min(0).max(1439),
     end: z.number().int().min(0).max(1440),
     note: z.string().trim().max(64).default(""),
@@ -32,105 +29,54 @@ const createSchema = z
     path: ["end"],
   });
 
-type Target = { owner: string; scope: Scope; business?: string };
-
-function ownerQueries(owner: string, scope: Scope): string[] {
-  return [Query.equal("barber", owner), Query.equal("kind", scope)];
+function key(day: number, start: number, end: number, note = ""): string {
+  return `${day}:${start}:${end}:${note}`;
 }
 
-function signature(row: {
-  day: number;
-  start: number;
-  end: number;
-  note: string;
-}): string {
-  return `${row.day}:${row.start}:${row.end}:${row.note}`;
-}
-
-/**
- * The owner is derived from the signed-in actor, never from the request. A
- * professional edits their own chair; an owner or manager without a chair
- * edits the branch they manage.
- */
-async function targetOf(actor: Actor): Promise<Target | null> {
-  if (actor.barber?.id) {
-    return { owner: actor.barber.id, scope: "barber", business: actor.barber.business };
-  }
-
-  const membership = actor.memberships.find(
-    (row) => row.branch && (row.role === "owner" || row.role === "manager"),
-  );
-  if (membership?.branch) {
-    return {
-      owner: membership.branch,
-      scope: "branch",
-      business: membership.business,
-    };
-  }
-
-  for (const business of actor.owns) {
-    const branches = await listBranches(business);
-    const branch =
-      branches.find((row) => row.active && row.primary) ??
-      branches.find((row) => row.active);
-    if (branch) return { owner: branch.id, scope: "branch", business };
-  }
-  return null;
-}
-
-function scopeOf(target: Target): { barber?: string; business?: string } {
-  return target.scope === "barber"
-    ? { barber: target.owner }
-    : { business: target.business };
-}
-
-async function breakWithId(
-  target: Target,
+async function findBreakId(
+  barber: string,
   day: number,
   start: number,
   end: number,
-  note = "",
+  note: string,
 ): Promise<string> {
-  const stored = await list(TABLES.breaks, [
-    ...ownerQueries(target.owner, target.scope),
+  const rows = await list(TABLES.breaks, [
+    Query.equal("barber", barber),
+    Query.equal("kind", "barber"),
     Query.equal("day", day),
     Query.equal("start", start),
     Query.equal("end", end),
-    Query.limit(1),
+    Query.limit(10),
   ]);
-  const match = stored.find((row) => str(row.note) === note) ?? stored[0];
-  return match?.$id ?? "";
+  return rows.find((row) => str(row.note) === note)?.$id ?? rows[0]?.$id ?? "";
 }
 
-/** GET /api/staff/breaks — recurring breaks on the actor's own chair or branch. */
+/** GET /api/staff/breaks — recurring breaks on the barber's own schedule. */
 export async function GET() {
   const guarded = await requireWorkspace("calendar.read");
   if (!guarded.ok) return guarded.response;
 
+  const barber = guarded.workspace.barber;
   try {
-    const target = await targetOf(guarded.actor);
-    if (!target) return apiOk({ breaks: [] });
-    if (!can(guarded.actor, "calendar.read", scopeOf(target))) {
-      return apiError("You do not have access to this schedule.", 403, "forbidden");
-    }
-
-    const rows = await getBreaks(target.owner, target.scope);
-    const stored = await list(TABLES.breaks, [
-      ...ownerQueries(target.owner, target.scope),
-      Query.limit(40),
+    const [breaks, rows] = await Promise.all([
+      getBreaks(barber, "barber"),
+      list(TABLES.breaks, [
+        Query.equal("barber", barber),
+        Query.equal("kind", "barber"),
+        Query.limit(40),
+      ]),
     ]);
-    const ids = new Map(stored.map((row) => [signature({
-      day: num(row.day),
-      start: num(row.start),
-      end: num(row.end),
-      note: str(row.note),
-    }), row.$id]));
-
+    const ids = new Map(
+      rows.map((row) => [
+        key(num(row.day), num(row.start), num(row.end), str(row.note)),
+        row.$id,
+      ]),
+    );
     return apiOk({
-      breaks: rows.map((row) => ({
+      breaks: breaks.map((row) => ({
         ...row,
-        id: ids.get(signature(row)) ?? "",
-        barber: target.owner,
+        id: ids.get(key(row.day, row.start, row.end, row.note)) ?? "",
+        barber,
       })),
     });
   } catch (error) {
@@ -138,7 +84,7 @@ export async function GET() {
   }
 }
 
-/** POST /api/staff/breaks — add a recurring break. Repeated shapes are ignored. */
+/** POST /api/staff/breaks — add a recurring break to the barber's schedule. */
 export async function POST(request: NextRequest) {
   const guarded = await requireWorkspace("schedule.write");
   if (!guarded.ok) return guarded.response;
@@ -150,35 +96,24 @@ export async function POST(request: NextRequest) {
   if (!json.ok) return json.response;
   const parsed = createSchema.safeParse(json.value);
   if (!parsed.success) {
-    return apiError(
-      firstIssue(parsed.error, "Check the break details."),
-      400,
-      "invalid_break",
-    );
+    return apiError(firstIssue(parsed.error, "Check the break details."), 400, "invalid_break");
   }
 
+  const barber = guarded.workspace.barber;
+  const { day, start, end, note } = parsed.data;
   try {
-    const target = await targetOf(guarded.actor);
-    if (!target) {
-      return apiError("No schedule is linked to your account.", 400, "no_workspace");
-    }
-    if (!can(guarded.actor, "schedule.write", scopeOf(target))) {
-      return apiError("You do not have access to this schedule.", 403, "forbidden");
-    }
-
-    const { day, start, end, note } = parsed.data;
-    await addBreak({ owner: target.owner, scope: target.scope, day, start, end, note });
+    await addBreak({ owner: barber, scope: "barber", day, start, end, note });
     return NextResponse.json(
       {
         ok: true as const,
         break: {
-          id: await breakWithId(target, day, start, end, note),
-          barber: target.owner,
+          id: await findBreakId(barber, day, start, end, note),
+          barber,
           day,
           start,
           end,
           note,
-          scope: target.scope,
+          scope: "barber",
         },
       },
       { status: 201 },
@@ -188,10 +123,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-/**
- * DELETE /api/staff/breaks — remove one break. Accepts `?id=`, `{ id }` or
- * `{ day, start, end }` so both the table and the form can remove one.
- */
+/** DELETE /api/staff/breaks — remove one break by id or its time window. */
 export async function DELETE(request: NextRequest) {
   const guarded = await requireWorkspace("schedule.write");
   if (!guarded.ok) return guarded.response;
@@ -223,12 +155,8 @@ export async function DELETE(request: NextRequest) {
     return apiError("Pick a break to remove.", 400, "invalid_id");
   }
 
+  const barber = guarded.workspace.barber;
   try {
-    const target = await targetOf(guarded.actor);
-    if (!target || !can(guarded.actor, "schedule.write", scopeOf(target))) {
-      return apiError("You do not have access to this schedule.", 403, "forbidden");
-    }
-
     let row: Row | null = null;
     if (selector.id) {
       const parsed = idSchema.safeParse(selector.id);
@@ -236,7 +164,8 @@ export async function DELETE(request: NextRequest) {
       row = await get(TABLES.breaks, parsed.data);
     } else {
       const found = await list(TABLES.breaks, [
-        ...ownerQueries(target.owner, target.scope),
+        Query.equal("barber", barber),
+        Query.equal("kind", "barber"),
         Query.equal("day", selector.day!),
         Query.equal("start", selector.start!),
         Query.equal("end", selector.end!),
@@ -245,11 +174,7 @@ export async function DELETE(request: NextRequest) {
       row = found[0] ?? null;
     }
 
-    if (
-      !row ||
-      str(row.barber) !== target.owner ||
-      str(row.kind, "barber") !== target.scope
-    ) {
+    if (!row || str(row.barber) !== barber || str(row.kind, "barber") !== "barber") {
       return apiError("That break no longer exists.", 404, "not_found");
     }
 

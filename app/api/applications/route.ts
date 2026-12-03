@@ -16,7 +16,7 @@ import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
-  model: z.enum(["a", "b"]).default("a"),
+  model: z.literal("a").default("a"),
   name: z.string().trim().min(1, "Add your name.").max(64),
   shop: z.string().trim().max(64).default(""),
   city: z.string().trim().max(64).default(""),
@@ -35,7 +35,7 @@ const schema = z.object({
  * and formats match `schema`; only the "name is required" rule is relaxed.
  */
 const draftSchema = z.object({
-  model: z.enum(["a", "b"]).optional(),
+  model: z.literal("a").optional(),
   name: z.string().trim().max(64).optional(),
   shop: z.string().trim().max(64).optional(),
   city: z.string().trim().max(64).optional(),
