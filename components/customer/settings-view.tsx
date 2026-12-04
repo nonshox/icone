@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ImageUpload } from "@/components/upload/image-upload";
 import {
   useSettings,
   useUpdateSettings,
@@ -82,7 +81,6 @@ function SettingsForm({
 
   const [name, setName] = useState(data.profile.name);
   const [phone, setPhone] = useState(data.profile.phone);
-  const [avatar, setAvatar] = useState(data.profile.avatar);
   const [prefs, setPrefs] = useState<NotificationPrefs>(data.prefs);
 
   function save(event?: FormEvent<HTMLFormElement>) {
@@ -90,14 +88,12 @@ function SettingsForm({
     update.mutate(
       {
         name: name.trim(),
-        avatar: avatar.trim(),
         prefs,
       },
       {
         onSuccess: (saved) => {
           setName(saved.profile.name);
           setPhone(saved.profile.phone);
-          setAvatar(saved.profile.avatar);
           setPrefs(saved.prefs);
           toast.success(t("settings.saved"));
         },
@@ -145,15 +141,7 @@ function SettingsForm({
                   </p>
                 </div>
 
-                <div className="space-y-2">
-                  <ImageUpload
-                    id="settings-avatar"
-                    value={avatar}
-                    onChange={setAvatar}
-                    folder="avatar"
-                    label={<T k="settings.avatar" />}
-                  />
-                </div>
+
               </div>
             </CardContent>
           </Card>

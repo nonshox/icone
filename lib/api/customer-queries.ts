@@ -111,7 +111,6 @@ export function useSettings(initial?: SettingsData) {
 export type SettingsInput = {
   name?: string;
   phone?: string;
-  avatar?: string;
   locale?: Locale;
   prefs?: Partial<NotificationPrefs>;
 };

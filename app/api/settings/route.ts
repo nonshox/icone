@@ -20,18 +20,6 @@ const bodySchema = z.object({
     .max(32)
     .regex(/^[+\d\s()-]*$/, "Use digits and + ( ) - only.")
     .optional(),
-  avatar: z
-    .string()
-    .trim()
-    .max(512)
-    .refine(
-      (value) =>
-        value === "" ||
-        /^https?:\/\//.test(value) ||
-        /^[a-z0-9_-]+\.[a-z0-9]+$/i.test(value),
-      "Use an image link or an uploaded image id.",
-    )
-    .optional(),
   prefs: z
     .object({
       booking: z.boolean().optional(),
@@ -93,7 +81,7 @@ export async function PATCH(request: NextRequest) {
     // Phone is verified via Telegram; manual changes are not accepted.
     const patch = {
       ...(typeof fields.name === "string" ? { name: fields.name } : {}),
-      ...(typeof fields.avatar === "string" ? { avatar: fields.avatar } : {}),
+
     };
 
     let profile = guarded.actor.profile;
