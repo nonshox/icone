@@ -1,6 +1,9 @@
 /** RU copy — loaded on demand by lib/i18n/translate. */
 
 export const ru: Record<string, string> = {
+  "map.filtersTitle": "Фильтры",
+  "common.tomorrow": "Завтра",
+  "common.nextWeek": "След. неделя",
   "nav.book": "Записаться",
   "nav.barbers": "Мастера",
   "nav.services": "Услуги",

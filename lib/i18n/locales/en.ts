@@ -1,6 +1,9 @@
 /** EN copy — loaded on demand by lib/i18n/translate. */
 
 export const en: Record<string, string> = {
+  "map.filtersTitle": "Filters",
+  "common.tomorrow": "Tomorrow",
+  "common.nextWeek": "Next week",
   "nav.book": "Book",
   "nav.barbers": "Barbers",
   "nav.services": "Services",
