@@ -126,6 +126,24 @@ export async function GET(request: NextRequest) {
       return apiOk({ bookings: await toBookingRows(rows.map(toBooking)) });
     }
 
+    const scope = params.get("scope");
+    if (scope === "upcoming") {
+      const from = params.get("from");
+      if (!from || !isDate(from)) {
+        return apiError("Pick a valid date.", 400, "bad_date");
+      }
+      const rows = await list(TABLES.bookings, [
+        Query.equal("user", actor.userId),
+        Query.equal("status", ["pending", "confirmed"]),
+        Query.greaterThanEqual("date", from),
+        Query.orderAsc("date"),
+        Query.orderAsc("start"),
+        Query.limit(100),
+      ]);
+      const bookings = await toBookingRows(rows.map(toBooking));
+      return apiOk({ bookings });
+    }
+
     const rows = await list(TABLES.bookings, [
       Query.equal("user", actor.userId),
       Query.orderDesc("$createdAt"),

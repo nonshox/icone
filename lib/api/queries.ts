@@ -29,7 +29,7 @@ export const keys = {
     services: string[],
     scope = "",
   ) => ["availability-quote", barber, date, [...services], scope] as const,
-  bookings: ["bookings"] as const,
+  bookings: (scope = "all", from = "") => ["bookings", scope, from] as const,
   booking: (id: string) => ["booking", id] as const,
   agenda: (date: string, barber: string) => ["agenda", date, barber] as const,
   reviews: (barber: string) => ["reviews", barber] as const,
@@ -136,11 +136,21 @@ export function useAvailabilityQuote(input: AvailabilityInput) {
   });
 }
 
-export function useBookings() {
+export function useBookings(options?: { scope?: "upcoming"; from?: string }) {
+  const scope = options?.scope ?? "all";
+  const from = options?.from ?? "";
   return useQuery({
-    queryKey: keys.bookings,
-    queryFn: () =>
-      api<{ bookings: BookingRow[] }>("/api/bookings").then((r) => r.bookings),
+    queryKey: keys.bookings(scope, from),
+    queryFn: () => {
+      const params = new URLSearchParams();
+      if (scope === "upcoming") {
+        params.set("scope", "upcoming");
+        params.set("from", from);
+      }
+      const qs = params.toString();
+      return api<{ bookings: BookingRow[] }>(`/api/bookings${qs ? `?${qs}` : ""}`).then((r) => r.bookings);
+    },
+    enabled: scope !== "upcoming" || Boolean(from),
   });
 }
 
@@ -216,7 +226,7 @@ export function useCreateBooking() {
         body: JSON.stringify(input),
       }).then((r) => r.booking),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: keys.bookings });
+      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
       void queryClient.invalidateQueries({ queryKey: ["availability"] });
       void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });
     },
@@ -233,7 +243,7 @@ export function useSetStatus() {
         body: JSON.stringify({ status: input.status }),
       }).then((r) => r.booking),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: keys.bookings });
+      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
       void queryClient.invalidateQueries({ queryKey: ["agenda"] });
       void queryClient.invalidateQueries({ queryKey: ["availability"] });
       void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });
@@ -269,7 +279,7 @@ export function useCreateReview() {
     onSuccess: (_result, input) => {
       // Mark both caches before refetching so the review form does not flash
       // back on a stale list read.
-      queryClient.setQueryData<BookingRow[]>(keys.bookings, (list) =>
+      queryClient.setQueriesData<BookingRow[]>({ queryKey: ["bookings"] }, (list) =>
         list?.map((row) =>
           row.id === input.booking ? { ...row, reviewed: true } : row,
         ),
@@ -280,7 +290,7 @@ export function useCreateReview() {
       void queryClient.invalidateQueries({
         queryKey: keys.booking(input.booking),
       });
-      void queryClient.invalidateQueries({ queryKey: keys.bookings });
+      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
       void queryClient.invalidateQueries({ queryKey: ["reviews"] });
       void queryClient.invalidateQueries({ queryKey: keys.barbers });
     },
