@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Search, Scissors } from "lucide-react";
+import { ArrowRight, Bell, CalendarCheck, Clock3, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -23,6 +23,18 @@ const SERVICES = [
   { value: "Combo", key: "category.Combo" },
   { value: "Kids", key: "category.Kids" },
   { value: "Styling", key: "category.Styling" },
+] as const;
+
+const VALUES = [
+  { icon: CalendarCheck, title: "discovery.value1Title", body: "discovery.value1Body" },
+  { icon: Clock3, title: "discovery.value2Title", body: "discovery.value2Body" },
+  { icon: Bell, title: "discovery.value3Title", body: "discovery.value3Body" },
+] as const;
+
+const STEPS = [
+  { n: "1", title: "discovery.how1Title", body: "discovery.how1Body" },
+  { n: "2", title: "discovery.how2Title", body: "discovery.how2Body" },
+  { n: "3", title: "discovery.how3Title", body: "discovery.how3Body" },
 ] as const;
 
 export function DiscoveryExperience() {
@@ -92,25 +104,30 @@ export function DiscoveryExperience() {
                   "h-9 rounded-full px-4 font-normal text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Scissors className="size-3.5" aria-hidden />
                 <T k={key} />
               </Link>
             ))}
           </nav>
         </div>
+
+        <div className="mx-auto mt-12 grid max-w-4xl gap-6 sm:mt-16 sm:grid-cols-3 sm:gap-8">
+          {VALUES.map(({ icon: Icon, title, body }) => (
+            <div key={title} className="text-center">
+              <div className="mx-auto mb-3 grid size-10 place-items-center rounded-full bg-muted text-foreground">
+                <Icon className="size-4" aria-hidden />
+              </div>
+              <p className="text-sm font-medium"><T k={title} /></p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><T k={body} /></p>
+            </div>
+          ))}
+        </div>
       </section>
 
-      <section
-        aria-labelledby="discovery-featured"
-        className="border-t border-border/80 pt-10 sm:pt-14"
-      >
+      <section aria-labelledby="discovery-featured" className="border-t border-border/80 pt-10 sm:pt-14">
         <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
           <div>
             <p className="eyebrow"><T k="discovery.localDirectory" /></p>
-            <h2
-              id="discovery-featured"
-              className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl"
-            >
+            <h2 id="discovery-featured" className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
               <T k="discovery.featuredTitle" />
             </h2>
           </div>
@@ -128,11 +145,7 @@ export function DiscoveryExperience() {
             <LoadingRows count={4} rowClassName="h-64 rounded-xl" />
           </div>
         ) : featured.isError ? (
-          <ErrorState
-            error={featured.error}
-            fallback={t("map.loadError")}
-            onRetry={() => void featured.refetch()}
-          />
+          <ErrorState error={featured.error} fallback={t("map.loadError")} onRetry={() => void featured.refetch()} />
         ) : featured.data?.length ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {featured.data.map((result) => (
@@ -144,6 +157,39 @@ export function DiscoveryExperience() {
             <T k="search.empty" />
           </p>
         )}
+      </section>
+
+      <section className="border-t border-border/80 py-10 sm:py-14">
+        <div className="mx-auto max-w-4xl">
+          <p className="eyebrow text-center"><T k="discovery.howTitle" /></p>
+          <div className="mt-8 grid gap-8 sm:grid-cols-3">
+            {STEPS.map((step) => (
+              <div key={step.n} className="text-center sm:text-left">
+                <span className="inline-grid size-8 place-items-center rounded-full border border-border text-sm font-medium text-muted-foreground">
+                  {step.n}
+                </span>
+                <h3 className="mt-3 text-sm font-medium"><T k={step.title} /></h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><T k={step.body} /></p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-border/80 pt-10 sm:pt-14">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:p-8">
+          <div className="max-w-xl">
+            <h2 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+              <T k="discovery.forBarbersTitle" />
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              <T k="discovery.forBarbersBody" />
+            </p>
+          </div>
+          <Link href="/become-barber" className={cn(buttonVariants({ size: "lg" }), "shrink-0 rounded-xl px-6")}>
+            <T k="discovery.forBarbersCta" />
+          </Link>
+        </div>
       </section>
     </div>
   );
