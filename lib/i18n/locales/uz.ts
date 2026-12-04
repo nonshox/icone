@@ -1420,7 +1420,7 @@ export const uz: Record<string, string> = {
   /* Shared shell: theme stays in the navbar, language lives in the menu sheet. */
 
   /* Home: one screen, location + time in one card, one CTA into /book. */
-  "discovery.eyebrow": "Toshkent · mustaqil sartaroshlar",
+  "discovery.eyebrow": "O‘zbekiston bo‘ylab · mustaqil sartaroshlar",
   "discovery.heroTitle": "O'zingizga mos o'rinni bugun toping.",
   "discovery.heroBody": "Mustaqil sartarosh, xizmat yoki hududni qidiring. Haqiqiy bo'sh vaqtlar va ochiq narxlar — hammasi bir joyda.",
   "discovery.searchLabel": "Sartarosh, xizmat yoki joy qidirish",
@@ -1456,7 +1456,7 @@ export const uz: Record<string, string> = {
   "discovery.servicePlaceholder": "Xizmat yoki sartarosh",
   "discovery.trustLine": "Haqiqiy profillar · ochiq narxlar · Telegram bilan bir tegishda kirish",
   "discovery.browseServices": "Xizmat bo'yicha ko'rish",
-  "discovery.localDirectory": "Toshkentdan tanlov",
+  "discovery.localDirectory": "Tanlangan sartaroshlar",
   "discovery.featuredTitle": "Qaytib borishni istaydigan ustalar.",
   "discovery.viewAll": "Barcha sartaroshlar",
   "discovery.forBarbersCta": "Sartarosh sifatida boshlash",

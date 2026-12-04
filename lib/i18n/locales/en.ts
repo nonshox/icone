@@ -1420,7 +1420,7 @@ export const en: Record<string, string> = {
   /* Shared shell: theme stays in the navbar, language lives in the menu sheet. */
 
   /* Home: one screen, location + time in one card, one CTA into /book. */
-  "discovery.eyebrow": "Tashkent · independent barbers",
+  "discovery.eyebrow": "Across Uzbekistan · independent barbers",
   "discovery.heroTitle": "Find your chair today.",
   "discovery.heroBody": "Search an independent barber, service or place. Real open slots and clear prices, all in one quiet page.",
   "discovery.searchLabel": "Search a barber, service or place",
@@ -1456,7 +1456,7 @@ export const en: Record<string, string> = {
   "discovery.servicePlaceholder": "Service or barber",
   "discovery.trustLine": "Real profiles · clear prices · one-tap Telegram sign-in",
   "discovery.browseServices": "Browse by service",
-  "discovery.localDirectory": "Handpicked in Tashkent",
+  "discovery.localDirectory": "Handpicked barbers",
   "discovery.featuredTitle": "Chairs worth sitting in.",
   "discovery.viewAll": "See all barbers",
   "discovery.forBarbersCta": "Start as a barber",

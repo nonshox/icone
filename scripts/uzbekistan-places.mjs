@@ -31,6 +31,13 @@ const cities = [
   { id: "guliston", name: "Guliston", ru: "Гулистан", en: "Gulistan", lat: 40.488, lng: 68.785, parent: "region_sirdaryo" },
   { id: "termiz", name: "Termiz", ru: "Термез", en: "Termez", lat: 37.224, lng: 67.278, parent: "region_surxondaryo" },
   { id: "jizzax", name: "Jizzax", ru: "Джизак", en: "Jizzakh", lat: 40.116, lng: 67.842, parent: "region_jizzakh" },
+  { id: "chirchiq", name: "Chirchiq", ru: "Chirchiq", en: "Chirchiq", lat: 41.468, lng: 69.582, parent: "region_tashkent" },
+  { id: "angren", name: "Angren", ru: "Angren", en: "Angren", lat: 41.016, lng: 70.143, parent: "region_tashkent" },
+  { id: "olmaliq", name: "Olmaliq", ru: "Olmaliq", en: "Olmaliq", lat: 40.844, lng: 69.598, parent: "region_tashkent" },
+  { id: "bekobod_city", name: "Bekobod", ru: "Bekobod", en: "Bekobod", lat: 40.22, lng: 69.269, parent: "region_tashkent" },
+  { id: "ohangaron_city", name: "Ohangaron", ru: "Ohangaron", en: "Ohangaron", lat: 40.906, lng: 69.638, parent: "region_tashkent" },
+  { id: "yangiyol_city", name: "Yangiyo'l", ru: "Yangiyo'l", en: "Yangiyol", lat: 41.113, lng: 69.047, parent: "region_tashkent" },
+  { id: "nurafshon", name: "Nurafshon", ru: "Nurafshon", en: "Nurafshon", lat: 41.042, lng: 69.357, parent: "region_tashkent" },
 ];
 
 const districtNames = {

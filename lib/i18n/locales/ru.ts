@@ -1420,7 +1420,7 @@ export const ru: Record<string, string> = {
   /* Shared shell: theme stays in the navbar, language lives in the menu sheet. */
 
   /* Home: one screen, location + time in one card, one CTA into /book. */
-  "discovery.eyebrow": "Ташкент · независимые мастера",
+  "discovery.eyebrow": "По всему Узбекистану · независимые барберы",
   "discovery.heroTitle": "Найдите своё кресло уже сегодня.",
   "discovery.heroBody": "Найдите независимого мастера, услугу или район — реальные свободные часы и честные цены в одном месте.",
   "discovery.searchLabel": "Поиск мастера, услуги или места",
@@ -1457,7 +1457,7 @@ export const ru: Record<string, string> = {
   "discovery.servicePlaceholder": "Услуга или мастер",
   "discovery.trustLine": "Реальные профили · честные цены · вход в один тап через Telegram",
   "discovery.browseServices": "Выбрать услугу",
-  "discovery.localDirectory": "Подборка в Ташкенте",
+  "discovery.localDirectory": "Отобранные барберы",
   "discovery.featuredTitle": "Мастера, к которым хочется вернуться.",
   "discovery.viewAll": "Все барберы",
   "discovery.forBarbersCta": "Начать как барбер",
