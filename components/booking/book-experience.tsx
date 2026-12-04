@@ -472,25 +472,31 @@ export function BookExperience() {
             <Button
               type="button"
               size="sm"
-              variant={filtersOpen || chips.length > 0 ? "secondary" : "outline"}
+              variant={chips.length > 0 ? "secondary" : "outline"}
               aria-label={t("map.filters").replace("{n}", String(chips.length))}
-              aria-expanded={filtersOpen}
-              aria-controls="book-filters"
-              onClick={() => setFiltersOpen((open) => !open)}
+              onClick={() => setFiltersOpen(true)}
               className="h-10 shrink-0 gap-1.5 rounded-xl px-3"
             >
               <SlidersHorizontal className="size-4" aria-hidden />
               <span className="hidden sm:inline">{t("map.filters").replace("{n}", String(chips.length))}</span>
-              {chips.length > 0 ? <span className="sm:hidden tabular-nums">{chips.length}</span> : null}
+              {chips.length > 0 ? <span className="tabular-nums text-xs">{chips.length}</span> : null}
             </Button>
           </div>
 
-          {/* Collapsible filters - all values are URL params, never local truth. */}
-          {filtersOpen ? (
-            <div
-              id="book-filters"
-              className="mt-1.5 grid gap-2.5 rounded-xl border border-border bg-card p-2.5 sm:grid-cols-2"
-            >
+          <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+            <SheetContent className="max-w-[420px]">
+              <SheetHeader>
+                <div className="min-w-0">
+                  <SheetTitle><T k="map.filtersTitle" /></SheetTitle>
+                  <SheetDescription>{t("map.filters").replace("{n}", String(chips.length))}</SheetDescription>
+                </div>
+                <SheetClose
+                  render={<Button type="button" variant="ghost" size="icon-sm" aria-label={t("common.close")} className="shrink-0" />}
+                >
+                  <X className="size-4" aria-hidden />
+                </SheetClose>
+              </SheetHeader>
+              <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
               <div className="space-y-1.5">
                 <Label htmlFor="book-city"><T k="map.region" /></Label>
                 <Select value={params.get("city") || ALL} onValueChange={chooseCity}>
@@ -594,8 +600,16 @@ export function BookExperience() {
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-          ) : null}
+              </div>
+              {chips.length > 0 ? (
+                <div className="border-t border-border px-4 py-3">
+                  <Button type="button" variant="ghost" size="sm" className="w-full rounded-xl" onClick={() => { resetFilters(); setFiltersOpen(false); }}>
+                    <T k="map.reset" />
+                  </Button>
+                </div>
+              ) : null}
+            </SheetContent>
+          </Sheet>
 
           <div className="flex items-center gap-2">
             <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-live="polite">
