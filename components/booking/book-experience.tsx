@@ -357,6 +357,16 @@ export function BookExperience() {
     }
   }, [hasTarget]);
 
+  // Solo-barber-first: when exactly one barber matches, open booking directly.
+  useEffect(() => {
+    if (hasTarget || opened.current || resultsQuery.isLoading) return;
+    if (results.length !== 1) return;
+    const only = results[0];
+    if (!only) return;
+    openBooking(only);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasTarget, results, resultsQuery.isLoading]);
+
   /** Opening a card writes the canonical draft params into the same URL. */
   function openBooking(result: SearchResult) {
     const next = new URLSearchParams(params.toString());

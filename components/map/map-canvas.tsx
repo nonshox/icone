@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Locate, MapPin, Minus, Plus, RotateCcw, Search, Star, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Locate, MapPin, Minus, Navigation, Plus, RotateCcw, Search, Star, X } from "lucide-react";
 import Link from "next/link";
 import {
   useCallback,
@@ -212,12 +212,23 @@ function MarkerCard({
         {point.subtitle ? (
           <p className="truncate text-xs text-muted-foreground">{point.subtitle}</p>
         ) : null}
-        <Link
-          href={publicProfileHref(point.id)}
-          className="block text-center text-xs font-medium text-brand-strong hover:underline"
-        >
-          <T k="nav.profile" />
-        </Link>
+        <div className="flex items-center justify-center gap-3">
+          <Link
+            href={publicProfileHref(point.id)}
+            className="text-xs font-medium text-brand-strong hover:underline"
+          >
+            <T k="nav.profile" />
+          </Link>
+          <a
+            href={`https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand-strong hover:underline"
+          >
+            <Navigation className="size-3" aria-hidden />
+            <T k="map.directions" />
+          </a>
+        </div>
         {onBook ? (
           <Button
             type="button"

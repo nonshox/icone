@@ -246,17 +246,25 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                     <Search className="size-3" aria-hidden />
                     <T k="search.all" />
                   </Link>
-                  {barber.lat && barber.lng ? (
-                    <a
-                      href={`https://www.openstreetmap.org/?mlat=${barber.lat}&mlon=${barber.lng}#map=17/${barber.lat}/${barber.lng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
-                    >
-                      <Navigation className="size-3" aria-hidden />
-                      <T k="map.directions" />
-                    </a>
-                  ) : null}
+                  {(() => {
+                    const q = [barber.shop, barber.address, barber.city].filter(Boolean).join(", ");
+                    const href = barber.lat && barber.lng
+                      ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`
+                      : q
+                        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+                        : "";
+                    return href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
+                      >
+                        <Navigation className="size-3" aria-hidden />
+                        <T k="map.directions" />
+                      </a>
+                    ) : null;
+                  })()}
                 </div>
               </div>
             ) : null}
