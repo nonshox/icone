@@ -1,5 +1,6 @@
 import { loadCategories, loadPlaces } from "@/lib/domain/directory";
-import { apiError, apiOk } from "@/lib/http";
+import { apiError, apiOk, tooManyRequests } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 
 /** GET /api/places — Uzbekistan regions, cities, districts and categories. */
 export async function GET() {

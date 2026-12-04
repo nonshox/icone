@@ -2,7 +2,8 @@ import { type NextRequest } from "next/server";
 
 import { loadPlaces, matchPlace, nearestPlace } from "@/lib/domain/directory";
 import type { Place } from "@/lib/domain/types";
-import { apiError, apiOk } from "@/lib/http";
+import { apiError, apiOk, tooManyRequests } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 import { publicConfig } from "@/lib/public-config";
 
 /**
@@ -210,6 +211,9 @@ async function resolve(lat: number, lng: number): Promise<Resolved> {
 }
 
 export async function GET(request: NextRequest) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const limited = await rateLimit(`geocode:${ip}`, 30, 60000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter);
   const params = request.nextUrl.searchParams;
   const lat = coordinate(params, "lat");
   const lng = coordinate(params, "lng");

@@ -7,7 +7,8 @@ import { visitDuration } from "@/lib/domain/booking";
 import { resolveOffer } from "@/lib/domain/catalog";
 import { getBarber, isBookable } from "@/lib/domain/professional";
 import { visitPrice } from "@/lib/domain/pricing";
-import { apiError, apiOk } from "@/lib/http";
+import { apiError, apiOk, tooManyRequests } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 import type { BarberRow } from "@/lib/domain/professional";
 import type { OfferedService } from "@/lib/domain/types";
 
@@ -54,6 +55,9 @@ function envelope(
 }
 
 export async function GET(request: NextRequest) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const limited = await rateLimit(`availability:${ip}`, 120, 60000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter);
   const params = request.nextUrl.searchParams;
   const requested = params.get("barber") ?? "";
   const date = params.get("date") ?? "";

@@ -1,7 +1,8 @@
 import { type NextRequest } from "next/server";
 
 import { SORT_KEYS, search, type SearchQuery, type SortKey } from "@/lib/domain/discovery";
-import { apiError, apiOk } from "@/lib/http";
+import { apiError, apiOk, tooManyRequests } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 
 /** Read one optional numeric param; missing, blank and invalid values are ignored. */
 function numberParam(params: URLSearchParams, key: string): number | undefined {
@@ -13,6 +14,9 @@ function numberParam(params: URLSearchParams, key: string): number | undefined {
 
 /** GET /api/search — solo-barber discovery. */
 export async function GET(request: NextRequest) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const limited = await rateLimit(`search:${ip}`, 60, 60000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter);
   const params = request.nextUrl.searchParams;
   const sort = params.get("sort") ?? "";
   const lat = numberParam(params, "lat");
