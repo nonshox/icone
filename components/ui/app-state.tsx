@@ -1,10 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Loader2 } from "lucide-react";
 
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 /** Server validation copy is English; never leak it into a localized UI. */
@@ -101,9 +101,9 @@ export function ErrorState({
   );
 }
 
-/** One loading skeleton for every list or grid of rows. */
+/** Simple loading state (no skeletons). */
 export function LoadingRows({
-  count = 3,
+  count = 1,
   className,
   rowClassName,
 }: {
@@ -112,10 +112,22 @@ export function LoadingRows({
   rowClassName?: string;
 }) {
   return (
-    <div className={cn("space-y-2 py-2", className)} aria-hidden>
-      {Array.from({ length: count }, (_, index) => (
-        <Skeleton key={index} className={cn("h-9 w-full", rowClassName)} />
-      ))}
+    <div
+      className={cn(
+        "flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-2xl border border-border/70 bg-card/40 px-6 py-10 text-center",
+        className,
+        rowClassName,
+      )}
+      aria-busy="true"
+      aria-live="polite"
+    >
+      <div className="grid size-10 place-items-center rounded-full bg-muted text-muted-foreground">
+        <Loader2 className="size-5 animate-spin" aria-hidden />
+      </div>
+      <p className="text-sm text-muted-foreground">
+        <T k="common.loading" />
+      </p>
+      {count > 1 ? <span className="sr-only">{count}</span> : null}
     </div>
   );
 }

@@ -726,15 +726,13 @@ export function BookExperience() {
                     const row = results.find((r) => r.id === point.id);
                     if (row) openBooking(row);
                   }}
-                  className="h-[50dvh] min-h-[300px]"
+                  className="h-[34dvh] min-h-[220px] max-h-[320px]"
                 />
               </div>
             ) : null}
 
             {resultsQuery.isLoading ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <LoadingRows count={4} rowClassName="h-48 w-full rounded-xl" />
-              </div>
+              <LoadingRows className="min-h-[240px]" />
             ) : resultsQuery.isError ? (
               <ErrorState fallback={t("map.loadError")} onRetry={() => void resultsQuery.refetch()} />
             ) : results.length === 0 ? (
@@ -750,7 +748,7 @@ export function BookExperience() {
         </div>
 
         <div className="hidden lg:block">
-          <div className="sticky top-[5.5rem]">
+          <div className="sticky top-20">
             <MapCanvas
               center={mapCenter}
               points={mapPoints}
@@ -766,7 +764,7 @@ export function BookExperience() {
                 const row = results.find((r) => r.id === point.id);
                 if (row) openBooking(row);
               }}
-              className="h-[calc(100dvh-6rem)] min-h-[520px]"
+              className="h-[calc(100dvh-7.5rem)] min-h-[420px]"
             />
           </div>
         </div>
