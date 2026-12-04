@@ -21,7 +21,6 @@ import {
   servicesFor,
   updateService,
 } from "@/lib/domain/catalog";
-import { deactivateOffer, upsertOfferBestEffort } from "@/lib/domain/offers";
 import type { Service } from "@/lib/domain/types";
 import { apiError, apiOk } from "@/lib/http";
 
@@ -71,7 +70,7 @@ export async function GET(request: NextRequest) {
     const { getBarber } = await import("@/lib/domain/professional");
     const { onBarber } = await import("@/lib/domain/access");
     const barber = await getBarber(requested);
-    if (!barber || barber.business) {
+    if (!barber) {
       return apiError("Professional not found.", 404, "no_barber");
     }
     if (guarded.actor.profile.role !== "admin" && !onBarber(guarded.actor, requested)) {
@@ -135,16 +134,7 @@ export async function POST(request: NextRequest) {
     }
     // Materialise the solo barber's offer so price and duration stay explicit.
     if (service.barber) {
-      await upsertOfferBestEffort({
-        barber: service.barber,
-        service: service.id,
-        business: "",
-        price: service.price,
-        time: service.time,
-        active: service.active,
-        sort: service.sort,
-      });
-    }
+          }
     return apiOk({ service });
   } catch (error) {
     return businessFailure(error, "Could not add the service.", "service_failed");
@@ -187,16 +177,7 @@ export async function PATCH(request: NextRequest) {
         typeof patch.active === "boolean")
     ) {
       // Keep the authoritative offer in step with an own-menu price change.
-      await upsertOfferBestEffort({
-        barber: updated.barber,
-        service: updated.id,
-        business: "",
-        price: updated.price,
-        time: updated.time,
-        active: updated.active,
-        sort: updated.sort,
-      });
-    }
+          }
     return apiOk({ service: updated });
   } catch (error) {
     return businessFailure(error, "Could not update the service.", "service_failed");
@@ -226,8 +207,7 @@ export async function DELETE(request: NextRequest) {
     }
     await retireService(parsed.data);
     if (existing.barber) {
-      await deactivateOffer(existing.barber, parsed.data);
-    }
+          }
     return apiOk();
   } catch (error) {
     return businessFailure(error, "Could not remove the service.", "service_failed");

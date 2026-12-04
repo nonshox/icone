@@ -294,24 +294,12 @@ export async function notifyMany(
   return results.filter(Boolean).length;
 }
 
-/** Everyone who should hear about something happening in a business. */
+/** Legacy marketplace helper removed (solo barber). */
 export async function businessAudience(
-  businessId: string,
-  roles: Array<"owner" | "manager" | "reception" | "barber"> = [
-    "owner",
-    "manager",
-  ],
+  _businessId: string,
+  _roles: Array<"owner" | "manager" | "reception" | "barber"> = ["owner", "manager"],
 ): Promise<string[]> {
-  const rows = await list(TABLES.memberships, [
-    Query.equal("business", businessId),
-    Query.equal("state", "active"),
-    Query.limit(100),
-  ]);
-
-  return rows
-    .filter((row) => roles.includes(str(row.role) as (typeof roles)[number]))
-    .map((row) => str(row.user))
-    .filter(Boolean);
+  return [];
 }
 
 /* --------------------------------------------------------------- helpers */

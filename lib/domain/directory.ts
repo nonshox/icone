@@ -5,8 +5,7 @@ import { Query } from "node-appwrite";
 import { TABLES } from "@/lib/appwrite/db";
 
 import { bool, getMany, list, num, str, type Row } from "./crud";
-import { toBranch, toBusiness } from "./business";
-import type { Branch, Business, Place } from "./types";
+import type { Place } from "./types";
 
 /**
  * Batch resolvers.
@@ -15,20 +14,6 @@ import type { Branch, Business, Place } from "./types";
  * lookup a table of appointments needs is collected here and answered in a
  * fixed number of requests.
  */
-
-export async function getBusinessesSafe(ids: string[]): Promise<Map<string, Business>> {
-  if (ids.length === 0) return new Map();
-  const rows = await getMany(TABLES.businesses, ids);
-  return new Map(rows.map((row) => [row.$id, toBusiness(row)]));
-}
-
-export async function getBranchesSafe(ids: string[]): Promise<Map<string, Branch>> {
-  if (ids.length === 0) return new Map();
-  const rows = await getMany(TABLES.branches, ids);
-  return new Map(rows.map((row) => [row.$id, toBranch(row)]));
-}
-
-/* ---------------------------------------------------------------- places */
 
 export function toPlace(row: Row): Place {
   const kind = str(row.kind, "city");

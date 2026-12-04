@@ -7,7 +7,6 @@ import { TABLES } from "@/lib/appwrite/db";
 import { bool, count, create, first, getMany, list, num, str, update, type Row } from "./crud";
 import { toBooking, logStatus, getBooking } from "./booking";
 import { getBarbers } from "./professional";
-import { getBusinessesSafe, getBranchesSafe } from "./directory";
 import { canCustomerCancelAt, shopClock } from "./time";
 import { isCancellable, isHolding, type Booking, type BookingRow, type Status } from "./types";
 

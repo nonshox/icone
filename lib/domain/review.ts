@@ -191,28 +191,7 @@ export async function refreshBarberRating(barberId: string): Promise<number> {
   const summary = await ratingSummary(barberId);
   await setRating(barberId, summary.average);
 
-  const barber = await getBarbers([barberId]);
-  const row = barber.get(barberId);
-  if (row?.business) {
-    await refreshBusinessRating(row.business);
-  }
   return summary.average;
-}
-
-/** A business averages the ratings of the professionals working there. */
-export async function refreshBusinessRating(businessId: string): Promise<void> {
-  const rows = await list(TABLES.barbers, [
-    Query.equal("business", businessId),
-    Query.limit(100),
-  ]);
-
-  const ratings = rows.map((row) => num(row.rating)).filter((value) => value > 0);
-  if (ratings.length === 0) return;
-
-  const average = ratings.reduce((sum, value) => sum + value, 0) / ratings.length;
-  await update(TABLES.businesses, businessId, {
-    rating: Math.round(average * 10) / 10,
-  });
 }
 
 /** Whether this customer still owes a review for this visit. */

@@ -118,107 +118,9 @@ const schema = {
 
   /* ------------------------------------------------------- business model */
 
-  businesses: {
-    attributes: [
-      { key: "name", type: "string", size: 64, required: true },
-      { key: "owner", type: "string", size: 36, required: true },
-      { key: "slug", type: "string", size: 64, default: "" },
-      { key: "logo", type: "string", size: 512, default: "" },
-      { key: "cover", type: "string", size: 512, default: "" },
-      { key: "about", type: "string", size: 1024, default: "" },
-      { key: "phone", type: "string", size: 32, default: "" },
-      { key: "city", type: "string", size: 64, default: "Tashkent" },
-      { key: "district", type: "string", size: 64, default: "" },
-      { key: "address", type: "string", size: 160, default: "" },
-      { key: "lat", type: "float", default: 0 },
-      { key: "lng", type: "float", default: 0 },
-      { key: "facilities", type: "string", size: 256, default: "" },
-      { key: "policy", type: "string", size: 512, default: "" },
-      { key: "web", type: "string", size: 128, default: "" },
-      // auto = bookings are confirmed instantly, manual = the shop approves.
-      { key: "confirm", type: "boolean", default: true },
-      // draft | review | active | suspended
-      { key: "state", type: "string", size: 16, default: "draft" },
-      { key: "verified", type: "boolean", default: false },
-      { key: "active", type: "boolean", default: true },
-      { key: "plan", type: "string", size: 16, default: "free" },
-      { key: "rating", type: "float", default: 0 },
-      { key: "seats", type: "integer", min: 0, max: 200, default: 0 },
-      { key: "buffer", type: "integer", min: 0, max: 120, default: 0 },
-      { key: "step", type: "integer", min: 5, max: 60, default: 15 },
-      { key: "views", type: "integer", min: 0, default: 0 },
-    ],
-    indexes: [
-      { key: "owner", attributes: ["owner"] },
-      { key: "state", attributes: ["state"] },
-      { key: "city", attributes: ["city"] },
-      { key: "active", attributes: ["active"] },
-    ],
-  },
 
-  branches: {
-    attributes: [
-      { key: "business", type: "string", size: 36, required: true },
-      { key: "name", type: "string", size: 64, required: true },
-      { key: "slug", type: "string", size: 64, default: "" },
-      { key: "phone", type: "string", size: 32, default: "" },
-      { key: "city", type: "string", size: 64, default: "Tashkent" },
-      { key: "district", type: "string", size: 64, default: "" },
-      { key: "address", type: "string", size: 160, default: "" },
-      { key: "lat", type: "float", default: 0 },
-      { key: "lng", type: "float", default: 0 },
-      { key: "note", type: "string", size: 256, default: "" },
-      { key: "active", type: "boolean", default: true },
-      { key: "primary", type: "boolean", default: false },
-      { key: "sort", type: "integer", min: 0, max: 999, default: 0 },
-    ],
-    indexes: [
-      { key: "owner", attributes: ["business"] },
-      { key: "place", attributes: ["city"] },
-    ],
-  },
 
-  memberships: {
-    attributes: [
-      { key: "business", type: "string", size: 36, required: true },
-      { key: "user", type: "string", size: 36, required: true },
-      { key: "barber", type: "string", size: 36, default: "" },
-      { key: "branch", type: "string", size: 36, default: "" },
-      // owner | manager | reception | barber
-      { key: "role", type: "string", size: 16, default: "barber" },
-      // invited | active | suspended | removed
-      { key: "state", type: "string", size: 16, default: "active" },
-      // Granular overrides on top of the role, as a JSON object.
-      { key: "perms", type: "string", size: 1024, default: "" },
-      { key: "active", type: "boolean", default: true },
-    ],
-    indexes: [
-      { key: "pair", attributes: ["business", "user"], type: "unique" },
-      { key: "mine", attributes: ["user"] },
-      { key: "team", attributes: ["business", "state"] },
-    ],
-  },
 
-  invites: {
-    attributes: [
-      { key: "business", type: "string", size: 36, required: true },
-      { key: "role", type: "string", size: 16, default: "barber" },
-      { key: "to", type: "string", size: 36, default: "" },
-      { key: "phone", type: "string", size: 32, default: "" },
-      { key: "name", type: "string", size: 64, default: "" },
-      { key: "token", type: "string", size: 64, required: true },
-      { key: "by", type: "string", size: 36, default: "" },
-      { key: "branch", type: "string", size: 36, default: "" },
-      // pending | accepted | declined | revoked | expired
-      { key: "state", type: "string", size: 16, default: "pending" },
-      { key: "expires", type: "string", size: 32, default: "" },
-    ],
-    indexes: [
-      { key: "token", attributes: ["token"], type: "unique" },
-      { key: "mine", attributes: ["to"] },
-      { key: "queue", attributes: ["business", "state"] },
-    ],
-  },
 
   /* ------------------------------------------------------------ services */
 
@@ -250,39 +152,9 @@ const schema = {
 
   // Per-employee override of a shared catalogue service. A price or time of -1
   // means "inherit from the service".
-  empser: {
-    attributes: [
-      { key: "business", type: "string", size: 36, required: true },
-      { key: "barber", type: "string", size: 36, required: true },
-      { key: "service", type: "string", size: 36, required: true },
-      { key: "price", type: "integer", min: -1, default: -1 },
-      { key: "time", type: "integer", min: -1, default: -1 },
-      { key: "active", type: "boolean", default: true },
-      { key: "sort", type: "integer", min: 0, max: 999, default: 0 },
-    ],
-    indexes: [
-      { key: "pair", attributes: ["barber", "service"], type: "unique" },
-      { key: "staff", attributes: ["barber", "active"] },
-      { key: "catalog", attributes: ["business"] },
-    ],
-  },
 
   // A barber's personal price/duration for one catalogue service. Distinct
   // from `empser`, which is an override for one employee of a business.
-  offers: {
-    attributes: [
-      { key: "barber", type: "string", size: 36, required: true },
-      { key: "service", type: "string", size: 36, required: true },
-      { key: "business", type: "string", size: 36, default: "" },
-      { key: "price", type: "integer", min: 0, default: 0 },
-      { key: "time", type: "integer", min: 0, default: 0 },
-      { key: "active", type: "boolean", default: true },
-      { key: "sort", type: "integer", min: 0, max: 999, default: 0 },
-    ],
-    indexes: [
-      { key: "pair", attributes: ["barber", "service"], type: "unique" },
-    ],
-  },
 
   /* ------------------------------------------------------------ schedule */
 

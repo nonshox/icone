@@ -6,7 +6,6 @@ import { TABLES } from "@/lib/appwrite/db";
 
 import { list, num, str, type Row } from "./crud";
 import { getBarber, isBookable, type BarberRow } from "./professional";
-import { getBranch } from "./business";
 import { getBreaks, getDay, getHours } from "./schedule";
 import { addDays, label, shopClock, today, weekday } from "./time";
 import { HOLDING_STATUSES, type BreakRow, type Slot, type Window } from "./types";
@@ -119,18 +118,7 @@ export async function getWindows(barber: BarberRow, date: string): Promise<Windo
   const own = await baseWindows(barber.id, "barber", date);
   let windows = own.windows;
 
-  if (barber.branch) {
-    const branchRow = await getBranch(barber.branch);
-    if (branchRow && !branchRow.active) return [];
-    const branch = await baseWindows(barber.branch, "branch", date);
-    // A branch that has never set hours does not restrict its staff.
-    if (branch.configured) windows = intersect(windows, branch.windows);
-  }
-
   const ownBreaks = await breaksFor(barber.id, "barber", date);
-  if (barber.branch) {
-    ownBreaks.push(...(await breaksFor(barber.branch, "branch", date)));
-  }
   windows = subtract(windows, ownBreaks);
 
   const clock = shopClock();
