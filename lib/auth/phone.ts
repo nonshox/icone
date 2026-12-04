@@ -153,7 +153,7 @@ export async function sendCode(nonce: string, chatId: number): Promise<boolean> 
   await sendMessage(
     serverEnv().TELEGRAM_BOT_TOKEN,
     chatId,
-    `Your icone code is ${code}. It expires in 5 minutes.`,
+    `Code: ${code}\nExpires in 5 minutes.`,
   );
   await users.updatePrefs({
     userId,

@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
         await ensureProfile({ $id: userId, name });
         await updateProfile(userId, { phone });
       }
-      await sendMessage(token, chatId, "Enter the code where you started.", {
+      await sendMessage(token, chatId, "Code sent. Enter it on the website.", {
         remove_keyboard: true,
       });
       return ok();
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
       const nonce = text.slice("/start phone_".length).trim();
       if (nonce) {
         await markPhoneRequest(chatId, nonce);
-        await sendMessage(token, chatId, "Tap to share your phone.", shareKeyboard);
+        await sendMessage(token, chatId, "Share your phone to continue.", shareKeyboard);
       }
       return ok();
     }
@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
       await sendMessage(
         token,
         chatId,
-        delivered ? "Enter the code where you started." : "Request expired. Start again.",
+        delivered ? "Code sent. Enter it on the website." : "Expired. Start again.",
       );
       return ok();
     }
@@ -123,11 +123,11 @@ export async function POST(request: NextRequest) {
       await sendMessage(
         token,
         chatId,
-        "Open icone. This link works once, for five minutes.",
+        "Open icone.",
         { inline_keyboard: [[{ text: "Open icone", url: link }]] },
       );
       if (!profile.phone) {
-        await sendMessage(token, chatId, "Tap to share your phone.", shareKeyboard);
+        await sendMessage(token, chatId, "Share your phone to continue.", shareKeyboard);
       }
     }
   } catch (error) {

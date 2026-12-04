@@ -287,7 +287,7 @@ export const ru: Record<string, string> = {
   "auth.signOutFailed": "Не удалось выйти",
   "auth.signOutFailedBody": "Проверьте соединение и попробуйте снова.",
   "auth.telegramCta": "Продолжить через Telegram",
-  "auth.telegramHelp": "Откройте бота и нажмите «Open icone». Сайт и приложение тоже будут авторизованы.",
+  "auth.telegramHelp": "???????? Telegram, ?????????? ??????? ? ??????? ??? ?????.",
   "auth.messageBot": "Написать боту",
   "auth.phone": "Номер телефона",
   "auth.phoneHelp": "4-значный код придёт в Telegram-бот.",

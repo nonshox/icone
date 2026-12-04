@@ -13,10 +13,9 @@ import { Label } from "@/components/ui/label";
 import { useT } from "@/lib/i18n/use-t";
 import { safeNextPath } from "@/lib/next-path";
 
-/** Phone is shared with one tap in Telegram. The code is typed where you are. */
+/** Telegram-only sign-in: share phone in bot, enter 4-digit code here. */
 export function PhoneSignInForm() {
-  const [step, setStep] = useState<"phone" | "manual" | "code">("phone");
-  const [phone, setPhone] = useState("");
+  const [step, setStep] = useState<"start" | "code">("start");
   const [code, setCode] = useState("");
   const [botLink, setBotLink] = useState("");
   const [pending, setPending] = useState(false);
@@ -26,14 +25,14 @@ export function PhoneSignInForm() {
   const next = safeNextPath(params.get("next"));
   const t = useT();
 
-  async function request(body: { phone?: string }) {
+  async function request() {
     setPending(true);
     setError("");
     try {
       const response = await fetch("/api/auth/phone/start", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({}),
       });
       const data = (await response.json().catch(() => null)) as {
         botLink?: string;
@@ -105,45 +104,17 @@ export function PhoneSignInForm() {
           </a>
         ) : null}
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-        <Button type="submit" size="lg" className="h-11 w-full" disabled={pending}>
+        <Button type="submit" size="lg" className="h-11 w-full" disabled={pending || code.length !== 4}>
           {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
           <T k="auth.verify" />
         </Button>
         <button
           type="button"
           className="w-full text-sm text-muted-foreground transition-colors hover:text-foreground"
-          onClick={() => { setStep("phone"); setCode(""); setError(""); }}
+          onClick={() => { setStep("start"); setCode(""); setError(""); }}
         >
-          <T k="auth.useAnotherPhone" />
+          <T k="common.back" />
         </button>
-      </form>
-    );
-  }
-
-  if (step === "manual") {
-    return (
-      <form
-        className="space-y-4"
-        onSubmit={(event) => { event.preventDefault(); void request({ phone }); }}
-      >
-        <div className="space-y-1.5">
-          <Label htmlFor="otp-phone"><T k="auth.phone" /></Label>
-          <Input
-            id="otp-phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            required
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            className="h-12"
-          />
-        </div>
-        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-        <Button type="submit" size="lg" className="h-11 w-full" disabled={pending}>
-          {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-          <T k="auth.sendCode" />
-        </Button>
       </form>
     );
   }
@@ -155,20 +126,13 @@ export function PhoneSignInForm() {
         size="lg"
         className="h-11 w-full"
         disabled={pending}
-        onClick={() => void request({})}
+        onClick={() => void request()}
       >
         {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
         <T k="auth.sharePhone" />
       </Button>
       <p className="text-center text-xs text-muted-foreground"><T k="auth.shareHelp" /></p>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-      <button
-        type="button"
-        className="w-full text-sm text-muted-foreground transition-colors hover:text-foreground"
-        onClick={() => setStep("manual")}
-      >
-        <T k="auth.manualPhone" />
-      </button>
     </div>
   );
 }

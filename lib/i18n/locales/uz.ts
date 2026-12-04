@@ -287,7 +287,7 @@ export const uz: Record<string, string> = {
   "auth.signOutFailed": "Chiqib bo'lmadi",
   "auth.signOutFailedBody": "Ulanishni tekshirib, qayta urining.",
   "auth.telegramCta": "Telegram bilan davom etish",
-  "auth.telegramHelp": "Botni oching va “Open icone” ni bosing. Sayt va ilovaga ham kirasiz.",
+  "auth.telegramHelp": "Telegramni oching, raqamni ulashing va kodni shu yerga kiriting.",
   "auth.messageBot": "Botga yozing",
   "auth.phone": "Telefon raqami",
   "auth.phoneHelp": "4 xonali kod Telegram botga yuboriladi.",

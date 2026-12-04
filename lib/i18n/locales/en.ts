@@ -287,7 +287,7 @@ export const en: Record<string, string> = {
   "auth.signOutFailed": "Could not sign out",
   "auth.signOutFailedBody": "Check your connection and try again.",
   "auth.telegramCta": "Continue in Telegram",
-  "auth.telegramHelp": "Open the bot and tap “Open icone”. You'll be signed in on the website and in the app.",
+  "auth.telegramHelp": "Open Telegram, share your phone, then enter the code here.",
   "auth.messageBot": "Message the bot",
   "auth.phone": "Phone number",
   "auth.phoneHelp": "We'll send a 4-digit code to your Telegram.",
