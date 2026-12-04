@@ -66,180 +66,54 @@ function fill(template: string, params: Params): string {
 
 const TEMPLATES: Record<Locale, Record<NotifyKey, Copy>> = {
   uz: {
-    booked: {
-      title: "So'rov yuborildi",
-      body: "{date} kuni {time} da {barber} uchun so'rovingiz yuborildi.",
-    },
-    confirmed: {
-      title: "Tasdiqlandi",
-      body: "{date} kuni {time} da uchrashuvingiz tasdiqlandi.",
-    },
-    rejected: {
-      title: "Rad etildi",
-      body: "{date} kuni {time} da so'rov rad etildi. Boshqa vaqt tanlang.",
-    },
-    cancelled: {
-      title: "Bekor qilindi",
-      body: "{date} kuni {time} da uchrashuv bekor qilindi.",
-    },
-    rescheduled: {
-      title: "Vaqt o'zgartirildi",
-      body: "Uchrashuvingiz {date} kuni {time} ga ko'chirildi.",
-    },
-    reminder: {
-      title: "Eslatma",
-      body: "{barber} bilan uchrashuvingiz ertaga {time} da.",
-    },
-    waitlist: {
-      title: "Bo'sh vaqt ochildi",
-      body: "Tanlagan vaqtingiz bo'sh. Hoziroq band qiling.",
-    },
-    "application.approved": {
-      title: "Ariza tasdiqlandi",
-      body: "Profilingiz tayyor. Ishni boshlang.",
-    },
-    "application.rejected": {
-      title: "Ariza rad etildi",
-      body: "{reason}",
-    },
-    "application.info": {
-      title: "Qo'shimcha ma'lumot kerak",
-      body: "{note}",
-    },
-    invite: {
-      title: "Jamoa taklifi",
-      body: "{business} sizni {role} sifatida taklif qildi.",
-    },
-    "team.joined": {
-      title: "Jamoga qo'shildingiz",
-      body: "{business} jamoasiga qo'shildingiz.",
-    },
-    message: {
-      title: "Yangi xabar",
-      body: "Sizga yangi xabar kelib tushdi.",
-    },
-    welcome: {
-      title: "Xush kelibsiz",
-      body: "Ismingizni, xizmatlaringizni kiriting va birinchi mijozlarni qabul qiling.",
-    },
+    booked: { title: "So'rov yuborildi", body: "{date} {time} ? {barber}" },
+    confirmed: { title: "Tasdiqlandi", body: "{date} {time} ? {barber}" },
+    rejected: { title: "Rad etildi", body: "{date} {time}. Boshqa vaqt tanlang." },
+    cancelled: { title: "Bekor qilindi", body: "{date} {time} ? {barber}" },
+    rescheduled: { title: "Vaqt o'zgardi", body: "{date} {time} ? {barber}" },
+    reminder: { title: "Eslatma", body: "{date} {time} ? {barber}" },
+    waitlist: { title: "Bo'sh vaqt bor", body: "Xohlagan vaqtingiz bo'shadi." },
+    "application.approved": { title: "Tasdiqlandi", body: "Profilingiz tayyor." },
+    "application.rejected": { title: "Rad etildi", body: "{reason}" },
+    "application.info": { title: "Ma'lumot kerak", body: "{note}" },
+    invite: { title: "Taklif", body: "{business} ? {role}" },
+    "team.joined": { title: "Jamoaga qo'shildingiz", body: "{business}" },
+    message: { title: "Yangi xabar", body: "Yangi xabar keldi." },
+    welcome: { title: "Xush kelibsiz", body: "Profil va xizmatlarni sozlang." },
   },
 
   ru: {
-    booked: {
-      title: "Заявка отправлена",
-      body: "Ваша заявка на {date} в {time} к {barber} отправлена.",
-    },
-    confirmed: {
-      title: "Подтверждено",
-      body: "Ваша встреча {date} в {time} подтверждена.",
-    },
-    rejected: {
-      title: "Отклонено",
-      body: "Заявка на {date} в {time} отклонена. Выберите другое время.",
-    },
-    cancelled: {
-      title: "Отменено",
-      body: "Встреча {date} в {time} отменена.",
-    },
-    rescheduled: {
-      title: "Время изменено",
-      body: "Встреча перенесена на {date}, {time}.",
-    },
-    reminder: {
-      title: "Напоминание",
-      body: "Ваша встреча с {barber} завтра в {time}.",
-    },
-    waitlist: {
-      title: "Свободное время",
-      body: "Желаемое время освободилось. Запишитесь.",
-    },
-    "application.approved": {
-      title: "Заявка одобрена",
-      body: "Профиль готов. Можно начинать.",
-    },
-    "application.rejected": {
-      title: "Заявка отклонена",
-      body: "{reason}",
-    },
-    "application.info": {
-      title: "Нужны дополнительные данные",
-      body: "{note}",
-    },
-    invite: {
-      title: "Приглашение в команду",
-      body: "{business} приглашает вас как {role}.",
-    },
-    "team.joined": {
-      title: "Вы в команде",
-      body: "Вы присоединились к команде {business}.",
-    },
-    message: {
-      title: "Новое сообщение",
-      body: "Вам пришло новое сообщение.",
-    },
-    welcome: {
-      title: "Добро пожаловать",
-      body: "Заполните профиль, услуги и принимайте первых клиентов.",
-    },
+    booked: { title: "?????? ?????????", body: "{date} {time} ? {barber}" },
+    confirmed: { title: "????????????", body: "{date} {time} ? {barber}" },
+    rejected: { title: "?????????", body: "{date} {time}. ???????? ?????? ?????." },
+    cancelled: { title: "????????", body: "{date} {time} ? {barber}" },
+    rescheduled: { title: "????? ????????", body: "{date} {time} ? {barber}" },
+    reminder: { title: "???????????", body: "{date} {time} ? {barber}" },
+    waitlist: { title: "???????????? ?????", body: "?????? ????? ????????." },
+    "application.approved": { title: "????????", body: "??????? ?????." },
+    "application.rejected": { title: "?????????", body: "{reason}" },
+    "application.info": { title: "????? ??????????", body: "{note}" },
+    invite: { title: "???????????", body: "{business} ? {role}" },
+    "team.joined": { title: "?? ? ???????", body: "{business}" },
+    message: { title: "????? ?????????", body: "? ??? ????? ?????????." },
+    welcome: { title: "????? ??????????", body: "????????? ??????? ? ??????." },
   },
 
   en: {
-    booked: {
-      title: "Request sent",
-      body: "Your request with {barber} on {date} at {time} is awaiting approval.",
-    },
-    confirmed: {
-      title: "Confirmed",
-      body: "Your appointment on {date} at {time} is confirmed.",
-    },
-    rejected: {
-      title: "Declined",
-      body: "The request on {date} at {time} was declined. Pick another time.",
-    },
-    cancelled: {
-      title: "Cancelled",
-      body: "The appointment on {date} at {time} was cancelled.",
-    },
-    rescheduled: {
-      title: "Time changed",
-      body: "Your appointment moved to {date} at {time}.",
-    },
-    reminder: {
-      title: "Reminder",
-      body: "Your appointment with {barber} is tomorrow at {time}.",
-    },
-    waitlist: {
-      title: "A slot opened up",
-      body: "The time you wanted is free. Book it now.",
-    },
-    "application.approved": {
-      title: "Application approved",
-      body: "Your profile is ready. You can start taking bookings.",
-    },
-    "application.rejected": {
-      title: "Application declined",
-      body: "{reason}",
-    },
-    "application.info": {
-      title: "More information needed",
-      body: "{note}",
-    },
-    invite: {
-      title: "Team invitation",
-      body: "{business} invited you as {role}.",
-    },
-    "team.joined": {
-      title: "You joined the team",
-      body: "You are now part of {business}.",
-    },
-    message: {
-      title: "New message",
-      body: "You have a new message.",
-    },
-    welcome: {
-      title: "Welcome",
-      body: "Add your profile and services, then take your first bookings.",
-    },
+    booked: { title: "Request sent", body: "{date} {time} ? {barber}" },
+    confirmed: { title: "Confirmed", body: "{date} {time} ? {barber}" },
+    rejected: { title: "Declined", body: "{date} {time}. Pick another time." },
+    cancelled: { title: "Cancelled", body: "{date} {time} ? {barber}" },
+    rescheduled: { title: "Time changed", body: "{date} {time} ? {barber}" },
+    reminder: { title: "Reminder", body: "{date} {time} ? {barber}" },
+    waitlist: { title: "Slot opened", body: "Your preferred time is free." },
+    "application.approved": { title: "Approved", body: "Your profile is ready." },
+    "application.rejected": { title: "Declined", body: "{reason}" },
+    "application.info": { title: "Info needed", body: "{note}" },
+    invite: { title: "Invite", body: "{business} ? {role}" },
+    "team.joined": { title: "Joined team", body: "{business}" },
+    message: { title: "New message", body: "You have a new message." },
+    welcome: { title: "Welcome", body: "Set up your profile and services." },
   },
 };
 
