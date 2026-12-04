@@ -24,7 +24,6 @@ import { useShopDate } from "@/lib/client/date";
 import { formatDate, label } from "@/lib/domain/time";
 import { HOLDING_STATUSES, type Profile } from "@/lib/domain/types";
 import { useT } from "@/lib/i18n/use-t";
-import { useModeStore } from "@/lib/store/mode";
 import { cn } from "@/lib/utils";
 
 function initials(name: string) {
@@ -195,12 +194,9 @@ export function AccountView({
       <div className="pt-1">
         <Link
           href={professional ? "/barber" : "/become-barber"}
-          onClick={() => {
-            if (professional) useModeStore.getState().setMode("barber");
-          }}
           className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
         >
-          <T k={professional ? "nav.professionalMode" : "customer.becomeBarber"} />
+          <T k={professional ? "nav.workspace" : "customer.becomeBarber"} />
           <ArrowUpRight className="size-3" aria-hidden />
         </Link>
       </div>

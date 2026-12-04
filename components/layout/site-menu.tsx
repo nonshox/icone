@@ -22,7 +22,6 @@ import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import { becomeBarberCta, visibleNavSections } from "@/lib/navigation";
 import { useLocaleStore, type Locale } from "@/lib/store/locale";
-import { useModeStore } from "@/lib/store/mode";
 import { cn } from "@/lib/utils";
 
 const languages: Array<{ value: Locale; short: string }> = [
@@ -199,50 +198,6 @@ export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function ModeSwitcher({
-  pathname,
-  onNavigate,
-}: {
-  pathname: string;
-  onNavigate: () => void;
-}) {
-  const t = useT();
-  const { professional, admin } = useMenuRole();
-  const setMode = useModeStore((s) => s.setMode);
-  if (!professional || admin) return null;
-
-  const inWorkspace = pathname === "/barber" || pathname.startsWith("/barber/");
-
-  return (
-    <div className="px-2 pb-3">
-      <div role="group" aria-label={t("nav.chooseMode")} className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
-        <Link
-          href="/account"
-          onClick={() => { setMode("customer"); onNavigate(); }}
-          aria-current={!inWorkspace ? "page" : undefined}
-          className={cn(
-            "rounded-md px-2 py-1.5 text-center text-xs font-medium transition-colors",
-            !inWorkspace ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <T k="nav.customerMode" />
-        </Link>
-        <Link
-          href="/barber"
-          onClick={() => { setMode("barber"); onNavigate(); }}
-          aria-current={inWorkspace ? "page" : undefined}
-          className={cn(
-            "rounded-md px-2 py-1.5 text-center text-xs font-medium transition-colors",
-            inWorkspace ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <T k="nav.professionalMode" />
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 /** Minimal menu body. */
 export function MenuSheetBody({
   pathname,
@@ -253,7 +208,6 @@ export function MenuSheetBody({
 }) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-      <ModeSwitcher pathname={pathname} onNavigate={onNavigate} />
       <MenuSections key={pathname} pathname={pathname} onNavigate={onNavigate} />
       <div className="my-4 border-t border-border" />
       <LanguageSelector />

@@ -10,23 +10,20 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 
 import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
-import { initMode, useModeStore } from "@/lib/store/mode";
 import { cn } from "@/lib/utils";
 
-// Three quick destinations, icons only. The active one expands into a labelled
-// pill; the full link list lives in the one menu sheet in the top navbar.
+// Quick destinations, icons only. The active one expands into a labelled pill.
 const tabs = [
   { href: "/", key: "nav.home", Icon: House },
   { href: "/bookings", key: "nav.myVisits", Icon: CalendarClock },
   { href: "/account", key: "nav.account", Icon: UserRound },
 ] as const;
 
-/** Keep the workspace bar focused on today's work, appointments and setup. */
 const professionalTabs = [
   { href: "/barber", key: "nav.today", Icon: LayoutDashboard },
   { href: "/barber/bookings", key: "nav.bookings", Icon: CalendarClock },
@@ -40,40 +37,20 @@ const adminTabs = [
   { href: "/admin/applications", key: "admin.nav.applications", Icon: ClipboardList },
 ] as const;
 
-/** Mobile-only quick tabs. The top navbar owns the menu, theme and language. */
+/** Mobile-only quick tabs. */
 function MobileNavInner() {
   const pathname = usePathname();
   const t = useT();
   const me = useMe();
   const professional = Boolean(me.data?.professional);
   const admin = me.data?.profile?.role === "admin";
-  const mode = useModeStore((s) => s.mode);
 
-  useEffect(() => {
-    initMode();
-  }, []);
-
-  useEffect(() => {
-    if (!professional || admin) return;
-    if (pathname === "/barber" || pathname.startsWith("/barber/")) {
-      useModeStore.getState().setMode("barber");
-    } else if (
-      pathname === "/" ||
-      pathname === "/book" ||
-      pathname.startsWith("/bookings") ||
-      pathname.startsWith("/account") ||
-      pathname.startsWith("/favorites") ||
-      pathname.startsWith("/messages") ||
-      pathname.startsWith("/notifications") ||
-      pathname.startsWith("/settings")
-    ) {
-      useModeStore.getState().setMode("customer");
-    }
-  }, [pathname, professional, admin]);
-
-  // Professionals can switch modes; admins always see admin tabs.
-  const barberMode = professional && !admin && mode === "barber";
-  const bottomTabs = admin ? adminTabs : barberMode ? professionalTabs : tabs;
+  const inWorkspace = pathname === "/barber" || pathname.startsWith("/barber/");
+  const bottomTabs = admin
+    ? adminTabs
+    : inWorkspace && professional
+      ? professionalTabs
+      : tabs;
 
   return (
     <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-40 md:hidden">
@@ -113,7 +90,6 @@ function MobileNavInner() {
   );
 }
 
-/** Mobile-only quick tabs. Desktop uses the full top bar instead. */
 export function MobileNav() {
   return (
     <Suspense fallback={null}>
