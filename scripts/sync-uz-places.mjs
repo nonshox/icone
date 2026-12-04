@@ -31,8 +31,16 @@ const villages = readJson("scripts/data/villages.json");
 const norm = (value) => String(value ?? "").trim();
 
 const rows = [];
+const seen = new Set();
+function pushRow(row) {
+  const key = `${row.kind}|${row.parent}|${row.name.toLowerCase().trim()}`;
+  if (seen.has(key)) return;
+  seen.add(key);
+  rows.push(row);
+}
+
 for (const row of regions) {
-  rows.push({
+  pushRow({
     id: `reg_${row.id}`,
     name: norm(row.name_uz),
     ru: norm(row.name_ru),
@@ -46,7 +54,7 @@ for (const row of regions) {
   });
 }
 for (const row of districts) {
-  rows.push({
+  pushRow({
     id: `dist_${row.id}`,
     name: norm(row.name_uz),
     ru: norm(row.name_ru),
@@ -60,7 +68,7 @@ for (const row of districts) {
   });
 }
 for (const row of villages) {
-  rows.push({
+  pushRow({
     id: `vil_${row.id}`,
     name: norm(row.name_uz),
     ru: norm(row.name_ru),
@@ -135,4 +143,29 @@ for (const row of rows) {
   }
 }
 
-console.log({ total: rows.length, existing: existing.length, created, updated, skipped });
+// Deactivate legacy rows that don't belong to the canonical reg_/dist_/vil_ scheme.
+let deactivated = 0;
+for (const doc of existing) {
+  const id = String(doc.$id);
+  if (id.startsWith("reg_") || id.startsWith("dist_") || id.startsWith("vil_")) continue;
+  if (!doc.active) continue;
+  await db.updateDocument({ databaseId, collectionId: tableId, documentId: id, data: { active: false } });
+  deactivated += 1;
+}
+
+// Deactivate duplicate active rows (same kind+parent+name), keep first seen.
+const after = await listAll();
+const seenActive = new Set();
+let deduped = 0;
+for (const doc of after) {
+  if (!doc.active) continue;
+  const key = `${norm(doc.kind)}|${norm(doc.parent)}|${norm(doc.name).toLowerCase()}`;
+  if (seenActive.has(key)) {
+    await db.updateDocument({ databaseId, collectionId: tableId, documentId: doc.$id, data: { active: false } });
+    deduped += 1;
+    continue;
+  }
+  seenActive.add(key);
+}
+
+console.log({ total: rows.length, existing: existing.length, created, updated, skipped, deactivatedLegacy: deactivated, deduped });
