@@ -29,7 +29,7 @@ export function DiscoveryExperience() {
   const router = useRouter();
   const t = useT();
   const [query, setQuery] = useState("");
-  const featured = useBookingSearch("/api/search?limit=4");
+  const featured = useBookingSearch("/api/search?limit=3");
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,39 +101,51 @@ export function DiscoveryExperience() {
       </section>
 
       <section aria-labelledby="discovery-featured" className="border-t border-border/80 pt-10 sm:pt-14">
-        <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end">
           <div>
             <p className="eyebrow"><T k="discovery.localDirectory" /></p>
-            <h2 id="discovery-featured" className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
+            <h2
+              id="discovery-featured"
+              className="mt-3 max-w-md text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl"
+            >
               <T k="discovery.featuredTitle" />
             </h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+              <T k="discovery.featuredSubtitle" />
+            </p>
           </div>
-          <Link
-            href="/book"
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-muted-foreground"
-          >
-            <T k="discovery.viewAll" />
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
+          <div className="flex lg:justify-end">
+            <Link
+              href="/book"
+              className="group inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <T k="discovery.viewAll" />
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          </div>
         </div>
 
-        {featured.isPending ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <LoadingRows count={4} rowClassName="h-64 rounded-xl" />
-          </div>
-        ) : featured.isError ? (
-          <ErrorState error={featured.error} fallback={t("map.loadError")} onRetry={() => void featured.refetch()} />
-        ) : featured.data?.length ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {featured.data.map((result) => (
-              <ResultCard key={result.id} result={result} />
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-            <T k="search.empty" />
-          </p>
-        )}
+        <div className="mt-8 sm:mt-10">
+          {featured.isPending ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <LoadingRows count={3} rowClassName="h-72 rounded-2xl" />
+            </div>
+          ) : featured.isError ? (
+            <ErrorState error={featured.error} fallback={t("map.loadError")} onRetry={() => void featured.refetch()} />
+          ) : featured.data?.length ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.data.slice(0, 3).map((result, index) => (
+                <div key={result.id} className={cn(index === 0 && "sm:col-span-2 lg:col-span-1")}>
+                  <ResultCard result={result} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+              <T k="search.empty" />
+            </p>
+          )}
+        </div>
       </section>
 
       <section className="border-t border-border/80 pt-10 sm:pt-14">
