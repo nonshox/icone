@@ -27,7 +27,7 @@ export function WorkplaceActions() {
     <>
       <Button type="button" size="sm" onClick={() => setOpen(true)}>
         <Plus aria-hidden />
-        <T k="walkin.title" />
+        <T k="walkin.register" />
       </Button>
 
       <Sheet open={open} onOpenChange={setOpen}>

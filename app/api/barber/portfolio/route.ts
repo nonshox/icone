@@ -16,9 +16,12 @@ import {
   addPortfolioItem,
   allPortfolio,
   deletePortfolioItem,
+  reorderPortfolio,
   updatePortfolioItem,
 } from "@/lib/domain/portfolio";
 import { apiError, apiOk } from "@/lib/http";
+
+const MAX_PORTFOLIO_ITEMS = 30;
 
 const fields = {
   url: z.string().trim().min(1, "Add an image link.").max(512),
@@ -35,6 +38,9 @@ const createSchema = z.object({
   public: fields.public.default(true),
 });
 const patchSchema = z.object(fields).partial().extend({ id: idSchema });
+const orderSchema = z.object({
+  order: z.array(idSchema).min(1).max(MAX_PORTFOLIO_ITEMS),
+});
 
 function owned(g: WorkspaceGuarded): string | null {
   return g.ok ? g.workspace.barber : null;
@@ -80,6 +86,15 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const existing = await allPortfolio(barber);
+    if (existing.length >= MAX_PORTFOLIO_ITEMS) {
+      return apiError(
+        `You can keep up to ${MAX_PORTFOLIO_ITEMS} portfolio photos. Remove one to add another.`,
+        400,
+        "portfolio_limit",
+      );
+    }
+
     let item = await addPortfolioItem({
       barber,
       url: parsed.data.url,
@@ -96,7 +111,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-/** PATCH /api/barber/portfolio — edit your own photo. */
+/** PATCH /api/barber/portfolio — edit one photo or reorder the gallery. */
 export async function PATCH(request: NextRequest) {
   const guarded = await requireWorkspace("portfolio.write");
   if (!guarded.ok) return guarded.response;
@@ -106,14 +121,6 @@ export async function PATCH(request: NextRequest) {
 
   const json = await readJson(request);
   if (!json.ok) return json.response;
-  const parsed = patchSchema.safeParse(json.value);
-  if (!parsed.success) {
-    return apiError(firstIssue(parsed.error, "Check the photo."), 400, "invalid_photo");
-  }
-  const { id, ...patch } = parsed.data;
-  if (Object.keys(patch).length === 0) {
-    return apiError("Nothing to update.", 400, "invalid_photo");
-  }
 
   const barber = owned(guarded);
   if (!barber) {
@@ -122,6 +129,30 @@ export async function PATCH(request: NextRequest) {
       403,
       "no_chair",
     );
+  }
+
+  const order = orderSchema.safeParse(json.value);
+  if (order.success) {
+    try {
+      const mine = await allPortfolio(barber);
+      const known = new Set(mine.map((item) => item.id));
+      if (!order.data.order.every((id) => known.has(id))) {
+        return apiError("That photo is not yours.", 404, "not_found");
+      }
+      await reorderPortfolio(barber, order.data.order);
+      return apiOk({ items: await allPortfolio(barber) });
+    } catch (error) {
+      return businessFailure(error, "Could not reorder photos.", "portfolio_failed");
+    }
+  }
+
+  const parsed = patchSchema.safeParse(json.value);
+  if (!parsed.success) {
+    return apiError(firstIssue(parsed.error, "Check the photo."), 400, "invalid_photo");
+  }
+  const { id, ...patch } = parsed.data;
+  if (Object.keys(patch).length === 0) {
+    return apiError("Nothing to update.", 400, "invalid_photo");
   }
 
   try {

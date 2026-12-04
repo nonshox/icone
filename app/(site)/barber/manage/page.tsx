@@ -1,10 +1,10 @@
-import { type ReactNode } from "react";
+import Link from "next/link";
+import { Images, Scissors } from "lucide-react";
 
 import { routeMetadata } from "@/lib/metadata";
-import { BarberPortfolio } from "@/components/barber/barber-portfolio";
-import { BarberServices } from "@/components/barber/barber-services";
 import { BarberShell } from "@/components/barber/barber-shell";
 import { T } from "@/components/i18n/t";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = routeMetadata({
   path: "/barber/manage",
@@ -13,42 +13,39 @@ export const metadata = routeMetadata({
   private: true,
 });
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-medium text-muted-foreground">
-        <T k={title} />
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-/** One management page for the barber's menu and work samples. */
-function ManagePanel() {
-  return (
-    <div className="space-y-8">
-      <Section title="nav.services">
-        <BarberServices />
-      </Section>
-
-      <Section title="work.portfolio.work">
-        <BarberPortfolio />
-      </Section>
-    </div>
-  );
-}
+const items = [
+  {
+    href: "/barber/services",
+    icon: Scissors,
+    title: "nav.services",
+    description: "work.services.hint",
+  },
+  {
+    href: "/barber/portfolio",
+    icon: Images,
+    title: "work.portfolio.work",
+    description: "work.portfolio.hint",
+  },
+] as const;
 
 export default function ManagePage() {
   return (
     <BarberShell title={<T k="nav.manage" />}>
-      <ManagePanel />
+      <div className="grid gap-4 sm:grid-cols-2">
+        {items.map(({ href, icon: Icon, title, description }) => (
+          <Link key={href} href={href} className="group block">
+            <Card className="h-full transition-colors group-hover:bg-muted/30">
+              <CardHeader>
+                <div className="mb-2 grid size-10 place-items-center rounded-xl bg-muted text-foreground">
+                  <Icon className="size-5" aria-hidden />
+                </div>
+                <CardTitle><T k={title} /></CardTitle>
+                <CardDescription><T k={description} /></CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+        ))}
+      </div>
     </BarberShell>
   );
 }

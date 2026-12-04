@@ -124,7 +124,7 @@ export function WaitlistView() {
               <LoadingRows count={1} rowClassName="h-9 w-full" />
             ) : (
               <Select
-                value={barber || undefined}
+                value={barber}
                 onValueChange={(value) => {
                   setBarber(value ?? "");
                   setService("");

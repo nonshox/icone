@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
           time: label(booking.start),
           barber: row.barberName,
         },
-        link: `/agenda?date=${encodeURIComponent(booking.date)}&booking=${encodeURIComponent(booking.id)}`,
+        link: `/barber/bookings?date=${encodeURIComponent(booking.date)}`,
       }).catch((error) => console.error("[walkin] notice failed", error));
     }
 

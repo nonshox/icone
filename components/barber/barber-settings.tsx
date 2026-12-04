@@ -1,27 +1,21 @@
 "use client";
 
-import { Clock3 } from "lucide-react";
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { LocationPicker } from "@/components/location/location-picker";
 import { ImageUpload } from "@/components/upload/image-upload";
+import { StaffView } from "@/components/staff/staff-view";
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import {
   useBarberSettings,
   useUpdateBarberSettings,
@@ -96,6 +90,15 @@ function SettingsForm({
   const [form, setForm] = useState<FormState>(() => stateFrom(chair));
   const [notificationPrefs, setNotificationPrefs] = useState(prefs);
   const [formError, setFormError] = useState<string | null>(null);
+  const [tab, setTab] = useState<"profile" | "location" | "policies" | "notifications" | "schedule">("profile");
+
+  const tabs = [
+    { id: "profile", label: "work.settings.profile" },
+    { id: "location", label: "work.settings.location" },
+    { id: "policies", label: "work.settings.policies" },
+    { id: "notifications", label: "work.settings.notifications" },
+    { id: "schedule", label: "work.staff.hours" },
+  ] as const;
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -165,7 +168,29 @@ function SettingsForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-6">
+    <div className="space-y-6">
+      <div className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1">
+        {tabs.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            aria-pressed={tab === item.id}
+            className={cn(
+              "shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              tab === item.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <T k={item.label} />
+          </button>
+        ))}
+      </div>
+
+      {tab === "schedule" ? (
+        <StaffView />
+      ) : (
+        <form onSubmit={submit} className="space-y-6">
+            <div className={tab === "profile" ? "space-y-6" : "hidden"}>
       <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
@@ -315,7 +340,9 @@ function SettingsForm({
           </div>
         </CardContent>
       </Card>
+      </div>
 
+      <div className={tab === "location" ? "space-y-6" : "hidden"}>
       <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
@@ -342,7 +369,9 @@ function SettingsForm({
           />
         </CardContent>
       </Card>
+      </div>
 
+      <div className={tab === "policies" ? "space-y-6" : "hidden"}>
       <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
@@ -373,26 +402,9 @@ function SettingsForm({
           </div>
         </CardContent>
       </Card>
+      </div>
 
-      <Card className={panelClass}>
-        <CardHeader className="pb-3">
-          <CardTitle><T k="work.staff.hours" /></CardTitle>
-          <CardDescription><T k="work.staff.weeklyHint" /></CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link
-            href="/barber/settings#schedule"
-            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-3 text-sm transition-colors hover:bg-muted"
-          >
-            <span className="flex items-center gap-2 font-medium">
-              <Clock3 className="size-4 text-brand-strong" aria-hidden />
-              <T k="work.agenda.chairSettings" />
-            </span>
-            <span aria-hidden className="text-muted-foreground">→</span>
-          </Link>
-        </CardContent>
-      </Card>
-
+      <div className={tab === "notifications" ? "space-y-6" : "hidden"}>
       <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
@@ -429,8 +441,9 @@ function SettingsForm({
           />
         </CardContent>
       </Card>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
         <Button type="submit" className="h-11" disabled={save.isPending}>
           <T k={save.isPending ? "common.loading" : "common.save"} />
         </Button>
@@ -438,7 +451,9 @@ function SettingsForm({
         <SignOutButton />
         <FormError text={formError} />
       </div>
-    </form>
+        </form>
+      )}
+    </div>
   );
 }
 

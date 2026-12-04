@@ -12,6 +12,8 @@ import type {
   Service,
 } from "@/lib/domain/types";
 
+import { optimizeImageFile } from "@/lib/client/image";
+
 import { api, ApiError } from "./client";
 
 export type {
@@ -230,6 +232,18 @@ export function useDeleteBarberPortfolio() {
   });
 }
 
+export function useReorderBarberPortfolio() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (order: string[]) =>
+      api<{ items: PortfolioItem[] }>("/api/barber/portfolio", {
+        method: "PATCH",
+        body: JSON.stringify({ order }),
+      }).then((r) => r.items),
+    onSuccess: () => refresh(client, true),
+  });
+}
+
 export function useMarkBarberNotification() {
   const client = useQueryClient();
   return useMutation({
@@ -338,6 +352,9 @@ function sendImage({
 
 export function useUploadImage() {
   return useMutation({
-    mutationFn: (input: UploadVariables) => sendImage(input),
+    mutationFn: async (input: UploadVariables) => {
+      const file = await optimizeImageFile(input.file, { purpose: input.folder });
+      return sendImage({ ...input, file });
+    },
   });
 }

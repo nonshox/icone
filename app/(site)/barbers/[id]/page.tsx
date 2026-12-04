@@ -20,6 +20,7 @@ import {
 
 import { FavoriteButton } from "@/components/barbers/favorite-button";
 import { NextSlots } from "@/components/barbers/next-slots";
+import { PortfolioGallery } from "@/components/barbers/portfolio-gallery";
 import { T } from "@/components/i18n/t";
 import { MessageProfileLink } from "@/components/messages/message-profile-link";
 import { ShareProfile } from "@/components/share/share-profile";
@@ -71,11 +72,7 @@ export async function generateMetadata({
   };
 }
 
-function photoStyle(value: string) {
-  const url = imageUrl(value);
-  if (!/^https?:\/\//.test(url)) return undefined;
-  return { backgroundImage: `url("${url.replace(/"/g, "%22")}")` };
-}
+
 
 function splitList(value: string): string[] {
   if (!value.trim()) return [];
@@ -323,20 +320,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
           {portfolio.length === 0 ? (
             <Empty><T k="barber.noPhotos" /></Empty>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {portfolio.map((item) => (
-                <li key={item.id} className="overflow-hidden rounded-xl bg-muted">
-                  <div
-                    aria-hidden
-                    className="h-40 w-full bg-cover bg-center"
-                    style={photoStyle(item.url)}
-                  />
-                  {item.note ? (
-                    <p className="px-3 py-2 text-xs text-muted-foreground">{item.note}</p>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+            <PortfolioGallery items={portfolio} />
           )}
         </Section>
 

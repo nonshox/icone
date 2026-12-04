@@ -1,6 +1,6 @@
 "use client";
 
-import { ImageIcon, Loader2 } from "lucide-react";
+import { Camera, ImageIcon, Loader2, UploadCloud } from "lucide-react";
 import {
   useId,
   useRef,
@@ -10,10 +10,10 @@ import {
 } from "react";
 
 import { T } from "@/components/i18n/t";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { useUploadImage, type UploadFolder } from "@/lib/api/barber-queries";
 import { imageUrl } from "@/lib/client/files";
+import { cn } from "@/lib/utils";
 
 type Props = {
   /** Stored Appwrite file id, or a legacy external URL. */
@@ -79,48 +79,76 @@ export function ImageUpload({
 
   return (
     <div className="space-y-2">
-      {label ? <Label htmlFor={inputId}>{label}</Label> : null}
-      <div className="flex items-center gap-3">
-        <div className="size-16 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
+      {label ? <p className="text-sm font-medium">{label}</p> : null}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div
+          className={cn(
+            "relative overflow-hidden rounded-2xl border border-border bg-muted",
+            folder === "avatar" ? "size-24 shrink-0" : "aspect-[4/3] w-full max-w-56 shrink-0",
+          )}
+        >
           {src ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={src} alt="" className="size-full object-cover" />
           ) : (
             <span className="grid size-full place-items-center text-muted-foreground">
-              <ImageIcon className="size-6" aria-hidden />
+              <ImageIcon className="size-7" aria-hidden />
             </span>
           )}
+          {busy ? (
+            <div className="absolute inset-0 grid place-items-center bg-background/60 backdrop-blur-sm">
+              <div className="flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-xs font-medium shadow-sm">
+                <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                {progress > 0 ? `${progress}%` : <T k="upload.uploading" />}
+              </div>
+            </div>
+          ) : null}
         </div>
-        <div className="min-w-0 flex-1 space-y-1">
-          <Input
+
+        <div className="min-w-0 flex-1 space-y-2">
+          <input
             ref={inputRef}
             id={inputId}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
+            accept="image/jpeg,image/png,image/webp,image/avif,image/*"
             disabled={busy}
             onChange={onFile}
+            className="sr-only"
           />
-          <p className="text-xs text-muted-foreground">
-            <T k={value ? "upload.change" : "upload.pick"} />
-          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => inputRef.current?.click()}
+            >
+              <UploadCloud className="size-4" aria-hidden />
+              <T k={value ? "upload.change" : "upload.pick"} />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onClick={() => {
+                const input = inputRef.current;
+                if (!input) return;
+                input.setAttribute("capture", "environment");
+                input.click();
+                input.removeAttribute("capture");
+              }}
+            >
+              <Camera className="size-4" aria-hidden />
+              <T k="upload.camera" />
+            </Button>
+          </div>
           {hint ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               <T k="upload.hint" />
             </p>
           ) : null}
-          {phase === "uploading" ? (
-            <p
-              role="status"
-              aria-live="polite"
-              className="flex items-center gap-2 text-xs text-brand-strong"
-            >
-              <Loader2 className="size-3 animate-spin" aria-hidden />
-              <T k="upload.uploading" />
-              {progress > 0 ? (
-                <span className="tabular-nums">{progress}%</span>
-              ) : null}
-            </p>
-          ) : phase === "done" ? (
+          {phase === "done" ? (
             <p role="status" className="text-xs text-brand-strong">
               <T k="upload.done" />
             </p>

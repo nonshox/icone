@@ -83,7 +83,9 @@ function MobileNavInner() {
             const exactOnly = href === "/" || href === "/barber" || href === "/admin";
             const active =
               pathname === href ||
-              (!exactOnly && pathname.startsWith(`${href}/`));
+              (!exactOnly && pathname.startsWith(`${href}/`)) ||
+              (href === "/barber/manage" &&
+                (pathname.startsWith("/barber/services") || pathname.startsWith("/barber/portfolio")));
             return (
               <Link
                 key={href}
