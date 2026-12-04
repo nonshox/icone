@@ -48,7 +48,6 @@ const schema = {
       { key: "name", type: "string", size: 64, required: true },
       { key: "phone", type: "string", size: 32, default: "" },
       { key: "role", type: "string", size: 16, default: "client" },
-      { key: "avatar", type: "string", size: 512, default: "" },
       // Preferred UI language: uz (default), ru, en.
       { key: "locale", type: "string", size: 8, default: "uz" },
       // Notification preferences as a small JSON object.

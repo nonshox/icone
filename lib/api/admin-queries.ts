@@ -27,7 +27,6 @@ export type AdminUser = {
   name: string;
   phone: string;
   role: Role;
-  avatar: string;
   locale: string;
   state: "active" | "suspended";
   created?: string;

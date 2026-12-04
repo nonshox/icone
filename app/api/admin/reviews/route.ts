@@ -39,7 +39,7 @@ export async function GET() {
       reviews: reviews.map((review) => ({
         ...review,
         userName: authors.get(review.user)?.name ?? "",
-        userAvatar: authors.get(review.user)?.avatar ?? "",
+        userAvatar: "",
       })),
     });
   } catch (error) {

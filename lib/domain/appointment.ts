@@ -286,7 +286,7 @@ export async function toBookingRow(booking: Booking): Promise<BookingRow> {
         ? "Customer"
         : "Walk-in",
     customerPhone: customer ? str(customer.phone) : "",
-    customerAvatar: customer ? str(customer.avatar) : "",
+    customerAvatar: "",
     businessName: businesses.get(booking.business)?.name ?? "",
     branchName: branches.get(booking.branch)?.name ?? "",
   };
@@ -337,7 +337,7 @@ export async function toBookingRows(bookings: Booking[]): Promise<BookingRow[]> 
           ? "Customer"
           : "Walk-in",
       customerPhone: customer ? str(customer.phone) : "",
-      customerAvatar: customer ? str(customer.avatar) : "",
+      customerAvatar: "",
       businessName: businesses.get(booking.business)?.name ?? "",
       branchName: branches.get(booking.branch)?.name ?? "",
     };

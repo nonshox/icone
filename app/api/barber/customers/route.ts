@@ -114,7 +114,7 @@ function toCustomer(id: string, data: CustomerData) {
     active: client ? bool(client.active, true) : true,
     name: profile?.name ?? data.clientNames.get(id) ?? "Member",
     phone: profile?.phone ?? data.clientPhones.get(id) ?? "",
-    avatar: profile?.avatar ?? "",
+    avatar: "",
     visits: mine.filter((row) => isVisit(row.status)).length,
     completed: mine.filter((row) => isCompleted(row.status)).length,
     spend: mine

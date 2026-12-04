@@ -174,7 +174,6 @@ export type AdminUser = {
   name: string;
   phone: string;
   role: string;
-  avatar: string;
   state: string;
   locale: string;
   created: string;
@@ -199,7 +198,6 @@ export async function listUsers(filter: {
     name: str(row.name),
     phone: str(row.phone),
     role: str(row.role, "client"),
-    avatar: str(row.avatar),
     state: str(row.state, "active"),
     locale: str(row.locale, "uz"),
     created: row.$createdAt,

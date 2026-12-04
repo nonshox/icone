@@ -16,7 +16,7 @@ import {
 } from "./crud";
 import { DEFAULT_PREFS, type Locale, type NotificationPrefs, type Profile } from "./types";
 
-const SIZES = { name: 64, phone: 32, avatar: 512 };
+const SIZES = { name: 64, phone: 32 };
 
 export function toProfile(row: Row): Profile {
   const locale = str(row.locale, "uz");
@@ -25,7 +25,6 @@ export function toProfile(row: Row): Profile {
     name: str(row.name, "Member"),
     phone: str(row.phone),
     role: str(row.role, "client") as Profile["role"],
-    avatar: str(row.avatar),
     locale: (locale === "ru" || locale === "en" ? locale : "uz") as Locale,
     plan: str(row.plan, "free"),
     state: str(row.state, "active") === "suspended" ? "suspended" : "active",
@@ -62,8 +61,7 @@ export async function ensureProfile(user: {
         name,
         phone: "",
         role: "client",
-        avatar: "",
-        locale: "uz",
+            locale: "uz",
         prefs: "",
         plan: "free",
         state: "active",
@@ -82,13 +80,11 @@ export async function updateProfile(
   patch: {
     name?: string;
     phone?: string;
-    avatar?: string;
-  },
+    },
 ): Promise<Profile> {
   const data: Record<string, unknown> = {};
   if (typeof patch.name === "string") data.name = clean(patch.name, SIZES.name);
   if (typeof patch.phone === "string") data.phone = clean(patch.phone, SIZES.phone);
-  if (typeof patch.avatar === "string") data.avatar = clean(patch.avatar, SIZES.avatar);
 
   const row = await update(TABLES.users, userId, data);
   return toProfile(row);

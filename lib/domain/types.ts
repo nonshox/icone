@@ -101,7 +101,6 @@ export type Profile = {
   name: string;
   phone: string;
   role: Role;
-  avatar: string;
   locale: Locale;
   plan: string;
   state: "active" | "suspended";
@@ -127,7 +126,6 @@ export type NotificationPrefs = {
 export type SessionUser = {
   id: string;
   name: string;
-  avatar: string;
   phone: string;
 };
 

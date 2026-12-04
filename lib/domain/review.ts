@@ -61,7 +61,7 @@ export async function reviewsWithAuthors(barberId: string, limit = 50): Promise<
   return reviews.map((review) => ({
     ...review,
     userName: authors.get(review.user)?.name ?? "",
-    userAvatar: authors.get(review.user)?.avatar ?? "",
+    userAvatar: "",
   }));
 }
 
