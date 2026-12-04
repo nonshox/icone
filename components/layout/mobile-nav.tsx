@@ -6,7 +6,6 @@ import {
   ClipboardList,
   LayoutDashboard,
   Scissors,
-  UserRound,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -21,7 +20,6 @@ import { cn } from "@/lib/utils";
 const tabs = [
   { href: "/book", key: "nav.book", Icon: CalendarPlus },
   { href: "/bookings", key: "nav.myVisits", Icon: CalendarClock },
-  { href: "/account", key: "nav.account", Icon: UserRound },
 ] as const;
 
 const professionalTabs = [

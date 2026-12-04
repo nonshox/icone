@@ -23,29 +23,20 @@ async function AccountPanel() {
     redirect(`/sign-in?next=${encodeURIComponent("/account")}`);
   }
 
-  // An approved professional is still a customer. Read the actor only to
-  // resolve the profile; this page never renders workspace navigation.
   const actor = await getActor();
   const profile = actor?.profile ?? (await getProfile(user.id));
   if (!profile) {
     redirect(`/sign-in?next=${encodeURIComponent("/account")}`);
   }
 
-  return (
-    <AccountView
-      user={user}
-      profile={profile}
-      professional={Boolean(actor?.summary.professional)}
-    />
-  );
+  return <AccountView profile={profile} />;
 }
 
 function AccountSkeleton() {
   return (
     <div className="space-y-3" aria-hidden>
-      <div className="h-32 animate-pulse rounded-xl bg-muted" />
-      <div className="h-24 animate-pulse rounded-xl bg-muted" />
-      <div className="h-24 animate-pulse rounded-xl bg-muted" />
+      <div className="h-20 animate-pulse rounded-xl bg-muted" />
+      <div className="h-40 animate-pulse rounded-xl bg-muted" />
     </div>
   );
 }
@@ -53,18 +44,8 @@ function AccountSkeleton() {
 export default function AccountPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain
-        width="narrow"
-      >
-        <div className="mb-8 flex flex-col gap-2">
-          <p className="eyebrow">
-            <T k="customer.eyebrow" />
-          </p>
-          <h1 className="page-title">
-            <T k="account.goodToSee" />
-          </h1>
-        </div>
-
+      <PageMain width="narrow">
+        <h1 className="page-title mb-4"><T k="account.title" /></h1>
         <Suspense fallback={<AccountSkeleton />}>
           <AccountPanel />
         </Suspense>
