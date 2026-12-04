@@ -28,32 +28,34 @@ function FooterLink({ link }: { link: NavLink }) {
 export function SiteFooter() {
   return (
     <footer className="border-t border-border/80 bg-background">
-      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(3,minmax(0,1fr))]">
-          <div className="max-w-sm space-y-4">
+      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_2fr] lg:gap-8">
+          <div className="max-w-sm space-y-2">
             <Logo showName />
             <p className="text-sm text-muted-foreground">
               <T k="footer.tag" />
             </p>
           </div>
 
-          {footerSections.map((section) => {
-            const headingId = `footer-${section.title.replace(/\./g, "-")}`;
-            return (
-              <section key={section.title} aria-labelledby={headingId}>
-                <h2 id={headingId} className="mb-3 text-xs font-semibold tracking-[0.04em] text-foreground">
-                  <T k={section.title} />
-                </h2>
-                <ul className="space-y-2.5">
-                  {section.links.map((link) => (
-                    <li key={link.href}>
-                      <FooterLink link={link} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
+            {footerSections.map((section) => {
+              const headingId = `footer-${section.title.replace(/\./g, "-")}`;
+              return (
+                <section key={section.title} aria-labelledby={headingId}>
+                  <h2 id={headingId} className="mb-2 text-xs font-semibold tracking-[0.04em] text-foreground">
+                    <T k={section.title} />
+                  </h2>
+                  <ul className="space-y-1.5">
+                    {section.links.map((link) => (
+                      <li key={link.href}>
+                        <FooterLink link={link} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
         </div>
       </div>
     </footer>
