@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Pencil, Phone, UserRound, X } from "lucide-react";
+import { ArrowUpRight, Loader2, Pencil, Phone, X } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { T } from "@/components/i18n/t";
 import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -29,15 +29,6 @@ const prefRows: Array<{ key: keyof NotificationPrefs; labelKey: string; hintKey:
   { key: "reminder", labelKey: "settings.pref.reminder", hintKey: "settings.pref.reminderHint" },
   { key: "waitlist", labelKey: "settings.pref.waitlist", hintKey: "settings.pref.waitlistHint" },
 ];
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
 
 function Toggle({
   checked,
@@ -113,56 +104,66 @@ export function AccountView({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-4">
-      <Card>
-        <CardContent className="flex items-center gap-3 p-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold tracking-tight">
-            {initials(currentName) || <UserRound className="size-5" />}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-semibold tracking-tight">{currentName}</p>
-            <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
+      <section className="rounded-2xl border border-border bg-card p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold tracking-tight">{currentName}</p>
+            <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-muted-foreground">
               <Phone className="size-3.5 shrink-0" aria-hidden />
               <span className="truncate">{phone || "?"}</span>
             </p>
           </div>
-          <Button type="button" variant="outline" size="sm" className="h-9 rounded-xl" onClick={() => { setName(currentName); setOpen(true); }}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-9 shrink-0 rounded-xl"
+            onClick={() => { setName(currentName); setOpen(true); }}
+          >
             <Pencil className="size-3.5" aria-hidden />
             <T k="common.edit" />
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardContent className="p-4">
-          <p className="mb-3 text-sm font-medium"><T k="settings.notifications" /></p>
-          {settings.isPending ? (
-            <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-              <T k="common.loading" />
-            </div>
-          ) : prefs ? (
-            <ul className="divide-y divide-border/60">
-              {prefRows.map((row) => (
-                <li key={row.key} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">{t(row.labelKey)}</p>
-                    <p className="text-xs text-muted-foreground">{t(row.hintKey)}</p>
-                  </div>
-                  <Toggle
-                    checked={prefs[row.key]}
-                    label={t(row.labelKey)}
-                    disabled={update.isPending}
-                    onChange={(value) => patchPref(row.key, value)}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </CardContent>
-      </Card>
+      <section className="rounded-2xl border border-border bg-card p-4">
+        <p className="mb-3 text-sm font-medium"><T k="settings.notifications" /></p>
+        {settings.isPending ? (
+          <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+            <T k="common.loading" />
+          </div>
+        ) : prefs ? (
+          <ul className="divide-y divide-border/60">
+            {prefRows.map((row) => (
+              <li key={row.key} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{t(row.labelKey)}</p>
+                  <p className="text-xs text-muted-foreground">{t(row.hintKey)}</p>
+                </div>
+                <Toggle
+                  checked={prefs[row.key]}
+                  label={t(row.labelKey)}
+                  disabled={update.isPending}
+                  onChange={(value) => patchPref(row.key, value)}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
 
-      <div className="flex items-center justify-between gap-3">
-        <SignOutButton />
+      <div className="flex flex-wrap items-center gap-3">
+        <Link
+          href="/become-barber"
+          className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+        >
+          <T k="nav.becomeBarber" />
+          <ArrowUpRight className="size-3.5" aria-hidden />
+        </Link>
+        <div className="ml-auto">
+          <SignOutButton />
+        </div>
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>

@@ -40,7 +40,7 @@ export function SignOutButton() {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="destructive"
       size="sm"
       onClick={signOut}
       disabled={pending}
