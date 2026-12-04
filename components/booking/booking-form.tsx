@@ -388,7 +388,7 @@ export function BookingForm() {
       );
 
       useBookingDraft.getState().reset();
-      router.push("/bookings");
+      router.push(`/bookings/${booking.id}`);
     } catch (error) {
       // A session can expire between render and submit; fall back to the same
       // sign-in round trip instead of showing a misleading booking error.

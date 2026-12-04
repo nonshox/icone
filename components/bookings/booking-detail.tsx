@@ -4,7 +4,9 @@ import {
   CalendarDays,
   Clock,
   Loader2,
+  MapPin,
   MessageCircle,
+  Navigation,
   Star,
 } from "lucide-react";
 import Link from "next/link";
@@ -32,7 +34,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
-import { useBookings, useCreateReview, useProfile, useSetStatus } from "@/lib/api/queries";
+import { useBarbers, useBookings, useCreateReview, useProfile, useSetStatus } from "@/lib/api/queries";
 import { useShopClock } from "@/lib/client/date";
 import { canCustomerCancelAt, formatDate, formatPrice, label } from "@/lib/domain/time";
 import { CANCELLABLE, type BookingRow } from "@/lib/domain/types";
@@ -44,6 +46,7 @@ export function BookingDetail({ id }: { id: string }) {
   const t = useT();
   const clock = useShopClock();
   const bookings = useBookings();
+  const barbers = useBarbers();
   const setStatus = useSetStatus();
   const review = useCreateReview();
   const profile = useProfile();
@@ -120,6 +123,7 @@ export function BookingDetail({ id }: { id: string }) {
     );
   }
 
+  const barber = barbers.data?.find((b) => b.id === row.barber);
   const isStaff = profile.data?.role === "barber" || profile.data?.role === "admin";
   const insideCustomerWindow = canCustomerCancelAt(row.date, row.start, clock);
   const canCancel =
@@ -201,6 +205,42 @@ export function BookingDetail({ id }: { id: string }) {
               </dd>
             </div>
           </dl>
+
+          {barber && (barber.address || barber.shop || barber.city || (barber.lat && barber.lng)) ? (
+            <>
+              <Separator />
+              <div className="space-y-2">
+                <p className="eyebrow"><T k="work.settings.location" /></p>
+                <div className="flex items-start gap-2 text-sm">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
+                  <div className="min-w-0">
+                    <p className="font-medium text-foreground">
+                      {[barber.shop, barber.address, barber.city].filter(Boolean).join(" ? ") || barber.city}
+                    </p>
+                    {barber.entrance ? (
+                      <p className="mt-1 text-muted-foreground">
+                        <span className="font-medium text-foreground/80"><T k="barber.entrance" />:</span> {barber.entrance}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+                {(() => {
+                  const q = [barber.shop, barber.address, barber.city].filter(Boolean).join(", ");
+                  const href = barber.lat && barber.lng
+                    ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`
+                    : q
+                      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+                      : "";
+                  return href ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong hover:underline">
+                      <Navigation className="size-4" aria-hidden />
+                      <T k="map.directions" />
+                    </a>
+                  ) : null;
+                })()}
+              </div>
+            </>
+          ) : null}
 
           {row.note ? (
             <>
