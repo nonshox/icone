@@ -121,6 +121,7 @@ export type SearchResult = {
   city: string;
   district: string;
   address: string;
+  entrance: string;
   lat: number;
   lng: number;
   distance: number;
@@ -144,6 +145,7 @@ type Candidate = {
   city: string;
   district: string;
   address: string;
+  entrance: string;
   lat: number;
   lng: number;
   verified: boolean;
@@ -243,6 +245,7 @@ async function barberCandidates(): Promise<Candidate[]> {
       city: barber.city,
       district: barber.district,
       address: barber.address || barber.shop,
+      entrance: barber.entrance || "",
       lat: barber.lat,
       lng: barber.lng,
       verified: barber.verified,
@@ -594,6 +597,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     city: row.candidate.city,
     district: row.candidate.district,
     address: row.candidate.address,
+    entrance: row.candidate.entrance,
     lat: row.candidate.lat,
     lng: row.candidate.lng,
     distance: row.distance,

@@ -33,6 +33,7 @@ const SIZES = {
   cover: 512,
   shop: 64,
   address: 160,
+  entrance: 160,
   city: 64,
   district: 64,
   skills: 256,
@@ -63,6 +64,7 @@ export function toBarber(row: Row): BarberRow {
     featured: bool(row.featured),
     shop: str(row.shop),
     address: str(row.address),
+    entrance: str(row.entrance),
     city: str(row.city, "Tashkent"),
     district: str(row.district),
     lat: num(row.lat),
@@ -222,6 +224,7 @@ export async function updateBarber(
   setText("cover", SIZES.cover);
   setText("shop", SIZES.shop);
   setText("address", SIZES.address);
+  setText("entrance", SIZES.entrance);
   setText("city", SIZES.city);
   setText("district", SIZES.district);
   setText("skills", SIZES.skills);
@@ -250,8 +253,19 @@ export async function updateBarber(
   if (typeof patch.business === "string") data.business = patch.business;
   if (typeof patch.branch === "string") data.branch = patch.branch;
 
-  const row = await update(TABLES.barbers, id, data);
-  return toBarber(row);
+  try {
+    const row = await update(TABLES.barbers, id, data);
+    return toBarber(row);
+  } catch (error) {
+    // Graceful fallback when the "entrance" attribute is not yet in the DB schema.
+    if ("entrance" in data) {
+      const { entrance: _ignored, ...rest } = data as Record<string, unknown>;
+      void _ignored;
+      const row = await update(TABLES.barbers, id, rest);
+      return toBarber(row);
+    }
+    throw error;
+  }
 }
 
 /** Record one profile view. Best effort — a failed count never breaks a page. */

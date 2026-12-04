@@ -237,6 +237,11 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                   {[barber.shop, barber.address, barber.city]
                     .filter(Boolean)
                     .join(" · ")}
+                  {barber.entrance ? (
+                    <span className="mt-1 block text-muted-foreground">
+                      <span className="font-medium text-foreground/80"><T k="barber.entrance" />:</span> {barber.entrance}
+                    </span>
+                  ) : null}
                 </p>
                 <div className="flex flex-wrap items-center gap-4 pl-6 text-xs">
                   <Link

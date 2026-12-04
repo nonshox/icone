@@ -9,7 +9,8 @@ import { createAdminClient } from "@/lib/appwrite/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { updateProfile } from "@/lib/domain/account";
 import { getActor } from "@/lib/domain/access";
-import { apiError, apiOk, isSameOrigin } from "@/lib/http";
+import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   name: z.string().trim().min(1).max(64).optional(),
@@ -53,6 +54,9 @@ export async function PATCH(request: NextRequest) {
 
   const guarded = await requireUser();
   if (!guarded.ok) return guarded.response;
+
+  const limit = await rateLimit(`me:${guarded.actor.userId}`, 30, 60_000);
+  if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   let body: unknown;
   try {

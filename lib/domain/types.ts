@@ -158,6 +158,7 @@ export type Barber = {
   /** Independent-barber location; shop employees inherit from the branch. */
   shop: string;
   address: string;
+  entrance: string;
   city: string;
   district: string;
   lat: number;

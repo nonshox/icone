@@ -32,6 +32,7 @@ const profileSchema = z.object({
   active: z.boolean().optional(),
   shop: z.string().trim().max(64).optional(),
   address: z.string().trim().max(128).optional(),
+  entrance: z.string().trim().max(160).optional(),
   city: z.string().trim().max(64).optional(),
   district: z.string().trim().max(64).optional(),
   years: z.number().int().min(0).max(80).optional(),

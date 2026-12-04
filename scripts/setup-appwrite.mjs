@@ -78,6 +78,7 @@ const schema = {
       { key: "user", type: "string", size: 36, default: "" },
       { key: "shop", type: "string", size: 64, default: "" },
       { key: "address", type: "string", size: 160, default: "" },
+      { key: "entrance", type: "string", size: 160, default: "" },
       { key: "city", type: "string", size: 64, default: "Tashkent" },
       { key: "years", type: "integer", min: 0, max: 80, default: 0 },
       { key: "skills", type: "string", size: 256, default: "" },

@@ -39,6 +39,7 @@ type FormState = {
   photo: string;
   shop: string;
   address: string;
+  entrance: string;
   city: string;
   district: string;
   years: string;
@@ -62,6 +63,7 @@ function stateFrom(chair: Barber): FormState {
     photo: "photo" in chair ? chair.photo : "",
     shop: "shop" in chair ? chair.shop : "",
     address: chair.address,
+    entrance: "entrance" in chair ? (chair.entrance ?? "") : "",
     city: chair.city,
     district: chair.district,
     years: String("years" in chair ? chair.years : 0),
@@ -367,6 +369,17 @@ function SettingsForm({
               if (patch.lng !== undefined) set("lng", patch.lng.toFixed(6));
             }}
           />
+
+          <div className="space-y-2">
+            <Label htmlFor="biz-entrance"><T k="work.settings.entrance" /></Label>
+            <Input
+              id="biz-entrance"
+              value={form.entrance}
+              placeholder={t("work.settings.entrancePlaceholder")}
+              onChange={(event) => set("entrance", event.target.value)}
+            />
+            <p className="text-xs text-muted-foreground"><T k="work.settings.entranceHint" /></p>
+          </div>
         </CardContent>
       </Card>
       </div>

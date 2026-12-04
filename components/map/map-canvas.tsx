@@ -31,6 +31,7 @@ export type MapPoint = {
   price?: number;
   photos?: string[];
   slug?: string;
+  entrance?: string;
 };
 
 export type MapBounds = {
@@ -211,6 +212,9 @@ function MarkerCard({
         ) : null}
         {point.subtitle ? (
           <p className="truncate text-xs text-muted-foreground">{point.subtitle}</p>
+        ) : null}
+        {point.entrance ? (
+          <p className="truncate text-xs text-muted-foreground">{point.entrance}</p>
         ) : null}
         <div className="flex items-center justify-center gap-3">
           <Link

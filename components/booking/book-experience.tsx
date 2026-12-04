@@ -279,6 +279,7 @@ export function BookExperience() {
           .map((id) => imageUrl(id))
           .filter((v): v is string => Boolean(v)),
         slug: r.slug,
+        entrance: r.entrance || undefined,
       }));
   }, [results]);
 
