@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Pencil, Phone, UserRound } from "lucide-react";
+import { Loader2, Pencil, Phone, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
@@ -166,26 +166,40 @@ export function AccountView({ profile }: { profile: Profile }) {
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent>
+        <SheetContent className="max-w-[400px]">
           <SheetHeader>
-            <SheetTitle><T k="settings.details" /></SheetTitle>
-            <SheetClose render={<Button type="button" variant="ghost" size="icon-sm" aria-label={t("common.close")} />}>
-              <span aria-hidden>?</span>
+            <div className="min-w-0">
+              <SheetTitle><T k="settings.details" /></SheetTitle>
+              <p className="mt-1 text-sm text-muted-foreground"><T k="settings.detailsBody" /></p>
+            </div>
+            <SheetClose
+              render={<Button type="button" variant="ghost" size="icon-sm" aria-label={t("common.close")} className="shrink-0" />}
+            >
+              <X className="size-4" aria-hidden />
             </SheetClose>
           </SheetHeader>
-          <div className="space-y-4 px-4">
+
+          <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5">
             <div className="space-y-2">
               <Label htmlFor="account-name"><T k="settings.displayName" /></Label>
-              <Input id="account-name" value={name} maxLength={64} onChange={(e) => setName(e.target.value)} />
+              <Input
+                id="account-name"
+                value={name}
+                maxLength={64}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t("settings.displayName")}
+              />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="account-phone"><T k="common.phone" /></Label>
               <Input id="account-phone" value={phone} readOnly disabled className="bg-muted/40" />
-              <p className="text-xs text-muted-foreground"><T k="settings.phoneHint" /></p>
+              <p className="text-xs leading-relaxed text-muted-foreground"><T k="settings.phoneHint" /></p>
             </div>
           </div>
+
           <SheetFooter>
-            <Button type="button" className="w-full" onClick={saveName} disabled={update.isPending || !name.trim()}>
+            <Button type="button" className="h-11 w-full rounded-xl" onClick={saveName} disabled={update.isPending || !name.trim()}>
               {update.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               <T k="settings.save" />
             </Button>
