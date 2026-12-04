@@ -37,6 +37,22 @@ export async function GET(request: NextRequest) {
     if (radius !== undefined && radius > 0) query.radius = radius;
   }
 
+  const north = numberParam(params, "north");
+  const south = numberParam(params, "south");
+  const east = numberParam(params, "east");
+  const west = numberParam(params, "west");
+  if (
+    north !== undefined && south !== undefined && east !== undefined && west !== undefined &&
+    north >= -90 && north <= 90 && south >= -90 && south <= 90 &&
+    east >= -180 && east <= 180 && west >= -180 && west <= 180 &&
+    north > south
+  ) {
+    query.north = north;
+    query.south = south;
+    query.east = east;
+    query.west = west;
+  }
+
   const from = numberParam(params, "from");
   const to = numberParam(params, "to");
   if (

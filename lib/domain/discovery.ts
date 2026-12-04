@@ -97,6 +97,11 @@ export type SearchQuery = {
   lng?: number;
   /** Hard distance ceiling in km around lat/lng; absent means no filtering. */
   radius?: number;
+  /** Map viewport bounds ("search this area"). */
+  north?: number;
+  south?: number;
+  east?: number;
+  west?: number;
   /** Earliest minute of day (0..1439) for a slot on the next available date. */
   from?: number;
   /** Latest minute of day (0..1439) for a slot on the next available date. */
@@ -455,6 +460,21 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
           Math.abs(candidate.lng) > 180 ||
           distanceKm(origin, { lat: candidate.lat, lng: candidate.lng }) > radius
       : null;
+  const bounds =
+    typeof query.north === "number" && typeof query.south === "number" &&
+    typeof query.east === "number" && typeof query.west === "number" &&
+    query.north > query.south
+      ? { north: query.north, south: query.south, east: query.east, west: query.west }
+      : null;
+  const outOfBounds = bounds
+    ? (candidate: Candidate) => {
+        if (candidate.lat === 0 && candidate.lng === 0) return true;
+        if (candidate.lat < bounds.south || candidate.lat > bounds.north) return true;
+        // Handle antimeridian crossing (unlikely for Uzbekistan but safe).
+        if (bounds.west <= bounds.east) return candidate.lng < bounds.west || candidate.lng > bounds.east;
+        return candidate.lng < bounds.west && candidate.lng > bounds.east;
+      }
+    : null;
   // Both ends must be real minute-of-day integers; one alone is no filter.
   const timeWindow =
     typeof query.from === "number" && Number.isInteger(query.from) &&
@@ -486,6 +506,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     if (query.verified && !candidate.verified) return false;
     if (typeof query.minRating === "number" && candidate.rating < query.minRating) return false;
     if (tooFar?.(candidate)) return false;
+    if (outOfBounds?.(candidate)) return false;
     return true;
   });
   const withServices = await attachIndependentServices(located);

@@ -109,6 +109,8 @@ export const uz: Record<string, string> = {
   "map.locate": "Joylashuvim",
   "map.locating": "Aniqlanmoqda…",
   "map.reset": "Qayta tiklash",
+  "map.searchThisArea": "Shu hududda qidirish",
+  "map.openNow": "Hozir ochiq",
   "map.hideMap": "Xaritani yashirish",
   "map.list": "Ro'yxat",
   "map.showMap": "Xarita",

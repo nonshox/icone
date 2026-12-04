@@ -110,6 +110,8 @@ export const ru: Record<string, string> = {
   "map.locate": "Моё местоположение",
   "map.locating": "Определяем…",
   "map.reset": "Сбросить",
+  "map.searchThisArea": "?????? ? ???? ???????",
+  "map.openNow": "??????? ??????",
   "map.hideMap": "Скрыть карту",
   "map.list": "Список",
   "map.showMap": "Карта",

@@ -53,10 +53,20 @@ const SEARCH_PARAMS = [
   "district",
   "from",
   "to",
-  "date",
   "service",
   "maxPrice",
+  "minPrice",
+  "minRating",
   "sort",
+  "lat",
+  "lng",
+  "radius",
+  "north",
+  "south",
+  "east",
+  "west",
+  "open",
+  "verified",
 ] as const;
 
 const FILTER_PARAMS = [
@@ -69,6 +79,10 @@ const FILTER_PARAMS = [
   "lat",
   "lng",
   "radius",
+  "north",
+  "south",
+  "east",
+  "west",
   "verified",
   "open",
   "minPrice",
@@ -199,6 +213,53 @@ export function BookExperience() {
   const results = useMemo(() => resultsQuery.data ?? [], [resultsQuery.data]);
   const [selectedPoint, setSelectedPoint] = useState<string | null>(null);
   const [showMap, setShowMap] = useState(true);
+  const [pendingBounds, setPendingBounds] = useState<{ north:number;south:number;east:number;west:number } | null>(null);
+  const [mapCenterOverride, setMapCenterOverride] = useState<{ lat:number; lng:number } | null>(null);
+
+  const appliedBounds = useMemo(() => {
+    const north = Number(params.get("north"));
+    const south = Number(params.get("south"));
+    const east = Number(params.get("east"));
+    const west = Number(params.get("west"));
+    if ([north,south,east,west].every(Number.isFinite) && north > south && (north !== 0 || south !== 0)) {
+      return { north, south, east, west };
+    }
+    return null;
+  }, [params]);
+
+  const canSearchArea = Boolean(
+    pendingBounds && (
+      !appliedBounds ||
+      Math.abs(pendingBounds.north - appliedBounds.north) > 0.0005 ||
+      Math.abs(pendingBounds.south - appliedBounds.south) > 0.0005 ||
+      Math.abs(pendingBounds.east - appliedBounds.east) > 0.0005 ||
+      Math.abs(pendingBounds.west - appliedBounds.west) > 0.0005
+    )
+  );
+
+  function applySearchArea() {
+    if (!pendingBounds) return;
+    patchParams({
+      north: pendingBounds.north.toFixed(5),
+      south: pendingBounds.south.toFixed(5),
+      east: pendingBounds.east.toFixed(5),
+      west: pendingBounds.west.toFixed(5),
+    });
+  }
+
+  function clearArea() {
+    patchParams({ north: null, south: null, east: null, west: null });
+  }
+
+  function locateMe(coords: { lat: number; lng: number }) {
+    setMapCenterOverride(coords);
+    patchParams({
+      lat: coords.lat.toFixed(5),
+      lng: coords.lng.toFixed(5),
+      sort: "nearest",
+      north: null, south: null, east: null, west: null,
+    });
+  }
 
   const mapPoints: MapPoint[] = useMemo(() => {
     return results
@@ -222,13 +283,19 @@ export function BookExperience() {
   }, [results]);
 
   const mapCenter = useMemo(() => {
+    if (mapCenterOverride) return mapCenterOverride;
+    const latParam = Number(params.get("lat"));
+    const lngParam = Number(params.get("lng"));
+    if (Number.isFinite(latParam) && Number.isFinite(lngParam) && latParam !== 0 && lngParam !== 0) {
+      return { lat: latParam, lng: lngParam };
+    }
     if (mapPoints.length > 0) {
       const lat = mapPoints.reduce((s, p) => s + p.lat, 0) / mapPoints.length;
       const lng = mapPoints.reduce((s, p) => s + p.lng, 0) / mapPoints.length;
       return { lat, lng };
     }
     return { lat: 41.311, lng: 69.279 };
-  }, [mapPoints]);
+  }, [mapCenterOverride, params, mapPoints]);
 
   const places = useQuery({
     queryKey: ["booking-places"],
@@ -359,6 +426,12 @@ export function BookExperience() {
       },
     );
   }
+  if (params.get("open") === "1") {
+    chip("open", t("map.openNow"), () => patchParams({ open: null }));
+  }
+  if (appliedBounds) {
+    chip("area", t("map.searchThisArea"), () => clearArea());
+  }
   if (sort !== "recommended") {
     chip("sort", t(`map.sort.${sort}`), () => patchParams({ sort: null }));
   }
@@ -415,6 +488,16 @@ export function BookExperience() {
             </div>
 
             <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              <Button
+                type="button"
+                size="sm"
+                variant={params.get("open") === "1" ? "secondary" : "ghost"}
+                aria-pressed={params.get("open") === "1"}
+                onClick={() => patchParams({ open: params.get("open") === "1" ? null : "1" })}
+                className="h-9 rounded-xl px-3 font-medium"
+              >
+                <T k="map.openNow" />
+              </Button>
               <Button
                 type="button"
                 size="sm"
@@ -623,6 +706,11 @@ export function BookExperience() {
                   selected={selectedPoint}
                   onSelect={(id) => setSelectedPoint(id)}
                   onDeselect={() => setSelectedPoint(null)}
+                  onMove={setPendingBounds}
+                  onSearchArea={applySearchArea}
+                  canSearchArea={canSearchArea}
+                  searchAreaActive={Boolean(appliedBounds)}
+                  onLocate={locateMe}
                   onBook={(point) => {
                     const row = results.find((r) => r.id === point.id);
                     if (row) openBooking(row);
@@ -658,6 +746,11 @@ export function BookExperience() {
               selected={selectedPoint}
               onSelect={(id) => setSelectedPoint(id)}
               onDeselect={() => setSelectedPoint(null)}
+              onMove={setPendingBounds}
+              onSearchArea={applySearchArea}
+              canSearchArea={canSearchArea}
+              searchAreaActive={Boolean(appliedBounds)}
+              onLocate={locateMe}
               onBook={(point) => {
                 const row = results.find((r) => r.id === point.id);
                 if (row) openBooking(row);
