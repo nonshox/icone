@@ -40,8 +40,10 @@ export function PhoneSignInForm() {
         error?: { message?: string };
       } | null;
       if (!response.ok) throw new Error(data?.error?.message ?? t("common.tryAgain"));
-      setBotLink(data?.botLink ?? "");
+      const link = data?.botLink ?? "";
+      setBotLink(link);
       setStep("code");
+      if (link) window.open(link, "_blank", "noopener,noreferrer");
       toast.success(t("auth.codeSent"));
     } catch (cause) {
       setError(message(cause, t("common.tryAgain")));
@@ -76,7 +78,8 @@ export function PhoneSignInForm() {
   if (step === "code") {
     return (
       <form className="space-y-4" onSubmit={verifyCode}>
-        <div className="space-y-1.5">
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground"><T k="auth.telegramHelp" /></p>
           <Label htmlFor="otp-code"><T k="auth.code" /></Label>
           <Input
             id="otp-code"
@@ -84,6 +87,7 @@ export function PhoneSignInForm() {
             autoComplete="one-time-code"
             maxLength={4}
             required
+            autoFocus
             value={code}
             onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
             className="h-12 text-center text-2xl tracking-[0.4em]"
