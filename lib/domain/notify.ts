@@ -295,10 +295,8 @@ export async function notifyMany(
 }
 
 /** Legacy marketplace helper removed (solo barber). */
-export async function businessAudience(
-  _businessId: string,
-  _roles: Array<"owner" | "manager" | "reception" | "barber"> = ["owner", "manager"],
-): Promise<string[]> {
+export async function businessAudience(..._args: unknown[]): Promise<string[]> {
+  void _args;
   return [];
 }
 

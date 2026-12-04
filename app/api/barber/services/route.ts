@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
 
   const target = managed(guarded.workspace);
   try {
-    const own = await listBarberServices(target.barber, true);
+    const own = await listBarberServices(target.barber);
     return apiOk({
       services: own.length > 0 ? own : await servicesFor(target.barber),
     });

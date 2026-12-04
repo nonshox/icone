@@ -7,7 +7,7 @@ import { TABLES } from "@/lib/appwrite/db";
 import { clean, create, first, list, num, str, update, type Row } from "./crud";
 import { toBooking } from "./booking";
 import { getProfiles } from "./account";
-import { getBarbers, setRating } from "./professional";
+import { setRating } from "./professional";
 import type { Review } from "./types";
 
 const SIZES = { note: 280, reply: 512 };

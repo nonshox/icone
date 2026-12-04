@@ -3,8 +3,7 @@
 import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
-import { create, first, list, num, remove, str, update, type Row } from "./crud";
-import { getBarber } from "./professional";
+import { create, first, list, num, str, update, type Row } from "./crud";
 import type { OfferedService, Service } from "./types";
 
 export function toService(row: Row): Service {
@@ -34,16 +33,18 @@ export async function getService(id: string): Promise<Service | null> {
   return row ? toService(row) : null;
 }
 
-export async function listBarberServices(barberId: string, _all = false): Promise<Service[]> {
+export async function listBarberServices(barberId: string): Promise<Service[]> {
   const rows = await list(TABLES.services, [Query.equal("barber", barberId), Query.orderAsc("sort"), Query.orderAsc("$createdAt"), Query.limit(200)]);
   return rows.map(toService);
 }
 
-export async function listBusinessServices(_businessId: string): Promise<Service[]> {
+export async function listBusinessServices(..._args: unknown[]): Promise<Service[]> {
+  void _args;
   return [];
 }
 
-export async function listEmployeeServices(_barberId: string) {
+export async function listEmployeeServices(..._args: unknown[]) {
+  void _args;
   return [];
 }
 
@@ -57,7 +58,8 @@ export async function servicesFor(barberId: string): Promise<OfferedService[]> {
   return base.filter((s) => s.active);
 }
 
-export async function unassignedServices(_barberId: string): Promise<Service[]> {
+export async function unassignedServices(..._args: unknown[]): Promise<Service[]> {
+  void _args;
   return [];
 }
 
@@ -123,12 +125,10 @@ export async function retireService(id: string): Promise<void> {
   await update(TABLES.services, id, { active: false });
 }
 
-export async function assignService(_barber: string, _service: string, _data?: { price?: number; time?: number; active?: boolean }) {
-  return null;
-}
-export async function setEmployeeService(_id: string, _data: any) { return null; }
-export async function unassignService(_barber: string, _service: string) { return; }
-export async function assignAllServices(_barber: string, _services: string[]) { return; }
+export async function assignService(..._args: unknown[]) { void _args; return null; }
+export async function setEmployeeService(..._args: unknown[]) { void _args; return null; }
+export async function unassignService(..._args: unknown[]) { void _args; return; }
+export async function assignAllServices(..._args: unknown[]) { void _args; return; }
 
 export async function categories(): Promise<string[]> {
   const rows = await list(TABLES.categories, [Query.equal("active", true), Query.limit(100)]);
