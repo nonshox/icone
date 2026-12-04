@@ -143,7 +143,7 @@ function ErrorPanel() {
 async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const barber = await getBarber(id).catch(() => null);
-  if (!barber || barber.business || !barber.active || barber.state !== "active") notFound();
+  if (!barber || "" || !barber.active || barber.state !== "active") notFound();
 
   const loaded = await Promise.all([
     getBarberHours(id).catch(() => []),

@@ -44,7 +44,6 @@ const patchSchema = createSchema.partial().extend({ id: idSchema });
 function owns(service: Service, workspace: Workspace, actor: Actor): boolean {
   return Boolean(
     workspace.barber &&
-      !service.business &&
       service.barber === workspace.barber &&
       can(actor, "service.write", { barber: workspace.barber }),
   );
@@ -52,7 +51,7 @@ function owns(service: Service, workspace: Workspace, actor: Actor): boolean {
 
 /** Solo barbers manage services attached to their own profile. */
 function managed(workspace: Workspace): Workspace {
-  return { barber: workspace.barber, business: "" };
+  return { barber: workspace.barber };
 }
 
 /**

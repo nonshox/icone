@@ -59,7 +59,7 @@ export const getActor = cache(async (): Promise<Actor | null> => {
   ]);
   if (!profile || profile.state === "suspended") return null;
 
-  const barbers = rows.map(toBarber).filter((barber) => !barber.business);
+  const barbers = rows.map(toBarber);
   if (barbers.length > 1) {
     console.error("[access] ambiguous solo barber identity", {
       barberRows: barbers.length,
@@ -92,7 +92,6 @@ export function can(
   return Boolean(
     scope.barber &&
       actor.barber?.id === scope.barber &&
-      !actor.barber.business &&
       BARBER_CAPABILITIES.includes(capability),
   );
 }
@@ -100,7 +99,7 @@ export function can(
 export function onBarber(actor: Actor | null, barberId: string): boolean {
   if (!actor) return false;
   if (actor.profile.role === "admin") return true;
-  return actor.barber?.id === barberId && !actor.barber.business;
+  return actor.barber?.id === barberId;
 }
 
 /** Professionals this actor may open in the calendar. */
@@ -112,7 +111,7 @@ export async function readableBarbers(actor: Actor): Promise<string[]> {
     ]);
     return rows
       .map(toBarber)
-      .filter((barber) => !barber.business && barber.state === "active")
+      .filter((barber) =>  barber.state === "active")
       .map((barber) => barber.id);
   }
   return actor.barber ? [actor.barber.id] : [];

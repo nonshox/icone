@@ -93,7 +93,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const actor = guard.actor.userId;
     const barber = await getBarber(data.id);
-    if (!barber || barber.business) {
+    if (!barber || "") {
       return apiError("Professional not found.", 404, "not_found");
     }
 

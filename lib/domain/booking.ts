@@ -303,8 +303,6 @@ export async function book(input: BookInput): Promise<BookResult> {
     items: JSON.stringify(
       (await import("./booking-items")).snapshotOffers(offers),
     ),
-    business: barber.business,
-    branch: barber.branch,
     date: input.date,
     start,
     end,
@@ -362,7 +360,7 @@ export async function book(input: BookInput): Promise<BookResult> {
   // hiccup must never undo a confirmed booking.
   try {
     if (input.user || input.client) {
-      const scope = barber.business || barber.id;
+      const scope = barber.id;
       const legacy = input.client
         ? await get(TABLES.customers, input.client).catch(() => null)
         : null;

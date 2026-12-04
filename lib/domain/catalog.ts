@@ -18,7 +18,6 @@ export function toService(row: Row): Service {
     category: str(row.category, "Hair"),
     featured: row.featured === true,
     barber: str(row.barber),
-    business: "",
     sort: num(row.sort),
     buffer: num(row.buffer),
   };
@@ -85,7 +84,7 @@ export async function performedIds(barberId: string): Promise<Set<string>> {
 
 export async function createService(input: {
   barber: string; name: string; note?: string; price: number; time: number;
-  image?: string; category?: string; featured?: boolean; discount?: number; sort?: number; buffer?: number;
+  image?: string; category?: string; featured?: boolean; sort?: number; buffer?: number;
 }): Promise<Service> {
   const row = await create(TABLES.services, {
     barber: input.barber,
@@ -97,14 +96,13 @@ export async function createService(input: {
     image: (input.image ?? "").trim(),
     category: (input.category ?? "Hair").trim(),
     featured: input.featured ?? false,
-    discount: input.discount ?? 0,
     sort: input.sort ?? 0,
     buffer: input.buffer ?? 0,
   });
   return toService(row);
 }
 
-export async function updateService(id: string, patch: Partial<{ name: string; note: string; price: number; time: number; active: boolean; image: string; category: string; featured: boolean; discount: number; sort: number; buffer: number }>): Promise<Service> {
+export async function updateService(id: string, patch: Partial<{ name: string; note: string; price: number; time: number; active: boolean; image: string; category: string; featured: boolean; sort: number; buffer: number }>): Promise<Service> {
   const data: Record<string, unknown> = {};
   if (typeof patch.name === "string") data.name = patch.name.trim();
   if (typeof patch.note === "string") data.note = patch.note.trim();
@@ -114,7 +112,6 @@ export async function updateService(id: string, patch: Partial<{ name: string; n
   if (typeof patch.image === "string") data.image = patch.image.trim();
   if (typeof patch.category === "string") data.category = patch.category.trim();
   if (typeof patch.featured === "boolean") data.featured = patch.featured;
-  if (typeof patch.discount === "number") data.discount = patch.discount;
   if (typeof patch.sort === "number") data.sort = patch.sort;
   if (typeof patch.buffer === "number") data.buffer = patch.buffer;
   const row = await update(TABLES.services, id, data);

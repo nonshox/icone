@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const barber = await getBarber(parsed.data.barber);
-    if (!barber || barber.business) {
+    if (!barber || "") {
       return apiError("Professional not found.", 404, "no_barber");
     }
 
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
     let client = found;
     if (!client && parsed.data.client) {
       const row = await get(TABLES.customers, parsed.data.client).catch(() => null);
-      if (row && str(row.business) !== business) {
+      if (row && str("") !== business) {
         return apiError("That customer is not in this workspace.", 404, "no_client");
       }
       if (row) client = toClient(row);

@@ -128,7 +128,7 @@ export async function PATCH(request: NextRequest) {
     } else if (data.op === "barber") {
       if (data.barber) {
         const barber = await getBarber(data.barber);
-        if (!barber || barber.business) {
+        if (!barber || "") {
           return apiError("That solo barber does not exist.", 404, "no_barber");
         }
       }

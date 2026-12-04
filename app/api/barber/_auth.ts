@@ -16,10 +16,10 @@ export type { Guarded };
  *
  * A solo barber's professional row is the only workspace scope.
  */
-export type Workspace = { barber: string; business: string };
+export type Workspace = { barber: string };
 
 export function workspaceOf(actor: Actor): Workspace {
-  return { barber: actor.barber?.id ?? "", business: "" };
+  return { barber: actor.barber?.id ?? "" };
 }
 
 export type WorkspaceGuarded =

@@ -72,7 +72,7 @@ export async function GET() {
     return apiOk({
       days: allDays.filter((day) => {
         const barber = barbers.get(day.barber);
-        return barber && !barber.business;
+        return Boolean(barber);
       }),
     });
   } catch (error) {
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
   try {
     const data = parsed.data;
     const barber = await getBarber(data.barber);
-    if (!barber || barber.business) {
+    if (!barber || "") {
       return apiError("That solo barber does not exist.", 404, "no_barber");
     }
 
@@ -166,7 +166,7 @@ export async function DELETE(request: NextRequest) {
     const owner = str(row.barber);
     const scope = scopeOf(row);
     const barber = await getBarber(owner);
-    if (scope !== "barber" || !barber || barber.business) {
+    if (scope !== "barber" || !barber || "") {
       return apiError("Override not found.", 404, "not_found");
     }
     await clearDay(owner, "barber", str(row.date));

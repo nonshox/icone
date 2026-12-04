@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const profile = await getBarber(barber);
-    if (!profile || profile.business) {
+    if (!profile || "") {
       return apiError("Professional not found.", 404, "no_barber");
     }
     return apiOk({

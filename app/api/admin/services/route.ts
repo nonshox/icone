@@ -83,14 +83,14 @@ export async function GET() {
     ]);
     const services = rows
       .map(toService)
-      .filter((service) => !service.business && Boolean(service.barber));
+      .filter((service) => Boolean(service.barber));
     const barbers = await getBarbers([
       ...new Set(services.map((service) => service.barber)),
     ]);
     return apiOk({
       services: services.filter((service) => {
         const barber = barbers.get(service.barber);
-        return barber && !barber.business;
+        return Boolean(barber);
       }),
     });
   } catch (error) {
@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
   try {
     const data = parsed.data;
     const barber = await getBarber(data.barber);
-    if (!barber || barber.business) {
+    if (!barber || "") {
       return apiError("Choose a solo barber.", 400, "invalid_barber");
     }
     const service = await createService({
@@ -180,9 +180,9 @@ export async function PATCH(request: NextRequest) {
     const barber = existing?.barber ? await getBarber(existing.barber) : null;
     if (
       !existing ||
-      existing.business ||
+      "" ||
       !barber ||
-      barber.business
+      ""
     ) {
       return apiError("Service not found.", 404, "not_found");
     }

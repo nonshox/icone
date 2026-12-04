@@ -138,10 +138,6 @@ export type ProState = (typeof PRO_STATES)[number];
 export type Barber = {
   id: string;
   user: string;
-  /** Empty for an independent barber; a business id for a shop employee. */
-  business: string;
-  /** Default branch for a shop employee; empty for an independent barber. */
-  branch: string;
   name: string;
   title: string;
   slug: string;
@@ -253,10 +249,7 @@ export type Invite = {
 
 export type Service = {
   id: string;
-  /** Independent barber owner; empty when `business` owns it. */
   barber: string;
-  /** Shared barbershop catalogue; empty for independent-barber services. */
-  business: string;
   name: string;
   note: string;
   price: number;
@@ -421,10 +414,8 @@ export type Review = {
   note: string;
   reply: string;
   state: "open" | "hidden" | "reported";
-  business: string;
   created: string;
   userName: string;
-  userAvatar: string;
 };
 
 export type Slot = {

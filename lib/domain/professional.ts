@@ -49,8 +49,6 @@ export function toBarber(row: Row): BarberRow {
   return {
     id: row.$id,
     user: str(row.user),
-    business: str(row.business),
-    branch: str(row.branch),
     name: str(row.name),
     title: str(row.title),
     slug: str(row.slug),
@@ -86,7 +84,7 @@ export function toBarber(row: Row): BarberRow {
 
 /** Publicly bookable: approved, switched on and not suspended. */
 export function isBookable(barber: BarberRow): boolean {
-  return !barber.business && barber.active && barber.state === "active";
+  return barber.active && barber.state === "active";
 }
 
 /* ------------------------------------------------------------------- reads */
@@ -136,19 +134,9 @@ export async function listBarbers(
     ...queries,
     Query.limit(limit),
   ]);
-  return rows
-    .map(toBarber)
-    .filter((row) => !row.business && row.state === "active");
+  return rows.map(toBarber).filter((row) => row.state === "active");
 }
 
-export async function listBusinessBarbers(businessId: string): Promise<BarberRow[]> {
-  const rows = await list(TABLES.barbers, [
-    Query.equal("business", businessId),
-    Query.orderAsc("name"),
-    Query.limit(100),
-  ]);
-  return rows.map(toBarber);
-}
 
 /* ------------------------------------------------------------------ writes */
 
@@ -181,8 +169,6 @@ export async function ensureBarber(
 export async function createBarber(data: BarberSeed): Promise<BarberRow> {
   const row = await create(TABLES.barbers, {
     user: data.user,
-    business: data.business ?? "",
-    branch: data.branch ?? "",
     name: clean(data.name, SIZES.name) || "Barber",
     title: clean(data.title, SIZES.title),
     slug: clean(data.slug, SIZES.slug),
@@ -260,8 +246,6 @@ export async function updateBarber(
     data.step = Math.min(60, Math.max(5, Math.round(patch.step)));
   }
   if (typeof patch.state === "string") data.state = patch.state;
-  if (typeof patch.business === "string") data.business = patch.business;
-  if (typeof patch.branch === "string") data.branch = patch.branch;
 
   try {
     const row = await update(TABLES.barbers, id, data);

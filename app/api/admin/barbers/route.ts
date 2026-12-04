@@ -88,9 +88,7 @@ export async function GET() {
       Query.limit(200),
     ]);
     return apiOk({
-      barbers: rows
-        .map(toBarber)
-        .filter((barber) => !barber.business),
+      barbers: rows.map(toBarber),
     });
   } catch (error) {
     console.error("[admin] barbers list failed", error);
@@ -170,7 +168,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const data = parsed.data;
     const existing = await barberView(data.id);
-    if (!existing || existing.business) {
+    if (!existing || "") {
       return apiError("Barber not found.", 404, "barber_missing");
     }
 

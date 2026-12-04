@@ -46,7 +46,7 @@ import { cn } from "@/lib/utils";
 /** Services a given barber can actually perform. */
 function compatible(service: Service, barber: Barber | undefined): boolean {
   if (!barber) return true;
-  return !barber.business && !service.business && service.barber === barber.id;
+  return service.barber === barber.id;
 }
 
 /** How far the no-slot recovery looks. Same horizon as the domain helper. */

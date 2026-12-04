@@ -109,7 +109,7 @@ function toCustomer(id: string, data: CustomerData) {
   return {
     id,
     user: str(client?.user ?? id),
-    business: str(client?.business ?? data.workspace.business),
+    business: str(client?.business ?? data.workspace.barber),
     barber: str(client?.barber ?? data.workspace.barber),
     active: client ? bool(client.active, true) : true,
     name: profile?.name ?? data.clientNames.get(id) ?? "Member",
@@ -209,14 +209,14 @@ export async function PATCH(request: NextRequest) {
     }
 
     const existing = await findClient({
-      business: workspace.business,
+      business: workspace.barber,
       phone: "",
       user: customerId,
     });
     let recordId = existing?.id ?? "";
     if (!recordId && parsed.data.note) {
       const created = await createClient({
-        business: workspace.business,
+        business: workspace.barber,
         barber: workspace.barber,
         user: customerId,
         name: data.profiles.get(customerId)?.name ?? "Customer",

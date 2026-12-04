@@ -79,6 +79,5 @@ export async function resolveBookingTarget(
   const barber = toBarber(row);
   if (!isBookable(barber)) return null;
 
-  if (barber.business) return null;
   return { barber: barber.id, name: barber.name };
 }

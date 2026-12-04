@@ -231,9 +231,6 @@ async function barberCandidates(): Promise<Candidate[]> {
   const out: Candidate[] = [];
 
   for (const barber of barbers) {
-    // An employee is discovered through their shop; the shop's own profile
-    // lists the team, which keeps one person from appearing twice.
-    if (barber.business) continue;
 
     out.push({
       id: barber.id,

@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     ]);
     const services = rows
       .map(toService)
-      .filter((service) => !service.business && Boolean(service.barber));
+      .filter((service) => Boolean(service.barber));
     const barbers = await getBarbers([
       ...new Set(services.map((service) => service.barber)),
     ]);

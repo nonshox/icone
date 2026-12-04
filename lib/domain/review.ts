@@ -25,10 +25,8 @@ export function toReview(row: Row): Review {
     note: str(row.note),
     reply: str(row.reply),
     state: (str(row.state, "open") || "open") as Review["state"],
-    business: str(row.business),
     created: row.$createdAt,
     userName: "",
-    userAvatar: "",
   };
 }
 

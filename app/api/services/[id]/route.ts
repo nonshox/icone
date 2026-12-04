@@ -18,7 +18,7 @@ export async function GET(_request: NextRequest, context: Context) {
     if (
       !service ||
       !service.active ||
-      service.business ||
+      "" ||
       !barber ||
       !isBookable(barber)
     ) {

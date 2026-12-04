@@ -576,7 +576,6 @@ async function publish(
 ): Promise<{ id: string }> {
   const existing = await barberForUser(application.user);
   if (existing) {
-    const convertingLegacyShop = Boolean(existing.business);
     await updateBarber(existing.id, {
       name: payload.name || existing.name,
       shop: payload.shop ?? existing.shop,
@@ -590,15 +589,9 @@ async function publish(
       phone: payload.phone ?? application.phone,
       years: payload.years ?? existing.years,
       confirm: payload.confirm ?? existing.confirm,
-      business: "",
-      branch: "",
       state: "active",
       active: true,
     });
-    if (convertingLegacyShop) {
-      await seedServices(existing.id, payload);
-      await seedSchedule(existing.id, "barber", payload);
-    }
     await seedPortfolio(existing.id, payload);
     return { id: existing.id };
   }

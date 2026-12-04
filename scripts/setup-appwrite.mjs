@@ -89,8 +89,6 @@ const schema = {
       { key: "confirm", type: "boolean", default: false },
       { key: "featured", type: "boolean", default: false },
       // --- team model ---
-      { key: "business", type: "string", size: 36, default: "" },
-      { key: "branch", type: "string", size: 36, default: "" },
       { key: "district", type: "string", size: 64, default: "" },
       { key: "slug", type: "string", size: 64, default: "" },
       { key: "lat", type: "float", default: 0 },
@@ -110,8 +108,6 @@ const schema = {
       { key: "active", attributes: ["active"] },
       { key: "user", attributes: ["user"] },
       { key: "city", attributes: ["city"] },
-      { key: "shopowner", attributes: ["business"] },
-      { key: "branchlink", attributes: ["branch"] },
       { key: "state", attributes: ["state"] },
     ],
   },
@@ -136,16 +132,13 @@ const schema = {
       { key: "image", type: "string", size: 512, default: "" },
       { key: "category", type: "string", size: 32, default: "Hair" },
       { key: "featured", type: "boolean", default: false },
-      { key: "discount", type: "integer", min: 0, max: 100, default: 0 },
       { key: "barber", type: "string", size: 36, default: "" },
-      { key: "business", type: "string", size: 36, default: "" },
       { key: "sort", type: "integer", min: 0, max: 999, default: 0 },
       { key: "buffer", type: "integer", min: 0, max: 120, default: 0 },
     ],
     indexes: [
       { key: "active", attributes: ["active"] },
       { key: "owner", attributes: ["barber"] },
-      { key: "catalogue", attributes: ["business"] },
       { key: "category", attributes: ["category"] },
     ],
   },
@@ -159,7 +152,7 @@ const schema = {
   /* ------------------------------------------------------------ schedule */
 
   // Weekly opening windows. `barber` holds the owner id — a professional, or
-  // a branch when `kind` is "branch". The key predates the team model.
+  // legacy comment removed.
   hours: {
     attributes: [
       { key: "barber", type: "string", size: 36, required: true },
@@ -218,8 +211,6 @@ const schema = {
       { key: "status", type: "string", size: 12, default: "booked" },
       { key: "note", type: "string", size: 256, default: "" },
       // --- team model ---
-      { key: "business", type: "string", size: 36, default: "" },
-      { key: "branch", type: "string", size: 36, default: "" },
       // Walk-in customer record; empty when the customer has an account.
       { key: "client", type: "string", size: 36, default: "" },
       // Canonical customer row (new model); empty on older bookings.
@@ -235,8 +226,6 @@ const schema = {
       { key: "slot", attributes: ["barber", "date", "status"] },
       { key: "mine", attributes: ["user", "date"] },
       { key: "agenda", attributes: ["date", "status"] },
-      { key: "shop", attributes: ["business", "date"] },
-      { key: "place", attributes: ["branch", "date"] },
       { key: "state", attributes: ["status"] },
       { key: "staffday", attributes: ["barber", "date"] },
     ],
@@ -272,13 +261,11 @@ const schema = {
       { key: "reply", type: "string", size: 512, default: "" },
       // open | hidden | reported
       { key: "state", type: "string", size: 16, default: "open" },
-      { key: "business", type: "string", size: 36, default: "" },
     ],
     indexes: [
       { key: "about", attributes: ["barber"] },
       { key: "once", attributes: ["booking"], type: "unique" },
       { key: "state", attributes: ["state"] },
-      { key: "shop", attributes: ["business"] },
     ],
   },
 
@@ -352,8 +339,6 @@ const schema = {
   waits: {
     attributes: [
       { key: "user", type: "string", size: 36, required: true },
-      { key: "business", type: "string", size: 36, default: "" },
-      { key: "branch", type: "string", size: 36, default: "" },
       { key: "barber", type: "string", size: 36, default: "" },
       { key: "service", type: "string", size: 36, default: "" },
       { key: "from", type: "string", size: 10, required: true },
@@ -367,7 +352,6 @@ const schema = {
     indexes: [
       { key: "mine", attributes: ["user", "state"] },
       { key: "queue", attributes: ["barber", "state"] },
-      { key: "shop", attributes: ["business", "state"] },
     ],
   },
 
