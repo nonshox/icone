@@ -33,10 +33,6 @@ export default function FavoritesPage() {
     <div className="flex flex-1 flex-col">
       <PageMain
         width="default"
-        breadcrumbs={[
-          { label: <T k="nav.home" />, href: "/" },
-          { label: <T k="favorites.title" /> },
-        ]}
       >
         <h1 className="page-title"><T k="favorites.title" /></h1>
 

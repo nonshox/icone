@@ -15,10 +15,6 @@ export default function BarberSettingsPage() {
   return (
     <BarberShell
       title={<T k="nav.settings" />}
-      breadcrumbs={[
-        { label: <T k="nav.workspace" />, href: "/barber" },
-        { label: <T k="nav.settings" /> },
-      ]}
     >
       <BarberSettings />
     </BarberShell>

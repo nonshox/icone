@@ -15,10 +15,6 @@ export default function BarberClientsPage() {
   return (
     <BarberShell
       title={<T k="work.customers.title" />}
-      breadcrumbs={[
-        { label: <T k="nav.workspace" />, href: "/barber" },
-        { label: <T k="work.customers.title" /> },
-      ]}
     >
       <BarberCustomers />
     </BarberShell>

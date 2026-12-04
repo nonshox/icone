@@ -28,10 +28,6 @@ export default function TermsPage() {
     <div className="flex flex-1 flex-col">
       <PageMain
         width="narrow"
-        breadcrumbs={[
-          { label: <T k="nav.home" />, href: "/" },
-          { label: <T k="legal.terms.title" /> },
-        ]}
       >
         <div className="space-y-2">
           <p className="eyebrow-brand">

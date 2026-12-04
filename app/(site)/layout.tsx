@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { SiteBreadcrumbs } from "@/components/layout/site-breadcrumbs";
 import { SiteHeader } from "@/components/layout/site-header";
 
 /**
@@ -17,6 +18,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<div className="h-16 border-b border-border" aria-hidden />}>
           <SiteHeader />
         </Suspense>
+        <SiteBreadcrumbs />
         {children}
       </div>
       {/* Role-aware tabs read useMe(), so they sit inside the root Providers. */}

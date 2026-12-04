@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { Breadcrumbs, type Crumb } from "@/components/ui/breadcrumbs";
 import { cn } from "@/lib/utils";
 
 const widths = {
@@ -18,13 +17,11 @@ export function PageMain({
   width = "default",
   className,
   id = "main",
-  breadcrumbs,
 }: {
   children: ReactNode;
   width?: keyof typeof widths;
   className?: string;
   id?: string;
-  breadcrumbs?: Crumb[];
 }) {
   return (
     <main
@@ -35,7 +32,6 @@ export function PageMain({
         className,
       )}
     >
-      {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} /> : null}
       {children}
     </main>
   );

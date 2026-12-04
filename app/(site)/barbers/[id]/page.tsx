@@ -26,7 +26,6 @@ import { MessageProfileLink } from "@/components/messages/message-profile-link";
 import { ShareProfile } from "@/components/share/share-profile";
 import { ErrorState } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -162,15 +161,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
   const bookingSlug = barber.slug || barber.id;
 
   return (
-    <>
-      <Breadcrumbs
-        items={[
-          { label: <T k="nav.home" />, href: "/" },
-          { label: <T k="booking.title" />, href: "/book" },
-          { label: barber.name },
-        ]}
-      />
-      <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
+    <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
         <div className="space-y-4">
         <Card className="overflow-hidden">
           <CardContent className="p-4 sm:p-6">
@@ -450,8 +441,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
           )}
         </Section>
       </div>
-    </div>
-    </>
+    </div> 
   );
 }
 

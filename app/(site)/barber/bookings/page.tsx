@@ -18,10 +18,6 @@ export default function BarberBookingsPage() {
   return (
     <BarberShell
       title={<T k="nav.bookings" />}
-      breadcrumbs={[
-        { label: <T k="nav.workspace" />, href: "/barber" },
-        { label: <T k="nav.bookings" /> },
-      ]}
     >
       <div className="space-y-5">
         <div className="flex justify-end">

@@ -69,10 +69,6 @@ export default function HelpPage() {
     <div className="flex flex-1 flex-col">
       <PageMain
         width="default"
-        breadcrumbs={[
-          { label: <T k="nav.home" />, href: "/" },
-          { label: <T k="help.title" /> },
-        ]}
       >
         <div className="space-y-2">
           <p className="eyebrow-brand">

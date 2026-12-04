@@ -27,10 +27,6 @@ export default function BookPage() {
       <PageMain
         width="wide"
         className="pt-3 sm:pt-4"
-        breadcrumbs={[
-          { label: <T k="nav.home" />, href: "/" },
-          { label: <T k="booking.title" /> },
-        ]}
       >
         <h1 className="sr-only"><T k="booking.title" /></h1>
         <Suspense

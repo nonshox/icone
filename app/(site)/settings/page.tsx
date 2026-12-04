@@ -37,10 +37,6 @@ export default function SettingsPage() {
     <div className="flex flex-1 flex-col">
       <PageMain
         width="default"
-        breadcrumbs={[
-          { label: <T k="nav.home" />, href: "/" },
-          { label: <T k="nav.settings" /> },
-        ]}
       >
         <h1 className="page-title"><T k="nav.settings" /></h1>
 

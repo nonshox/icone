@@ -39,10 +39,6 @@ export default function BookingPage({
     <div className="flex flex-1 flex-col">
       <PageMain
         width="narrow"
-        breadcrumbs={[
-          { label: <T k="visits.title" />, href: "/bookings" },
-          { label: <T k="visits.details" /> },
-        ]}
       >
         <h1 className="page-title"><T k="visits.details" /></h1>
 

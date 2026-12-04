@@ -1,3 +1,5 @@
+import { ChevronLeft } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -5,7 +7,6 @@ import { routeMetadata } from "@/lib/metadata";
 import { AuthOptions } from "@/components/auth/auth-options";
 import { T } from "@/components/i18n/t";
 import { Logo } from "@/components/brand/logo";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getCurrentUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/next-path";
 import { publicConfig } from "@/lib/public-config";
@@ -57,14 +58,13 @@ export default function SignInPage({
       >
         <div className="flex items-center justify-between gap-4">
           <Logo showName />
-        </div>
-        <div className="mt-6">
-          <Breadcrumbs
-            items={[
-              { label: <T k="nav.home" />, href: "/" },
-              { label: <T k="auth.welcome" /> },
-            ]}
-          />
+          <Link
+            href="/"
+            aria-label="Back"
+            className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted"
+          >
+            <ChevronLeft className="size-4" aria-hidden />
+          </Link>
         </div>
 
         <div className="flex flex-1 items-center justify-center py-10 sm:py-16">

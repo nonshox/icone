@@ -36,10 +36,6 @@ export default function NotificationsPage() {
     <div className="flex flex-1 flex-col">
       <PageMain
         width="narrow"
-        breadcrumbs={[
-          { label: <T k="nav.home" />, href: "/" },
-          { label: <T k="nav.inbox" /> },
-        ]}
       >
         <h1 className="page-title"><T k="nav.inbox" /></h1>
 
