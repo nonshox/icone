@@ -18,7 +18,7 @@ export async function sendTelegramMessage(
 ): Promise<void> {
   const payload: Record<string, unknown> = { chat_id: chatId, text };
 
-  if (webAppUrl) {
+  if (webAppUrl && /^https:\/\//i.test(webAppUrl)) {
     payload.reply_markup = {
       inline_keyboard: [
         [{ text: buttonLabel, web_app: { url: webAppUrl } }],
@@ -36,6 +36,7 @@ export async function sendTelegramMessage(
   );
 
   if (!response.ok) {
-    throw new Error(`sendTelegramMessage returned ${response.status}`);
+    const body = await response.text().catch(() => "");
+    throw new Error(`sendTelegramMessage returned ${response.status}: ${body.slice(0, 300)}`);
   }
 }

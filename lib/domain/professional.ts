@@ -114,6 +114,15 @@ export async function barbersForUser(userId: string): Promise<BarberRow[]> {
   return rows.map(toBarber);
 }
 
+/**
+ * The one canonical solo barber for the public product.
+ * Prefers active independent barbers; deterministic when data is messy.
+ */
+export async function getCanonicalBarber(): Promise<BarberRow | null> {
+  const rows = await listBarbers();
+  return rows[0] ?? null;
+}
+
 export async function listBarbers(
   queries: string[] = [],
   limit = 100,

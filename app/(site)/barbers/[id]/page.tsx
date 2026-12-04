@@ -253,22 +253,32 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                   </Link>
                   {(() => {
                     const q = [barber.shop, barber.address, barber.city].filter(Boolean).join(", ");
-                    const href = barber.lat && barber.lng
+                    const google = barber.lat && barber.lng
                       ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`
                       : q
                         ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
                         : "";
-                    return href ? (
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
-                      >
-                        <Navigation className="size-3" aria-hidden />
-                        <T k="map.directions" />
-                      </a>
-                    ) : null;
+                    const yandex = barber.lat && barber.lng
+                      ? `https://yandex.com/maps/?rtext=~${barber.lat},${barber.lng}&rtt=auto`
+                      : q
+                        ? `https://yandex.com/maps/?text=${encodeURIComponent(q)}`
+                        : "";
+                    return (
+                      <>
+                        {google ? (
+                          <a href={google} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline">
+                            <Navigation className="size-3" aria-hidden />
+                            <T k="map.directions" />
+                          </a>
+                        ) : null}
+                        {yandex ? (
+                          <a href={yandex} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline">
+                            <Navigation className="size-3" aria-hidden />
+                            Yandex Maps
+                          </a>
+                        ) : null}
+                      </>
+                    );
                   })()}
                 </div>
               </div>
