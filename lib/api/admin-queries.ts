@@ -513,7 +513,7 @@ export function useSetAppointmentStatus() {
       void client.invalidateQueries({ queryKey: ["admin", "appointment"] });
       void client.invalidateQueries({ queryKey: adminKeys.dashboard });
       void client.invalidateQueries({ queryKey: ["admin", "reports"] });
-      void client.invalidateQueries({ queryKey: keys.bookings });
+      void client.invalidateQueries({ queryKey: ["bookings"] });
       void client.invalidateQueries({ queryKey: ["agenda"] });
     },
   });

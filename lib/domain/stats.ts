@@ -160,7 +160,6 @@ export async function computeStats(filter: StatsFilter = {}): Promise<Stats> {
     }
   }
   const byBarberCounts = histogram(bookings, (row) => row.barber);
-  const byBranchCounts = histogram(bookings, (row) => row.branch || "—");
 
   const [barberNames, serviceNames] = await Promise.all([
     resolveNames(TABLES.barbers, [...byBarberCounts.keys()]),
@@ -192,7 +191,7 @@ export async function computeStats(filter: StatsFilter = {}): Promise<Stats> {
     byBarber: toHistogram(
       new Map([...byBarberCounts].map(([k, v]) => [barberNames.get(k) ?? "Barber", v])),
     ),
-    byBranch: toHistogram(new Map([...byBranchCounts].map(([k, v]) => [String(k), v]))),
+    byBranch: [],
   };
 }
 

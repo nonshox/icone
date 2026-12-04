@@ -62,8 +62,6 @@ function toBooking(row: Row): Booking {
     barber: str(row.barber),
     service: str(row.service),
     items: parseItems(row.items).map((item) => item.service),
-    business: str(row.business),
-    branch: str(row.branch),
     date: str(row.date),
     start: num(row.start),
     end: num(row.end),

@@ -329,8 +329,6 @@ export type Booking = {
   service: string;
   /** Every service booked in this visit, primary first. */
   items: string[];
-  business: string;
-  branch: string;
   date: string;
   start: number;
   end: number;
@@ -350,9 +348,6 @@ export type BookingRow = Booking & {
   serviceTime: number;
   customerName: string;
   customerPhone: string;
-  customerAvatar: string;
-  businessName: string;
-  branchName: string;
   reviewed?: boolean;
 };
 

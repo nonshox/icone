@@ -260,10 +260,8 @@ export async function createClient(input: {
 
 /** Resolve a booking into everything the calendar and inbox need to render. */
 export async function toBookingRow(booking: Booking): Promise<BookingRow> {
-  const [barbers, businesses, branches, customers] = await Promise.all([
+  const [barbers, customers] = await Promise.all([
     getBarbers([booking.barber]),
-    getBusinessesSafe(booking.business ? [booking.business] : []),
-    getBranchesSafe(booking.branch ? [booking.branch] : []),
     booking.user || booking.client
       ? getMany(
           booking.user ? TABLES.users : TABLES.clients,
@@ -286,35 +284,27 @@ export async function toBookingRow(booking: Booking): Promise<BookingRow> {
         ? "Customer"
         : "Walk-in",
     customerPhone: customer ? str(customer.phone) : "",
-    customerAvatar: "",
-    businessName: businesses.get(booking.business)?.name ?? "",
-    branchName: branches.get(booking.branch)?.name ?? "",
   };
 }
 
 /** Resolve a batch of bookings in a handful of requests. */
 export async function toBookingRows(bookings: Booking[]): Promise<BookingRow[]> {
   const barberIds = [...new Set(bookings.map((row) => row.barber))];
-  const businessIds = [...new Set(bookings.map((row) => row.business).filter(Boolean))];
-  const branchIds = [...new Set(bookings.map((row) => row.branch).filter(Boolean))];
-  const [barbers, businesses, branches, userRows, clientRows, serviceRows] =
-    await Promise.all([
-      getBarbers(barberIds),
-      getBusinessesSafe(businessIds),
-      getBranchesSafe(branchIds),
-      getMany(
-        TABLES.users,
-        bookings.filter((row) => row.user).map((row) => row.user),
-      ),
-      getMany(
-        TABLES.clients,
-        bookings.filter((row) => !row.user && row.client).map((row) => row.client),
-      ),
-      getMany(
-        TABLES.services,
-        bookings.map((row) => row.service).filter(Boolean),
-      ),
-    ]);
+  const [barbers, userRows, clientRows, serviceRows] = await Promise.all([
+    getBarbers(barberIds),
+    getMany(
+      TABLES.users,
+      bookings.filter((row) => row.user).map((row) => row.user),
+    ),
+    getMany(
+      TABLES.clients,
+      bookings.filter((row) => !row.user && row.client).map((row) => row.client),
+    ),
+    getMany(
+      TABLES.services,
+      bookings.map((row) => row.service).filter(Boolean),
+    ),
+  ]);
 
   const usersById = new Map(userRows.map((row) => [row.$id, row]));
   const clientsById = new Map(clientRows.map((row) => [row.$id, row]));
@@ -337,9 +327,6 @@ export async function toBookingRows(bookings: Booking[]): Promise<BookingRow[]> 
           ? "Customer"
           : "Walk-in",
       customerPhone: customer ? str(customer.phone) : "",
-      customerAvatar: "",
-      businessName: businesses.get(booking.business)?.name ?? "",
-      branchName: branches.get(booking.branch)?.name ?? "",
     };
   });
 }

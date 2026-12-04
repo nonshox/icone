@@ -36,7 +36,7 @@ export function useCancelBooking() {
       }).then((response) => response.booking),
     onSuccess: (_booking, id) => {
       void queryClient.invalidateQueries({ queryKey: bookingKeys.detail(id) });
-      void queryClient.invalidateQueries({ queryKey: keys.bookings });
+      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
       void queryClient.invalidateQueries({ queryKey: ["agenda"] });
       void queryClient.invalidateQueries({ queryKey: ["availability"] });
       void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });
@@ -60,7 +60,7 @@ export function useRescheduleBooking() {
         row ? { ...row, ...booking } : row,
       );
       void queryClient.invalidateQueries({ queryKey: bookingKeys.detail(input.id) });
-      void queryClient.invalidateQueries({ queryKey: keys.bookings });
+      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
       void queryClient.invalidateQueries({ queryKey: ["agenda"] });
       void queryClient.invalidateQueries({ queryKey: ["availability"] });
       void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });

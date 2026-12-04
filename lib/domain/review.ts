@@ -155,7 +155,6 @@ export async function createReview(input: {
       note: clean(input.note ?? "", SIZES.note),
       reply: "",
       state: "open",
-      business: booking.business,
     });
 
     const review = toReview(created);

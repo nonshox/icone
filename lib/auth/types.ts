@@ -1,13 +1,7 @@
-/** A narrow, serialisable view of the authenticated user. */
-export type AuthProvider = "email" | "telegram" | "unknown";
-
 export type SessionUser = {
   id: string;
-  name: string;
-  email: string | null;
-  /** ISO 8601 registration date. */
-  createdAt: string;
-  provider: AuthProvider;
+  name: string | null;
+  phone: string | null;
+  telegramId: string | null;
   telegramUsername: string | null;
-  avatarUrl: string | null;
 };
