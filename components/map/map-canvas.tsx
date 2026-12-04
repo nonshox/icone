@@ -146,6 +146,7 @@ function MarkerCard({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={photos[Math.min(index, photos.length - 1)]}
+            onError={(e) => { e.currentTarget.style.display = "none"; }}
             alt=""
             draggable={false}
             className="size-full object-cover"
@@ -644,26 +645,38 @@ export function MapCanvas({
             return null;
           }
           const active = hovered === point.id || selected === point.id;
+          const rating = point.rating && point.rating > 0 ? point.rating.toFixed(1) : "?";
           return (
-            <Button
+            <button
               key={point.id}
               type="button"
-              variant="ghost"
-              size="xs"
               onPointerDown={(event) => event.stopPropagation()}
               onDoubleClick={(event) => event.stopPropagation()}
               onClick={() => onSelect?.(point.id)}
               title={point.label}
-              aria-label={`${point.label}: ${point.rating && point.rating > 0 ? point.rating.toFixed(1) : t("map.rating")}`}
+              aria-label={`${point.label}: ${rating}`}
               className={cn(
-                "absolute h-auto -translate-x-1/2 -translate-y-full gap-1 rounded-full bg-primary px-2 py-1 text-xs font-medium tabular-nums text-primary-foreground shadow-md transition-none hover:bg-primary/90 active:!-translate-y-full dark:bg-primary dark:text-primary-foreground",
-                active ? "z-10 ring-2 ring-card" : "",
+                "absolute z-10 -translate-x-1/2 -translate-y-full outline-none transition-transform hover:-translate-y-[calc(100%+2px)] focus-visible:ring-2 focus-visible:ring-ring",
+                active ? "z-20" : "",
               )}
               style={{ left: at.x, top: at.y }}
             >
-              <Star className="size-3 fill-current" aria-hidden />
-              {point.rating && point.rating > 0 ? point.rating.toFixed(1) : "—"}
-            </Button>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold tabular-nums text-background shadow-[0_2px_8px_rgba(0,0,0,0.22)]",
+                  active ? "ring-2 ring-background scale-105" : "",
+                )}
+              >
+                <Star className="size-2.5 fill-current" aria-hidden />
+                {rating}
+              </span>
+              <span
+                aria-hidden
+                className={cn(
+                  "mx-auto -mt-[3px] block size-2 rotate-45 rounded-[1px] bg-foreground shadow-sm",
+                )}
+              />
+            </button>
           );
         })}
 

@@ -44,6 +44,7 @@ import { BookingForm } from "./booking-form";
 import { DraftSync } from "./draft-sync";
 import { ResultCard } from "./result-card";
 import { MapCanvas, type MapPoint } from "@/components/map/map-canvas";
+import { imageUrl } from "@/lib/client/files";
 
 /** Keep the public search URL focused on the choices exposed by /book. */
 const SEARCH_PARAMS = [
@@ -212,7 +213,10 @@ export function BookExperience() {
         rating: r.rating,
         reviews: r.reviews,
         price: r.price,
-        photos: r.photo ? [r.photo] : r.cover ? [r.cover] : [],
+        photos: [r.photo, r.cover]
+          .filter((v): v is string => Boolean(v))
+          .map((id) => imageUrl(id))
+          .filter((v): v is string => Boolean(v)),
         slug: r.slug,
       }));
   }, [results]);
@@ -363,275 +367,256 @@ export function BookExperience() {
     <>
       <DraftSync />
 
-      {/* The first thing a visitor can do: type what they need. No hidden panel. */}
-      <div className="relative mb-3">
-        <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input
-          id="book-q"
-          type="search"
-          value={queryValue}
-          onChange={(event) => setQueryDraft(event.target.value)}
-          placeholder={t("discovery.searchPlaceholder")}
-          aria-label={t("discovery.searchLabel")}
-          autoComplete="off"
-          className="h-12 rounded-2xl border-border/80 bg-card pr-11 pl-11 text-[15px] shadow-none"
-        />
-        {queryValue ? (
-          <Button
-            type="button"
-            size="icon-xs"
-            variant="ghost"
-            aria-label={t("common.remove")}
-            onClick={() => setQueryDraft("")}
-            className="absolute top-1/2 right-2.5 size-7 -translate-y-1/2 rounded-full"
-          >
-            <X aria-hidden />
-          </Button>
-        ) : null}
-      </div>
-
-      {/* Keep the primary choices visible; secondary filters stay collapsed. */}
-      <div className="flex items-center gap-2 rounded-2xl border border-border/80 bg-card p-1.5">
-        <div
-          role="group"
-          aria-label={t("booking.title")}
-          className="flex min-w-0 flex-1 items-center px-2"
-        >
-          <span className="text-sm font-medium text-foreground">
-            <T k="map.barbers" />
-          </span>
-          {results.length > 0 ? (
-            <span aria-live="polite" className="ml-2 text-sm text-muted-foreground tabular-nums">
-              {results.length}
-            </span>
-          ) : null}
-        </div>
-
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <Button
-            type="button"
-            size="sm"
-            variant={filtersOpen || chips.length > 0 ? "secondary" : "ghost"}
-            aria-label={t("map.filters").replace("{n}", String(chips.length))}
-            aria-expanded={filtersOpen}
-            aria-controls="book-filters"
-            onClick={() => setFiltersOpen((open) => !open)}
-            className="h-9 gap-1.5 rounded-xl px-3 font-medium"
-          >
-            <SlidersHorizontal className="size-4" aria-hidden />
-            <span className="hidden sm:inline">{t("map.filters").replace("{n}", String(chips.length))}</span>
-            <span className="sm:hidden">{chips.length > 0 ? chips.length : t("map.filters").replace("{n}", "0").replace(/\D/g, "") || "•"}</span>
-            <ChevronDown
-              className={cn("size-4 transition-transform", filtersOpen && "rotate-180")}
-              aria-hidden
-            />
-          </Button>
-        </div>
-      </div>
-
-
-      {/* Collapsible filters — all values are URL params, never local truth. */}
-      {filtersOpen ? (
-        <div
-          id="book-filters"
-          className="mt-1.5 grid gap-2.5 rounded-xl border border-border bg-card p-2.5 sm:grid-cols-2 sm:p-3 lg:grid-cols-3"
-        >
-          <div className="space-y-1.5">
-            <Label htmlFor="book-city"><T k="map.region" /></Label>
-            <Select
-              value={params.get("city") || ALL}
-              onValueChange={chooseCity}
-            >
-              <SelectTrigger id="book-city" className="h-9 w-full">
-                <SelectValue>
-                  {params.get("city") || t("map.allRegions")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>{t("map.allRegions")}</SelectItem>
-                {cityOptions.map((city) => (
-                  <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="book-district"><T k="discovery.district" /></Label>
-            <Select
-              value={params.get("district") || ALL}
-              disabled={!selectedRegion}
-              onValueChange={(value) =>
-                patchParams({ district: value === ALL ? null : value })
-              }
-            >
-              <SelectTrigger id="book-district" className="h-9 w-full">
-                <SelectValue>
-                  {params.get("district") || t("discovery.anyDistrict")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>{t("discovery.anyDistrict")}</SelectItem>
-                {districtOptions.map((place) => (
-                  <SelectItem key={place.id} value={place.name}>{place.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="book-service"><T k="map.allServices" /></Label>
-            <Select
-              value={params.get("service") || ALL}
-              onValueChange={(value) => patchParams({ service: value === ALL ? null : value })}
-            >
-              <SelectTrigger id="book-service" className="h-9 w-full">
-              <SelectValue>{serviceLabel}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>{t("map.allServices")}</SelectItem>
-                {(places.data?.categories ?? []).map((category) => (
-                  <SelectItem key={category.id} value={category.name}>
-                    {CATEGORY_KEYS[category.name]
-                      ? t(CATEGORY_KEYS[category.name])
-                      : category.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="book-time"><T k="map.timeWindow" /></Label>
-            <Select
-              value={timeWindow || ALL}
-              onValueChange={(value) => {
-                if (value === ALL) patchParams({ from: null, to: null });
-                else {
-                  const [from, to] = String(value).split("-");
-                  patchParams({ from, to });
-                }
-              }}
-            >
-              <SelectTrigger id="book-time" className="h-9 w-full">
-                <SelectValue>{timeWindowLabel}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>{t("map.timeWindow.any")}</SelectItem>
-                {TIME_WINDOWS.map((window) => (
-                  <SelectItem key={window.value} value={window.value}>
-                    {t(window.key)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="book-price"><T k="map.maxPrice" /></Label>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+        <div className="min-w-0">
+          {/* The first thing a visitor can do: type what they need. No hidden panel. */}
+          <div className="relative mb-3">
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
-              id="book-price"
-              type="number"
-              min={0}
-              step={10000}
-              value={maxPriceDraft ?? params.get("maxPrice") ?? ""}
-              onChange={(event) => setMaxPriceDraft(event.target.value)}
-              placeholder={t("map.maxPricePlaceholder")}
-              className="h-9"
+              id="book-q"
+              type="search"
+              value={queryValue}
+              onChange={(event) => setQueryDraft(event.target.value)}
+              placeholder={t("discovery.searchPlaceholder")}
+              aria-label={t("discovery.searchLabel")}
+              autoComplete="off"
+              className="h-12 rounded-2xl border-border/80 bg-card pr-11 pl-11 text-[15px] shadow-none"
             />
+            {queryValue ? (
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                aria-label={t("common.remove")}
+                onClick={() => setQueryDraft("")}
+                className="absolute top-1/2 right-2.5 size-7 -translate-y-1/2 rounded-full"
+              >
+                <X aria-hidden />
+              </Button>
+            ) : null}
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="book-sort"><T k="map.sort" /></Label>
-            <Select
-              value={sort}
-              onValueChange={(value) => patchParams({ sort: value === "recommended" ? null : value })}
+
+
+          {/* Keep the primary choices visible; secondary filters stay collapsed. */}
+          <div className="flex items-center gap-2 rounded-2xl border border-border/80 bg-card p-1.5">
+            <div
+              role="group"
+              aria-label={t("booking.title")}
+              className="flex min-w-0 flex-1 items-center px-2"
             >
-              <SelectTrigger id="book-sort" className="h-9 w-full">
-                <SelectValue>{t(`map.sort.${sort}`)}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {SORTS.map((key) => (
-                  <SelectItem key={key} value={key}>{t(`map.sort.${key}`)}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <span className="text-sm font-medium text-foreground">
+                <T k="map.barbers" />
+              </span>
+              {results.length > 0 ? (
+                <span aria-live="polite" className="ml-2 text-sm text-muted-foreground tabular-nums">
+                  {results.length}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              <Button
+                type="button"
+                size="sm"
+                variant={filtersOpen || chips.length > 0 ? "secondary" : "ghost"}
+                aria-label={t("map.filters").replace("{n}", String(chips.length))}
+                aria-expanded={filtersOpen}
+                aria-controls="book-filters"
+                onClick={() => setFiltersOpen((open) => !open)}
+                className="h-9 gap-1.5 rounded-xl px-3 font-medium"
+              >
+                <SlidersHorizontal className="size-4" aria-hidden />
+                <span className="hidden sm:inline">{t("map.filters").replace("{n}", String(chips.length))}</span>
+                <span className="sm:hidden">{chips.length > 0 ? chips.length : ""}</span>
+                <ChevronDown
+                  className={cn("size-4 transition-transform", filtersOpen && "rotate-180")}
+                  aria-hidden
+                />
+              </Button>
+            </div>
           </div>
-        </div>
-      ) : null}
 
-      {/* Day tabs — Any day and seven real dates. */}
-      <div className="mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-live="polite">
-        <Button
-          type="button"
-          size="sm"
-          variant={dateParam ? "outline" : "default"}
-          aria-pressed={!dateParam}
-          onClick={() => chooseDate("")}
-          className="h-8 shrink-0 rounded-lg px-2.5 font-normal"
-        >
-          <T k="common.all" />
-        </Button>
-        {days.map((day) => (
-          <Button
-            key={day}
-            type="button"
-            size="sm"
-            variant={dateParam === day ? "default" : "outline"}
-            aria-pressed={dateParam === day}
-            aria-label={`${t(`day.${weekday(day)}`)} · ${day}`}
-            onClick={() => chooseDate(day)}
-            className="h-9 shrink-0 flex-col gap-0 rounded-lg px-2 py-0.5"
-          >
-            <span className="text-[10px] opacity-80">{t(`day.${weekday(day)}`).slice(0, 3)}</span>
-            <span className="text-xs font-medium tabular-nums">{Number(day.slice(8))}</span>
-          </Button>
-        ))}
-      </div>
+          {/* Collapsible filters - all values are URL params, never local truth. */}
+          {filtersOpen ? (
+            <div
+              id="book-filters"
+              className="mt-1.5 grid gap-2.5 rounded-xl border border-border bg-card p-2.5 sm:grid-cols-2"
+            >
+              <div className="space-y-1.5">
+                <Label htmlFor="book-city"><T k="map.region" /></Label>
+                <Select value={params.get("city") || ALL} onValueChange={chooseCity}>
+                  <SelectTrigger id="book-city" className="h-9 w-full">
+                    <SelectValue>{params.get("city") || t("map.allRegions")}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>{t("map.allRegions")}</SelectItem>
+                    {cityOptions.map((city) => (
+                      <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="book-district"><T k="discovery.district" /></Label>
+                <Select
+                  value={params.get("district") || ALL}
+                  disabled={!selectedRegion}
+                  onValueChange={(value) => patchParams({ district: value === ALL ? null : value })}
+                >
+                  <SelectTrigger id="book-district" className="h-9 w-full">
+                    <SelectValue>{params.get("district") || t("discovery.anyDistrict")}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>{t("discovery.anyDistrict")}</SelectItem>
+                    {districtOptions.map((place) => (
+                      <SelectItem key={place.id} value={place.name}>{place.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="book-service"><T k="map.allServices" /></Label>
+                <Select
+                  value={params.get("service") || ALL}
+                  onValueChange={(value) => patchParams({ service: value === ALL ? null : value })}
+                >
+                  <SelectTrigger id="book-service" className="h-9 w-full">
+                    <SelectValue>{serviceLabel}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>{t("map.allServices")}</SelectItem>
+                    {(places.data?.categories ?? []).map((category) => (
+                      <SelectItem key={category.id} value={category.name}>
+                        {CATEGORY_KEYS[category.name] ? t(CATEGORY_KEYS[category.name]) : category.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="book-time"><T k="map.timeWindow" /></Label>
+                <Select
+                  value={timeWindow || ALL}
+                  onValueChange={(value) => {
+                    if (value === ALL) patchParams({ from: null, to: null });
+                    else {
+                      const [from, to] = String(value).split("-");
+                      patchParams({ from, to });
+                    }
+                  }}
+                >
+                  <SelectTrigger id="book-time" className="h-9 w-full">
+                    <SelectValue>{timeWindowLabel}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>{t("map.timeWindow.any")}</SelectItem>
+                    {TIME_WINDOWS.map((window) => (
+                      <SelectItem key={window.value} value={window.value}>{t(window.key)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="book-price"><T k="map.maxPrice" /></Label>
+                <Input
+                  id="book-price"
+                  type="number"
+                  min={0}
+                  step={10000}
+                  value={maxPriceDraft ?? params.get("maxPrice") ?? ""}
+                  onChange={(event) => setMaxPriceDraft(event.target.value)}
+                  placeholder={t("map.maxPricePlaceholder")}
+                  className="h-9"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="book-sort"><T k="map.sort" /></Label>
+                <Select
+                  value={sort}
+                  onValueChange={(value) => patchParams({ sort: value === "recommended" ? null : value })}
+                >
+                  <SelectTrigger id="book-sort" className="h-9 w-full">
+                    <SelectValue>{t(`map.sort.${sort}`)}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SORTS.map((key) => (
+                      <SelectItem key={key} value={key}>{t(`map.sort.${key}`)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          ) : null}
 
-      {chips.length > 0 ? (
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5" aria-live="polite">
-          {chips.map((item) => (
+          {/* Day tabs - Any day and seven real dates. */}
+          <div className="mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-live="polite">
             <Button
-              key={item.id}
               type="button"
-              size="xs"
-              variant="ghost"
-              onClick={item.clear}
-              aria-label={`${t("common.remove")} ${item.label}`}
-              className="h-6 gap-1 rounded-full bg-muted px-2 font-normal text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+              size="sm"
+              variant={dateParam ? "outline" : "default"}
+              aria-pressed={!dateParam}
+              onClick={() => chooseDate("")}
+              className="h-8 shrink-0 rounded-lg px-2.5 font-normal"
             >
-              {item.label}
-              <X className="size-3" aria-hidden />
+              <T k="common.all" />
             </Button>
-          ))}
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            onClick={resetFilters}
-            className="h-6 px-2 font-normal text-brand-strong"
-          >
-            <T k="map.reset" />
-          </Button>
-        </div>
-      ) : null}
+            {days.map((day) => (
+              <Button
+                key={day}
+                type="button"
+                size="sm"
+                variant={dateParam === day ? "default" : "outline"}
+                aria-pressed={dateParam === day}
+                aria-label={`${t(`day.${weekday(day)}`)} ${day}`}
+                onClick={() => chooseDate(day)}
+                className="h-9 shrink-0 flex-col gap-0 rounded-lg px-2 py-0.5"
+              >
+                <span className="text-[10px] opacity-80">{t(`day.${weekday(day)}`).slice(0, 3)}</span>
+                <span className="text-xs font-medium tabular-nums">{Number(day.slice(8))}</span>
+              </Button>
+            ))}
+          </div>
 
-      <div className="mt-2.5">
-        <div className="mb-3 flex items-center justify-between gap-2 lg:hidden">
-          <p className="text-sm text-muted-foreground tabular-nums">
-            {results.length > 0 ? `${results.length}` : ""}
-          </p>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setShowMap((v) => !v)}
-            className="h-9 rounded-xl"
-          >
-            <T k={showMap ? "map.hideMap" : "map.showMap"} />
-          </Button>
-        </div>
+          {chips.length > 0 ? (
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5" aria-live="polite">
+              {chips.map((item) => (
+                <Button
+                  key={item.id}
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  onClick={item.clear}
+                  aria-label={`${t("common.remove")} ${item.label}`}
+                  className="h-6 gap-1 rounded-full bg-muted px-2 font-normal text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                >
+                  {item.label}
+                  <X className="size-3" aria-hidden />
+                </Button>
+              ))}
+              <Button type="button" size="xs" variant="ghost" onClick={resetFilters} className="h-6 px-2 font-normal text-brand-strong">
+                <T k="map.reset" />
+              </Button>
+            </div>
+          ) : null}
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
-          <div className="space-y-3">
+          <div className="mt-3">
+            <div className="mb-3 flex items-center justify-between gap-2 lg:hidden">
+              <p className="text-sm text-muted-foreground tabular-nums">
+                {results.length > 0 ? `${results.length}` : ""}
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setShowMap((v) => !v)}
+                className="h-9 rounded-xl"
+              >
+                <T k={showMap ? "map.hideMap" : "map.showMap"} />
+              </Button>
+            </div>
+
             {showMap ? (
-              <div className="lg:hidden">
+              <div className="mb-3 lg:hidden">
                 <MapCanvas
                   center={mapCenter}
                   points={mapPoints}
@@ -642,53 +627,43 @@ export function BookExperience() {
                     const row = results.find((r) => r.id === point.id);
                     if (row) openBooking(row);
                   }}
-                  className="h-[52dvh] min-h-[320px]"
+                  className="h-[50dvh] min-h-[300px]"
                 />
               </div>
             ) : null}
 
             {resultsQuery.isLoading ? (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <LoadingRows count={4} rowClassName="h-48 w-full rounded-xl" />
               </div>
             ) : resultsQuery.isError ? (
-              <ErrorState
-                fallback={t("map.loadError")}
-                onRetry={() => void resultsQuery.refetch()}
-              />
+              <ErrorState fallback={t("map.loadError")} onRetry={() => void resultsQuery.refetch()} />
             ) : results.length === 0 ? (
-              <EmptyState
-                description={<T k="search.empty" />}
-                className="gap-2 px-3 py-4"
-              />
+              <EmptyState description={<T k="search.empty" />} className="gap-2 px-3 py-4" />
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {results.map((row) => (
-                  <ResultCard
-                    key={row.id}
-                    result={row}
-                    onBook={() => openBooking(row)}
-                  />
+                  <ResultCard key={row.id} result={row} onBook={() => openBooking(row)} />
                 ))}
               </div>
             )}
           </div>
+        </div>
 
-          <div className="hidden lg:block">
-            <div className="sticky top-24">
-              <MapCanvas
-                center={mapCenter}
-                points={mapPoints}
-                selected={selectedPoint}
-                onSelect={(id) => setSelectedPoint(id)}
-                onDeselect={() => setSelectedPoint(null)}
-                onBook={(point) => {
-                  const row = results.find((r) => r.id === point.id);
-                  if (row) openBooking(row);
-                }}
-                className="h-[calc(100dvh-7rem)] min-h-[520px]"
-              />
-            </div>
+        <div className="hidden lg:block">
+          <div className="sticky top-[5.5rem]">
+            <MapCanvas
+              center={mapCenter}
+              points={mapPoints}
+              selected={selectedPoint}
+              onSelect={(id) => setSelectedPoint(id)}
+              onDeselect={() => setSelectedPoint(null)}
+              onBook={(point) => {
+                const row = results.find((r) => r.id === point.id);
+                if (row) openBooking(row);
+              }}
+              className="h-[calc(100dvh-6rem)] min-h-[520px]"
+            />
           </div>
         </div>
       </div>
