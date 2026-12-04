@@ -2,8 +2,8 @@
 
 import {
   CalendarClock,
+  CalendarPlus,
   ClipboardList,
-  House,
   LayoutDashboard,
   Scissors,
   UserRound,
@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 // Quick destinations, icons only. The active one expands into a labelled pill.
 const tabs = [
-  { href: "/", key: "nav.home", Icon: House },
+  { href: "/book", key: "nav.book", Icon: CalendarPlus },
   { href: "/bookings", key: "nav.myVisits", Icon: CalendarClock },
   { href: "/account", key: "nav.account", Icon: UserRound },
 ] as const;
@@ -57,7 +57,7 @@ function MobileNavInner() {
       <div className="glass-blur border-t border-border/80">
         <div className="mx-auto flex max-w-lg items-stretch gap-1 px-3 pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
           {bottomTabs.map(({ href, key, Icon }) => {
-            const exactOnly = href === "/" || href === "/barber" || href === "/admin";
+            const exactOnly = href === "/barber" || href === "/admin";
             const active =
               pathname === href ||
               (!exactOnly && pathname.startsWith(`${href}/`)) ||

@@ -66,7 +66,6 @@ export const navSections: readonly NavSection[] = [
     title: "customer.eyebrow",
     audience: "customer",
     links: [
-      { href: "/", label: "nav.home" },
       { href: "/book", label: "nav.book" },
       { href: "/bookings", label: "nav.myVisits" },
       { href: "/account", label: "nav.account" },
