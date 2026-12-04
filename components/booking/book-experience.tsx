@@ -43,6 +43,7 @@ import { cn } from "@/lib/utils";
 import { BookingForm } from "./booking-form";
 import { DraftSync } from "./draft-sync";
 import { ResultCard } from "./result-card";
+import { MapCanvas, type MapPoint } from "@/components/map/map-canvas";
 
 /** Keep the public search URL focused on the choices exposed by /book. */
 const SEARCH_PARAMS = [
@@ -194,7 +195,36 @@ export function BookExperience() {
   }, [params, sort]);
 
   const resultsQuery = useBookingSearch(searchQuery);
-  const results = resultsQuery.data ?? [];
+  const results = useMemo(() => resultsQuery.data ?? [], [resultsQuery.data]);
+  const [selectedPoint, setSelectedPoint] = useState<string | null>(null);
+  const [showMap, setShowMap] = useState(true);
+
+  const mapPoints: MapPoint[] = useMemo(() => {
+    return results
+      .filter((r) => r.lat && r.lng)
+      .map((r) => ({
+        id: r.id,
+        lat: r.lat,
+        lng: r.lng,
+        label: r.name,
+        kind: "barber",
+        subtitle: r.subtitle || [r.district, r.city].filter(Boolean).join(", "),
+        rating: r.rating,
+        reviews: r.reviews,
+        price: r.price,
+        photos: r.photo ? [r.photo] : r.cover ? [r.cover] : [],
+        slug: r.slug,
+      }));
+  }, [results]);
+
+  const mapCenter = useMemo(() => {
+    if (mapPoints.length > 0) {
+      const lat = mapPoints.reduce((s, p) => s + p.lat, 0) / mapPoints.length;
+      const lng = mapPoints.reduce((s, p) => s + p.lng, 0) / mapPoints.length;
+      return { lat, lng };
+    }
+    return { lat: 41.311, lng: 69.279 };
+  }, [mapPoints]);
 
   const places = useQuery({
     queryKey: ["booking-places"],
@@ -583,31 +613,84 @@ export function BookExperience() {
       ) : null}
 
       <div className="mt-2.5">
-          {resultsQuery.isLoading ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <LoadingRows count={4} rowClassName="h-48 w-full rounded-xl" />
-            </div>
-          ) : resultsQuery.isError ? (
-            <ErrorState
-              fallback={t("map.loadError")}
-              onRetry={() => void resultsQuery.refetch()}
-            />
-          ) : results.length === 0 ? (
-            <EmptyState
-              description={<T k="search.empty" />}
-              className="gap-2 px-3 py-4"
-            />
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {results.map((row) => (
-                <ResultCard
-                  key={row.id}
-                  result={row}
-                  onBook={() => openBooking(row)}
+        <div className="mb-3 flex items-center justify-between gap-2 lg:hidden">
+          <p className="text-sm text-muted-foreground tabular-nums">
+            {results.length > 0 ? `${results.length}` : ""}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setShowMap((v) => !v)}
+            className="h-9 rounded-xl"
+          >
+            <T k={showMap ? "map.hideMap" : "map.showMap"} />
+          </Button>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
+          <div className="space-y-3">
+            {showMap ? (
+              <div className="lg:hidden">
+                <MapCanvas
+                  center={mapCenter}
+                  points={mapPoints}
+                  selected={selectedPoint}
+                  onSelect={(id) => setSelectedPoint(id)}
+                  onDeselect={() => setSelectedPoint(null)}
+                  onBook={(point) => {
+                    const row = results.find((r) => r.id === point.id);
+                    if (row) openBooking(row);
+                  }}
+                  className="h-[52dvh] min-h-[320px]"
                 />
-              ))}
+              </div>
+            ) : null}
+
+            {resultsQuery.isLoading ? (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                <LoadingRows count={4} rowClassName="h-48 w-full rounded-xl" />
+              </div>
+            ) : resultsQuery.isError ? (
+              <ErrorState
+                fallback={t("map.loadError")}
+                onRetry={() => void resultsQuery.refetch()}
+              />
+            ) : results.length === 0 ? (
+              <EmptyState
+                description={<T k="search.empty" />}
+                className="gap-2 px-3 py-4"
+              />
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                {results.map((row) => (
+                  <ResultCard
+                    key={row.id}
+                    result={row}
+                    onBook={() => openBooking(row)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="hidden lg:block">
+            <div className="sticky top-24">
+              <MapCanvas
+                center={mapCenter}
+                points={mapPoints}
+                selected={selectedPoint}
+                onSelect={(id) => setSelectedPoint(id)}
+                onDeselect={() => setSelectedPoint(null)}
+                onBook={(point) => {
+                  const row = results.find((r) => r.id === point.id);
+                  if (row) openBooking(row);
+                }}
+                className="h-[calc(100dvh-7rem)] min-h-[520px]"
+              />
             </div>
-          )}
+          </div>
+        </div>
       </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
