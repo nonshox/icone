@@ -198,7 +198,7 @@ export const ru: Record<string, string> = {
   "nav.chooseMode": "Выберите раздел",
   "nav.customerMode": "Клиент",
   "nav.professionalMode": "Рабочее место мастера",
-  "footer.tag": "Запишитесь на стрижку в Ташкенте.",
+  "footer.tag": "© 2026 icone",
   "footer.terms": "Условия",
   "footer.privacy": "Конфиденциальность",
   "common.loading": "Загрузка…",

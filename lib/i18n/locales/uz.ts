@@ -197,7 +197,7 @@ export const uz: Record<string, string> = {
   "nav.chooseMode": "Bo'limni tanlang",
   "nav.customerMode": "Mijoz",
   "nav.professionalMode": "Sartarosh ish joyi",
-  "footer.tag": "Toshkentda o'rin bron qiling.",
+  "footer.tag": "© 2026 icone",
   "footer.terms": "Shartlar",
   "footer.privacy": "Maxfiylik",
   "common.loading": "Yuklanmoqda…",

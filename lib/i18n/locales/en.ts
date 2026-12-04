@@ -197,7 +197,7 @@ export const en: Record<string, string> = {
   "nav.chooseMode": "Choose your space",
   "nav.customerMode": "Customer",
   "nav.professionalMode": "Barber workspace",
-  "footer.tag": "Book a sharp cut in Tashkent.",
+  "footer.tag": "© 2026 icone",
   "footer.terms": "Terms",
   "footer.privacy": "Privacy",
   "common.loading": "Loading…",

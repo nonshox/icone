@@ -5,6 +5,7 @@ import { routeMetadata } from "@/lib/metadata";
 import { T } from "@/components/i18n/t";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { buttonVariants } from "@/components/ui/button";
+import { publicConfig } from "@/lib/public-config";
 import { cn } from "@/lib/utils";
 import { PageMain } from "@/components/layout/page-main";
 
@@ -142,6 +143,18 @@ export default function HelpPage() {
         </section>
 
         <section className="mt-12 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl border border-border/70 bg-card/60 p-5">
+            <h2 className="font-medium"><T k="nav.telegram" /></h2>
+            <p className="mt-1 text-sm text-muted-foreground"><T k="auth.telegramHelp" /></p>
+            <a
+              href={`https://t.me/${publicConfig.telegramBotUsername}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-4 h-9 rounded-xl")}
+            >
+              <T k="nav.telegram" />
+            </a>
+          </div>
           <div className="rounded-2xl border border-border/70 bg-card/60 p-5">
             <h2 className="font-medium"><T k="help.stillStuck" /></h2>
             <p className="mt-1 text-sm text-muted-foreground"><T k="help.stillStuckBody" /></p>

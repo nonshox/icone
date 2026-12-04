@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bell, CalendarCheck, Clock3, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -23,18 +23,6 @@ const SERVICES = [
   { value: "Combo", key: "category.Combo" },
   { value: "Kids", key: "category.Kids" },
   { value: "Styling", key: "category.Styling" },
-] as const;
-
-const VALUES = [
-  { icon: CalendarCheck, title: "discovery.value1Title", body: "discovery.value1Body" },
-  { icon: Clock3, title: "discovery.value2Title", body: "discovery.value2Body" },
-  { icon: Bell, title: "discovery.value3Title", body: "discovery.value3Body" },
-] as const;
-
-const STEPS = [
-  { n: "1", title: "discovery.how1Title", body: "discovery.how1Body" },
-  { n: "2", title: "discovery.how2Title", body: "discovery.how2Body" },
-  { n: "3", title: "discovery.how3Title", body: "discovery.how3Body" },
 ] as const;
 
 export function DiscoveryExperience() {
@@ -110,17 +98,6 @@ export function DiscoveryExperience() {
           </nav>
         </div>
 
-        <div className="mx-auto mt-12 grid max-w-4xl gap-6 sm:mt-16 sm:grid-cols-3 sm:gap-8">
-          {VALUES.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="text-center">
-              <div className="mx-auto mb-3 grid size-10 place-items-center rounded-full bg-muted text-foreground">
-                <Icon className="size-4" aria-hidden />
-              </div>
-              <p className="text-sm font-medium"><T k={title} /></p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><T k={body} /></p>
-            </div>
-          ))}
-        </div>
       </section>
 
       <section aria-labelledby="discovery-featured" className="border-t border-border/80 pt-10 sm:pt-14">
@@ -157,23 +134,6 @@ export function DiscoveryExperience() {
             <T k="search.empty" />
           </p>
         )}
-      </section>
-
-      <section className="border-t border-border/80 py-10 sm:py-14">
-        <div className="mx-auto max-w-4xl">
-          <p className="eyebrow text-center"><T k="discovery.howTitle" /></p>
-          <div className="mt-8 grid gap-8 sm:grid-cols-3">
-            {STEPS.map((step) => (
-              <div key={step.n} className="text-center sm:text-left">
-                <span className="inline-grid size-8 place-items-center rounded-full border border-border text-sm font-medium text-muted-foreground">
-                  {step.n}
-                </span>
-                <h3 className="mt-3 text-sm font-medium"><T k={step.title} /></h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><T k={step.body} /></p>
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
       <section className="border-t border-border/80 pt-10 sm:pt-14">
