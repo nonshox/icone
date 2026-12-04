@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
-import { becomeBarberCta, visibleNavSections } from "@/lib/navigation";
+import { visibleNavSections } from "@/lib/navigation";
 import { useLocaleStore, type Locale } from "@/lib/store/locale";
 import { cn } from "@/lib/utils";
 
@@ -150,20 +150,13 @@ export function MenuSections({
  *  asks the visitor to act; theme stays in the navbar, language in this sheet. */
 export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
   const t = useT();
-  const { me, professional, admin } = useMenuRole();
-  // A professional already has the Workplace row in the menu above.
-  const showCta = admin || !professional;
-  const customerCta = !professional && !admin;
-  const ctaHref = admin
-    ? "/admin"
-    : professional
-      ? "/barber"
-      : becomeBarberCta.href;
-  const ctaLabel = admin
-    ? "nav.admin"
-    : professional
-      ? "nav.workspace"
-      : becomeBarberCta.label;
+  const { me, admin } = useMenuRole();
+  // Admins get the admin link. Professionals already see workspace in the menu.
+  // Solo-barber product: no "become a barber" marketplace CTA in the main menu.
+  const showCta = admin;
+  const customerCta = false;
+  const ctaHref = "/admin";
+  const ctaLabel = "nav.admin";
 
   return (
     <>
