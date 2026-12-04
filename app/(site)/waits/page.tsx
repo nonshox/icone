@@ -24,7 +24,13 @@ export const metadata = routeMetadata({
 export default function WaitsPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="default">
+      <PageMain
+        width="default"
+        breadcrumbs={[
+          { label: <T k="nav.home" />, href: "/" },
+          { label: <T k="waitlist.pageTitle" /> },
+        ]}
+      >
         <h1 className="page-title"><T k="waitlist.pageTitle" /></h1>
         <p className="mt-1 text-sm text-muted-foreground">
           <T k="waitlist.pageSubtitle" />

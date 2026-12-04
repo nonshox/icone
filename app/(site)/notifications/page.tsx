@@ -34,7 +34,13 @@ function NotificationsSkeleton() {
 export default function NotificationsPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="narrow">
+      <PageMain
+        width="narrow"
+        breadcrumbs={[
+          { label: <T k="nav.home" />, href: "/" },
+          { label: <T k="nav.inbox" /> },
+        ]}
+      >
         <h1 className="page-title"><T k="nav.inbox" /></h1>
 
         <div className="mt-6">

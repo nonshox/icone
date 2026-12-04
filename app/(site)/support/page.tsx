@@ -57,7 +57,13 @@ async function ContactSupport() {
 export default function SupportPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="default">
+      <PageMain
+        width="default"
+        breadcrumbs={[
+          { label: <T k="nav.home" />, href: "/" },
+          { label: <T k="support.title" /> },
+        ]}
+      >
         <div className="space-y-2">
           <p className="eyebrow-brand">
             <T k="support.eyebrow" />

@@ -13,7 +13,13 @@ export const metadata = routeMetadata({
 /** The one CRM surface for a professional. */
 export default function BarberClientsPage() {
   return (
-    <BarberShell title={<T k="work.customers.title" />}>
+    <BarberShell
+      title={<T k="work.customers.title" />}
+      breadcrumbs={[
+        { label: <T k="nav.workspace" />, href: "/barber" },
+        { label: <T k="work.customers.title" /> },
+      ]}
+    >
       <BarberCustomers />
     </BarberShell>
   );

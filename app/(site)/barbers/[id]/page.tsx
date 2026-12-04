@@ -26,6 +26,7 @@ import { MessageProfileLink } from "@/components/messages/message-profile-link";
 import { ShareProfile } from "@/components/share/share-profile";
 import { ErrorState } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -161,8 +162,16 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
   const bookingSlug = barber.slug || barber.id;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
-      <div className="space-y-4">
+    <>
+      <Breadcrumbs
+        items={[
+          { label: <T k="nav.home" />, href: "/" },
+          { label: <T k="booking.title" />, href: "/book" },
+          { label: barber.name },
+        ]}
+      />
+      <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
+        <div className="space-y-4">
         <Card className="overflow-hidden">
           <CardContent className="p-4 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -442,6 +451,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
         </Section>
       </div>
     </div>
+    </>
   );
 }
 
@@ -468,18 +478,9 @@ export default function BarberPage({
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="default">
-        <Link
-          href="/book"
-          className="text-sm text-muted-foreground hover:text-foreground"
-        >
-          ← <T k="search.all" />
-        </Link>
-
-        <div className="mt-4">
-          <Suspense fallback={<DetailSkeleton />}>
-            <BarberDetail params={params} />
-          </Suspense>
-        </div>
+        <Suspense fallback={<DetailSkeleton />}>
+          <BarberDetail params={params} />
+        </Suspense>
       </PageMain>
     </div>
   );

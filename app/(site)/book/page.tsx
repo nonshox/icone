@@ -24,7 +24,14 @@ export const metadata = routeMetadata({
 export default function BookPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="wide" className="pt-3 sm:pt-4">
+      <PageMain
+        width="wide"
+        className="pt-3 sm:pt-4"
+        breadcrumbs={[
+          { label: <T k="nav.home" />, href: "/" },
+          { label: <T k="booking.title" /> },
+        ]}
+      >
         <h1 className="sr-only"><T k="booking.title" /></h1>
         <Suspense
           fallback={

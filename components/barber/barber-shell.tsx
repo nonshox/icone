@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { PageMain } from "@/components/layout/page-main";
+import type { Crumb } from "@/components/ui/breadcrumbs";
 import { getActor } from "@/lib/domain/access";
 
 /** Session check happens inside Suspense so the page shell stays static. */
@@ -43,13 +44,15 @@ export function BarberShell({
   title,
   children,
   signInNext = "/barber",
+  breadcrumbs,
 }: {
   title: ReactNode;
   children: ReactNode;
   signInNext?: string;
+  breadcrumbs?: Crumb[];
 }) {
   return (
-    <PageMain>
+    <PageMain breadcrumbs={breadcrumbs}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">{title}</h1>
       </div>

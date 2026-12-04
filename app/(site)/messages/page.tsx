@@ -53,7 +53,13 @@ function MessagesSkeleton() {
 export default function MessagesPage({ searchParams }: Search) {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="default">
+      <PageMain
+        width="default"
+        breadcrumbs={[
+          { label: <T k="nav.home" />, href: "/" },
+          { label: <T k="nav.messages" /> },
+        ]}
+      >
         <h1 className="page-title"><T k="nav.messages" /></h1>
         <p className="mt-1 text-sm text-muted-foreground">
           <T k="msg.subtitle" />

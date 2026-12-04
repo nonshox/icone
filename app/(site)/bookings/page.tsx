@@ -30,7 +30,13 @@ function VisitsSkeleton() {
 export default function BookingsPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="narrow">
+      <PageMain
+        width="narrow"
+        breadcrumbs={[
+          { label: <T k="nav.home" />, href: "/" },
+          { label: <T k="visits.title" /> },
+        ]}
+      >
         <h1 className="page-title"><T k="visits.title" /></h1>
         <p className="mt-1 text-sm text-muted-foreground"><T k="visits.subtitle" /></p>
 

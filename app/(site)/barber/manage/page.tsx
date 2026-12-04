@@ -30,7 +30,13 @@ const items = [
 
 export default function ManagePage() {
   return (
-    <BarberShell title={<T k="nav.manage" />}>
+    <BarberShell
+      title={<T k="nav.manage" />}
+      breadcrumbs={[
+        { label: <T k="nav.workspace" />, href: "/barber" },
+        { label: <T k="nav.manage" /> },
+      ]}
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         {items.map(({ href, icon: Icon, title, description }) => (
           <Link key={href} href={href} className="group block">

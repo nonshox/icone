@@ -53,7 +53,13 @@ function AccountSkeleton() {
 export default function AccountPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="narrow">
+      <PageMain
+        width="narrow"
+        breadcrumbs={[
+          { label: <T k="nav.home" />, href: "/" },
+          { label: <T k="account.title" /> },
+        ]}
+      >
         <div className="mb-8 flex flex-col gap-2">
           <p className="eyebrow">
             <T k="customer.eyebrow" />

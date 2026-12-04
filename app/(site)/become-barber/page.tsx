@@ -22,7 +22,13 @@ async function ApplyGate() {
 export default function BecomeBarberPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="narrow">
+      <PageMain
+        width="narrow"
+        breadcrumbs={[
+          { label: <T k="nav.home" />, href: "/" },
+          { label: <T k="apply.title" /> },
+        ]}
+      >
         <h1 className="page-title">
           <T k="apply.title" />
         </h1>

@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { T } from "@/components/i18n/t";
 import { PageMain } from "@/components/layout/page-main";
+import type { Crumb } from "@/components/ui/breadcrumbs";
 
 import { AdminGate } from "./admin-gate";
 import { AdminNav } from "./admin-nav";
@@ -20,13 +21,25 @@ export function AdminFrame({
   titleKey,
   descriptionKey,
   children,
+  breadcrumbs,
 }: {
   titleKey: string;
   descriptionKey: string;
   children: ReactNode;
+  breadcrumbs?: Crumb[];
 }) {
+  const items: Crumb[] =
+    breadcrumbs ??
+    (titleKey === "admin.dashboard.title"
+      ? [{ label: <T k="nav.home" />, href: "/" }, { label: <T k="nav.admin" /> }]
+      : [
+          { label: <T k="nav.home" />, href: "/" },
+          { label: <T k="nav.admin" />, href: "/admin" },
+          { label: <T k={titleKey} /> },
+        ]);
+
   return (
-    <PageMain width="wide">
+    <PageMain width="wide" breadcrumbs={items}>
       <div className="space-y-1">
         <p className="eyebrow"><T k="nav.admin" /></p>
         <h1 className="page-title"><T k={titleKey} /></h1>

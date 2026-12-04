@@ -5,6 +5,7 @@ import { routeMetadata } from "@/lib/metadata";
 import { AuthOptions } from "@/components/auth/auth-options";
 import { T } from "@/components/i18n/t";
 import { Logo } from "@/components/brand/logo";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getCurrentUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/next-path";
 import { publicConfig } from "@/lib/public-config";
@@ -54,7 +55,17 @@ export default function SignInPage({
         id="main"
         className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col px-6 py-8 sm:px-10"
       >
-        <Logo showName />
+        <div className="flex items-center justify-between gap-4">
+          <Logo showName />
+        </div>
+        <div className="mt-6">
+          <Breadcrumbs
+            items={[
+              { label: <T k="nav.home" />, href: "/" },
+              { label: <T k="auth.welcome" /> },
+            ]}
+          />
+        </div>
 
         <div className="flex flex-1 items-center justify-center py-10 sm:py-16">
           <div className="w-full max-w-[28rem]">
