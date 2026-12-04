@@ -587,14 +587,14 @@ export function MapCanvas({
   const stopPointer = (event: PointerEvent) => event.stopPropagation();
 
   return (
-    <div className={cn("rounded-xl border border-border bg-card", className)}>
+    <div className={cn("overflow-hidden rounded-xl border border-border bg-card", className)}>
       <div
         ref={frame}
         tabIndex={0}
         aria-label={t("nav.map")}
         onKeyDown={onKeyDown}
         onDoubleClick={() => changeZoom(1)}
-        className="relative h-[320px] w-full cursor-grab touch-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing sm:h-[380px] lg:aspect-square lg:h-auto"
+        className="relative h-full min-h-[220px] w-full cursor-grab touch-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing sm:min-h-[240px]"
         onPointerDown={(event) => {
           drag.current = {
             x: event.clientX,
