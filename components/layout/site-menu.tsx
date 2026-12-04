@@ -151,16 +151,12 @@ export function MenuSections({
 export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
   const t = useT();
   const { me, admin } = useMenuRole();
-  // Admins get the admin link. Professionals already see workspace in the menu.
-  // Solo-barber product: no "become a barber" marketplace CTA in the main menu.
-  const showCta = admin;
-  const customerCta = false;
-  const ctaHref = "/admin";
-  const ctaLabel = "nav.admin";
 
-  return (
-    <>
-      {me.data?.user ? null : (
+  if (me.isPending) return null;
+
+  if (!me.data?.user) {
+    return (
+      <SheetFooter>
         <Button
           render={<Link href="/sign-in" onClick={onNavigate} />}
           variant="outline"
@@ -169,26 +165,25 @@ export function MenuFooterActions({ onNavigate }: { onNavigate?: () => void }) {
         >
           {t("nav.signIn")}
         </Button>
-      )}
-      {showCta &&
-        (me.isPending ? (
-          <div className="h-9 animate-pulse rounded-lg bg-muted" aria-hidden />
-        ) : (
-          <Button
-            render={<Link href={ctaHref} onClick={onNavigate} className="w-full" />}
-            size="lg"
-            className={cn(
-              "w-full",
-              customerCta
-                ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                : "bg-foreground text-background hover:bg-foreground/90",
-            )}
-          >
-            {t(ctaLabel)}
-          </Button>
-        ))}
-    </>
-  );
+      </SheetFooter>
+    );
+  }
+
+  if (admin) {
+    return (
+      <SheetFooter>
+        <Button
+          render={<Link href="/admin" onClick={onNavigate} className="w-full" />}
+          size="lg"
+          className="w-full bg-foreground text-background hover:bg-foreground/90"
+        >
+          {t("nav.admin")}
+        </Button>
+      </SheetFooter>
+    );
+  }
+
+  return null;
 }
 
 /** Minimal menu body. */
@@ -249,9 +244,7 @@ export function SiteMenu() {
 
         <MenuSheetBody pathname={pathname} onNavigate={() => setOpen(false)} />
 
-        <SheetFooter>
-          <MenuFooterActions onNavigate={() => setOpen(false)} />
-        </SheetFooter>
+        <MenuFooterActions onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
   );
