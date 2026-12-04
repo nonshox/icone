@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -29,6 +29,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { api } from "@/lib/api/client";
 import { saveLocationPreference } from "@/lib/client/location-preference";
 import { useBookingSearch } from "@/lib/api/queries";
@@ -137,9 +145,13 @@ export function BookExperience() {
 
   const shopDate = useShopDate();
   const days = useMemo(
-    () => (shopDate ? Array.from({ length: 7 }, (_, index) => addDays(shopDate, index)) : []),
+    () => (shopDate ? Array.from({ length: 14 }, (_, index) => addDays(shopDate, index)) : []),
     [shopDate],
   );
+  const daysRef = useRef<HTMLDivElement | null>(null);
+  function scrollDays() {
+    daysRef.current?.scrollBy({ left: 220, behavior: "smooth" });
+  }
 
   const queryValue = queryDraft ?? qParam;
   const serviceParam = params.get("service");
@@ -483,20 +495,20 @@ export function BookExperience() {
             </Button>
           </div>
 
-          <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-            <SheetContent className="max-w-[420px]">
-              <SheetHeader>
+          <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
+            <DialogContent className="max-w-[480px]">
+              <DialogHeader>
                 <div className="min-w-0">
-                  <SheetTitle><T k="map.filtersTitle" /></SheetTitle>
-                  <SheetDescription>{t("map.filters").replace("{n}", String(chips.length))}</SheetDescription>
+                  <DialogTitle><T k="map.filtersTitle" /></DialogTitle>
+                  <DialogDescription>{t("map.filters").replace("{n}", String(chips.length))}</DialogDescription>
                 </div>
-                <SheetClose
+                <DialogClose
                   render={<Button type="button" variant="ghost" size="icon-sm" aria-label={t("common.close")} className="shrink-0" />}
                 >
                   <X className="size-4" aria-hidden />
-                </SheetClose>
-              </SheetHeader>
-              <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+                </DialogClose>
+              </DialogHeader>
+              <div className="max-h-[60vh] space-y-4 overflow-y-auto px-5 py-4">
               <div className="space-y-1.5">
                 <Label htmlFor="book-city"><T k="map.region" /></Label>
                 <Select value={params.get("city") || ALL} onValueChange={chooseCity}>
@@ -602,17 +614,17 @@ export function BookExperience() {
               </div>
               </div>
               {chips.length > 0 ? (
-                <div className="border-t border-border px-4 py-3">
+                <div className="border-t border-border px-5 py-3">
                   <Button type="button" variant="ghost" size="sm" className="w-full rounded-xl" onClick={() => { resetFilters(); setFiltersOpen(false); }}>
                     <T k="map.reset" />
                   </Button>
                 </div>
               ) : null}
-            </SheetContent>
-          </Sheet>
+            </DialogContent>
+          </Dialog>
 
           <div className="flex items-center gap-2">
-            <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-live="polite">
+            <div ref={daysRef} className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-live="polite">
               <Button
                 type="button"
                 size="sm"
@@ -623,21 +635,41 @@ export function BookExperience() {
               >
                 <T k="common.all" />
               </Button>
-              {days.map((day) => (
-                <Button
-                  key={day}
-                  type="button"
-                  size="sm"
-                  variant={dateParam === day ? "secondary" : "ghost"}
-                  aria-pressed={dateParam === day}
-                  aria-label={`${t(`day.${weekday(day)}`)} ${day}`}
-                  onClick={() => chooseDate(day)}
-                  className="h-8 shrink-0 rounded-lg px-2.5 text-xs tabular-nums"
-                >
-                  {t(`day.${weekday(day)}`).slice(0, 3)} {Number(day.slice(8))}
-                </Button>
+              {days.map((day, index) => (
+                <div key={day} className="contents">
+                  {index === 7 ? (
+                    <span className="shrink-0 px-1 text-[11px] font-medium text-muted-foreground">
+                      {t("common.nextWeek")}
+                    </span>
+                  ) : null}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={dateParam === day ? "secondary" : "ghost"}
+                    aria-pressed={dateParam === day}
+                    aria-label={`${t(`day.${weekday(day)}`)} ${day}`}
+                    onClick={() => chooseDate(day)}
+                    className="h-8 shrink-0 rounded-lg px-2.5 text-xs tabular-nums"
+                  >
+                    {index === 0
+                      ? t("common.today")
+                      : index === 1
+                        ? t("common.tomorrow")
+                        : `${t(`day.${weekday(day)}`).slice(0, 3)} ${Number(day.slice(8))}`}
+                  </Button>
+                </div>
               ))}
             </div>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-label={t("common.nextWeek")}
+              onClick={scrollDays}
+              className="h-8 w-8 shrink-0 rounded-lg"
+            >
+              <ChevronRight className="size-4" aria-hidden />
+            </Button>
             <Button
               type="button"
               size="sm"
