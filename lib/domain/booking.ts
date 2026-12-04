@@ -264,12 +264,33 @@ export async function book(input: BookInput): Promise<BookResult> {
       Query.equal("status", [...HOLDING_STATUSES]),
       Query.limit(100),
     ]);
-    const clash = mine.some((row) => {
-      const booking = toBooking(row);
-      return start < booking.end && booking.start < end;
-    });
+    const same = mine.map(toBooking).find((booking) =>
+      booking.barber === barber.id &&
+      booking.start === start &&
+      booking.end === end,
+    );
+    if (same) {
+      // Idempotent replay: same user retried the same slot (e.g. lost response).
+      return { ok: true, booking: same };
+    }
+    const clash = mine.map(toBooking).some((booking) => start < booking.end && booking.start < end);
     if (clash) {
       return fail(409, "already_booked", "You already have an appointment at that time.");
+    }
+  } else if (input.client) {
+    const mine = await list(TABLES.bookings, [
+      Query.equal("client", input.client),
+      Query.equal("date", input.date),
+      Query.equal("status", [...HOLDING_STATUSES]),
+      Query.limit(100),
+    ]);
+    const same = mine.map(toBooking).find((booking) =>
+      booking.barber === barber.id &&
+      booking.start === start &&
+      booking.end === end,
+    );
+    if (same) {
+      return { ok: true, booking: same };
     }
   }
 
@@ -306,7 +327,14 @@ export async function book(input: BookInput): Promise<BookResult> {
   );
 
   if (competing.length > 0 && !winnerOf(competing, booking)) {
+    const winner = [...competing].sort((a, b) =>
+      a.created === b.created ? (a.id < b.id ? -1 : 1) : a.created < b.created ? -1 : 1,
+    )[0];
     await discardBooking(booking.id, input.createdby ?? input.user, "lost_race", booking.status);
+    // If the winner is the same user's same booking (duplicate submit/race), replay it.
+    if (winner && input.user && winner.user === input.user && winner.start === start && winner.end === end) {
+      return { ok: true, booking: winner };
+    }
     return fail(409, "slot_taken", "That slot just went. Pick another time.");
   }
 
@@ -518,7 +546,11 @@ export async function reschedule(input: {
   start: number;
   by: string;
 }): Promise<BookResult> {
-  const { booking } = input;
+  const current = (await getBooking(input.booking.id)) ?? input.booking;
+  const booking = current;
+  if (!isHolding(booking.status)) {
+    return fail(409, "bad_status", "Only an upcoming visit can be moved.");
+  }
   if (!isBookableDate(input.date)) {
     return fail(400, "bad_date", "That date is too far away.");
   }
@@ -566,6 +598,12 @@ export async function reschedule(input: {
   }
 
   const previous = `${booking.date} ${booking.start}`;
+
+  // Narrow race window: refuse if the appointment changed since we read it.
+  const latest = await getBooking(booking.id);
+  if (!latest || latest.status !== booking.status || latest.date !== booking.date || latest.start !== booking.start) {
+    return fail(409, "reschedule_conflict", "This appointment was just changed. Refresh and try again.");
+  }
 
   const row = await update(TABLES.bookings, booking.id, {
     date: input.date,

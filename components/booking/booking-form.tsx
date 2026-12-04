@@ -10,7 +10,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
@@ -83,8 +83,8 @@ function Section({
 }
 
 /**
- * The solo-barber checkout: service, date and time, then confirmation.
- * Availability, prices and the final write stay server-owned.
+ * Solo-barber booking flow: service, date and time, then confirmation.
+ * Availability, prices and the final write stay server-owned. No online payment.
  */
 export function BookingForm() {
   const router = useRouter();
@@ -112,6 +112,7 @@ export function BookingForm() {
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [recovery, setRecovery] = useState("");
   const [waitFeedback, setWaitFeedback] = useState("");
+  const submittingRef = useRef(false);
 
   const shopDate = useShopDate();
   const maxDate = useMemo(
@@ -355,6 +356,8 @@ export function BookingForm() {
   }
 
   async function submit() {
+    if (submittingRef.current || create.isPending) return;
+    submittingRef.current = true;
     if (!matchedBarber || !date || start === null || servicesInDraft.length === 0) return;
     if (authUnavailable) {
       toast.error(t("booking.authUnavailable"));
@@ -390,12 +393,15 @@ export function BookingForm() {
       // A session can expire between render and submit; fall back to the same
       // sign-in round trip instead of showing a misleading booking error.
       if (error instanceof ApiError && error.status === 401) {
+        submittingRef.current = false;
         router.push(signInHref());
         return;
       }
       toast.error(t("booking.failed"), {
         description: message(error, t("common.tryAgain")),
       });
+    } finally {
+      submittingRef.current = false;
     }
   }
 
