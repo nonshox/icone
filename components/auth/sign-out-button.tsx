@@ -4,6 +4,7 @@ import { Loader2, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { useT } from "@/lib/i18n/use-t";
 export function SignOutButton() {
   const t = useT();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [pending, setPending] = useState(false);
 
   async function signOut() {
@@ -21,6 +23,7 @@ export function SignOutButton() {
       const response = await fetch("/api/auth/logout", { method: "POST" });
       if (!response.ok) throw new Error("logout failed");
 
+      queryClient.clear();
       toast.success(t("auth.signOutDone"), {
         description: t("auth.signOutDoneBody"),
       });
