@@ -1,6 +1,8 @@
 /** EN copy — loaded on demand by lib/i18n/translate. */
 
 export const en: Record<string, string> = {
+  "map.anyLocality": "Any locality",
+  "map.locality": "Town / village / mahalla",
   "map.filtersTitle": "Filters",
   "common.tomorrow": "Tomorrow",
   "common.nextWeek": "Next week",

@@ -15,6 +15,8 @@ import type { Place } from "./types";
  * fixed number of requests.
  */
 
+const PLACE_KINDS = new Set(["region", "city", "district", "town", "village", "mahalla"]);
+
 export function toPlace(row: Row): Place {
   const kind = str(row.kind, "city");
   return {
@@ -22,7 +24,7 @@ export function toPlace(row: Row): Place {
     name: str(row.name),
     ru: str(row.ru),
     en: str(row.en),
-    kind: kind === "region" ? "region" : kind === "district" ? "district" : "city",
+    kind: (PLACE_KINDS.has(kind) ? kind : "city") as Place["kind"],
     parent: str(row.parent),
     lat: num(row.lat),
     lng: num(row.lng),
@@ -31,20 +33,24 @@ export function toPlace(row: Row): Place {
   };
 }
 
-/** Active regional hierarchy, with legacy cities retained for old profiles. */
+function placeQueries(extra: string[] = []): string[] {
+  return [
+    Query.equal("active", true),
+    Query.orderAsc("sort"),
+    Query.orderAsc("name"),
+    Query.limit(5000),
+    ...extra,
+  ];
+}
+
+/** Active places. */
 export async function loadPlaces(): Promise<{
   regions: Place[];
   cities: Place[];
   districts: Place[];
   byId: Map<string, Place>;
 }> {
-  const rows = await list(TABLES.places, [
-    Query.equal("active", true),
-    Query.orderAsc("sort"),
-    Query.orderAsc("name"),
-    Query.limit(300),
-  ]);
-
+  const rows = await list(TABLES.places, placeQueries());
   const all = rows.map(toPlace);
   return {
     regions: all.filter((place) => place.kind === "region"),
@@ -52,6 +58,28 @@ export async function loadPlaces(): Promise<{
     districts: all.filter((place) => place.kind === "district"),
     byId: new Map(all.map((place) => [place.id, place])),
   };
+}
+
+export async function loadPlacesByParent(parent: string): Promise<Place[]> {
+  const rows = await list(TABLES.places, [
+    Query.equal("active", true),
+    Query.equal("parent", parent),
+    Query.orderAsc("sort"),
+    Query.orderAsc("name"),
+    Query.limit(5000),
+  ]);
+  return rows.map(toPlace);
+}
+
+export async function loadRegions(): Promise<Place[]> {
+  const rows = await list(TABLES.places, [
+    Query.equal("active", true),
+    Query.equal("kind", "region"),
+    Query.orderAsc("sort"),
+    Query.orderAsc("name"),
+    Query.limit(100),
+  ]);
+  return rows.map(toPlace);
 }
 
 export async function getPlace(id: string): Promise<Place | null> {

@@ -84,6 +84,7 @@ export type SearchQuery = {
   q?: string;
   city?: string;
   district?: string;
+  locality?: string;
   /** Service id, or a category name such as "Beard". */
   service?: string;
   verified?: boolean;
@@ -491,18 +492,41 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   ]);
   const candidates = barbers;
   const cityMatches = new Set(query.city ? [query.city] : []);
+  const regionDistrictNames = new Set<string>();
   if (query.city && placeData) {
     const region = placeData.regions.find((place) => place.name === query.city);
     if (region) {
       for (const city of placeData.cities) {
         if (city.parent === region.id) cityMatches.add(city.name);
       }
+      for (const district of placeData.districts) {
+        if (district.parent === region.id) regionDistrictNames.add(district.name);
+      }
+      // Legacy compatibility: old "Toshkent" city maps to Toshkent shahri.
+      if (/toshkent\s+shah/i.test(region.name)) cityMatches.add("Toshkent");
+      if (/toshkent\s+vil/i.test(region.name)) cityMatches.add("Toshkent viloyati");
     }
   }
 
   const located = candidates.filter((candidate) => {
-    if (query.city && !cityMatches.has(candidate.city)) return false;
+    if (query.city) {
+      const cityOk = cityMatches.has(candidate.city);
+      const districtOk = regionDistrictNames.size > 0 && regionDistrictNames.has(candidate.district);
+      const nameOk = cityMatches.has(candidate.district);
+      if (!cityOk && !districtOk && !nameOk) return false;
+    }
     if (query.district && candidate.district !== query.district) return false;
+    if (query.locality) {
+      const loc = query.locality.trim().toLowerCase();
+      if (loc) {
+        const ok =
+          candidate.district.toLowerCase() === loc ||
+          candidate.city.toLowerCase() === loc ||
+          candidate.address.toLowerCase().includes(loc) ||
+          candidate.haystack.includes(loc);
+        if (!ok) return false;
+      }
+    }
     if (query.verified && !candidate.verified) return false;
     if (typeof query.minRating === "number" && candidate.rating < query.minRating) return false;
     if (tooFar?.(candidate)) return false;

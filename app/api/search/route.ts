@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
     q: params.get("q") ?? undefined,
     city: params.get("city") ?? undefined,
     district: params.get("district") ?? undefined,
+    locality: params.get("locality") ?? undefined,
     service: params.get("service") ?? undefined,
     verified: params.get("verified") === "1",
     openNow: params.get("open") === "1",

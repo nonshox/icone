@@ -58,6 +58,7 @@ const SEARCH_PARAMS = [
   "q",
   "city",
   "district",
+  "locality",
   "from",
   "to",
   "service",
@@ -79,6 +80,7 @@ const SEARCH_PARAMS = [
 const FILTER_PARAMS = [
   "city",
   "district",
+  "locality",
   "from",
   "to",
   "service",
@@ -318,7 +320,7 @@ export function BookExperience() {
         districts: Place[];
         categories: Array<{ id: string; name: string }>;
       }>("/api/places"),
-    staleTime: 10 * 60_000,
+    staleTime: 30 * 60_000,
   });
   const placeRows = places.data;
   const selectedCityPlace = placeRows
@@ -332,6 +334,24 @@ export function BookExperience() {
       : selectedCityPlace?.parent
         ? placeRows?.regions.find((place) => place.id === selectedCityPlace.parent)
         : undefined;
+
+  const regionChildren = useQuery({
+    queryKey: ["places", "children", selectedRegion?.id ?? ""],
+    queryFn: () => api<{ places: Place[] }>(`/api/places?parent=${encodeURIComponent(selectedRegion?.id ?? "")}&categories=0`),
+    enabled: Boolean(selectedRegion?.id),
+    staleTime: 30 * 60_000,
+  });
+  const districtOptions = (regionChildren.data?.places ?? []).filter((p) => p.kind === "district" || p.kind === "city");
+  const selectedDistrict = districtOptions.find((p) => p.name === params.get("district"));
+
+  const districtChildren = useQuery({
+    queryKey: ["places", "children", selectedDistrict?.id ?? ""],
+    queryFn: () => api<{ places: Place[] }>(`/api/places?parent=${encodeURIComponent(selectedDistrict?.id ?? "")}&categories=0`),
+    enabled: Boolean(selectedDistrict?.id),
+    staleTime: 30 * 60_000,
+  });
+  const localityOptions = (districtChildren.data?.places ?? []).filter((p) => p.kind === "village" || p.kind === "town" || p.kind === "mahalla");
+
   const regionOptions = placeRows?.regions ?? [];
   const legacyCityOption =
     selectedCityPlace?.kind === "city" &&
@@ -341,18 +361,14 @@ export function BookExperience() {
   const cityOptions = regionOptions.length
     ? [...regionOptions, ...(legacyCityOption ? [legacyCityOption] : [])]
     : placeRows?.cities ?? [];
-  const districtOptions = selectedRegion
-    ? (placeRows?.districts ?? []).filter((place) => place.parent === selectedRegion.id)
-    : [];
 
   function chooseCity(value: string | null) {
     if (!value) return;
     if (value === ALL) {
-      patchParams({ city: null, district: null });
+      patchParams({ city: null, district: null, locality: null });
       return;
     }
-
-    patchParams({ city: value, district: null });
+    patchParams({ city: value, district: null, locality: null });
   }
 
   // A `/b/<slug>` redirect, a legacy chair link or a rebook all arrive with a
@@ -414,10 +430,13 @@ export function BookExperience() {
   const chip = (id: string, label: string, clear: () => void) =>
     chips.push({ id, label, clear });
   if (params.get("city")) {
-    chip("city", params.get("city") ?? "", () => patchParams({ city: null }));
+    chip("city", params.get("city") ?? "", () => patchParams({ city: null, district: null, locality: null }));
   }
   if (params.get("district")) {
-    chip("district", params.get("district") ?? "", () => patchParams({ district: null }));
+    chip("district", params.get("district") ?? "", () => patchParams({ district: null, locality: null }));
+  }
+  if (params.get("locality")) {
+    chip("locality", params.get("locality") ?? "", () => patchParams({ locality: null }));
   }
   if (params.get("service")) {
     chip("service", params.get("service") ?? "", () => patchParams({ service: null }));
@@ -537,7 +556,7 @@ export function BookExperience() {
                 <Select
                   value={params.get("district") || ALL}
                   disabled={!selectedRegion}
-                  onValueChange={(value) => patchParams({ district: value === ALL ? null : value })}
+                  onValueChange={(value) => patchParams({ district: value === ALL ? null : value, locality: null })}
                 >
                   <SelectTrigger id="book-district" className="h-9 w-full">
                     <SelectValue>{params.get("district") || t("discovery.anyDistrict")}</SelectValue>
@@ -545,6 +564,24 @@ export function BookExperience() {
                   <SelectContent>
                     <SelectItem value={ALL}>{t("discovery.anyDistrict")}</SelectItem>
                     {districtOptions.map((place) => (
+                      <SelectItem key={place.id} value={place.name}>{place.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="book-locality">{t("map.locality")}</Label>
+                <Select
+                  value={params.get("locality") || ALL}
+                  disabled={!selectedDistrict || localityOptions.length === 0}
+                  onValueChange={(value) => patchParams({ locality: value === ALL ? null : value })}
+                >
+                  <SelectTrigger id="book-locality" className="h-9 w-full">
+                    <SelectValue>{params.get("locality") || t("map.anyLocality")}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>{t("map.anyLocality")}</SelectItem>
+                    {localityOptions.map((place) => (
                       <SelectItem key={place.id} value={place.name}>{place.name}</SelectItem>
                     ))}
                   </SelectContent>

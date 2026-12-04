@@ -440,7 +440,7 @@ export type Place = {
   name: string;
   ru: string;
   en: string;
-  kind: "region" | "city" | "district";
+  kind: "region" | "city" | "district" | "town" | "village" | "mahalla";
   parent: string;
   lat: number;
   lng: number;

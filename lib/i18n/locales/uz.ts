@@ -1,6 +1,8 @@
 /** Uzbek copy — the default locale bundled with the client. */
 
 export const uz: Record<string, string> = {
+  "map.anyLocality": "Barcha joylar",
+  "map.locality": "Shaharcha / qishloq / mahalla",
   "map.filtersTitle": "Filtrlar",
   "common.tomorrow": "Ertaga",
   "common.nextWeek": "Keyingi hafta",

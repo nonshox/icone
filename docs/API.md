@@ -11,7 +11,7 @@ directly or export `runtime`. Mutations check same-origin and use rate limits.
 | --- | --- |
 | `GET /api/barbers`, `GET /api/barbers/:id` | Active solo-barber directory and public profile |
 | `GET /api/services` | Active service catalogue |
-| `GET /api/places` | Uzbekistan location and service-category choices |
+| `GET /api/places` | Uzbekistan location hierarchy (regions; `?parent=<id>` loads districts/cities/villages) + service categories |
 | `GET /api/availability?barber=&date=&services=` | Server-computed availability and quote for one barber |
 | `GET /api/health` | Readiness probe |
 | `POST /api/auth/phone/start`, `POST /api/auth/phone/verify` | Telegram phone-code sign-in |
