@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -38,7 +38,6 @@ import type { Place } from "@/lib/domain/types";
 import { addDays, formatPrice, weekday } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
 import { useBookingDraft } from "@/lib/store/booking-draft";
-import { cn } from "@/lib/utils";
 
 import { BookingForm } from "./booking-form";
 import { DraftSync } from "./draft-sync";
@@ -443,82 +442,47 @@ export function BookExperience() {
       <DraftSync />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <div className="min-w-0">
-          {/* The first thing a visitor can do: type what they need. No hidden panel. */}
-          <div className="relative mb-3">
-            <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input
-              id="book-q"
-              type="search"
-              value={queryValue}
-              onChange={(event) => setQueryDraft(event.target.value)}
-              placeholder={t("discovery.searchPlaceholder")}
-              aria-label={t("discovery.searchLabel")}
-              autoComplete="off"
-              className="h-12 rounded-2xl border-border/80 bg-card pr-11 pl-11 text-[15px] shadow-none"
-            />
-            {queryValue ? (
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={t("common.remove")}
-                onClick={() => setQueryDraft("")}
-                className="absolute top-1/2 right-2.5 size-7 -translate-y-1/2 rounded-full"
-              >
-                <X aria-hidden />
-              </Button>
-            ) : null}
-          </div>
-
-
-          {/* Keep the primary choices visible; secondary filters stay collapsed. */}
-          <div className="flex items-center gap-2 rounded-2xl border border-border/80 bg-card p-1.5">
-            <div
-              role="group"
-              aria-label={t("booking.title")}
-              className="flex min-w-0 flex-1 items-center px-2"
-            >
-              <span className="text-sm font-medium text-foreground">
-                <T k="map.barbers" />
-              </span>
-              {results.length > 0 ? (
-                <span aria-live="polite" className="ml-2 text-sm text-muted-foreground tabular-nums">
-                  {results.length}
-                </span>
+        <div className="min-w-0 space-y-3">
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                id="book-q"
+                type="search"
+                value={queryValue}
+                onChange={(event) => setQueryDraft(event.target.value)}
+                placeholder={t("discovery.searchPlaceholder")}
+                aria-label={t("discovery.searchLabel")}
+                autoComplete="off"
+                className="h-10 rounded-xl border-border/80 bg-card pr-9 pl-9 text-sm shadow-none"
+              />
+              {queryValue ? (
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  aria-label={t("common.remove")}
+                  onClick={() => setQueryDraft("")}
+                  className="absolute top-1/2 right-1.5 size-7 -translate-y-1/2 rounded-full"
+                >
+                  <X aria-hidden />
+                </Button>
               ) : null}
             </div>
-
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              <Button
-                type="button"
-                size="sm"
-                variant={params.get("open") === "1" ? "secondary" : "ghost"}
-                aria-pressed={params.get("open") === "1"}
-                onClick={() => patchParams({ open: params.get("open") === "1" ? null : "1" })}
-                className="h-9 rounded-xl px-3 font-medium"
-              >
-                <T k="map.openNow" />
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={filtersOpen || chips.length > 0 ? "secondary" : "ghost"}
-                aria-label={t("map.filters").replace("{n}", String(chips.length))}
-                aria-expanded={filtersOpen}
-                aria-controls="book-filters"
-                onClick={() => setFiltersOpen((open) => !open)}
-                className="h-9 gap-1.5 rounded-xl px-3 font-medium"
-              >
-                <SlidersHorizontal className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{t("map.filters").replace("{n}", String(chips.length))}</span>
-                <span className="sm:hidden">{chips.length > 0 ? chips.length : ""}</span>
-                <ChevronDown
-                  className={cn("size-4 transition-transform", filtersOpen && "rotate-180")}
-                  aria-hidden
-                />
-              </Button>
-            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant={filtersOpen || chips.length > 0 ? "secondary" : "outline"}
+              aria-label={t("map.filters").replace("{n}", String(chips.length))}
+              aria-expanded={filtersOpen}
+              aria-controls="book-filters"
+              onClick={() => setFiltersOpen((open) => !open)}
+              className="h-10 shrink-0 gap-1.5 rounded-xl px-3"
+            >
+              <SlidersHorizontal className="size-4" aria-hidden />
+              <span className="hidden sm:inline">{t("map.filters").replace("{n}", String(chips.length))}</span>
+              {chips.length > 0 ? <span className="sm:hidden tabular-nums">{chips.length}</span> : null}
+            </Button>
           </div>
 
           {/* Collapsible filters - all values are URL params, never local truth. */}
@@ -633,33 +597,43 @@ export function BookExperience() {
             </div>
           ) : null}
 
-          {/* Day tabs - Any day and seven real dates. */}
-          <div className="mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-live="polite">
+          <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-live="polite">
+              <Button
+                type="button"
+                size="sm"
+                variant={dateParam ? "outline" : "secondary"}
+                aria-pressed={!dateParam}
+                onClick={() => chooseDate("")}
+                className="h-8 shrink-0 rounded-lg px-2.5"
+              >
+                <T k="common.all" />
+              </Button>
+              {days.map((day) => (
+                <Button
+                  key={day}
+                  type="button"
+                  size="sm"
+                  variant={dateParam === day ? "secondary" : "ghost"}
+                  aria-pressed={dateParam === day}
+                  aria-label={`${t(`day.${weekday(day)}`)} ${day}`}
+                  onClick={() => chooseDate(day)}
+                  className="h-8 shrink-0 rounded-lg px-2.5 text-xs tabular-nums"
+                >
+                  {t(`day.${weekday(day)}`).slice(0, 3)} {Number(day.slice(8))}
+                </Button>
+              ))}
+            </div>
             <Button
               type="button"
               size="sm"
-              variant={dateParam ? "outline" : "default"}
-              aria-pressed={!dateParam}
-              onClick={() => chooseDate("")}
-              className="h-8 shrink-0 rounded-lg px-2.5 font-normal"
+              variant={params.get("open") === "1" ? "secondary" : "ghost"}
+              aria-pressed={params.get("open") === "1"}
+              onClick={() => patchParams({ open: params.get("open") === "1" ? null : "1" })}
+              className="h-8 shrink-0 rounded-lg px-2.5 text-xs"
             >
-              <T k="common.all" />
+              <T k="map.openNow" />
             </Button>
-            {days.map((day) => (
-              <Button
-                key={day}
-                type="button"
-                size="sm"
-                variant={dateParam === day ? "default" : "outline"}
-                aria-pressed={dateParam === day}
-                aria-label={`${t(`day.${weekday(day)}`)} ${day}`}
-                onClick={() => chooseDate(day)}
-                className="h-9 shrink-0 flex-col gap-0 rounded-lg px-2 py-0.5"
-              >
-                <span className="text-[10px] opacity-80">{t(`day.${weekday(day)}`).slice(0, 3)}</span>
-                <span className="text-xs font-medium tabular-nums">{Number(day.slice(8))}</span>
-              </Button>
-            ))}
           </div>
 
           {chips.length > 0 ? (
@@ -684,17 +658,17 @@ export function BookExperience() {
             </div>
           ) : null}
 
-          <div className="mt-3">
-            <div className="mb-3 flex items-center justify-between gap-2 lg:hidden">
-              <p className="text-sm text-muted-foreground tabular-nums">
-                {results.length > 0 ? `${results.length}` : ""}
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground tabular-nums">
+                {resultsQuery.isLoading ? "" : `${results.length}`}
               </p>
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
+                variant="ghost"
                 onClick={() => setShowMap((v) => !v)}
-                className="h-9 rounded-xl"
+                className="h-8 rounded-lg px-2 text-xs lg:hidden"
               >
                 <T k={showMap ? "map.hideMap" : "map.showMap"} />
               </Button>
@@ -723,13 +697,13 @@ export function BookExperience() {
             ) : null}
 
             {resultsQuery.isLoading ? (
-              <LoadingRows className="min-h-[240px]" />
+              <LoadingRows className="min-h-[180px]" />
             ) : resultsQuery.isError ? (
               <ErrorState fallback={t("map.loadError")} onRetry={() => void resultsQuery.refetch()} />
             ) : results.length === 0 ? (
-              <EmptyState description={<T k="search.empty" />} className="gap-2 px-3 py-4" />
+              <EmptyState description={<T k="search.empty" />} className="gap-2 px-4 py-8" />
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-2.5">
                 {results.map((row) => (
                   <ResultCard key={row.id} result={row} onBook={() => openBooking(row)} />
                 ))}

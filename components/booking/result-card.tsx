@@ -23,12 +23,12 @@ export function ResultCard({
   const address = [result.district, result.city, result.address].filter(Boolean).join(" ? ");
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-border/80 bg-card transition-colors hover:border-border hover:bg-muted/20">
-      <div className="flex gap-3 p-3">
+    <article className="group overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:bg-muted/20">
+      <div className="flex gap-3 p-2.5">
         <Link
           href={publicProfileHref(result.id)}
           aria-label={`${result.name} ? ${t("map.profile")}`}
-          className="relative block size-24 shrink-0 overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:size-28"
+          className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:size-24"
         >
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -81,8 +81,8 @@ export function ResultCard({
             ) : null}
           </div>
 
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <Link href={publicProfileHref(result.id)} className="text-xs font-medium text-muted-foreground hover:text-foreground">
+          <div className="mt-2 flex items-center justify-end gap-2">
+            <Link href={publicProfileHref(result.id)} className="mr-auto text-xs text-muted-foreground hover:text-foreground">
               {t("map.profile")}
             </Link>
             {onBook ? (

@@ -18,9 +18,8 @@ export default function BookPage() {
         <h1 className="sr-only"><T k="booking.title" /></h1>
         <Suspense
           fallback={
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="h-52 animate-pulse rounded-2xl bg-muted" />
-              <div className="h-52 animate-pulse rounded-2xl bg-muted" />
+            <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border/70 bg-card/40 text-sm text-muted-foreground">
+              <T k="common.loading" />
             </div>
           }
         >
