@@ -117,6 +117,9 @@ export async function GET(request: NextRequest) {
   const requestedWith = params.get("with");
   const requestedConversation = params.get("conversation");
 
+  const limit = await rateLimit(`messages-read:${actor.userId}`, 120, 60_000);
+  if (!limit.ok) return tooManyRequests(limit.retryAfter);
+
   try {
     const allowed = await allowedPartners(actor);
 

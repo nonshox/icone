@@ -1,9 +1,16 @@
+import "server-only";
+
+import type { NextRequest } from "next/server";
+
 import { loadCategories, loadPlaces } from "@/lib/domain/directory";
 import { apiError, apiOk, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
-/** GET /api/places — Uzbekistan regions, cities, districts and categories. */
-export async function GET() {
+/** GET /api/places ? Uzbekistan regions, cities, districts and categories. */
+export async function GET(request: NextRequest) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const limited = await rateLimit(`places:${ip}`, 60, 60000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter);
   try {
     const [places, categories] = await Promise.all([
       loadPlaces(),

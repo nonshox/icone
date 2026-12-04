@@ -7,7 +7,8 @@ import { publicPortfolio } from "@/lib/domain/portfolio";
 import { getBarber, isBookable } from "@/lib/domain/professional";
 import { reviewsWithAuthors } from "@/lib/domain/review";
 import { getBarberHours } from "@/lib/domain/schedule";
-import { apiError, apiOk } from "@/lib/http";
+import { apiError, apiOk, tooManyRequests } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -16,7 +17,10 @@ type Context = { params: Promise<{ id: string }> };
  * reviews. The booking screen only needs the list, but the profile page uses
  * this one document bundle.
  */
-export async function GET(_request: NextRequest, context: Context) {
+export async function GET(request: NextRequest, context: Context) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const limited = await rateLimit(`barber:${ip}`, 120, 60000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter);
   const { id } = await context.params;
 
   try {
