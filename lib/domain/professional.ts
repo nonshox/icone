@@ -79,6 +79,7 @@ export function toBarber(row: Row): BarberRow {
     confirm: bool(row.confirm),
     buffer: num(row.buffer),
     step: num(row.step, 15) || 15,
+    cutoff: num(row.cutoff, 120),
     views: num(row.views),
   };
 }

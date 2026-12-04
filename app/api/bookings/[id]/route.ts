@@ -142,7 +142,8 @@ export async function POST(request: NextRequest, context: Context) {
     if (!CANCELLABLE.includes(booking.status)) {
       return apiError("Only an upcoming visit can be moved.", 409, "bad_status");
     }
-    if (!staff && !customerCanCancel(booking)) {
+    const chair = !staff ? await getBarber(booking.barber).catch(() => null) : null;
+    if (!staff && !customerCanCancel(booking, chair?.cutoff ?? 120)) {
       return apiError(
         "This visit is too close to move. Please contact the barber.",
         409,
@@ -243,9 +244,10 @@ export async function PATCH(request: NextRequest, context: Context) {
       }
     }
 
+    const chairForCancel = !staff ? await getBarber(booking.barber).catch(() => null) : null;
     const result = staff
       ? await transition({ booking, to: target, by: actor.userId })
-      : await cancelByCustomer(booking, actor.userId);
+      : await cancelByCustomer(booking, actor.userId, chairForCancel?.cutoff ?? 120);
 
     if (!result.ok) {
       return apiError(result.message, result.status, result.code);

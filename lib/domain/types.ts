@@ -174,6 +174,8 @@ export type Barber = {
   confirm: boolean;
   buffer: number;
   step: number;
+  /** Minutes before start when customers can self-cancel/reschedule. */
+  cutoff: number;
   views: number;
 };
 

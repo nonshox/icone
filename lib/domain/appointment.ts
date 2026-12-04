@@ -48,9 +48,9 @@ export { CUSTOMER_CANCEL_MINUTES } from "./time";
  * Staff can always cancel on the customer's behalf; the window only stops a
  * customer from vanishing minutes before their slot.
  */
-export function customerCanCancel(booking: Booking): boolean {
+export function customerCanCancel(booking: Booking, cutoffMinutes = 120): boolean {
   if (!isCancellable(booking.status)) return false;
-  return canCustomerCancelAt(booking.date, booking.start, shopClock());
+  return canCustomerCancelAt(booking.date, booking.start, shopClock(), cutoffMinutes);
 }
 
 /** Length of a booking's append-only status trail. */
@@ -161,8 +161,9 @@ async function releaseWaitlist(booking: Booking): Promise<void> {
 export async function cancelByCustomer(
   booking: Booking,
   by: string,
+  cutoffMinutes = 120,
 ): Promise<TransitionResult> {
-  if (!customerCanCancel(booking)) {
+  if (!customerCanCancel(booking, cutoffMinutes)) {
     return fail(
       409,
       "too_late",

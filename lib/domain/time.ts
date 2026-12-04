@@ -35,10 +35,11 @@ export function canCustomerCancelAt(
   date: string,
   start: number,
   clock: { date: string; minutes: number },
+  cutoffMinutes = CUSTOMER_CANCEL_MINUTES,
 ): boolean {
   if (date < clock.date) return false;
   if (date > clock.date) return true;
-  return start - clock.minutes >= CUSTOMER_CANCEL_MINUTES;
+  return start - clock.minutes >= Math.max(0, cutoffMinutes);
 }
 
 export function today(): string {

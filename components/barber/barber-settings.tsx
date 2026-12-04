@@ -48,6 +48,7 @@ type FormState = {
   social: string;
   facilities: string;
   policy: string;
+  cutoff: string;
   lat: string;
   lng: string;
   active: boolean;
@@ -72,6 +73,7 @@ function stateFrom(chair: Barber): FormState {
     social: "social" in chair ? chair.social : "",
     facilities: chair.facilities,
     policy: chair.policy,
+    cutoff: String("cutoff" in chair && typeof chair.cutoff === "number" ? chair.cutoff : 120),
     lat: chair.lat ? String(chair.lat) : "",
     lng: chair.lng ? String(chair.lng) : "",
     active: chair.active,

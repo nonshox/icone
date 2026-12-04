@@ -13,6 +13,7 @@ import { rateLimit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   name: z.string().trim().min(1).max(64).optional(),
+  // phone changes require Telegram verification; ignore manual edits
   phone: z
     .string()
     .trim()
@@ -89,9 +90,9 @@ export async function PATCH(request: NextRequest) {
   try {
     const userId = guarded.actor.userId;
     const fields = parsed.data;
+    // Phone is verified via Telegram; manual changes are not accepted.
     const patch = {
       ...(typeof fields.name === "string" ? { name: fields.name } : {}),
-      ...(typeof fields.phone === "string" ? { phone: fields.phone } : {}),
       ...(typeof fields.avatar === "string" ? { avatar: fields.avatar } : {}),
     };
 

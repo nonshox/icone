@@ -125,7 +125,8 @@ export function BookingDetail({ id }: { id: string }) {
 
   const barber = barbers.data?.find((b) => b.id === row.barber);
   const isStaff = profile.data?.role === "barber" || profile.data?.role === "admin";
-  const insideCustomerWindow = canCustomerCancelAt(row.date, row.start, clock);
+  const cutoff = barber?.cutoff ?? 120;
+  const insideCustomerWindow = canCustomerCancelAt(row.date, row.start, clock, cutoff);
   const canCancel =
     CANCELLABLE.includes(row.status) && (isStaff || insideCustomerWindow);
   const canRebook =
@@ -286,7 +287,9 @@ export function BookingDetail({ id }: { id: string }) {
                     <T k="visits.cancel" />
                   </Button>
                   <p className="text-xs text-muted-foreground">
-                    <T k="visits.cancelHint" />
+                    {insideCustomerWindow
+                      ? t("visits.cancelHint").replace("{minutes}", String(cutoff))
+                      : t("visits.cancelHintLate").replace("{minutes}", String(cutoff))}
                   </p>
                 </div>
               </div>

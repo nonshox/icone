@@ -90,7 +90,6 @@ function SettingsForm({
     update.mutate(
       {
         name: name.trim(),
-        phone: phone.trim(),
         avatar: avatar.trim(),
         prefs,
       },
@@ -137,10 +136,9 @@ function SettingsForm({
                   <Input
                     id="settings-phone"
                     value={phone}
-                    maxLength={32}
-                    inputMode="tel"
-                    placeholder="+998 90 000 00 00"
-                    onChange={(event) => setPhone(event.target.value)}
+                    readOnly
+                    disabled
+                    className="bg-muted/40"
                   />
                   <p className="text-xs text-muted-foreground">
                     <T k="settings.phoneHint" />

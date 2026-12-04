@@ -103,6 +103,8 @@ const schema = {
       { key: "buffer", type: "integer", min: 0, max: 120, default: 0 },
       // Public booking grid granularity, in minutes.
       { key: "step", type: "integer", min: 5, max: 60, default: 15 },
+      // Minutes before start when customers may self-cancel/reschedule.
+      { key: "cutoff", type: "integer", min: 0, max: 1440, default: 120 },
       { key: "views", type: "integer", min: 0, default: 0 },
     ],
     indexes: [

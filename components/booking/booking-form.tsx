@@ -741,6 +741,11 @@ export function BookingForm() {
             </div>
           ) : null}
         </div>
+        {activeStep === steps.length - 1 ? (
+          <p className="text-xs text-muted-foreground">
+            {t("booking.cutoffHint").replace("{minutes}", String((selectedBarber as { cutoff?: number } | undefined)?.cutoff ?? 120))}
+          </p>
+        ) : null}
         {activeStep < steps.length - 1 ? (
           <Button
             className="w-full"
