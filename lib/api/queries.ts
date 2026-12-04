@@ -136,21 +136,21 @@ export function useAvailabilityQuote(input: AvailabilityInput) {
   });
 }
 
-export function useBookings(options?: { scope?: "upcoming"; from?: string }) {
+export function useBookings(options?: { scope?: "upcoming" | "past"; from?: string }) {
   const scope = options?.scope ?? "all";
   const from = options?.from ?? "";
   return useQuery({
     queryKey: keys.bookings(scope, from),
     queryFn: () => {
       const params = new URLSearchParams();
-      if (scope === "upcoming") {
-        params.set("scope", "upcoming");
+      if (scope === "upcoming" || scope === "past") {
+        params.set("scope", scope);
         params.set("from", from);
       }
       const qs = params.toString();
       return api<{ bookings: BookingRow[] }>(`/api/bookings${qs ? `?${qs}` : ""}`).then((r) => r.bookings);
     },
-    enabled: scope !== "upcoming" || Boolean(from),
+    enabled: (scope !== "upcoming" && scope !== "past") || Boolean(from),
   });
 }
 

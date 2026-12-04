@@ -144,6 +144,24 @@ export async function GET(request: NextRequest) {
       return apiOk({ bookings });
     }
 
+    if (scope === "past") {
+      const from = params.get("from");
+      if (!from || !isDate(from)) {
+        return apiError("Pick a valid date.", 400, "bad_date");
+      }
+      const rows = await list(TABLES.bookings, [
+        Query.equal("user", actor.userId),
+        Query.orderDesc("date"),
+        Query.orderDesc("start"),
+        Query.limit(100),
+      ]);
+      const past = rows
+        .map(toBooking)
+        .filter((b) => !["pending", "confirmed"].includes(b.status) || b.date < from);
+      const bookings = await toBookingRows(past);
+      return apiOk({ bookings });
+    }
+
     const rows = await list(TABLES.bookings, [
       Query.equal("user", actor.userId),
       Query.orderDesc("$createdAt"),

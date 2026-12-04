@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CalendarDays, Clock } from "lucide-react";
 import Link from "next/link";
 
@@ -55,48 +56,57 @@ function BookingCard({ booking }: { booking: BookingRow }) {
 export function BookingsView() {
   const t = useT();
   const todayDate = useShopDate();
-  const bookings = useBookings({ scope: "upcoming", from: todayDate ?? "" });
+  const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
+  const bookings = useBookings({ scope: tab, from: todayDate ?? "" });
 
-  if (bookings.isPending || !todayDate) {
-    return <LoadingRows className="min-h-[220px]" />;
-  }
-
-  if (bookings.isError) {
-    return <ErrorState error={bookings.error} fallback={t("visits.loadError")} />;
-  }
-
-  const upcoming = (bookings.data ?? [])
-    .slice()
-    .sort((a, b) => (a.date === b.date ? a.start - b.start : a.date < b.date ? -1 : 1));
+  const items = (bookings.data ?? []).slice().sort((a, b) => {
+    if (tab === "upcoming") return a.date === b.date ? a.start - b.start : a.date < b.date ? -1 : 1;
+    return a.date === b.date ? b.start - a.start : a.date > b.date ? -1 : 1;
+  });
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <div className="inline-flex h-9 items-center rounded-xl bg-muted px-3 text-sm font-medium">
-            <T k="visits.upcoming" />
-          </div>
-          <span className="text-sm tabular-nums text-muted-foreground">{upcoming.length}</span>
+        <div className="inline-flex rounded-xl bg-muted p-1">
+          {(["upcoming", "past"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setTab(value)}
+              className={cn(
+                "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                tab === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {value === "upcoming" ? t("visits.upcoming") : t("visits.history")}
+            </button>
+          ))}
         </div>
         <Link href="/book" className={cn(buttonVariants({ size: "sm" }), "h-9 rounded-xl")}>
           <T k="nav.book" />
         </Link>
       </div>
 
-      {upcoming.length === 0 ? (
+      {bookings.isPending || !todayDate ? (
+        <LoadingRows className="min-h-[220px]" />
+      ) : bookings.isError ? (
+        <ErrorState error={bookings.error} fallback={t("visits.loadError")} />
+      ) : items.length === 0 ? (
         <EmptyState
           icon={<CalendarDays className="size-5" aria-hidden />}
-          title={<T k="visits.empty" />}
-          description={t("visits.bookService")}
+          title={tab === "upcoming" ? <T k="visits.empty" /> : <T k="visits.noPast" />}
+          description={tab === "upcoming" ? t("visits.bookService") : undefined}
           action={
-            <Link href="/book" className={cn(buttonVariants({ size: "sm" }), "rounded-xl")}>
-              <T k="nav.book" />
-            </Link>
+            tab === "upcoming" ? (
+              <Link href="/book" className={cn(buttonVariants({ size: "sm" }), "rounded-xl")}>
+                <T k="nav.book" />
+              </Link>
+            ) : undefined
           }
         />
       ) : (
         <div className="space-y-3">
-          {upcoming.map((booking) => (
+          {items.map((booking) => (
             <BookingCard key={booking.id} booking={booking} />
           ))}
         </div>
