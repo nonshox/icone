@@ -726,7 +726,7 @@ export function BookExperience() {
                     const row = results.find((r) => r.id === point.id);
                     if (row) openBooking(row);
                   }}
-                  className="h-[34dvh] min-h-[220px] max-h-[320px]"
+                  className="h-[220px] sm:h-[260px]"
                 />
               </div>
             ) : null}
@@ -764,7 +764,7 @@ export function BookExperience() {
                 const row = results.find((r) => r.id === point.id);
                 if (row) openBooking(row);
               }}
-              className="h-[calc(100dvh-7.5rem)] min-h-[420px]"
+              className="h-[calc(100dvh-8rem)] min-h-[420px]"
             />
           </div>
         </div>
