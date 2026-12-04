@@ -8,8 +8,6 @@ const privatePaths = [
   "/admin",
   "/barber",
   "/bookings",
-  "/favorites",
-  "/messages",
   "/notifications",
   "/settings",
   "/sign-in",

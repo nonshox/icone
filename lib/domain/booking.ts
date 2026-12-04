@@ -364,7 +364,7 @@ export async function book(input: BookInput): Promise<BookResult> {
     if (input.user || input.client) {
       const scope = barber.business || barber.id;
       const legacy = input.client
-        ? await get(TABLES.clients, input.client).catch(() => null)
+        ? await get(TABLES.customers, input.client).catch(() => null)
         : null;
       const phone = str(legacy?.phone);
       const name = str(legacy?.name, "Walk-in");

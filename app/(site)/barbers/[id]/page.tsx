@@ -18,11 +18,9 @@ import {
   Star,
 } from "lucide-react";
 
-import { FavoriteButton } from "@/components/barbers/favorite-button";
 import { NextSlots } from "@/components/barbers/next-slots";
 import { PortfolioGallery } from "@/components/barbers/portfolio-gallery";
 import { T } from "@/components/i18n/t";
-import { MessageProfileLink } from "@/components/messages/message-profile-link";
 import { ShareProfile } from "@/components/share/share-profile";
 import { ErrorState } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
@@ -220,9 +218,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                   <CalendarDays className="size-3.5" aria-hidden />
                   <T k="barber.bookChair" />
                 </Link>
-                <MessageProfileLink barber={barber.id} user={barber.user} />
-                <FavoriteButton barber={barber.id} />
-                <ShareProfile
+                                                <ShareProfile
                   path={`/barbers/${bookingSlug}`}
                   title={barber.name}
                   bookingSlug={bookingSlug}

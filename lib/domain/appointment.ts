@@ -211,7 +211,7 @@ export async function findClient(input: {
   user?: string;
 }): Promise<ClientRow | null> {
   if (input.user) {
-    const byUser = await first(TABLES.clients, [
+    const byUser = await first(TABLES.customers, [
       Query.equal("business", input.business),
       Query.equal("user", input.user),
     ]);
@@ -220,7 +220,7 @@ export async function findClient(input: {
 
   if (!input.phone) return null;
 
-  const rows = await list(TABLES.clients, [
+  const rows = await list(TABLES.customers, [
     Query.equal("business", input.business),
     Query.equal("phone", input.phone),
     Query.limit(5),
@@ -243,7 +243,7 @@ export async function createClient(input: {
   });
   if (existing) return existing;
 
-  const row = await create(TABLES.clients, {
+  const row = await create(TABLES.customers, {
     business: input.business,
     barber: input.barber ?? "",
     user: input.user ?? "",
@@ -263,7 +263,7 @@ export async function toBookingRow(booking: Booking): Promise<BookingRow> {
     getBarbers([booking.barber]),
     booking.user || booking.client
       ? getMany(
-          booking.user ? TABLES.users : TABLES.clients,
+          booking.user ? TABLES.users : TABLES.customers,
           [booking.user || booking.client],
         )
       : Promise.resolve([]),
@@ -296,7 +296,7 @@ export async function toBookingRows(bookings: Booking[]): Promise<BookingRow[]> 
       bookings.filter((row) => row.user).map((row) => row.user),
     ),
     getMany(
-      TABLES.clients,
+      TABLES.customers,
       bookings.filter((row) => !row.user && row.client).map((row) => row.client),
     ),
     getMany(

@@ -196,7 +196,7 @@ export async function mergeByPhone(input: {
       Query.equal("phone", key),
       Query.limit(100),
     ]),
-    safeList(TABLES.clients, [
+    safeList(TABLES.customers, [
       Query.equal("business", input.business),
       Query.equal("phone", key),
       Query.limit(100),

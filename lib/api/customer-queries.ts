@@ -13,18 +13,8 @@ import { api } from "./client";
 import { keys } from "./queries";
 
 export const customerKeys = {
-  favorites: ["favorites"] as const,
   notifications: ["notifications"] as const,
   settings: ["settings"] as const,
-};
-
-export type Favorite = {
-  id: string;
-  barber: string;
-  user: string;
-  created: string;
-  name?: string;
-  photo?: string;
 };
 
 export type NotificationInbox = {
@@ -36,45 +26,6 @@ export type SettingsData = {
   profile: Profile;
   prefs: NotificationPrefs;
 };
-
-type ToggleResult = { saved: boolean; favorite: Favorite | null };
-
-export function useFavorites(initial?: Favorite[]) {
-  return useQuery({
-    queryKey: customerKeys.favorites,
-    queryFn: () =>
-      api<{ favorites: Favorite[] }>("/api/favorites").then((r) => r.favorites),
-    initialData: initial,
-    staleTime: 30_000,
-  });
-}
-
-export function useToggleFavorite() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (barber: string) =>
-      api<ToggleResult>("/api/favorites", {
-        method: "POST",
-        body: JSON.stringify({ barber }),
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: customerKeys.favorites });
-    },
-  });
-}
-
-export function useRemoveFavorite() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (barber: string) =>
-      api<{ ok: true }>(`/api/favorites?barber=${encodeURIComponent(barber)}`, {
-        method: "DELETE",
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: customerKeys.favorites });
-    },
-  });
-}
 
 export function useNotifications(initial?: NotificationInbox) {
   return useQuery({

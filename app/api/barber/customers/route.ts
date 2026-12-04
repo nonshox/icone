@@ -62,7 +62,7 @@ async function loadData(workspace: Workspace): Promise<CustomerData> {
 
   const [profiles, clientRows, serviceRows] = await Promise.all([
     getProfiles(customerIds),
-    list(TABLES.clients, [
+    list(TABLES.customers, [
       Query.equal("barber", workspace.barber),
       Query.limit(200),
     ]),
@@ -223,7 +223,7 @@ export async function PATCH(request: NextRequest) {
       });
       recordId = created.id;
     }
-    if (recordId) await update(TABLES.clients, recordId, { note: parsed.data.note });
+    if (recordId) await update(TABLES.customers, recordId, { note: parsed.data.note });
 
     const client = { ...toCustomer(customerId, data), note: parsed.data.note };
     return apiOk({

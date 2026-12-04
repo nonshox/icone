@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
 
     let client = found;
     if (!client && parsed.data.client) {
-      const row = await get(TABLES.clients, parsed.data.client).catch(() => null);
+      const row = await get(TABLES.customers, parsed.data.client).catch(() => null);
       if (row && str(row.business) !== business) {
         return apiError("That customer is not in this workspace.", 404, "no_client");
       }

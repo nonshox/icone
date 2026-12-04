@@ -259,23 +259,6 @@ const schema = {
 
   // Walk-in / phone customers who have no account. Scoped to one business, or
   // to one independent barber when `business` is empty.
-  clients: {
-    attributes: [
-      { key: "business", type: "string", size: 36, default: "" },
-      { key: "barber", type: "string", size: 36, default: "" },
-      { key: "user", type: "string", size: 36, default: "" },
-      { key: "name", type: "string", size: 64, required: true },
-      { key: "phone", type: "string", size: 32, default: "" },
-      { key: "note", type: "string", size: 512, default: "" },
-      { key: "active", type: "boolean", default: true },
-    ],
-    indexes: [
-      { key: "shop", attributes: ["business"] },
-      { key: "staff", attributes: ["barber"] },
-      { key: "account", attributes: ["user"] },
-      { key: "phone", attributes: ["phone"] },
-    ],
-  },
 
   /* ----------------------------------------------------------- discovery */
 
@@ -299,13 +282,6 @@ const schema = {
     ],
   },
 
-  favorites: {
-    attributes: [
-      { key: "user", type: "string", size: 36, required: true },
-      { key: "barber", type: "string", size: 36, required: true },
-    ],
-    indexes: [{ key: "mine", attributes: ["user", "barber"], type: "unique" }],
-  },
 
   // Service category labels. Seeded with reference data only.
   categories: {
@@ -409,14 +385,6 @@ const schema = {
     indexes: [{ key: "inbox", attributes: ["user", "state"] }],
   },
 
-  messages: {
-    attributes: [
-      { key: "conversation", type: "string", size: 80, required: true },
-      { key: "sender", type: "string", size: 36, required: true },
-      { key: "body", type: "string", size: 1024, required: true },
-    ],
-    indexes: [{ key: "thread", attributes: ["conversation"] }],
-  },
 
   // Canonical customer records, scoped to one business or independent barber.
   // `aliases` is a JSON array of historical ids/phones for the same person.
@@ -439,20 +407,6 @@ const schema = {
 
   // One row per pair of participants. `pair` is the canonical, sorted
   // `id1:id2` key so the same conversation cannot be opened twice in reverse.
-  conversations: {
-    attributes: [
-      { key: "id1", type: "string", size: 36, required: true },
-      { key: "id2", type: "string", size: 36, required: true },
-      { key: "pair", type: "string", size: 80, required: true },
-      { key: "last", type: "string", size: 1024, default: "" },
-      { key: "lastAt", type: "integer", min: 0, default: 0 },
-      { key: "unread1", type: "integer", min: 0, default: 0 },
-      { key: "unread2", type: "integer", min: 0, default: 0 },
-    ],
-    indexes: [
-      { key: "pair", attributes: ["pair"], type: "unique" },
-    ],
-  },
 
   /* ------------------------------------------------ onboarding & trust */
 

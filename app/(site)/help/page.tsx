@@ -44,9 +44,7 @@ const linkGroups = [
     title: "help.yourAccount",
     links: [
       { href: "/bookings", label: "nav.myVisits" },
-      { href: "/favorites", label: "nav.saved" },
       { href: "/settings", label: "nav.settings" },
-      { href: "/messages", label: "nav.messages" },
     ],
   },
   {
