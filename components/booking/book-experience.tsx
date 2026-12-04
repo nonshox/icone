@@ -493,6 +493,15 @@ export function BookExperience() {
               <span className="hidden sm:inline">{t("map.filters").replace("{n}", String(chips.length))}</span>
               {chips.length > 0 ? <span className="tabular-nums text-xs">{chips.length}</span> : null}
             </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={showMap ? "secondary" : "outline"}
+              onClick={() => setShowMap((v) => !v)}
+              className="h-10 shrink-0 rounded-xl px-3 lg:hidden"
+            >
+              <T k={showMap ? "map.hideMap" : "map.showMap"} />
+            </Button>
           </div>
 
           <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
@@ -704,24 +713,15 @@ export function BookExperience() {
             </div>
           ) : null}
 
-          <div>
-            <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="space-y-3">
+            {!showMap ? (
               <p className="text-xs text-muted-foreground tabular-nums">
                 {resultsQuery.isLoading ? "" : `${results.length}`}
               </p>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => setShowMap((v) => !v)}
-                className="h-8 rounded-lg px-2 text-xs lg:hidden"
-              >
-                <T k={showMap ? "map.hideMap" : "map.showMap"} />
-              </Button>
-            </div>
+            ) : null}
 
             {showMap ? (
-              <div className="mb-3 lg:hidden">
+              <div className="lg:hidden">
                 <MapCanvas
                   center={mapCenter}
                   points={mapPoints}
@@ -737,24 +737,26 @@ export function BookExperience() {
                     const row = results.find((r) => r.id === point.id);
                     if (row) openBooking(row);
                   }}
-                  className="h-[320px] sm:h-[380px]"
+                  className="h-[calc(100dvh-13.5rem)] min-h-[360px] border-0 shadow-none"
                 />
               </div>
             ) : null}
 
-            {resultsQuery.isLoading ? (
-              <LoadingRows className="min-h-[180px]" />
-            ) : resultsQuery.isError ? (
-              <ErrorState fallback={t("map.loadError")} onRetry={() => void resultsQuery.refetch()} />
-            ) : results.length === 0 ? (
-              <EmptyState description={<T k="search.empty" />} className="gap-2 px-4 py-8" />
-            ) : (
-              <div className="grid gap-2.5">
-                {results.map((row) => (
-                  <ResultCard key={row.id} result={row} onBook={() => openBooking(row)} />
-                ))}
-              </div>
-            )}
+            <div className={showMap ? "hidden lg:block" : ""}>
+              {resultsQuery.isLoading ? (
+                <LoadingRows className="min-h-[180px]" />
+              ) : resultsQuery.isError ? (
+                <ErrorState fallback={t("map.loadError")} onRetry={() => void resultsQuery.refetch()} />
+              ) : results.length === 0 ? (
+                <EmptyState description={<T k="search.empty" />} className="gap-2 px-4 py-8" />
+              ) : (
+                <div className="grid gap-2.5">
+                  {results.map((row) => (
+                    <ResultCard key={row.id} result={row} onBook={() => openBooking(row)} />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
