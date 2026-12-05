@@ -1491,4 +1491,9 @@ export const en: Record<string, string> = {
   "discovery.evening": "Evening · 17:00–22:00",
   "discovery.nearestFallback": "Nearest city selected.",
   "discovery.suggestionEmpty": "No matches.",
+  "common.next": "Next",
+  "settings.preferences": "Visibility",
+  "work.portfolio.title": "Portfolio",
+  "work.settings.district": "District",
+  "work.view": "View profile",
 };

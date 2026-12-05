@@ -1491,4 +1491,9 @@ export const uz: Record<string, string> = {
   "discovery.evening": "Oqshom · 17:00–22:00",
   "discovery.nearestFallback": "Eng yaqin shahar tanlandi.",
   "discovery.suggestionEmpty": "Natija topilmadi.",
+  "common.next": "Keyingisi",
+  "settings.preferences": "Ko?rinish",
+  "work.portfolio.title": "Portfolio",
+  "work.settings.district": "Tuman",
+  "work.view": "Profilni ko?rish",
 };
