@@ -12,7 +12,6 @@ import {
   Navigation,
   Phone,
   Scissors,
-  Search,
   ShieldCheck,
   Sparkles,
   Star,
@@ -167,22 +166,18 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               <div className="flex items-start gap-4">
                 <span
                   aria-hidden
-                  className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-muted-foreground"
+                  className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-muted-foreground sm:size-20"
                 >
                   {imageUrl(barber.photo) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={imageUrl(barber.photo)}
-                      alt=""
-                      className="size-full object-cover"
-                    />
+                    <img src={imageUrl(barber.photo)} alt="" className="size-full object-cover" />
                   ) : (
-                    <ImageIcon className="size-8" aria-hidden />
+                    <ImageIcon className="size-7" aria-hidden />
                   )}
                 </span>
-                <div className="min-w-0 pt-2">
+                <div className="min-w-0 pt-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+                    <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
                       {barber.name}
                     </h1>
                     {barber.featured ? <Badge variant="secondary"><T k="barber.featured" /></Badge> : null}
@@ -227,7 +222,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
             </div>
 
             {barber.shop || barber.address || barber.city ? (
-              <div className="mt-5 space-y-2">
+              <div className="mt-4 space-y-2">
                 <p className="flex items-start gap-2 text-sm text-muted-foreground">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
                   {[barber.shop, barber.address, barber.city]
@@ -240,13 +235,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                   ) : null}
                 </p>
                 <div className="flex flex-wrap items-center gap-4 pl-6 text-xs">
-                  <Link
-                    href={`/book?q=${encodeURIComponent(barber.name)}`}
-                    className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
-                  >
-                    <Search className="size-3" aria-hidden />
-                    <T k="search.all" />
-                  </Link>
+
                   {(() => {
                     const q = [barber.shop, barber.address, barber.city].filter(Boolean).join(", ");
                     const google = barber.lat && barber.lng
@@ -280,9 +269,9 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               </div>
             ) : null}
 
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              {barber.bio || <T k="barber.bioFallback" />}
-            </p>
+            {barber.bio ? (
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{barber.bio}</p>
+            ) : null}
 
             {splitList(barber.skills).length > 0 ? (
               <div className="mt-4 flex flex-wrap gap-2">
@@ -297,7 +286,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
           </CardContent>
         </Card>
 
-        <Section title={<T k="barber.services" />} description={<T k="barber.pricesUzs" />}>
+        <Section title={<T k="barber.services" />}>
           {menu.length === 0 ? (
             <Empty><T k="barber.menuUpdating" /></Empty>
           ) : (
@@ -335,44 +324,34 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
           )}
         </Section>
 
-        <Section title={<T k="barber.recentWork" />} description={<T k="barber.fromChair" />}>
-          {portfolio.length === 0 ? (
-            <Empty><T k="barber.noPhotos" /></Empty>
-          ) : (
+        {portfolio.length > 0 ? (
+          <Section title={<T k="barber.recentWork" />}>
             <PortfolioGallery items={portfolio} />
-          )}
-        </Section>
+          </Section>
+        ) : null}
 
-        <Section title={<T k="barber.reviews" />} description={<T k="barber.fromMembers" />}>
-          {reviews.length === 0 ? (
-            <Empty><T k="barber.noReviews" /></Empty>
-          ) : (
+        {reviews.length > 0 ? (
+          <Section title={<T k="barber.reviews" />}>
             <ul className="divide-y divide-border/60">
               {reviews.map((review) => (
                 <li key={review.id} className="space-y-1 py-4 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-medium">
-                      {review.userName || <T k="common.member" />}
-                    </span>
+                    <span className="text-sm font-medium">{review.userName || <T k="common.member" />}</span>
                     <Stars rate={review.rate} />
                   </div>
-                  {review.note ? (
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {review.note}
-                    </p>
-                  ) : null}
-                  <p className="text-xs text-muted-foreground">
-                    {formatDate(review.created.slice(0, 10))}
-                  </p>
+                  {review.note ? <p className="text-sm leading-relaxed text-muted-foreground">{review.note}</p> : null}
+                  <p className="text-xs text-muted-foreground">{formatDate(review.created.slice(0, 10))}</p>
                 </li>
               ))}
             </ul>
-          )}
-        </Section>
+          </Section>
+        ) : null}
       </div>
 
       <div className="space-y-4">
-        <Section title={<T k="barber.hours" />} description={<T k="barber.tashkentTime" />}>
+        <NextSlots barber={barber.id} service={previewService} />
+
+        <Section title={<T k="barber.hours" />}>
           {hours.length === 0 ? (
             <Empty><T k="barber.hoursUpdating" /></Empty>
           ) : (
@@ -395,9 +374,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
           )}
         </Section>
 
-        <NextSlots barber={barber.id} service={previewService} />
-
-        <Section title={<T k="barber.goodToKnow" />} description={<T k="barber.chairDetails" />}>
+        <Section title={<T k="barber.goodToKnow" />}>
           {splitList(barber.facilities).length === 0 &&
           !barber.policy &&
           !(barber.phone && barber.showPhone !== false) &&
@@ -422,13 +399,24 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                   <p>{barber.policy}</p>
                 </div>
               ) : null}
-              {barber.phone ? (
+              {barber.phone && barber.showPhone !== false ? (
                 <a
                   href={`tel:${barber.phone.replace(/[^\d+]/g, "")}`}
                   className="flex items-center gap-2 text-sm font-medium hover:underline"
                 >
                   <Phone className="size-4 text-brand-strong" aria-hidden />
                   {barber.phone}
+                </a>
+              ) : null}
+              {barber.telegram && barber.showTelegram !== false ? (
+                <a
+                  href={`https://t.me/${barber.telegram.replace(/^@/, "")}`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="flex items-center gap-2 text-sm font-medium hover:underline"
+                >
+                  <ExternalLink className="size-4 text-brand-strong" aria-hidden />
+                  @{barber.telegram.replace(/^@/, "")}
                 </a>
               ) : null}
               {barber.social ? (
