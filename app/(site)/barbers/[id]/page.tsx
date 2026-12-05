@@ -182,9 +182,9 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                     </h1>
                     {barber.featured ? <Badge variant="secondary"><T k="barber.featured" /></Badge> : null}
                   </div>
-                  <p className="text-sm text-brand-strong">
-                    {barber.title || <T k="booking.barber" />}
-                  </p>
+                  {barber.title ? (
+                    <p className="text-sm text-brand-strong">{barber.title}</p>
+                  ) : null}
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     {barber.rating > 0 ? (
                       <span className="flex items-center gap-1.5">
