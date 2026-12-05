@@ -1,15 +1,24 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { MapCanvas } from "@/components/map/map-canvas";
 import { useT } from "@/lib/i18n/use-t";
+import { api } from "@/lib/api/client";
+import type { Place } from "@/lib/domain/types";
 
 export type LocationValue = {
   city: string;
   district: string;
   lat: number;
   lng: number;
+};
+
+type PlacesResponse = {
+  regions: Place[];
+  cities: Place[];
+  districts: Place[];
 };
 
 type GeocodeResponse = {
@@ -30,10 +39,30 @@ function validPoint(point: { lat: number; lng: number }): boolean {
   );
 }
 
-async function api<T>(path: string): Promise<T> {
-  const response = await fetch(path, { credentials: "same-origin" });
-  if (!response.ok) throw new Error("request_failed");
-  return (await response.json()) as T;
+function norm(value: string | undefined): string {
+  return (value ?? "").trim().toLowerCase();
+}
+
+function matchPlace(places: Place[], value: string | undefined): Place | undefined {
+  const needle = norm(value);
+  if (!needle) return undefined;
+  return (
+    places.find((p) => norm(p.name) === needle) ??
+    places.find((p) => norm(p.ru) === needle) ??
+    places.find((p) => norm(p.en) === needle) ??
+    places.find((p) => norm(p.id) === needle)
+  );
+}
+
+function matchDistrict(districts: Place[], value: string | undefined, parentId: string | undefined): Place | undefined {
+  const needle = norm(value);
+  if (!needle) return undefined;
+  const byName = (p: Place) => norm(p.name) === needle || norm(p.ru) === needle || norm(p.en) === needle || norm(p.id) === needle;
+  if (parentId) {
+    const scoped = districts.find((p) => p.parent === parentId && byName(p));
+    if (scoped) return scoped;
+  }
+  return districts.find(byName);
 }
 
 export function LocationPicker({
@@ -46,32 +75,50 @@ export function LocationPicker({
   const t = useT();
   const [geocodeState, setGeocodeState] = useState<"idle" | "loading" | "saved" | "error">("idle");
 
+  const placesQuery = useQuery({
+    queryKey: ["location-picker", "places"],
+    queryFn: () => api<PlacesResponse>("/api/places"),
+    staleTime: 10 * 60_000,
+  });
+
+  const places = placesQuery.data;
+  const regions = useMemo(() => places?.regions ?? [], [places]);
+  const cities = useMemo(() => places?.cities ?? [], [places]);
+  const districts = useMemo(() => places?.districts ?? [], [places]);
+
   const center = validPoint(value) ? { lat: value.lat, lng: value.lng } : DEFAULT_CENTER;
   const hasPin = validPoint(value);
 
   const savePoint = useCallback(
     async (point: { lat: number; lng: number }) => {
-      onChange({ ...point });
+      onChange({ lat: point.lat, lng: point.lng });
       setGeocodeState("loading");
       try {
-        const query = new URLSearchParams({
-          lat: String(point.lat),
-          lng: String(point.lng),
-        });
+        const query = new URLSearchParams({ lat: String(point.lat), lng: String(point.lng) });
         const result = await api<GeocodeResponse>(`/api/geocode?${query.toString()}`);
+
+        const city =
+          matchPlace(cities, result.city) ??
+          matchPlace(regions, result.city) ??
+          matchPlace([...regions, ...cities], result.city);
+        const parentId = city?.id;
+        const district = matchDistrict(districts, result.district, parentId) ?? matchDistrict(districts, result.city, parentId);
+
         onChange({
-          city: result.city?.trim() || value.city,
-          district: result.district?.trim() || "",
+          city: city?.name ?? result.city?.trim() ?? value.city,
+          district: district?.name ?? result.district?.trim() ?? "",
           lat: point.lat,
           lng: point.lng,
         });
         setGeocodeState("saved");
       } catch (error) {
         console.error("[location-picker] reverse geocoding failed", error);
+        // Keep coordinates even if reverse geocoding fails.
+        onChange({ lat: point.lat, lng: point.lng });
         setGeocodeState("error");
       }
     },
-    [onChange, value.city],
+    [cities, districts, onChange, regions, value.city],
   );
 
   return (
