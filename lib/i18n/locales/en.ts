@@ -1274,7 +1274,7 @@ export const en: Record<string, string> = {
   "map.filters": "Filters ({n})",
   "visits.manage": "Manage",
   "favorites.signInToSave": "Sign in to save",
-  "nav.workspace": "Workspace",
+  "nav.workspace": "Agenda",
   "customer.messagesBody": "Your chats with barbers.",
   "customer.openMessages": "Open messages",
   "apply.saveDraft": "Save draft",

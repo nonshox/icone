@@ -1274,7 +1274,7 @@ export const uz: Record<string, string> = {
   "map.filters": "Filtrlar ({n})",
   "visits.manage": "Boshqarish",
   "favorites.signInToSave": "Saqlash uchun kiring",
-  "nav.workspace": "Ish maydoni",
+  "nav.workspace": "Jadval",
   "customer.messagesBody": "Sartaroshlar bilan suhbatlaringiz.",
   "customer.openMessages": "Xabarlarni ochish",
   "apply.saveDraft": "Qoralamani saqlash",

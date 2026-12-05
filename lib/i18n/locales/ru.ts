@@ -1274,7 +1274,7 @@ export const ru: Record<string, string> = {
   "map.filters": "Фильтры ({n})",
   "visits.manage": "Управлять",
   "favorites.signInToSave": "Войдите, чтобы сохранить",
-  "nav.workspace": "Рабочее пространство",
+  "nav.workspace": "??????????",
   "customer.messagesBody": "Ваши переписки с мастерами.",
   "customer.openMessages": "Открыть сообщения",
   "apply.saveDraft": "Сохранить черновик",
