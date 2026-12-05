@@ -19,13 +19,11 @@ import type { Application, AppState, ApplicationStep } from "./types";
  *
  * One application per account (the unique index on `user` enforces it).
  * Everything an applicant types is kept in `payload` so they can leave
- * mid-flow and come back to it. Legacy shop applications are read as data but
  * new applications are always published as one solo barber.
  */
 
 const SIZES = {
   name: 64,
-  shop: 64,
   city: 64,
   district: 64,
   address: 160,
@@ -41,7 +39,6 @@ const SIZES = {
 export type ApplicationPayload = {
   model: "a";
   name: string;
-  shop?: string;
   photo?: string;
   cover?: string;
   bio?: string;
@@ -74,7 +71,6 @@ export function toApplication(row: Row): Application {
     consoleProcessed: row.consoleprocessed === true,
     target: str(row.target),
     name: str(row.name),
-    shop: str(row.shop),
     city: str(row.city, "Tashkent"),
     district: str(row.district),
     address: str(row.address),
@@ -200,7 +196,6 @@ export async function listApplications(
   return applications.filter(
     (row) =>
       row.name.toLowerCase().includes(needle) ||
-      row.shop.toLowerCase().includes(needle) ||
       row.phone.includes(needle) ||
       row.city.toLowerCase().includes(needle),
   );
@@ -228,7 +223,6 @@ export async function openApplication(userId: string): Promise<Application> {
     consoleprocessed: false,
     target: "",
     name: "",
-    shop: "",
     city: "Tashkent",
     district: "",
     address: "",
@@ -262,7 +256,6 @@ export async function saveDraft(
     payload: JSON.stringify(merged).slice(0, SIZES.payload),
     model: "a",
     name: clean(merged.name, SIZES.name),
-    shop: clean(merged.shop ?? "", SIZES.shop),
     city: clean(merged.city ?? "Tashkent", SIZES.city),
     district: clean(merged.district ?? "", SIZES.district),
     address: clean(merged.address ?? "", SIZES.address),
@@ -578,7 +571,6 @@ async function publish(
   if (existing) {
     await updateBarber(existing.id, {
       name: payload.name || existing.name,
-      shop: payload.shop ?? existing.shop,
       photo: payload.photo ?? existing.photo,
       bio: payload.bio ?? existing.bio,
       city: payload.city ?? application.city,
@@ -599,7 +591,6 @@ async function publish(
   const barber = await createBarber({
     user: application.user,
     name: payload.name || application.name || "Barber",
-    shop: payload.shop ?? "",
     bio: payload.bio ?? "",
     photo: payload.photo ?? "",
     city: payload.city ?? application.city,

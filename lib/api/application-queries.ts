@@ -10,7 +10,6 @@ export type Application = {
   /** Legacy application model field; new applications are always solo barbers. */
   model: "a" | "b";
   name: string;
-  shop: string;
   city: string;
   district: string;
   lat: number;
@@ -31,7 +30,6 @@ export type Application = {
 export type ApplicationInput = {
   model?: "a" | "b";
   name: string;
-  shop: string;
   city: string;
   district: string;
   lat: number;

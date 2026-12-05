@@ -37,12 +37,12 @@ type FormState = {
   title: string;
   bio: string;
   photo: string;
-  shop: string;
   address: string;
   entrance: string;
   city: string;
   district: string;
   years: string;
+  started: string;
   skills: string;
   phone: string;
   telegram: string;
@@ -65,12 +65,12 @@ function stateFrom(chair: Barber): FormState {
     title: "title" in chair ? chair.title : "",
     bio: "bio" in chair ? chair.bio : "",
     photo: "photo" in chair ? chair.photo : "",
-    shop: "shop" in chair ? chair.shop : "",
     address: chair.address,
     entrance: "entrance" in chair ? (chair.entrance ?? "") : "",
     city: chair.city,
     district: chair.district,
     years: String("years" in chair ? chair.years : 0),
+    started: "started" in chair ? (chair.started ?? "") : "",
     skills: "skills" in chair ? chair.skills : "",
     phone: chair.phone,
     telegram: "telegram" in chair ? (chair.telegram ?? "") : "",
@@ -122,7 +122,16 @@ function SettingsForm({
     event.preventDefault();
     setFormError(null);
 
-    const years = Number(form.years);
+    const started = form.started.trim();
+    let years = Number(form.years);
+    if (started) {
+      const m = started.match(/^(\d{4})-(\d{2})$/);
+      if (m) {
+        const y = Number(m[1]); const mo = Number(m[2]) - 1;
+        const now = new Date();
+        years = Math.max(0, (now.getFullYear() - y) + ((now.getMonth() - mo) >= 0 ? 0 : -1));
+      }
+    }
     const lat = Number(form.lat);
     const lng = Number(form.lng);
     if (!form.name.trim()) {
@@ -148,11 +157,11 @@ function SettingsForm({
           title: form.title.trim(),
           bio: form.bio.trim(),
           photo: form.photo.trim(),
-          shop: form.shop.trim(),
           address: form.address.trim(),
           city: form.city.trim(),
           district: form.district.trim(),
           years,
+          started,
           skills: form.skills.trim(),
           phone: form.phone.trim(),
           telegram: form.telegram.trim().replace(/^@/, ""),
@@ -256,17 +265,7 @@ function SettingsForm({
               onChange={(id) => set("photo", id)}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="biz-shop">
-              <T k="work.settings.shop" />
-            </Label>
-            <Input
-              id="biz-shop"
-              value={form.shop}
-              maxLength={64}
-              onChange={(event) => set("shop", event.target.value)}
-            />
-          </div>
+          
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="biz-address">
               <T k="work.settings.address" />
@@ -278,18 +277,25 @@ function SettingsForm({
               onChange={(event) => set("address", event.target.value)}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="biz-years">
-              <T k="work.settings.years" />
-            </Label>
+                    <div className="space-y-1.5">
+            <Label htmlFor="biz-started">{t("work.settings.started")}</Label>
             <Input
-              id="biz-years"
-              type="number"
-              min={0}
-              max={80}
-              value={form.years}
-              onChange={(event) => set("years", event.target.value)}
+              id="biz-started"
+              type="month"
+              value={form.started}
+              onChange={(event) => {
+                const started = event.target.value;
+                set("started", started);
+                const m = started.match(/^(\d{4})-(\d{2})$/);
+                if (m) {
+                  const y = Number(m[1]); const mo = Number(m[2]) - 1;
+                  const now = new Date();
+                  const years = (now.getFullYear() - y) + ((now.getMonth() - mo) >= 0 ? 0 : -1);
+                  set("years", String(Math.max(0, years)));
+                }
+              }}
             />
+            {form.years ? <p className="text-xs text-muted-foreground">{form.years} {t("barber.years")}</p> : null}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="biz-phone">

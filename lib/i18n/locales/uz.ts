@@ -1,6 +1,7 @@
 /** Uzbek copy — the default locale bundled with the client. */
 
 export const uz: Record<string, string> = {
+  "work.settings.started": "Ish boshlagan vaqti",
   "common.hidden": "Yashirin",
   "common.visible": "Ko\'rinadi",
   "work.settings.showTelegramHint": "Profilingizda Telegram tugmasini ko\'rsatish",

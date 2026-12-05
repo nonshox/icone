@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, ImageIcon, Loader2, UploadCloud } from "lucide-react";
+import { ImageIcon, Loader2, UploadCloud } from "lucide-react";
 import {
   useId,
   useRef,
@@ -23,7 +23,6 @@ type Props = {
   folder: UploadFolder;
   id?: string;
   label?: ReactNode;
-  hint?: boolean;
 };
 
 type Phase = "idle" | "uploading" | "done" | "error";
@@ -39,7 +38,6 @@ export function ImageUpload({
   folder,
   id,
   label,
-  hint = true,
 }: Props) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -126,28 +124,9 @@ export function ImageUpload({
               <UploadCloud className="size-4" aria-hidden />
               <T k={value ? "upload.change" : "upload.pick"} />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={busy}
-              onClick={() => {
-                const input = inputRef.current;
-                if (!input) return;
-                input.setAttribute("capture", "environment");
-                input.click();
-                input.removeAttribute("capture");
-              }}
-            >
-              <Camera className="size-4" aria-hidden />
-              <T k="upload.camera" />
-            </Button>
+
           </div>
-          {hint ? (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              <T k="upload.hint" />
-            </p>
-          ) : null}
+
           {phase === "done" ? (
             <p role="status" className="text-xs text-brand-strong">
               <T k="upload.done" />

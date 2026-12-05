@@ -31,7 +31,6 @@ const SIZES = {
   bio: 1024,
   photo: 512,
   cover: 512,
-  shop: 64,
   address: 160,
   entrance: 160,
   city: 64,
@@ -60,7 +59,6 @@ export function toBarber(row: Row): BarberRow {
     state: (state === "draft" || state === "suspended" ? state : "active") as ProState,
     verified: bool(row.verified),
     featured: bool(row.featured),
-    shop: str(row.shop),
     address: str(row.address),
     entrance: str(row.entrance),
     city: str(row.city, "Tashkent"),
@@ -68,6 +66,7 @@ export function toBarber(row: Row): BarberRow {
     lat: num(row.lat),
     lng: num(row.lng),
     years: num(row.years),
+    started: str(row.started),
     skills: str(row.skills),
     langs: str(row.langs),
     phone: str(row.phone),
@@ -178,7 +177,6 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
     bio: clean(data.bio, SIZES.bio),
     photo: clean(data.photo, SIZES.photo),
     cover: clean(data.cover, SIZES.cover),
-    shop: clean(data.shop, SIZES.shop),
     address: clean(data.address, SIZES.address),
     city: clean(data.city, SIZES.city) || "Tashkent",
     district: clean(data.district, SIZES.district),
@@ -221,7 +219,6 @@ export async function updateBarber(
   setText("bio", SIZES.bio);
   setText("photo", SIZES.photo);
   setText("cover", SIZES.cover);
-  setText("shop", SIZES.shop);
   setText("address", SIZES.address);
   setText("entrance", SIZES.entrance);
   setText("city", SIZES.city);
@@ -301,4 +298,9 @@ export function parsedLangs(barber: BarberRow): Locale[] {
     .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter((item): item is Locale => (allowed as string[]).includes(item));
+}
+
+export async function getBarberByUser(userId: string): Promise<Barber | null> {
+  const rows = await list(TABLES.barbers, [Query.equal("user", userId), Query.limit(1)]);
+  return rows[0] ? toBarber(rows[0]) : null;
 }

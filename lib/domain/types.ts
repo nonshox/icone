@@ -150,8 +150,6 @@ export type Barber = {
   state: ProState;
   verified: boolean;
   featured: boolean;
-  /** Independent-barber location; shop employees inherit from the branch. */
-  shop: string;
   address: string;
   entrance: string;
   city: string;
@@ -159,6 +157,7 @@ export type Barber = {
   lat: number;
   lng: number;
   years: number;
+  started: string;
   skills: string;
   langs: string;
   phone: string;
@@ -474,7 +473,6 @@ export type Application = {
   consoleProcessed: boolean;
   target: string;
   name: string;
-  shop: string;
   city: string;
   district: string;
   address: string;

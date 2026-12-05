@@ -18,7 +18,6 @@ import { rateLimit } from "@/lib/rate-limit";
 const schema = z.object({
   model: z.literal("a").default("a"),
   name: z.string().trim().min(1, "Add your name.").max(64),
-  shop: z.string().trim().max(64).default(""),
   city: z.string().trim().max(64).default(""),
   district: z.string().trim().max(64).default(""),
   lat: z.number().min(-90).max(90).refine((value) => value !== 0, "Choose a map location."),
@@ -37,7 +36,6 @@ const schema = z.object({
 const draftSchema = z.object({
   model: z.literal("a").optional(),
   name: z.string().trim().max(64).optional(),
-  shop: z.string().trim().max(64).optional(),
   city: z.string().trim().max(64).optional(),
   district: z.string().trim().max(64).optional(),
   lat: z.number().min(-90).max(90).optional(),

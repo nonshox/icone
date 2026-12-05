@@ -10,6 +10,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { createAdminClient } from "@/lib/appwrite/server";
 import { ensureProfile, updateProfile } from "@/lib/domain/account";
+import { getBarberByUser, updateBarber } from "@/lib/domain/professional";
 
 export type TelegramUser = {
   id: string;
@@ -146,11 +147,24 @@ export async function signInWithTelegram(tg: TelegramUser): Promise<{
   }
 
   const token = await users.createToken({ userId, length: 64, expire: 120 });
-  // Keep the product profile in sync (username for contact links).
+  // Keep the product profile in sync (username/photo for contact/profile).
   try {
     const profile = await ensureProfile({ $id: userId, name: displayName, username: tg.username ?? "" });
     if ((tg.username ?? "") && profile.username !== (tg.username ?? "")) {
       await updateProfile(userId, { username: tg.username ?? "" });
+    }
+    if (tg.photoUrl) {
+      const barber = await getBarberByUser(userId);
+      if (barber && !barber.photo) {
+        await updateBarber(barber.id, { photo: tg.photoUrl, telegram: tg.username ?? barber.telegram });
+      } else if (barber && tg.username && !barber.telegram) {
+        await updateBarber(barber.id, { telegram: tg.username });
+      }
+    } else if (tg.username) {
+      const barber = await getBarberByUser(userId);
+      if (barber && !barber.telegram) {
+        await updateBarber(barber.id, { telegram: tg.username });
+      }
     }
   } catch (error) {
     console.error("[auth] failed to sync telegram profile", error);

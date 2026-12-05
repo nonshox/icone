@@ -53,7 +53,6 @@ function ApplicationForm({
   const t = useT();
 
   const [name, setName] = useState(application?.name ?? "");
-  const [shop, setShop] = useState(application?.shop ?? "");
   const [city, setCity] = useState(application?.city || "Tashkent");
   const [district, setDistrict] = useState(application?.district ?? "");
   const [lat, setLat] = useState(application?.lat ?? 0);
@@ -71,7 +70,6 @@ function ApplicationForm({
   const values = {
     model: "a" as const,
     name,
-    shop,
     city,
     district,
     lat,
@@ -149,17 +147,7 @@ function ApplicationForm({
                 onChange={(event) => setName(event.target.value)}
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="bb-shop">
-                <T k="apply.shop" />
-              </Label>
-              <Input
-                id="bb-shop"
-                maxLength={64}
-                value={shop}
-                onChange={(event) => setShop(event.target.value)}
-              />
-            </div>
+            
             <div className="sm:col-span-2">
               <LocationPicker
                 value={{ city, district, lat, lng }}
@@ -359,7 +347,7 @@ export function BecomeBarberForm() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            {application.shop || application.name} · <T k="apply.pendingReview" />
+            {application.name} · <T k="apply.pendingReview" />
           </p>
         </CardContent>
       </Card>

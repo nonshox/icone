@@ -49,7 +49,6 @@ type Draft = {
   name: string;
   title: string;
   bio: string;
-  shop: string;
   city: string;
   address: string;
   phone: string;
@@ -67,7 +66,6 @@ function draftFor(barber: AdminBarber): Draft {
     name: barber.name,
     title: barber.title,
     bio: barber.bio,
-    shop: barber.shop,
     city: barber.city,
     address: barber.address,
     phone: barber.phone,
@@ -271,7 +269,6 @@ export function BarbersView() {
         name: draft.name,
         title: draft.title,
         bio: draft.bio,
-        shop: draft.shop,
         city: draft.city,
         address: draft.address,
         phone: draft.phone,
@@ -329,7 +326,7 @@ export function BarbersView() {
                       <TableCell>
                         <p className="font-medium">{barber.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {barber.title || barber.shop || "—"}
+                          {barber.title || "?"}
                         </p>
                       </TableCell>
                       <TableCell>{barber.city || "Tashkent"}</TableCell>
@@ -440,13 +437,7 @@ export function BarbersView() {
                                 onChange={(event) => patch("bio", event.target.value)}
                               />
                             </Field>
-                            <Field label={<T k="admin.shop" />}>
-                              <Input
-                                value={draft.shop}
-                                maxLength={64}
-                                onChange={(event) => patch("shop", event.target.value)}
-                              />
-                            </Field>
+
                             <Field label={<T k="admin.city" />}>
                               <Input
                                 value={draft.city}

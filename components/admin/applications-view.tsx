@@ -63,7 +63,6 @@ export function ApplicationsView() {
             <TableHeader>
               <TableRow>
                 <TableHead><T k="common.name" /></TableHead>
-                <TableHead><T k="apply.shop" /></TableHead>
                 <TableHead><T k="admin.city" /></TableHead>
                 <TableHead><T k="common.status" /></TableHead>
                 <TableHead className="text-right"><T k="admin.actions" /></TableHead>
@@ -74,7 +73,6 @@ export function ApplicationsView() {
                 <Fragment key={item.id}>
                   <TableRow>
                     <TableCell className="font-medium">{item.name}</TableCell>
-                    <TableCell>{item.shop || "—"}</TableCell>
                     <TableCell>{item.city || "—"}</TableCell>
                     <TableCell>
                       <Badge

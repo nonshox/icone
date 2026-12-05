@@ -1,6 +1,7 @@
 /** EN copy — loaded on demand by lib/i18n/translate. */
 
 export const en: Record<string, string> = {
+  "work.settings.started": "Started working",
   "common.hidden": "Hidden",
   "common.visible": "Visible",
   "work.settings.showTelegramHint": "Show Telegram button on your profile",

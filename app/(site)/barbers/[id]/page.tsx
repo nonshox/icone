@@ -221,11 +221,11 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               </div>
             </div>
 
-            {barber.shop || barber.address || barber.city ? (
+            {barber.address || barber.city ? (
               <div className="mt-4 space-y-2">
                 <p className="flex items-start gap-2 text-sm text-muted-foreground">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
-                  {[barber.shop, barber.address, barber.city]
+                  {["", barber.address, barber.city]
                     .filter(Boolean)
                     .join(" · ")}
                   {barber.entrance ? (
@@ -237,7 +237,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                 <div className="flex flex-wrap items-center gap-4 pl-6 text-xs">
 
                   {(() => {
-                    const q = [barber.shop, barber.address, barber.city].filter(Boolean).join(", ");
+                    const q = [barber.address, barber.city].filter(Boolean).join(", ");
                     const google = barber.lat && barber.lng
                       ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`
                       : q

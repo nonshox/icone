@@ -207,7 +207,7 @@ export function BookingDetail({ id }: { id: string }) {
             </div>
           </dl>
 
-          {barber && (barber.address || barber.shop || barber.city || (barber.lat && barber.lng)) ? (
+          {barber && (barber.address || barber.city || (barber.lat && barber.lng)) ? (
             <>
               <Separator />
               <div className="space-y-2">
@@ -216,7 +216,7 @@ export function BookingDetail({ id }: { id: string }) {
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
                   <div className="min-w-0">
                     <p className="font-medium text-foreground">
-                      {[barber.shop, barber.address, barber.city].filter(Boolean).join(" ? ") || barber.city}
+                      {[barber.address, barber.city].filter(Boolean).join(" ? ") || barber.city}
                     </p>
                     {barber.entrance ? (
                       <p className="mt-1 text-muted-foreground">
@@ -226,7 +226,7 @@ export function BookingDetail({ id }: { id: string }) {
                   </div>
                 </div>
                 {(() => {
-                  const q = [barber.shop, barber.address, barber.city].filter(Boolean).join(", ");
+                  const q = [ barber.address, barber.city].filter(Boolean).join(", ");
                   const google = barber.lat && barber.lng
                     ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`
                     : q
