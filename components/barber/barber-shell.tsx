@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
+import { BarberNav } from "@/components/barber/barber-nav";
 import { PageMain } from "@/components/layout/page-main";
 import { getActor } from "@/lib/domain/access";
 
@@ -50,8 +51,9 @@ export function BarberShell({
 }) {
   return (
     <PageMain>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="space-y-3">
         <h1 className="page-title">{title}</h1>
+        <BarberNav />
       </div>
       <div className="mt-5">
         <Suspense fallback={<BarberSkeleton />}>
