@@ -415,7 +415,6 @@ export type Review = {
   booking: string;
   rate: number;
   note: string;
-  reply: string;
   state: "open" | "hidden" | "reported";
   created: string;
   userName: string;

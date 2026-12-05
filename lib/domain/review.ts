@@ -10,7 +10,7 @@ import { getProfiles } from "./account";
 import { setRating } from "./professional";
 import type { Review } from "./types";
 
-const SIZES = { note: 280, reply: 512 };
+const SIZES = { note: 280 } as const;
 
 /** Only visits that actually happened can be reviewed. */
 const REVIEWABLE = ["done"];
@@ -23,7 +23,6 @@ export function toReview(row: Row): Review {
     booking: str(row.booking),
     rate: num(row.rate, 5),
     note: str(row.note),
-    reply: str(row.reply),
     state: (str(row.state, "open") || "open") as Review["state"],
     created: row.$createdAt,
     userName: "",
@@ -151,7 +150,6 @@ export async function createReview(input: {
       booking: booking.id,
       rate,
       note: clean(input.note ?? "", SIZES.note),
-      reply: "",
       state: "open",
     });
 
@@ -170,13 +168,6 @@ export async function createReview(input: {
 }
 
 /** Let a professional answer a review publicly. */
-export async function replyToReview(
-  id: string,
-  reply: string,
-): Promise<Review> {
-  const row = await update(TABLES.reviews, id, { reply: clean(reply, SIZES.reply) });
-  return toReview(row);
-}
 
 /** Platform moderation: hide or restore a review. */
 export async function setReviewState(id: string, state: Review["state"]): Promise<Review> {

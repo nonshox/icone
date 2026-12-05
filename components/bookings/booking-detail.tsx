@@ -5,7 +5,6 @@ import {
   Clock,
   Loader2,
   MapPin,
-  MessageCircle,
   Navigation,
   Star,
 } from "lucide-react";
@@ -139,15 +138,6 @@ export function BookingDetail({ id }: { id: string }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        {profile.data?.role === "client" ? (
-          <Link
-            href={`/messages?barber=${row.barber}`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            <MessageCircle aria-hidden />
-            <T k="visits.message" />
-          </Link>
-        ) : null}
         {canRebook ? (
           <RebookButton booking={row} />
         ) : (

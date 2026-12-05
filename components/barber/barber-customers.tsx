@@ -26,13 +26,10 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   useBarberCustomer,
   useBarberCustomers,
-  useBarberSettings,
   useSaveBarberNote,
   type BookingRow,
   type CustomerDetail,
 } from "@/lib/api/barber-queries";
-import { useReviews } from "@/lib/api/queries";
-import type { Review } from "@/lib/api/platform-queries";
 import { formatDate, formatPrice, label } from "@/lib/domain/time";
 
 import {
@@ -201,64 +198,7 @@ function Detail({ detail }: { detail: CustomerDetail }) {
   );
 }
 
-function ReviewList({ reviews }: { reviews: Review[] }) {
-  const t = useT();
-  return (
-    <ul className="divide-y">
-      {reviews.map((review) => (
-        <li key={review.id} className="py-3 first:pt-0 last:pb-0">
-          <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground"><T k="work.reviews.rate" /> {review.rate}/5</span>
-            <span>{review.userName || t("work.reviews.author")}</span>
-            <span>{formatDate(review.created)}</span>
-          </div>
-          {review.note ? <p className="text-sm text-muted-foreground">{review.note}</p> : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
-function ReviewReplies() {
-  const t = useT();
-  const settings = useBarberSettings();
-  const chair = settings.data?.barber;
-  const myBarberId = chair && "user" in chair && chair.user ? chair.id : "";
-  const reviews = useReviews(myBarberId);
-
-  const rows = (reviews.data ?? []).filter((item) => item.barber === myBarberId);
-
-  // Business workspaces have no chair of their own to answer reviews for.
-  if (!myBarberId) return null;
-
-  return (
-    <Card className={panelClass}>
-      <CardHeader>
-        <CardTitle><T k="work.reviews.title" /></CardTitle>
-        <CardDescription><T k="work.reviews.desc" /></CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {settings.isPending || reviews.isPending ? (
-          <LoadingRows />
-        ) : settings.isError || reviews.isError ? (
-          <FormError
-            text={message(
-              settings.error ?? reviews.error,
-              t("work.reviews.loadError"),
-            )}
-          />
-        ) : rows.length === 0 ? (
-          <Empty>{t("work.reviews.empty")}</Empty>
-        ) : (
-          <ReviewList
-            key={JSON.stringify(rows)}
-            reviews={rows}
-          />
-        )}
-      </CardContent>
-    </Card>
-  );
-}
 
 export function BarberCustomers() {
   const customers = useBarberCustomers();
@@ -369,8 +309,6 @@ export function BarberCustomers() {
           </CardContent>
         </Card>
       ) : null}
-
-      <ReviewReplies />
     </div>
   );
 }

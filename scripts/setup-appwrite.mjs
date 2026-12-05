@@ -262,7 +262,6 @@ const schema = {
       { key: "booking", type: "string", size: 36, required: true },
       { key: "rate", type: "integer", min: 1, max: 5 },
       { key: "note", type: "string", size: 512, default: "" },
-      { key: "reply", type: "string", size: 512, default: "" },
       // open | hidden | reported
       { key: "state", type: "string", size: 16, default: "open" },
     ],
