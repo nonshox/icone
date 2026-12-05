@@ -1,42 +1,15 @@
 "use client";
 
-import { panelClass } from "@/components/barber/barber-ui";
-import { FormError, LoadingRows, message } from "@/components/ui/app-state";
-
-import { CalendarDays, Copy, Loader2, Plus, Trash2 } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
-import { Badge } from "@/components/ui/badge";
+import { FormError, LoadingRows, message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { ApiError } from "@/lib/api/client";
 import {
   useCloneWeek,
@@ -49,845 +22,263 @@ import {
   useSaveMyDay,
   type DayRow,
   type HourRow,
-  type MyChairData,
   type StaffBreak,
 } from "@/lib/api/staff-queries";
 import { formatDate, label, parseTime } from "@/lib/domain/time";
+import { cn } from "@/lib/utils";
 
-const TABS = [
-  { id: "hours", key: "work.staff.hours" },
-  { id: "breaks", key: "work.staff.breaks" },
-  { id: "days", key: "work.staff.days" },
-] as const;
+const DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
-type Tab = (typeof TABS)[number]["id"];
-
-type ChairState = {
-  data: MyChairData | undefined;
-  isPending: boolean;
-  isError: boolean;
-  errorMessage: string;
-};
-
-
-/** Map the clone endpoint's stable codes to the visitor's language. */
 function cloneMessage(error: unknown, t: (key: string) => string): string {
   if (error instanceof ApiError) {
-    if (error.code === "no_workspace") return t("work.staff.cloneNoWorkspace");
+    if (error.code === "no_workspace") return t("work.staff.noChair");
     if (error.code === "rate_limited") return t("work.staff.cloneRateLimited");
   }
   return message(error, t("work.staff.cloneFailed"));
 }
 
-/** Small in-page confirmation; keeps the rest of the schedule screen intact. */
-function CloneWeekDialog({
-  open,
-  busy,
-  error,
-  onCancel,
-  onConfirm,
-}: {
-  open: boolean;
-  busy: boolean;
-  error: string | null;
-  onCancel: () => void;
-  onConfirm: () => void;
-}) {
-  const confirmRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    confirmRef.current?.focus();
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape" && !busy) onCancel();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, busy, onCancel]);
-
-  if (!open) return null;
-
+function Section({ title, hint, children }: { title: React.ReactNode; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
-    // A translucent black scrim is intentional in both themes; it is the only
-    // raw colour here and is not a surface token.
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <Card
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="clone-week-title"
-        aria-describedby="clone-week-desc"
-        className="w-full max-w-sm gap-4 p-5"
-      >
-        <div className="space-y-2">
-          <h2 id="clone-week-title" className="text-lg font-semibold">
-            <T k="work.staff.cloneTitle" />
-          </h2>
-          <p id="clone-week-desc" className="text-sm text-muted-foreground">
-            <T k="work.staff.cloneHint" />
-          </p>
-          <p className="text-sm text-muted-foreground">
-            <T k="work.staff.cloneBreaks" />
-          </p>
-          <FormError text={error} />
-        </div>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={onCancel}
-          >
-            <T k="work.staff.cloneCancel" />
-          </Button>
-          <Button
-            ref={confirmRef}
-            type="button"
-            disabled={busy}
-            onClick={onConfirm}
-          >
-            {busy ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : (
-              <Copy className="size-4" aria-hidden />
-            )}
-            <T k="work.staff.cloneConfirm" />
-          </Button>
-        </div>
-      </Card>
-    </div>
+    <section className="rounded-2xl border border-border bg-card p-4">
+      <div className="mb-3">
+        <h2 className="text-sm font-semibold">{title}</h2>
+        {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
+      </div>
+      {children}
+    </section>
   );
 }
 
 export function StaffView() {
-  const [tab, setTab] = useState<Tab>("hours");
+  const t = useT();
   const chair = useMyChair();
-  const t = useT();
-
-  const state: ChairState = {
-    data: chair.data,
-    isPending: chair.isPending,
-    isError: chair.isError,
-    errorMessage: message(chair.error, t("work.loadError")),
-  };
-
-  return (
-    <div className="space-y-6">
-      <nav aria-label="Chair sections" className="flex flex-wrap gap-2">
-        <Link
-          href="/barber"
-          className="rounded-lg border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <T k="work.staff.toDashboard" />
-        </Link>
-        <Link
-          href="/barber/settings"
-          className="rounded-xl border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-brand/10 hover:text-foreground"
-        >
-          <T k="work.staff.settingsLink" />
-        </Link>
-        {TABS.map((item) => (
-          <Button
-            key={item.id}
-            type="button"
-            variant={tab === item.id ? "default" : "outline"}
-            aria-pressed={tab === item.id}
-            onClick={() => setTab(item.id)}
-          >
-            <T k={item.key} />
-          </Button>
-        ))}
-      </nav>
-
-      <Card className={panelClass}>
-        <CardContent>
-          {state.isPending ? (
-            <LoadingRows />
-          ) : state.isError ? (
-            <FormError text={state.errorMessage} />
-          ) : !state.data?.barber ? (
-            <p className="text-sm text-muted-foreground">
-              <T k="work.staff.noChair" />
-            </p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-medium">{state.data.barber.name}</span>
-              {state.data.barber.title ? (
-                <span className="text-sm text-muted-foreground">
-                  {state.data.barber.title}
-                </span>
-              ) : null}
-              <Badge variant={state.data.barber.active ? "secondary" : "outline"}>
-                <T k={state.data.barber.active ? "common.open" : "work.services.hidden"} />
-              </Badge>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {tab === "hours" ? <HoursSection state={state} /> : null}
-      {tab === "breaks" ? <BreaksSection state={state} /> : null}
-      {tab === "days" ? <DaysSection state={state} /> : null}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ hours */
-
-function HoursSection({ state }: { state: ChairState }) {
-  const create = useCreateMyHour();
-  const remove = useDeleteMyHour();
-  const t = useT();
-  const [day, setDay] = useState("1");
-  const [start, setStart] = useState("10:00");
-  const [end, setEnd] = useState("21:00");
-  const [formError, setFormError] = useState<string | null>(null);
+  const createHour = useCreateMyHour();
+  const removeHour = useDeleteMyHour();
   const clone = useCloneWeek();
-  const [cloneOpen, setCloneOpen] = useState(false);
-  const [cloneError, setCloneError] = useState<string | null>(null);
+  const createBreak = useCreateMyBreak();
+  const removeBreak = useDeleteMyBreak();
+  const saveDay = useSaveMyDay();
+  const removeDay = useDeleteMyDay();
 
-  const error =
-    formError ??
-    (create.error ? message(create.error, t("work.toast.failed")) : null) ??
-    (remove.error ? message(remove.error, t("work.toast.failed")) : null);
+  const [hourDay, setHourDay] = useState("1");
+  const [hourStart, setHourStart] = useState("10:00");
+  const [hourEnd, setHourEnd] = useState("21:00");
+  const [hourError, setHourError] = useState<string | null>(null);
 
-  function confirmClone() {
-    setCloneError(null);
-    clone.mutate(undefined, {
-      onSuccess: () => {
-        setCloneOpen(false);
-        toast.success(t("work.staff.cloneSuccess"));
-      },
-      onError: (cause) => {
-        const text = cloneMessage(cause, t);
-        setCloneError(text);
-        toast.error(text);
-      },
+  const [breakDay, setBreakDay] = useState("1");
+  const [breakStart, setBreakStart] = useState("13:00");
+  const [breakEnd, setBreakEnd] = useState("14:00");
+  const [breakNote, setBreakNote] = useState("");
+  const [breakError, setBreakError] = useState<string | null>(null);
+
+  const [dayDate, setDayDate] = useState("");
+  const [dayOpen, setDayOpen] = useState("closed");
+  const [dayStart, setDayStart] = useState("10:00");
+  const [dayEnd, setDayEnd] = useState("21:00");
+  const [dayNote, setDayNote] = useState("");
+  const [dayError, setDayError] = useState<string | null>(null);
+
+  if (chair.isPending) return <LoadingRows />;
+  if (chair.isError) return <FormError text={message(chair.error, t("work.loadError"))} />;
+  if (!chair.data?.barber) return <p className="text-sm text-muted-foreground"><T k="work.staff.noChair" /></p>;
+
+  const hours = chair.data.hours ?? [];
+  const breaks = chair.data.breaks ?? [];
+  const days = chair.data.days ?? [];
+
+  function submitHour(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setHourError(null);
+    const from = parseTime(hourStart);
+    const to = parseTime(hourEnd);
+    if (from === null || to === null || to <= from) { setHourError(t("work.staff.timeInvalid")); return; }
+    createHour.mutate({ day: Number(hourDay), start: from, end: to }, {
+      onSuccess: () => { toast.success(t("work.toast.saved")); setHourError(null); },
+      onError: (err) => { const m = message(err, t("work.toast.failed")); setHourError(m); toast.error(m); },
     });
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFormError(null);
-    const from = parseTime(start);
-    const to = parseTime(end);
-    if (from === null || to === null || to <= from) {
-      setFormError(t("work.staff.timeInvalid"));
-      return;
-    }
-
-    create.mutate(
-      { day: Number(day), start: from, end: to },
-      {
-        onSuccess: () => {
-          toast.success(t("work.toast.added"));
-          setFormError(null);
-        },
-        onError: (cause) =>
-          toast.error(message(cause, t("work.toast.failed"))),
-      },
-    );
-  }
-
-  function removeHour(hour: HourRow) {
-    remove.mutate(
-      { day: hour.day, start: hour.start },
-      {
-        onSuccess: () => toast.success(t("work.toast.removed")),
-        onError: (cause) =>
-          toast.error(message(cause, t("work.toast.failed"))),
-      },
-    );
-  }
-
-  const hours = state.data?.hours ?? [];
-
-  return (
-    <>
-      <Card className={panelClass}>
-        <CardHeader>
-          <CardTitle>
-            <T k="work.staff.weekly" />
-          </CardTitle>
-          <CardDescription>
-            <T k="work.staff.weeklyHint" />
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {state.isPending ? (
-            <LoadingRows />
-          ) : state.isError ? (
-            <FormError text={state.errorMessage} />
-          ) : !state.data?.barber ? (
-            <p className="text-sm text-muted-foreground">
-              <T k="work.staff.noChair" />
-            </p>
-          ) : (
-            <>
-              <div className="flex justify-end pb-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setCloneError(null);
-                    setCloneOpen(true);
-                  }}
-                >
-                  <Copy className="size-4" aria-hidden />
-                  <T k="work.staff.cloneWeek" />
-                </Button>
-              </div>
-              <form onSubmit={submit} className="grid gap-3 sm:grid-cols-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="staff-hour-day">
-                    <T k="work.staff.day" />
-                  </Label>
-                  <Select value={day} onValueChange={(value) => setDay(String(value))}>
-                    <SelectTrigger id="staff-hour-day" className="h-9 w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Array.from({ length: 7 }, (_, index) => (
-                        <SelectItem key={index} value={String(index)}>
-                          <T k={`day.${index}`} />
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="staff-hour-start">
-                    <T k="work.staff.opens" />
-                  </Label>
-                  <Input
-                    id="staff-hour-start"
-                    type="time"
-                    value={start}
-                    onChange={(event) => setStart(event.target.value)}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="staff-hour-end">
-                    <T k="work.staff.closes" />
-                  </Label>
-                  <Input
-                    id="staff-hour-end"
-                    type="time"
-                    value={end}
-                    onChange={(event) => setEnd(event.target.value)}
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
-                  <Button type="submit" className="h-10" disabled={create.isPending}>
-                    {create.isPending ? (
-                      <Loader2 className="size-4 animate-spin" aria-hidden />
-                    ) : (
-                      <Plus className="size-4" aria-hidden />
-                    )}
-                    <T k="work.staff.addHour" />
-                  </Button>
-                  <FormError text={error} />
-                </div>
-              </form>
-
-              <Separator className="my-6" />
-
-              {hours.length === 0 ? (
-                <p className="py-4 text-center text-sm text-muted-foreground">
-                  <T k="work.staff.hoursEmpty" />
-                </p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>
-                          <T k="work.staff.day" />
-                        </TableHead>
-                        <TableHead>
-                          <T k="common.time" />
-                        </TableHead>
-                        <TableHead className="text-right">
-                          <T k="work.agenda.actions" />
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {hours.map((hour) => (
-                        <TableRow
-                          key={`${hour.scope}-${hour.day}-${hour.start}`}
-                        >
-                          <TableCell className="font-medium">
-                            <T k={`day.${hour.day}`} />
-                          </TableCell>
-                          <TableCell className="tabular-nums">
-                            {label(hour.start)}–{label(hour.end)}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button
-                              type="button"
-                              size="icon-sm"
-                              variant="destructive"
-                              aria-label={`${t("common.remove")} ${t(`day.${hour.day}`)}`}
-                              disabled={remove.isPending}
-                              onClick={() => removeHour(hour)}
-                            >
-                              <Trash2 aria-hidden />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
-      <CloneWeekDialog
-        open={cloneOpen}
-        busy={clone.isPending}
-        error={cloneError}
-        onCancel={() => setCloneOpen(false)}
-        onConfirm={confirmClone}
-      />
-    </>
-  );
-}
-
-/* ----------------------------------------------------------------- breaks */
-
-function BreaksSection({ state }: { state: ChairState }) {
-  const create = useCreateMyBreak();
-  const remove = useDeleteMyBreak();
-  const t = useT();
-  const [day, setDay] = useState("1");
-  const [start, setStart] = useState("13:00");
-  const [end, setEnd] = useState("14:00");
-  const [note, setNote] = useState("");
-  const [formError, setFormError] = useState<string | null>(null);
-
-  const error =
-    formError ??
-    (create.error ? message(create.error, t("work.toast.failed")) : null) ??
-    (remove.error ? message(remove.error, t("work.toast.failed")) : null);
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFormError(null);
-    const from = parseTime(start);
-    const to = parseTime(end);
-    if (from === null || to === null || to <= from) {
-      setFormError(t("work.staff.timeInvalid"));
-      return;
-    }
-
-    create.mutate(
-      { day: Number(day), start: from, end: to, note: note.trim() },
-      {
-        onSuccess: () => {
-          toast.success(t("work.toast.added"));
-          setNote("");
-          setFormError(null);
-        },
-        onError: (cause) =>
-          toast.error(message(cause, t("work.toast.failed"))),
-      },
-    );
-  }
-
-  function removeBreakItem(item: StaffBreak) {
-    if (!item.id) return;
-    remove.mutate(item.id, {
-      onSuccess: () => toast.success(t("work.toast.removed")),
-      onError: (cause) => toast.error(message(cause, t("work.toast.failed"))),
+  function submitBreak(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBreakError(null);
+    const from = parseTime(breakStart);
+    const to = parseTime(breakEnd);
+    if (from === null || to === null || to <= from) { setBreakError(t("work.staff.timeInvalid")); return; }
+    createBreak.mutate({ day: Number(breakDay), start: from, end: to, note: breakNote.trim() }, {
+      onSuccess: () => { toast.success(t("work.toast.saved")); setBreakNote(""); setBreakError(null); },
+      onError: (err) => { const m = message(err, t("work.toast.failed")); setBreakError(m); toast.error(m); },
     });
   }
 
-  const breaks = state.data?.breaks ?? [];
-
-  return (
-    <Card className={panelClass}>
-      <CardHeader>
-        <CardTitle>
-          <T k="work.staff.breaks" />
-        </CardTitle>
-        <CardDescription>
-          <T k="work.staff.breaksHint" />
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {state.isPending ? (
-          <LoadingRows />
-        ) : state.isError ? (
-          <FormError text={state.errorMessage} />
-        ) : !state.data?.barber ? (
-          <p className="text-sm text-muted-foreground">
-            <T k="work.staff.noChair" />
-          </p>
-        ) : (
-          <>
-            <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="staff-break-day">
-                  <T k="work.staff.day" />
-                </Label>
-                <Select value={day} onValueChange={(value) => setDay(String(value))}>
-                  <SelectTrigger id="staff-break-day" className="h-9 w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Array.from({ length: 7 }, (_, index) => (
-                      <SelectItem key={index} value={String(index)}>
-                        <T k={`day.${index}`} />
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="staff-break-note">
-                  <T k="common.note" />
-                </Label>
-                <Input
-                  id="staff-break-note"
-                  value={note}
-                  maxLength={64}
-                  placeholder={t("work.staff.noteHint")}
-                  onChange={(event) => setNote(event.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="staff-break-start">
-                  <T k="work.staff.opens" />
-                </Label>
-                <Input
-                  id="staff-break-start"
-                  type="time"
-                  value={start}
-                  onChange={(event) => setStart(event.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="staff-break-end">
-                  <T k="work.staff.closes" />
-                </Label>
-                <Input
-                  id="staff-break-end"
-                  type="time"
-                  value={end}
-                  onChange={(event) => setEnd(event.target.value)}
-                />
-              </div>
-              <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                <Button type="submit" className="h-10" disabled={create.isPending}>
-                  {create.isPending ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden />
-                  ) : (
-                    <Plus className="size-4" aria-hidden />
-                  )}
-                  <T k="work.staff.addBreak" />
-                </Button>
-                <FormError text={error} />
-              </div>
-            </form>
-
-            <Separator className="my-6" />
-
-            {breaks.length === 0 ? (
-              <p className="py-4 text-center text-sm text-muted-foreground">
-                <T k="work.staff.breaksEmpty" />
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>
-                        <T k="work.staff.day" />
-                      </TableHead>
-                      <TableHead>
-                        <T k="common.time" />
-                      </TableHead>
-                      <TableHead>
-                        <T k="common.note" />
-                      </TableHead>
-                      <TableHead className="text-right">
-                        <T k="work.agenda.actions" />
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {breaks.map((item) => (
-                      <TableRow key={`${item.scope}-${item.day}-${item.start}-${item.end}`}>
-                        <TableCell className="font-medium">
-                          <T k={`day.${item.day}`} />
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {label(item.start)}–{label(item.end)}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {item.note || "—"}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            type="button"
-                            size="icon-sm"
-                            variant="destructive"
-                            aria-label={`${t("common.remove")} ${t(`day.${item.day}`)}`}
-                            disabled={remove.isPending || !item.id}
-                            onClick={() => removeBreakItem(item)}
-                          >
-                            <Trash2 aria-hidden />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-/* ------------------------------------------------------------------- days */
-
-function DaysSection({ state }: { state: ChairState }) {
-  const save = useSaveMyDay();
-  const remove = useDeleteMyDay();
-  const t = useT();
-  const [date, setDate] = useState("");
-  const [openValue, setOpenValue] = useState("open");
-  const [start, setStart] = useState("10:00");
-  const [end, setEnd] = useState("21:00");
-  const [note, setNote] = useState("");
-  const [formError, setFormError] = useState<string | null>(null);
-
-  const open = openValue === "open";
-  const error =
-    formError ??
-    (save.error ? message(save.error, t("work.toast.failed")) : null) ??
-    (remove.error ? message(remove.error, t("work.toast.failed")) : null);
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFormError(null);
-    if (!date) {
-      setFormError(t("work.staff.dateRequired"));
-      return;
-    }
-
-    let from = 0;
-    let to = 0;
+  function submitDay(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setDayError(null);
+    if (!dayDate) { setDayError(t("work.staff.dateRequired")); return; }
+    const open = dayOpen === "open";
+    let from = 0; let to = 0;
     if (open) {
-      const parsedStart = parseTime(start);
-      const parsedEnd = parseTime(end);
-      if (parsedStart === null || parsedEnd === null || parsedEnd <= parsedStart) {
-        setFormError(t("work.staff.timeInvalid"));
-        return;
-      }
-      from = parsedStart;
-      to = parsedEnd;
+      const a = parseTime(dayStart); const b = parseTime(dayEnd);
+      if (a === null || b === null || b <= a) { setDayError(t("work.staff.timeInvalid")); return; }
+      from = a; to = b;
     }
-
-    save.mutate(
-      { date, open, start: from, end: to, note },
-      {
-        onSuccess: () => {
-          toast.success(t("work.toast.saved"));
-          setFormError(null);
-        },
-        onError: (cause) =>
-          toast.error(message(cause, t("work.toast.failed"))),
-      },
-    );
-  }
-
-  function removeOverride(day: DayRow) {
-    remove.mutate(day.date, {
-      onSuccess: () => toast.success(t("work.toast.removed")),
-      onError: (cause) =>
-        toast.error(message(cause, t("work.toast.failed"))),
+    saveDay.mutate({ date: dayDate, open, start: from, end: to, note: dayNote.trim() }, {
+      onSuccess: () => { toast.success(t("work.toast.saved")); setDayError(null); },
+      onError: (err) => { const m = message(err, t("work.toast.failed")); setDayError(m); toast.error(m); },
     });
   }
 
-  const days = state.data?.days ?? [];
+  function doClone() {
+    if (typeof window !== "undefined" && !window.confirm(t("work.staff.cloneHint"))) return;
+    clone.mutate(undefined, {
+      onSuccess: () => toast.success(t("work.staff.cloneSuccess")),
+      onError: (err) => toast.error(cloneMessage(err, t)),
+    });
+  }
 
   return (
-    <Card className={panelClass}>
-      <CardHeader>
-        <CardTitle>
-          <T k="work.staff.overrides" />
-        </CardTitle>
-        <CardDescription>
-          <T k="work.staff.overridesHint" />
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {state.isPending ? (
-          <LoadingRows />
-        ) : state.isError ? (
-          <FormError text={state.errorMessage} />
-        ) : !state.data?.barber ? (
-          <p className="text-sm text-muted-foreground">
-            <T k="work.staff.noChair" />
-          </p>
-        ) : (
-          <>
-            <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="staff-day-date">
-                  <T k="common.date" />
-                </Label>
-                <Input
-                  id="staff-day-date"
-                  type="date"
-                  value={date}
-                  onChange={(event) => setDate(event.target.value)}
-                />
+    <div className="space-y-4 max-w-3xl">
+      <Section title={<T k="work.staff.weekly" />} hint={<T k="work.staff.weeklyHint" />}>
+        <div className="space-y-2">
+          {DAYS.map((day) => {
+            const rows = hours.filter((h) => h.day === day).sort((a,b) => a.start - b.start);
+            return (
+              <div key={day} className="flex flex-col gap-2 rounded-xl border border-border/70 px-3 py-2.5 sm:flex-row sm:items-center">
+                <div className="w-28 shrink-0 text-sm font-medium"><T k={`day.${day}`} /></div>
+                <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+                  {rows.length === 0 ? <span className="text-xs text-muted-foreground">?</span> : rows.map((hour: HourRow) => (
+                    <span key={`${hour.scope}-${hour.day}-${hour.start}-${hour.end}`} className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-1 text-xs tabular-nums">
+                      {label(hour.start)}?{label(hour.end)}
+                      <button type="button" aria-label={t("common.remove")} className="ml-0.5 rounded p-0.5 text-muted-foreground hover:text-foreground" disabled={removeHour.isPending} onClick={() => removeHour.mutate({ day: hour.day, start: hour.start }, { onSuccess: () => toast.success(t("work.toast.removed")), onError: (err) => toast.error(message(err, t("work.toast.failed"))) })}>
+                        <Trash2 className="size-3" aria-hidden />
+                      </button>
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="staff-day-open">
-                  <T k="common.status" />
-                </Label>
-                <Select
-                  value={openValue}
-                  onValueChange={(value) => setOpenValue(String(value))}
-                >
-                  <SelectTrigger id="staff-day-open" className="h-9 w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="open">
-                      <T k="common.open" />
-                    </SelectItem>
-                    <SelectItem value="closed">
-                      <T k="work.staff.closed" />
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="staff-day-start">
-                  <T k="work.staff.opens" />
-                </Label>
-                <Input
-                  id="staff-day-start"
-                  type="time"
-                  value={start}
-                  disabled={!open}
-                  onChange={(event) => setStart(event.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="staff-day-end">
-                  <T k="work.staff.closes" />
-                </Label>
-                <Input
-                  id="staff-day-end"
-                  type="time"
-                  value={end}
-                  disabled={!open}
-                  onChange={(event) => setEnd(event.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="staff-day-note">
-                  <T k="common.note" />
-                </Label>
-                <Input
-                  id="staff-day-note"
-                  value={note}
-                  maxLength={64}
-                  placeholder={t("work.staff.noteHint")}
-                  onChange={(event) => setNote(event.target.value)}
-                />
-              </div>
-              <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                <Button type="submit" className="h-10" disabled={save.isPending}>
-                  {save.isPending ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden />
-                  ) : (
-                    <CalendarDays className="size-4" aria-hidden />
-                  )}
-                  <T k="work.staff.saveDay" />
-                </Button>
-                <FormError text={error} />
-              </div>
-            </form>
+            );
+          })}
+        </div>
 
-            <Separator className="my-6" />
+        <form onSubmit={submitHour} className="mt-4 flex flex-wrap items-end gap-2 border-t border-border/60 pt-4">
+          <div className="space-y-1">
+            <Label htmlFor="h-day" className="text-xs"><T k="work.staff.day" /></Label>
+            <select id="h-day" value={hourDay} onChange={(e) => setHourDay(e.target.value)} className="h-9 rounded-lg border border-input bg-background px-2 text-sm">
+              {DAYS.map((d) => <option key={d} value={String(d)}>{t(`day.${d}`)}</option>)}
+            </select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="h-start" className="text-xs"><T k="work.staff.opens" /></Label>
+            <Input id="h-start" type="time" value={hourStart} onChange={(e) => setHourStart(e.target.value)} className="h-9 w-[120px]" />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="h-end" className="text-xs"><T k="work.staff.closes" /></Label>
+            <Input id="h-end" type="time" value={hourEnd} onChange={(e) => setHourEnd(e.target.value)} className="h-9 w-[120px]" />
+          </div>
+          <Button type="submit" size="sm" className="h-9" disabled={createHour.isPending}>
+            {createHour.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+            <T k="work.staff.addHour" />
+          </Button>
+          <Button type="button" variant="ghost" size="sm" className="h-9 text-muted-foreground" disabled={clone.isPending} onClick={doClone}>
+            {clone.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+            <T k="work.staff.cloneWeek" />
+          </Button>
+        </form>
+        {hourError ? <div className="mt-2"><FormError text={hourError} /></div> : null}
+      </Section>
 
-            {days.length === 0 ? (
-              <p className="py-4 text-center text-sm text-muted-foreground">
-                <T k="work.staff.daysEmpty" />
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>
-                        <T k="common.date" />
-                      </TableHead>
-                      <TableHead>
-                        <T k="common.status" />
-                      </TableHead>
-                      <TableHead>
-                        <T k="common.time" />
-                      </TableHead>
-                      <TableHead>
-                        <T k="common.note" />
-                      </TableHead>
-                      <TableHead className="text-right">
-                        <T k="work.agenda.actions" />
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {days.map((day) => (
-                      <TableRow key={`${day.scope}-${day.date}`}>
-                        <TableCell className="font-medium">
-                          {formatDate(day.date)}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={day.open ? "secondary" : "outline"}>
-                            <T k={day.open ? "common.open" : "work.staff.closed"} />
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {day.open
-                            ? `${label(day.start)}–${label(day.end)}`
-                            : "—"}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {day.note || "—"}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            type="button"
-                            size="icon-sm"
-                            variant="destructive"
-                            aria-label={`${t("common.remove")} ${formatDate(day.date)}`}
-                            disabled={remove.isPending}
-                            onClick={() => removeOverride(day)}
-                          >
-                            <Trash2 aria-hidden />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </>
-        )}
-      </CardContent>
-    </Card>
+      <Section title={<T k="work.staff.breaks" />} hint={<T k="work.staff.breaksHint" />}>
+        <div className="space-y-2">
+          {breaks.length === 0 ? <p className="text-sm text-muted-foreground"><T k="work.staff.breaksEmpty" /></p> : breaks.map((item: StaffBreak) => (
+            <div key={`${item.scope}-${item.day}-${item.start}-${item.end}-${item.id ?? ""}`} className="flex items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm">
+              <span className="w-28 shrink-0 font-medium"><T k={`day.${item.day}`} /></span>
+              <span className="tabular-nums">{label(item.start)}?{label(item.end)}</span>
+              {item.note ? <span className="min-w-0 truncate text-muted-foreground">? {item.note}</span> : null}
+              <button type="button" aria-label={t("common.remove")} className="ml-auto rounded p-1 text-muted-foreground hover:text-foreground" disabled={removeBreak.isPending || !item.id} onClick={() => item.id && removeBreak.mutate(item.id, { onSuccess: () => toast.success(t("work.toast.removed")), onError: (err) => toast.error(message(err, t("work.toast.failed"))) })}>
+                <Trash2 className="size-3.5" aria-hidden />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <form onSubmit={submitBreak} className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label htmlFor="b-day" className="text-xs"><T k="work.staff.day" /></Label>
+            <select id="b-day" value={breakDay} onChange={(e) => setBreakDay(e.target.value)} className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm">
+              {DAYS.map((d) => <option key={d} value={String(d)}>{t(`day.${d}`)}</option>)}
+            </select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="b-note" className="text-xs"><T k="common.note" /></Label>
+            <Input id="b-note" value={breakNote} maxLength={64} onChange={(e) => setBreakNote(e.target.value)} className="h-9" placeholder={t("work.staff.noteHint")} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="b-start" className="text-xs"><T k="work.staff.opens" /></Label>
+            <Input id="b-start" type="time" value={breakStart} onChange={(e) => setBreakStart(e.target.value)} className="h-9" />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="b-end" className="text-xs"><T k="work.staff.closes" /></Label>
+            <Input id="b-end" type="time" value={breakEnd} onChange={(e) => setBreakEnd(e.target.value)} className="h-9" />
+          </div>
+          <div className="sm:col-span-2 flex items-center gap-2">
+            <Button type="submit" size="sm" className="h-9" disabled={createBreak.isPending}>
+              {createBreak.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+              <T k="work.staff.addBreak" />
+            </Button>
+            <FormError text={breakError} />
+          </div>
+        </form>
+      </Section>
+
+      <Section title={<T k="work.staff.overrides" />} hint={<T k="work.staff.overridesHint" />}>
+        <div className="space-y-2">
+          {days.length === 0 ? <p className="text-sm text-muted-foreground"><T k="work.staff.daysEmpty" /></p> : days.map((day: DayRow) => (
+            <div key={`${day.scope}-${day.date}`} className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm">
+              <span className="font-medium">{formatDate(day.date)}</span>
+              <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium", day.open ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-muted text-muted-foreground")}>
+                <T k={day.open ? "common.open" : "work.staff.closed"} />
+              </span>
+              <span className="tabular-nums text-muted-foreground">{day.open ? `${label(day.start)}?${label(day.end)}` : "?"}</span>
+              {day.note ? <span className="min-w-0 truncate text-muted-foreground">? {day.note}</span> : null}
+              <button type="button" aria-label={t("common.remove")} className="ml-auto rounded p-1 text-muted-foreground hover:text-foreground" disabled={removeDay.isPending} onClick={() => removeDay.mutate(day.date, { onSuccess: () => toast.success(t("work.toast.removed")), onError: (err) => toast.error(message(err, t("work.toast.failed"))) })}>
+                <Trash2 className="size-3.5" aria-hidden />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <form onSubmit={submitDay} className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label htmlFor="d-date" className="text-xs"><T k="common.date" /></Label>
+            <Input id="d-date" type="date" value={dayDate} onChange={(e) => setDayDate(e.target.value)} className="h-9" />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="d-open" className="text-xs"><T k="common.status" /></Label>
+            <select id="d-open" value={dayOpen} onChange={(e) => setDayOpen(e.target.value)} className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm">
+              <option value="closed">{t("work.staff.closed")}</option>
+              <option value="open">{t("common.open")}</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="d-start" className="text-xs"><T k="work.staff.opens" /></Label>
+            <Input id="d-start" type="time" value={dayStart} disabled={dayOpen !== "open"} onChange={(e) => setDayStart(e.target.value)} className="h-9" />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="d-end" className="text-xs"><T k="work.staff.closes" /></Label>
+            <Input id="d-end" type="time" value={dayEnd} disabled={dayOpen !== "open"} onChange={(e) => setDayEnd(e.target.value)} className="h-9" />
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="d-note" className="text-xs"><T k="common.note" /></Label>
+            <Input id="d-note" value={dayNote} maxLength={64} onChange={(e) => setDayNote(e.target.value)} className="h-9" placeholder={t("work.staff.noteHint")} />
+          </div>
+          <div className="sm:col-span-2 flex items-center gap-2">
+            <Button type="submit" size="sm" className="h-9" disabled={saveDay.isPending}>
+              {saveDay.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+              <T k="work.staff.saveDay" />
+            </Button>
+            <FormError text={dayError} />
+          </div>
+        </form>
+      </Section>
+    </div>
   );
 }
