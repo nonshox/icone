@@ -11,9 +11,7 @@ import {
   MapPin,
   Navigation,
   Phone,
-  Scissors,
   ShieldCheck,
-  Sparkles,
   Star,
 } from "lucide-react";
 
@@ -70,22 +68,6 @@ export async function generateMetadata({
 }
 
 
-
-function splitList(value: string): string[] {
-  if (!value.trim()) return [];
-  try {
-    const parsed: unknown = JSON.parse(value);
-    if (Array.isArray(parsed)) {
-      return parsed.filter((item): item is string => typeof item === "string");
-    }
-  } catch {
-    // Plain comma- or line-separated text is the common case.
-  }
-  return value
-    .split(/[,\n]/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
 
 function Stars({ rate }: { rate: number }) {
   const rounded = Math.round(rate);
@@ -269,7 +251,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               </div>
             ) : null}
 
-            {(barber.phone && barber.showPhone !== false) || (barber.telegram && barber.showTelegram !== false) ? (
+            {(barber.phone && barber.showPhone !== false) || (barber.telegram && barber.showTelegram !== false) || barber.social ? (
               <div className="mt-4 flex flex-wrap gap-2">
                 {barber.phone && barber.showPhone !== false ? (
                   <a href={`tel:${barber.phone.replace(/[^\d+]/g, "")}`} className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
@@ -283,6 +265,18 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                     @{barber.telegram.replace(/^@/, "")}
                   </a>
                 ) : null}
+                {barber.social ? (() => {
+                  const raw = barber.social.trim();
+                  const handle = raw.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/\/$/, "").split(/[/?#]/)[0];
+                  const href = /^https?:\/\//.test(raw) ? raw : `https://instagram.com/${handle}`;
+                  const label = handle ? `@${handle}` : "Instagram";
+                  return (
+                    <a href={href} target="_blank" rel="noreferrer noopener" className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
+                      <ExternalLink className="size-4 text-brand-strong" aria-hidden />
+                      {label}
+                    </a>
+                  );
+                })() : null}
               </div>
             ) : null}
 
@@ -290,16 +284,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{barber.bio}</p>
             ) : null}
 
-            {splitList(barber.skills).length > 0 ? (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {splitList(barber.skills).map((skill) => (
-                  <Badge key={skill} variant="outline">
-                    <Scissors className="size-3" aria-hidden />
-                    {skill}
-                  </Badge>
-                ))}
-              </div>
-            ) : null}
+
           </CardContent>
         </Card>
 
@@ -391,43 +376,13 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
           )}
         </Section>
 
-        {splitList(barber.facilities).length > 0 || barber.policy || barber.social ? (
+        {barber.policy ? (
           <Section title={<T k="barber.goodToKnow" />}>
-            <div className="space-y-4">
-              {splitList(barber.facilities).length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {splitList(barber.facilities).map((item) => (
-                    <Badge key={item} variant="outline">
-                      <Sparkles className="size-3" aria-hidden />
-                      {item}
-                    </Badge>
-                  ))}
-                </div>
-              ) : null}
-              {barber.policy ? (
-                <div className="flex gap-2 text-sm leading-relaxed text-muted-foreground">
-                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
-                  <p>{barber.policy}</p>
-                </div>
-              ) : null}
-              {barber.social ? (
-                /^https?:\/\//.test(barber.social) ? (
-                  <a
-                    href={barber.social}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="flex items-center gap-2 text-sm font-medium hover:underline"
-                  >
-                    <ExternalLink className="size-4 text-brand-strong" aria-hidden />
-                    <T k="barber.social" />
-                  </a>
-                ) : (
-                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <ExternalLink className="size-4 text-brand-strong" aria-hidden />
-                    {barber.social}
-                  </p>
-                )
-              ) : null}
+            <div className="space-y-3">
+              <div className="flex gap-2 text-sm leading-relaxed text-muted-foreground">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
+                <p>{barber.policy}</p>
+              </div>
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Clock3 className="size-3.5" aria-hidden />
                 {barber.confirm ? <T k="barber.confirmYes" /> : <T k="barber.confirmNo" />}

@@ -54,9 +54,7 @@ type Draft = {
   phone: string;
   years: string;
   photo: string;
-  skills: string;
   social: string;
-  facilities: string;
   policy: string;
   confirm: boolean;
 };
@@ -71,9 +69,7 @@ function draftFor(barber: AdminBarber): Draft {
     phone: barber.phone,
     years: String(barber.years ?? 0),
     photo: barber.photo,
-    skills: barber.skills,
     social: barber.social,
-    facilities: barber.facilities,
     policy: barber.policy,
     confirm: barber.confirm,
   };
@@ -274,10 +270,8 @@ export function BarbersView() {
         phone: draft.phone,
         years: Number(draft.years) || 0,
         photo: draft.photo,
-        skills: draft.skills,
-        social: draft.social,
-        facilities: draft.facilities,
-        policy: draft.policy,
+          social: draft.social,
+          policy: draft.policy,
         confirm: draft.confirm,
       },
       {
@@ -475,25 +469,11 @@ export function BarbersView() {
                                 onChange={(event) => patch("photo", event.target.value)}
                               />
                             </Field>
-                            <Field label={<T k="admin.skills" />}>
-                              <Input
-                                value={draft.skills}
-                                maxLength={256}
-                                onChange={(event) => patch("skills", event.target.value)}
-                              />
-                            </Field>
-                            <Field label={<T k="admin.social" />}>
+                            <Field label="Instagram">
                               <Input
                                 value={draft.social}
                                 maxLength={256}
                                 onChange={(event) => patch("social", event.target.value)}
-                              />
-                            </Field>
-                            <Field label={<T k="admin.facilities" />}>
-                              <Input
-                                value={draft.facilities}
-                                maxLength={256}
-                                onChange={(event) => patch("facilities", event.target.value)}
                               />
                             </Field>
                             <Field label={<T k="admin.bookingPolicy" />} wide>

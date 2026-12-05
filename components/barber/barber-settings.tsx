@@ -43,13 +43,11 @@ type FormState = {
   district: string;
   years: string;
   started: string;
-  skills: string;
   phone: string;
   telegram: string;
   showPhone: boolean;
   showTelegram: boolean;
   social: string;
-  facilities: string;
   policy: string;
   cutoff: string;
   lat: string;
@@ -71,13 +69,11 @@ function stateFrom(chair: Barber): FormState {
     district: chair.district,
     years: String("years" in chair ? chair.years : 0),
     started: "started" in chair ? (chair.started ?? "") : "",
-    skills: "skills" in chair ? chair.skills : "",
     phone: chair.phone,
     telegram: "telegram" in chair ? (chair.telegram ?? "") : "",
     showPhone: "showPhone" in chair ? chair.showPhone !== false : true,
     showTelegram: "showTelegram" in chair ? chair.showTelegram !== false : true,
     social: "social" in chair ? chair.social : "",
-    facilities: chair.facilities,
     policy: chair.policy,
     cutoff: String("cutoff" in chair && typeof chair.cutoff === "number" ? chair.cutoff : 120),
     lat: chair.lat ? String(chair.lat) : "",
@@ -162,14 +158,12 @@ function SettingsForm({
           district: form.district.trim(),
           years,
           started,
-          skills: form.skills.trim(),
           phone: form.phone.trim(),
           telegram: form.telegram.trim().replace(/^@/, ""),
           showPhone: form.showPhone,
           showTelegram: form.showTelegram,
           social: form.social.trim(),
-          facilities: form.facilities.trim(),
-          policy: form.policy.trim(),
+                policy: form.policy.trim(),
           lat,
           lng,
           active: form.active,
@@ -342,18 +336,7 @@ function SettingsForm({
               </button>
             </div>
           </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="biz-skills">
-              <T k="work.settings.skills" />
-            </Label>
-            <Input
-              id="biz-skills"
-              value={form.skills}
-              maxLength={512}
-              onChange={(event) => set("skills", event.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5 sm:col-span-2">
+                    <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="biz-social">
               <T k="work.settings.social" />
             </Label>
@@ -364,18 +347,7 @@ function SettingsForm({
               onChange={(event) => set("social", event.target.value)}
             />
           </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="biz-facilities">
-              <T k="work.settings.facilities" />
-            </Label>
-            <Input
-              id="biz-facilities"
-              value={form.facilities}
-              maxLength={512}
-              onChange={(event) => set("facilities", event.target.value)}
-            />
-          </div>
-          <div className="sm:col-span-2">
+                    <div className="sm:col-span-2">
             <ToggleRow
               id="biz-active"
               label={t("work.settings.active")}
