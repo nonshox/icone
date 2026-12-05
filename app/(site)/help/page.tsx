@@ -8,6 +8,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { publicConfig } from "@/lib/public-config";
 import { cn } from "@/lib/utils";
 import { PageMain } from "@/components/layout/page-main";
+import { JsonLd } from "@/components/seo/json-ld";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 
 export const metadata = routeMetadata({
   path: "/help",
@@ -59,9 +61,23 @@ const linkGroups = [
 ] as const;
 
 export default function HelpPage() {
+  const t = dictionaries.uz;
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: t[item.q] ?? item.q,
+      acceptedAnswer: { "@type": "Answer", text: t[item.a] ?? item.a },
+    })),
+  };
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="default">
+      <JsonLd data={[
+        { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: "icone", item: (process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz") }, { "@type": "ListItem", position: 2, name: "Help", item: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz"}/help` } ] },
+        faqSchema,
+      ]} />
         <div className="space-y-2">
           <p className="eyebrow-brand">
             <T k="help.eyebrow" />

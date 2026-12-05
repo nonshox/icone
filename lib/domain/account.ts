@@ -62,7 +62,6 @@ export async function ensureProfile(user: {
       locale: "uz",
       booking: true,
       reminder: true,
-      business: true,
       state: "active",
     });
     const profile = toProfile(row);

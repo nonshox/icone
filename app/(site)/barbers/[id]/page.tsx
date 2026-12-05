@@ -36,6 +36,7 @@ import { formatDate, formatPrice, label } from "@/lib/domain/time";
 import type { HourRow, PortfolioItem, Review } from "@/lib/domain/types";
 import { cn, displayPlaceName } from "@/lib/utils";
 import { PageMain } from "@/components/layout/page-main";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export async function generateMetadata({
   params,
@@ -131,8 +132,37 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
   const previewService = menu.find((service) => service.featured) ?? menu[0] ?? null;
   const bookingSlug = barber.slug || barber.id;
 
+  const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
+  const url = `${site}/barbers/${barber.id}`;
+  const jsonLd: Record<string, unknown>[] = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "icone", item: site },
+        { "@type": "ListItem", position: 2, name: "Book", item: `${site}/book` },
+        { "@type": "ListItem", position: 3, name: barber.name, item: url },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BarberShop",
+      name: barber.name,
+      url,
+      ...(imageUrl(barber.photo) ? { image: imageUrl(barber.photo) } : {}),
+      ...(barber.showPhone && barber.phone ? { telephone: barber.phone } : {}),
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: barber.city || "Tashkent",
+        ...(barber.district ? { addressRegion: barber.district } : {}),
+        ...(barber.address ? { streetAddress: barber.address } : {}),
+        addressCountry: "UZ",
+      },
+    },
+  ];
   return (
     <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
+      <JsonLd data={jsonLd} />
       <div className="space-y-4">
         <Card className="overflow-hidden">
           <CardContent className="p-4 sm:p-6">

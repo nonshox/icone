@@ -2,27 +2,30 @@ import type { MetadataRoute } from "next";
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
-/** Session-bound screens and endpoints must never be indexed; /book is public. */
-const privatePaths = [
+/** Private/session/auth surfaces must never be indexed. */
+const disallow = [
   "/account",
   "/admin",
-  "/workspace",
-  "/barber",
+  "/api/",
+  "/barber-account",
   "/bookings",
   "/notifications",
+  "/portfolio",
   "/settings",
   "/sign-in",
   "/start",
-  "/api/",
+  "/workspace",
 ];
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: privatePaths,
-    },
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow,
+      },
+    ],
     sitemap: `${site}/sitemap.xml`,
     host: site,
   };

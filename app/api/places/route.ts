@@ -3,7 +3,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 
 import { loadCategories, loadPlacesByParent, loadRegions } from "@/lib/domain/directory";
-import { apiError, apiOk, tooManyRequests } from "@/lib/http";
+import { apiOk, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
 /** GET /api/places ? Uzbekistan location hierarchy + categories. */
@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
     return apiOk({ regions, cities: [], districts: [], categories });
   } catch (error) {
     console.error("[api] places failed", error);
-    return apiError("Could not load locations.", 502, "places_failed");
+    // Degrade gracefully when legacy place/category collections are missing.
+    return apiOk({ regions: [], cities: [], districts: [], categories: [], places: [] });
   }
 }

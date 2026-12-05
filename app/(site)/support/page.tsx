@@ -11,6 +11,7 @@ import { getActor } from "@/lib/domain/access";
 import { publicConfig } from "@/lib/public-config";
 import { cn } from "@/lib/utils";
 import { PageMain } from "@/components/layout/page-main";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export const metadata = routeMetadata({
   path: "/support",
@@ -62,6 +63,7 @@ export default function SupportPage() {
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="default">
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: "icone", item: (process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz") }, { "@type": "ListItem", position: 2, name: "Support", item: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz"}/support` } ] }} />
         <div className="space-y-2">
           <p className="eyebrow-brand">
             <T k="support.eyebrow" />

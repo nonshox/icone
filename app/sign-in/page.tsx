@@ -17,6 +17,7 @@ export const metadata = routeMetadata({
   path: "/sign-in",
   titleKey: "auth.welcome",
   descriptionKey: "auth.subtitle",
+  private: true,
 });
 
 async function RedirectIfSignedIn({

@@ -1,42 +1,48 @@
 import type { MetadataRoute } from "next";
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
-// Fixed date so the sitemap is deterministic at build time.
-const updated = "2026-11-27";
 
 type Frequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
 
-function route(path: string, changeFrequency: Frequency, priority: number) {
+function route(path: string, changeFrequency: Frequency, priority: number): MetadataRoute.Sitemap[number] {
   return {
     url: `${site}${path}`,
-    lastModified: updated,
+    lastModified: new Date("2026-12-06"),
     changeFrequency,
     priority,
   };
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    // `/book` is the one public discovery-and-booking surface.
-    route("/", "weekly", 1),
-    route("/book", "weekly", 0.9),
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const staticRoutes: MetadataRoute.Sitemap = [
+    route("/", "daily", 1),
+    route("/book", "daily", 0.9),
+    route("/services", "weekly", 0.8),
+    route("/services/haircut", "weekly", 0.8),
+    route("/services/beard-trim", "weekly", 0.8),
+    route("/services/hair-and-beard", "weekly", 0.8),
+    route("/services/kids-haircut", "weekly", 0.8),
+    route("/services/styling", "weekly", 0.8),
+    route("/about", "monthly", 0.7),
+    route("/blogs", "weekly", 0.7),
+    route("/blogs/how-to-choose-barber-in-tashkent", "monthly", 0.7),
+    route("/blogs/how-to-book-barber-online-in-tashkent", "monthly", 0.7),
+    route("/blogs/barber-visit-tips-tashkent", "monthly", 0.7),
     route("/become-barber", "monthly", 0.7),
     route("/help", "monthly", 0.6),
     route("/support", "monthly", 0.5),
-    route("/sign-in", "monthly", 0.4),
     route("/legal/terms", "yearly", 0.3),
     route("/legal/privacy", "yearly", 0.3),
-
-    // Session-bound surfaces. Listed for completeness; robots keeps them out
-    // of the index because they depend on a session cookie.
-    route("/bookings", "weekly", 0.4),
-    route("/account", "monthly", 0.4),
-    route("/workspace", "monthly", 0.3),
-    route("/barber-account", "monthly", 0.3),
-    route("/portfolio", "monthly", 0.3),
-    route("/notifications", "weekly", 0.3),
-    route("/settings", "monthly", 0.3),
-    route("/admin", "monthly", 0.2),
-    route("/start", "monthly", 0.1),
   ];
+
+  try {
+    const { listBarbers } = await import("@/lib/domain/professional");
+    const barbers = await listBarbers([], 500);
+    const barberRoutes = barbers.map((barber) =>
+      route(`/barbers/${encodeURIComponent(barber.id)}`, "weekly", 0.8),
+    );
+    return [...staticRoutes, ...barberRoutes];
+  } catch {
+    return staticRoutes;
+  }
 }

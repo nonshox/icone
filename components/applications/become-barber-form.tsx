@@ -10,10 +10,8 @@ import { T } from "@/components/i18n/t";
 import { message } from "@/components/ui/app-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
+import { LocationPicker, type LocationValue } from "@/components/location/location-picker";
 import { api } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
 import { useMe } from "@/lib/api/queries";
@@ -22,25 +20,11 @@ import { useT } from "@/lib/i18n/use-t";
 type Barber = {
   id: string;
   name: string;
-  phone: string;
-  city: string;
-  district: string;
-  address: string;
-  bio: string;
   state: "pending" | "active" | "suspended";
   verified: boolean;
 };
 
-async function getLocation(): Promise<{ lat: number; lng: number } | null> {
-  if (typeof navigator === "undefined" || !("geolocation" in navigator)) return null;
-  return new Promise((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 },
-    );
-  });
-}
+const DEFAULT_LOC: LocationValue = { city: "Tashkent", district: "", lat: 0, lng: 0 };
 
 export function BecomeBarberForm() {
   const t = useT();
@@ -51,12 +35,7 @@ export function BecomeBarberForm() {
     queryFn: () => api<{ barber: Barber | null }>("/api/barbers/me"),
   });
 
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [city, setCity] = useState("Tashkent");
-  const [district, setDistrict] = useState("");
-  const [address, setAddress] = useState("");
-  const [bio, setBio] = useState("");
+  const [loc, setLoc] = useState<LocationValue>(DEFAULT_LOC);
 
   const create = useMutation({
     mutationFn: (payload: Record<string, unknown>) =>
@@ -109,15 +88,25 @@ export function BecomeBarberForm() {
     );
   }
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+  const profile = me.data?.profile;
+  const hasPin = loc.lat !== 0 && loc.lng !== 0;
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const loc = await getLocation();
+    if (!hasPin) {
+      toast.error("Pick your location on the map.");
+      return;
+    }
     create.mutate({
-      name: name || me.data?.profile?.name || "",
-      phone: phone || me.data?.profile?.phone || "",
-      city, district, address, bio,
-      telegram: me.data?.profile?.telegramUsername ?? "",
-      ...(loc ? { lat: loc.lat, lng: loc.lng } : {}),
+      name: profile?.name || "Barber",
+      phone: profile?.phone || "",
+      telegram: profile?.telegramUsername || "",
+      city: loc.city || "Tashkent",
+      district: loc.district || "",
+      address: "",
+      bio: "",
+      lat: loc.lat,
+      lng: loc.lng,
     });
   }
 
@@ -125,38 +114,12 @@ export function BecomeBarberForm() {
     <Card>
       <CardHeader>
         <CardTitle><T k="apply.formTitle" /></CardTitle>
-        <CardDescription><T k="apply.formSubtitle" /></CardDescription>
+        <CardDescription>Pick your work location on the map. Your account details will be used for the barber profile.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="space-y-3" onSubmit={(e) => void onSubmit(e)}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="bb-name"><T k="apply.name" /></Label>
-              <Input id="bb-name" required maxLength={64} value={name} onChange={(e) => setName(e.target.value)} placeholder={me.data?.profile?.name ?? ""} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="bb-phone"><T k="apply.phone" /></Label>
-              <Input id="bb-phone" maxLength={32} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={me.data?.profile?.phone ?? ""} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="bb-city">City</Label>
-              <Input id="bb-city" maxLength={64} value={city} onChange={(e) => setCity(e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="bb-district">District</Label>
-              <Input id="bb-district" maxLength={64} value={district} onChange={(e) => setDistrict(e.target.value)} />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="bb-address"><T k="apply.address" /></Label>
-            <Input id="bb-address" maxLength={128} value={address} onChange={(e) => setAddress(e.target.value)} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="bb-bio"><T k="apply.about" /></Label>
-            <Textarea id="bb-bio" maxLength={512} value={bio} onChange={(e) => setBio(e.target.value)} />
-          </div>
-          <p className="text-xs text-muted-foreground">Your Telegram account and location are used to create your barber profile. You can update details later.</p>
-          <Button type="submit" disabled={create.isPending} className="h-11 w-full">
+        <form className="space-y-4" onSubmit={onSubmit}>
+          <LocationPicker value={loc} onChange={(patch) => setLoc((prev) => ({ ...prev, ...patch }))} />
+          <Button type="submit" disabled={create.isPending || !hasPin} className="h-11 w-full">
             {create.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
             <T k={create.isPending ? "apply.sending" : "apply.submit"} />
           </Button>

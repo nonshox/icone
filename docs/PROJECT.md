@@ -12,6 +12,9 @@ services and an available time, and book directly.
   sign-in is required only to confirm.
 - `/barbers/[id]` is a public solo-barber profile and `/b/[slug]` is its
   shareable booking link.
+- Public SEO pages: `/about`, `/services` (+ service detail pages), `/blogs`
+  (+ blog posts), `/help`, `/support`, and legal pages. These are indexable;
+  private/auth/app routes remain noindex.
 - `/account`, `/bookings`, `/favorites`, `/messages` and `/notifications`
   support customers after sign-in.
 - `/barber` and `/barber/manage` are a barber's own workspace for appointments,

@@ -30,6 +30,8 @@ export const config = {
   matcher: [
     "/account",
     "/account/:path*",
+    "/book",
+    "/book/:path*",
     "/bookings",
     "/bookings/:path*",
     "/admin",
@@ -41,7 +43,6 @@ export const config = {
     "/portfolio",
     "/notifications",
     "/settings",
-    "/become-barber",
     "/support",
   ],
 };

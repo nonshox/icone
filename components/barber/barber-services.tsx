@@ -173,9 +173,6 @@ export function BarberServices() {
                   <TableHead>
                     <T k="common.name" />
                   </TableHead>
-                  <TableHead>
-                    <T k="work.services.category" />
-                  </TableHead>
                   <TableHead className="text-right">
                     <T k="common.price" />
                   </TableHead>
@@ -194,7 +191,6 @@ export function BarberServices() {
                 {services.data.map((service) => (
                   <TableRow key={service.id}>
                     <TableCell className="font-medium">{service.name}</TableCell>
-                    <TableCell className="text-muted-foreground">{service.category}</TableCell>
                     <TableCell className="text-right tabular-nums">
                       {formatPrice(service.price)}
                     </TableCell>
@@ -305,17 +301,7 @@ export function BarberServices() {
                     onChange={(event) => set("name", event.target.value)}
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="service-category">
-                    <T k="work.services.category" />
-                  </Label>
-                  <Input
-                    id="service-category"
-                    value={form.category}
-                    maxLength={32}
-                    onChange={(event) => set("category", event.target.value)}
-                  />
-                </div>
+
                 <div className="space-y-1.5">
                   <Label htmlFor="service-price">
                     <T k="common.price" /> (UZS)

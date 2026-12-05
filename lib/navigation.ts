@@ -87,10 +87,12 @@ export const navSections: readonly NavSection[] = [
     links: [{ href: "/admin", label: "nav.admin" }],
   },
   {
-    title: "nav.help",
+    title: "nav.company",
     footerOnly: true,
     links: [
-      { href: "/help", label: "nav.help" },
+      { href: "/about", label: "nav.about" },
+      { href: "/services", label: "nav.services" },
+      { href: "/blogs", label: "nav.blog" },
       { href: "/support", label: "nav.contact" },
     ],
   },

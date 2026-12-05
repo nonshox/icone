@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
+import { JsonLd } from "@/components/seo/json-ld";
 
 import { T } from "@/components/i18n/t";
 import { Providers } from "@/components/providers";
@@ -66,11 +67,13 @@ export const metadata: Metadata = {
     title: siteTitle,
     description,
     url: appUrl,
+    images: [{ url: "/logotype/android-chrome-512x512.png", width: 512, height: 512, alt: "icone" }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
     description,
+    images: ["/logotype/android-chrome-512x512.png"],
   },
   robots: {
     index: true,
@@ -128,6 +131,29 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           <T k="nav.skip" />
         </a>
+        <JsonLd
+          data={[
+            {
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "icone",
+              url: appUrl,
+              logo: `${appUrl}/logotype/android-chrome-512x512.png`,
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "icone",
+              url: appUrl,
+              inLanguage: ["uz", "ru", "en"],
+              potentialAction: {
+                "@type": "SearchAction",
+                target: `${appUrl}/book?q={search_term_string}`,
+                "query-input": "required name=search_term_string",
+              },
+            },
+          ]}
+        />
         <Providers>
           {/* Shared chrome is mounted once by app/(site)/layout.tsx. Bare auth
               and redirect routes stay free of the bottom bar and its spacing. */}

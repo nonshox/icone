@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
@@ -40,20 +40,25 @@ export function SupportForm() {
     <Card className="border-border/70 shadow-none">
       <CardHeader>
         <CardTitle className="text-base"><T k="support.title" /></CardTitle>
+        <CardDescription><T k="support.desc" /></CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={submit} className="space-y-3">
+        <form onSubmit={submit} className="space-y-4">
           <Textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t("support.desc")}
-            rows={5}
+            rows={6}
             maxLength={1000}
             required
+            className="resize-y min-h-[140px]"
           />
-          <Button type="submit" disabled={pending || !message.trim()}>
-            {pending ? t("common.loading") : t("support.submit")}
-          </Button>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-muted-foreground"><T k="support.response.hint" /></p>
+            <Button type="submit" disabled={pending || !message.trim()} className="sm:w-auto">
+              {pending ? t("common.loading") : t("support.submit")}
+            </Button>
+          </div>
         </form>
       </CardContent>
     </Card>
