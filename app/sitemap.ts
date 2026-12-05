@@ -38,7 +38,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     route("/barber/clients", "monthly", 0.3),
     route("/barber/settings", "monthly", 0.3),
     route("/notifications", "weekly", 0.3),
-    route("/waits", "monthly", 0.3),
     route("/barber", "monthly", 0.3),
     route("/admin", "monthly", 0.2),
     route("/start", "monthly", 0.1),

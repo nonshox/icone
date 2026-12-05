@@ -339,25 +339,6 @@ const schema = {
 
   // A customer's request for a slot that is not open. Polled by the barber
   // and by the cron runner, which pings Telegram on a match.
-  waits: {
-    attributes: [
-      { key: "user", type: "string", size: 36, required: true },
-      { key: "barber", type: "string", size: 36, default: "" },
-      { key: "service", type: "string", size: 36, default: "" },
-      { key: "from", type: "string", size: 10, required: true },
-      { key: "to", type: "string", size: 10, required: true },
-      { key: "day", type: "integer", min: -1, max: 6, default: -1 },
-      { key: "before", type: "integer", min: 0, max: 1439, default: 1439 },
-      { key: "note", type: "string", size: 256, default: "" },
-      // open | notified | booked | cancelled | expired
-      { key: "state", type: "string", size: 12, default: "open" },
-    ],
-    indexes: [
-      { key: "mine", attributes: ["user", "state"] },
-      { key: "queue", attributes: ["barber", "state"] },
-    ],
-  },
-
   /* ------------------------------------------------------ communications */
 
   notifications: {

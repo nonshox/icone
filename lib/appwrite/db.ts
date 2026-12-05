@@ -26,7 +26,6 @@ export const TABLES = {
   places: "places",
   portfolio: "portfolio",
   reminders: "reminders",
-  waits: "waits",
   notifications: "notifications",
   applications: "applications",
   reports: "reports",

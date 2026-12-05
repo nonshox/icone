@@ -19,7 +19,7 @@ import { useProfile } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import { formatDate } from "@/lib/domain/time";
 
-/** The customer inbox: booking, reminder and waitlist updates in one list. */
+/** The customer inbox: booking and reminder updates in one list. */
 export function NotificationsView() {
   const t = useT();
   const profile = useProfile();

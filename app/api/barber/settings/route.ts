@@ -54,7 +54,6 @@ const profileSchema = z.object({
 const prefsSchema = z.object({
   booking: z.boolean().optional(),
   reminder: z.boolean().optional(),
-  waitlist: z.boolean().optional(),
   business: z.boolean().optional(),
   newBookings: z.boolean().optional(),
   cancellations: z.boolean().optional(),
@@ -79,7 +78,6 @@ function mergedPrefs(
   if (typeof patch.cancellations === "boolean") next.booking = patch.cancellations;
   if (typeof patch.reminder === "boolean") next.reminder = patch.reminder;
   if (typeof patch.reminders === "boolean") next.reminder = patch.reminders;
-  if (typeof patch.waitlist === "boolean") next.waitlist = patch.waitlist;
   if (typeof patch.business === "boolean") next.business = patch.business;
   if (typeof patch.reviews === "boolean") next.business = patch.reviews;
   return next;

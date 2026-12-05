@@ -69,7 +69,7 @@ The booking API requires a session and revalidates the target, price and slot.
 | `GET /api/admin/audit` | Append-only audit history |
 | `GET/PATCH /api/admin/settings` | Platform settings |
 | `GET/POST/PATCH /api/admin/places` | Location directory |
-| `GET/POST/DELETE /api/waits`, `GET /api/barber/waits` | Waitlist |
+
 | `POST /api/walkins` | Solo-barber walk-in booking |
 | `POST /api/staff/clone`, `GET/POST/DELETE /api/staff/breaks` | Own calendar hours and breaks |
 | `POST /api/uploads` | Authenticated Appwrite Storage upload |

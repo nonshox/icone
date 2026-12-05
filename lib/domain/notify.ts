@@ -27,7 +27,6 @@ export type NotifyKey =
   | "cancelled"
   | "rescheduled"
   | "reminder"
-  | "waitlist"
   | "application.approved"
   | "application.rejected"
   | "application.info"
@@ -48,7 +47,6 @@ const PREF_OF: Record<NotifyKey, keyof NotificationPrefs> = {
   cancelled: "booking",
   rescheduled: "booking",
   reminder: "reminder",
-  waitlist: "waitlist",
   "application.approved": "business",
   "application.rejected": "business",
   "application.info": "business",
@@ -72,7 +70,6 @@ const TEMPLATES: Record<Locale, Record<NotifyKey, Copy>> = {
     cancelled: { title: "Bekor qilindi", body: "{date} {time} ? {barber}" },
     rescheduled: { title: "Vaqt o'zgardi", body: "{date} {time} ? {barber}" },
     reminder: { title: "Eslatma", body: "{date} {time} ? {barber}" },
-    waitlist: { title: "Bo'sh vaqt bor", body: "Xohlagan vaqtingiz bo'shadi." },
     "application.approved": { title: "Tasdiqlandi", body: "Profilingiz tayyor." },
     "application.rejected": { title: "Rad etildi", body: "{reason}" },
     "application.info": { title: "Ma'lumot kerak", body: "{note}" },
@@ -89,7 +86,6 @@ const TEMPLATES: Record<Locale, Record<NotifyKey, Copy>> = {
     cancelled: { title: "????????", body: "{date} {time} ? {barber}" },
     rescheduled: { title: "????? ????????", body: "{date} {time} ? {barber}" },
     reminder: { title: "???????????", body: "{date} {time} ? {barber}" },
-    waitlist: { title: "???????????? ?????", body: "?????? ????? ????????." },
     "application.approved": { title: "????????", body: "??????? ?????." },
     "application.rejected": { title: "?????????", body: "{reason}" },
     "application.info": { title: "????? ??????????", body: "{note}" },
@@ -106,7 +102,6 @@ const TEMPLATES: Record<Locale, Record<NotifyKey, Copy>> = {
     cancelled: { title: "Cancelled", body: "{date} {time} ? {barber}" },
     rescheduled: { title: "Time changed", body: "{date} {time} ? {barber}" },
     reminder: { title: "Reminder", body: "{date} {time} ? {barber}" },
-    waitlist: { title: "Slot opened", body: "Your preferred time is free." },
     "application.approved": { title: "Approved", body: "Your profile is ready." },
     "application.rejected": { title: "Declined", body: "{reason}" },
     "application.info": { title: "Info needed", body: "{note}" },
@@ -244,7 +239,6 @@ export async function notify(input: NotifyInput): Promise<boolean> {
   const prefs: NotificationPrefs = profile?.prefs ?? {
     booking: true,
     reminder: true,
-    waitlist: true,
     business: true,
   };
 

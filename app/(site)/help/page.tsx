@@ -37,7 +37,6 @@ const linkGroups = [
     title: "nav.discover",
     links: [
       { href: "/book", label: "nav.book" },
-      { href: "/waits", label: "nav.waitlist" },
     ],
   },
   {

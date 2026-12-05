@@ -113,14 +113,12 @@ export type Profile = {
 export const DEFAULT_PREFS = {
   booking: true,
   reminder: true,
-  waitlist: true,
   business: true,
 } as const;
 
 export type NotificationPrefs = {
   booking: boolean;
   reminder: boolean;
-  waitlist: boolean;
   business: boolean;
 };
 
@@ -495,21 +493,6 @@ export type ApplicationStep = {
 };
 
 /* --------------------------------------------------------------- platform */
-
-export type Waitlist = {
-  id: string;
-  user: string;
-  business: string;
-  branch: string;
-  barber: string;
-  service: string;
-  from: string;
-  to: string;
-  day: number;
-  before: number;
-  note: string;
-  state: "open" | "notified" | "booked" | "cancelled" | "expired";
-};
 
 export type Report = {
   id: string;

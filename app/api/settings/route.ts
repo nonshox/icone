@@ -24,7 +24,6 @@ const bodySchema = z.object({
     .object({
       booking: z.boolean().optional(),
       reminder: z.boolean().optional(),
-      waitlist: z.boolean().optional(),
       business: z.boolean().optional(),
       // Legacy aliases kept so old clients can still save.
       bookings: z.boolean().optional(),
@@ -96,7 +95,6 @@ export async function PATCH(request: NextRequest) {
         ...current,
         booking: input.booking ?? input.bookings ?? current.booking,
         reminder: input.reminder ?? input.reminders ?? current.reminder,
-        waitlist: input.waitlist ?? current.waitlist,
         business: input.business ?? current.business,
       };
       profile = await setPrefs(userId, next);

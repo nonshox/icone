@@ -124,7 +124,6 @@ export async function setPrefs(
   const normalized: NotificationPrefs = {
     booking: !!prefs.booking,
     reminder: !!prefs.reminder,
-    waitlist: !!prefs.waitlist,
     business: !!prefs.business,
   };
   const row = await update(TABLES.users, userId, {

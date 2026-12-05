@@ -39,7 +39,7 @@ const schema = z.object({
  * POST /api/walkins — register an arrival as a real, slot-blocking booking.
  *
  * Every professional-side entry point (calendar slot, walk-in page and
- * waitlist deep link) funnels through this one route.
+ funnels through this one route.
  */
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) {

@@ -28,7 +28,6 @@ import { cn } from "@/lib/utils";
 const prefRows: Array<{ key: keyof NotificationPrefs; labelKey: string; hintKey: string }> = [
   { key: "booking", labelKey: "settings.pref.booking", hintKey: "settings.pref.bookingHint" },
   { key: "reminder", labelKey: "settings.pref.reminder", hintKey: "settings.pref.reminderHint" },
-  { key: "waitlist", labelKey: "settings.pref.waitlist", hintKey: "settings.pref.waitlistHint" },
 ];
 
 function Toggle({

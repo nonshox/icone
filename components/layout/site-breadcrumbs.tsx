@@ -33,7 +33,6 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
     settings: "nav.settings",
     support: "support.title",
     terms: "legal.terms.title",
-    waits: "waitlist.pageTitle",
     book: "booking.title",
     "become-barber": "apply.title",
     "sign-in": "auth.welcome",

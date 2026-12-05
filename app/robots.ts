@@ -12,7 +12,6 @@ const privatePaths = [
   "/settings",
   "/sign-in",
   "/start",
-  "/waits",
   "/api/",
 ];
 

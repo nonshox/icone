@@ -111,7 +111,6 @@ export async function transition(input: {
       to,
     });
     const row = await update(TABLES.bookings, current.id, { status: to });
-    if (to === "cancelled" || to === "rejected") await releaseWaitlist(current);
     return { ok: true, booking: toBooking(row) };
   }
 
@@ -136,23 +135,10 @@ export async function transition(input: {
 
   const row = await update(TABLES.bookings, current.id, { status: to });
 
-  // A cancelled or rejected visit gives the slot back to everybody.
-  if (to === "cancelled" || to === "rejected") {
-    await releaseWaitlist(current);
-  }
 
   return { ok: true, booking: toBooking(row) };
 }
 
-/** Wake anyone whose real preferences match a slot that just opened up. */
-async function releaseWaitlist(booking: Booking): Promise<void> {
-  try {
-    const { matchWaitlist } = await import("./waitlist");
-    await matchWaitlist(booking.barber);
-  } catch (error) {
-    console.error("[domain] waitlist release failed", error);
-  }
-}
 
 /* ------------------------------------------------------------ customer side */
 

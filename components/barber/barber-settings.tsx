@@ -284,12 +284,6 @@ function SettingsForm({
             onChange={(value) => setPref("reminder", value)}
           />
           <ToggleRow
-            id="pref-waitlist"
-            label={t("work.settings.prefWaitlist")}
-            checked={notificationPrefs.waitlist}
-            onChange={(value) => setPref("waitlist", value)}
-          />
-          <ToggleRow
             id="pref-business"
             label={t("work.settings.prefBusiness")}
             checked={notificationPrefs.business}

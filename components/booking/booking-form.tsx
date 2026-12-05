@@ -7,8 +7,6 @@ import {
   Loader2,
   Scissors,
 } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -111,7 +109,6 @@ export function BookingForm() {
   const [activeStep, setActiveStep] = useState(0);
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [recovery, setRecovery] = useState("");
-  const [waitFeedback, setWaitFeedback] = useState("");
   const submittingRef = useRef(false);
 
   const shopDate = useShopDate();
@@ -210,30 +207,6 @@ export function BookingForm() {
   const summaryBarber = selectedBarber
     ? barberLabel(selectedBarber)
     : t("booking.barber");
-
-  const joinWait = useMutation({
-    mutationFn: () =>
-      api<{ ok: true }>("/api/waits", {
-        method: "POST",
-        body: JSON.stringify({
-          barber: matchedBarber,
-          service: servicesInDraft[0],
-          note: note.trim(),
-        }),
-      }),
-    onSuccess: () => {
-      setWaitFeedback(t("booking.waitlistJoined"));
-      toast.success(t("booking.waitlistJoined"));
-    },
-    onError: (error) => {
-      if (error instanceof ApiError && error.status === 401) {
-        router.push(signInHref());
-        return;
-      }
-      setWaitFeedback(t("booking.waitlistFailed"));
-      toast.error(t("booking.waitlistFailed"));
-    },
-  });
 
   // The draft survives sign-in as canonical URL params (note included) even
   // when the round trip reloads the page; discovery filters ride along so the
@@ -613,37 +586,15 @@ export function BookingForm() {
                     >
                       {t("booking.checkAllProfessionals")}
                     </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={!matchedBarber || joinWait.isPending}
-                      onClick={() => {
-                        if (guest) router.push(signInHref());
-                        else joinWait.mutate();
-                      }}
-                    >
-                      {joinWait.isPending
-                        ? t("common.loading")
-                        : t("booking.joinWaitlist")}
-                    </Button>
-                    <Link
-                      href="/waits"
-                      className="text-xs text-brand-strong hover:underline"
-                    >
-                      <T k="nav.waitlist" />
-                    </Link>
+
+                    
                   </div>
                   {recovery ? (
                     <p role="status" className="text-xs text-muted-foreground">
                       {recovery}
                     </p>
                   ) : null}
-                  {waitFeedback ? (
-                    <p role="status" className="text-xs text-brand-strong">
-                      {waitFeedback}
-                    </p>
-                  ) : null}
+
                 </div>
               )}
             </Section>

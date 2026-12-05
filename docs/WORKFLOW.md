@@ -69,7 +69,7 @@ The barber workspace is scoped to the signed-in barber's own row. It supports:
 - Appointments, calendar hours, breaks and date exceptions.
 - Service menu, price and duration.
 - Public profile, portfolio and review replies.
-- Customer history, analytics, exports and waitlist.
+- Customer history, analytics, and exports.
 - Walk-ins, stored as real bookings that block online slots.
 
 All writes are authorized server-side against the actor's own barber id.

@@ -18,7 +18,7 @@ through `lib/domain/*`; route handlers do not query Appwrite directly.
 | `bookings`, `apptlog`, `clients` | Visits, append-only status history and customer records |
 | `reviews`, `favorites`, `portfolio` | Ratings, saved barbers and image galleries |
 | `categories`, `places` | Service categories and location directory |
-| `waits`, `reminders`, `notifications`, `messages` | Waitlist and member communications |
+| `reminders`, `notifications`, `messages` | Waitlist and member communications |
 | `applications`, `reports`, `tickets`, `audit`, `settings` | Onboarding, moderation, support and platform config |
 
 Historic `businesses`, `branches`, `memberships`, `invites` and employee-service
