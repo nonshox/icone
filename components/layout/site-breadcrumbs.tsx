@@ -90,6 +90,10 @@ export function SiteBreadcrumbs() {
   if (!pathname) return null;
 
   const crumbs = buildCrumbs(pathname, t);
+  const clean = pathname.split("?")[0].replace(/\/+$/, "") || "/";
+  const segments = clean.split("/").filter(Boolean);
+  // Hide on home and top-level pages to reduce chrome; keep on detail/nested pages.
+  if (segments.length <= 1) return null;
   const backHref =
     crumbs.length > 1 ? crumbs[crumbs.length - 2].href ?? "/" : "/";
 

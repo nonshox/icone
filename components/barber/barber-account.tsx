@@ -132,16 +132,16 @@ export function BarberAccount() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="inline-flex max-w-full overflow-x-auto rounded-xl bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="flex min-w-max gap-1">
+    <div className="space-y-4">
+      <div className="inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex min-w-max items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-1">
           {tabs.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
               className={cn(
-                "rounded-lg px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap",
+                "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors whitespace-nowrap",
                 tab === item.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -152,7 +152,7 @@ export function BarberAccount() {
       </div>
 
       {tab === "profile" ? (
-        <section className="max-w-3xl rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <section className="max-w-3xl rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 items-start gap-4">
               <button

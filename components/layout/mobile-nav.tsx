@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
@@ -39,7 +39,6 @@ const adminTabs = [
 /** Mobile-only quick tabs. */
 function MobileNavInner() {
   const pathname = usePathname();
-  const search = useSearchParams();
   const t = useT();
   const me = useMe();
   const professional = Boolean(me.data?.professional);
@@ -52,12 +51,11 @@ function MobileNavInner() {
       <div className="glass-blur border-t border-border/80">
         <div className="mx-auto flex max-w-lg items-stretch gap-1 px-3 pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
           {bottomTabs.map(({ href, key, Icon }) => {
-            const [path, qs] = href.split("?");
+            const path = href.split("?")[0];
             const exactOnly = path === "/barber" || path === "/admin";
-            const wantedTab = qs ? new URLSearchParams(qs).get("tab") : null;
             const active =
               path === "/barber-account"
-                ? pathname === "/barber-account" && (wantedTab ? search.get("tab") === wantedTab : (search.get("tab") ?? "profile") === "profile")
+                ? pathname === "/barber-account"
                 : pathname === path || (!exactOnly && pathname.startsWith(`${path}/`));
             return (
               <Link

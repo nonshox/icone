@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Loader2, Pencil, Phone, X } from "lucide-react";
-import Link from "next/link";
+import { Loader2, Pencil, Phone, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
@@ -152,14 +151,8 @@ export function AccountView({ profile }: { profile: Profile }) {
         ) : null}
       </section>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/become-barber" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
-          <T k="nav.becomeBarber" />
-          <ArrowUpRight className="size-3.5" aria-hidden />
-        </Link>
-        <div className="ml-auto">
-          <SignOutButton />
-        </div>
+      <div className="flex justify-end pt-1">
+        <SignOutButton />
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
