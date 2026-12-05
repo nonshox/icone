@@ -189,7 +189,7 @@ export function toClient(row: Row): ClientRow {
   return {
     id: row.$id,
     business: str(row.business),
-    barber: str(row.barber),
+    barber: "",
     user: str(row.user),
     name: str(row.name),
     phone: str(row.phone),
@@ -245,7 +245,6 @@ export async function createClient(input: {
 
   const row = await create(TABLES.customers, {
     business: input.business,
-    barber: input.barber ?? "",
     user: input.user ?? "",
     name: input.name.slice(0, 64) || "Walk-in",
     phone: (input.phone ?? "").slice(0, 32),

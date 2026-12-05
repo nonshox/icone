@@ -63,7 +63,7 @@ async function loadData(workspace: Workspace): Promise<CustomerData> {
   const [profiles, clientRows, serviceRows] = await Promise.all([
     getProfiles(customerIds),
     list(TABLES.customers, [
-      Query.equal("barber", workspace.barber),
+      Query.equal("business", workspace.barber),
       Query.limit(200),
     ]),
     serviceIds.length > 0
@@ -110,7 +110,7 @@ function toCustomer(id: string, data: CustomerData) {
     id,
     user: str(client?.user ?? id),
     business: str(client?.business ?? data.workspace.barber),
-    barber: str(client?.barber ?? data.workspace.barber),
+    barber: data.workspace.barber,
     active: client ? bool(client.active, true) : true,
     name: profile?.name ?? data.clientNames.get(id) ?? "Member",
     phone: profile?.phone ?? data.clientPhones.get(id) ?? "",
@@ -217,7 +217,6 @@ export async function PATCH(request: NextRequest) {
     if (!recordId && parsed.data.note) {
       const created = await createClient({
         business: workspace.barber,
-        barber: workspace.barber,
         user: customerId,
         name: data.profiles.get(customerId)?.name ?? "Customer",
       });

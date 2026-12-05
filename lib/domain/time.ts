@@ -89,21 +89,32 @@ export function nextDates(count: number): string[] {
   return Array.from({ length: count }, (_, index) => addDays(start, index));
 }
 
-export function formatDate(date: string): string {
+function safeDate(value: string): Date | null {
+  if (!value) return null;
+  const raw = value.includes("T") ? value : `${value}T00:00:00Z`;
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function formatDate(value: string): string {
+  const date = safeDate(value);
+  if (!date) return value || "";
   return new Intl.DateTimeFormat("en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",
     timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
+  }).format(date);
 }
 
-export function formatMonth(date: string): string {
+export function formatMonth(value: string): string {
+  const date = safeDate(value);
+  if (!date) return value || "";
   return new Intl.DateTimeFormat("en", {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
+  }).format(date);
 }
 
 export function formatPrice(price: number): string {
