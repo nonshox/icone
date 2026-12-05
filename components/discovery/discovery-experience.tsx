@@ -38,21 +38,21 @@ export function DiscoveryExperience() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8">
-      <section className="py-12 sm:py-20 lg:py-24">
+      <section className="py-8 sm:py-12 lg:py-14">
         <div className="mx-auto max-w-3xl text-center">
           <p className="eyebrow">
             <T k="discovery.eyebrow" />
           </p>
-          <h1 className="editorial-title mt-5 text-balance">
+          <h1 className="editorial-title mt-3 text-balance">
             <T k="discovery.heroTitle" />
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-pretty text-[15px] leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mx-auto mt-3 max-w-xl text-pretty text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             <T k="discovery.heroSubtitle" />
           </p>
 
           <form
             onSubmit={search}
-            className="mx-auto mt-9 flex max-w-2xl flex-col gap-2 rounded-2xl border border-border bg-card p-2 shadow-[var(--glass-shadow)] sm:flex-row sm:items-center"
+            className="mx-auto mt-6 flex max-w-2xl flex-col gap-2 rounded-2xl border border-border bg-card p-2 shadow-[var(--glass-shadow)] sm:flex-row sm:items-center"
           >
             <div className="relative min-w-0 flex-1">
               <Label htmlFor="discovery-query" className="sr-only">
@@ -100,32 +100,30 @@ export function DiscoveryExperience() {
 
       </section>
 
-      <section aria-labelledby="discovery-featured" className="border-t border-border/80 pt-10 sm:pt-14">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end">
-          <div>
+      <section aria-labelledby="discovery-featured" className="border-t border-border/80 py-8 sm:py-10">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
             <p className="eyebrow"><T k="discovery.localDirectory" /></p>
             <h2
               id="discovery-featured"
-              className="mt-3 max-w-md text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl"
+              className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-balance sm:text-3xl"
             >
               <T k="discovery.featuredTitle" />
             </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+            <p className="mt-1.5 text-sm text-muted-foreground">
               <T k="discovery.featuredSubtitle" />
             </p>
           </div>
-          <div className="flex lg:justify-end">
-            <Link
-              href="/book"
-              className="group inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-            >
-              <T k="discovery.viewAll" />
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </Link>
-          </div>
+          <Link
+            href="/book"
+            className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-border px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <T k="discovery.viewAll" />
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </Link>
         </div>
 
-        <div className="mt-8 sm:mt-10">
+        <div className="mt-5 sm:mt-6">
           {featured.isPending ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <LoadingRows count={3} rowClassName="h-72 rounded-2xl" />
@@ -148,7 +146,7 @@ export function DiscoveryExperience() {
         </div>
       </section>
 
-      <section className="border-t border-border/80 pt-10 sm:pt-14">
+      <section className="border-t border-border/80 pt-8 sm:pt-10">
         <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:p-8">
           <div className="max-w-xl">
             <h2 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">

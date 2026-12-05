@@ -90,11 +90,11 @@ export function SiteBreadcrumbs() {
 
   return (
     <div className="border-b border-border/60 bg-background/95">
-      <div className="mx-auto flex h-10 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-9 w-full max-w-7xl items-center gap-1.5 px-4 sm:px-6 lg:px-8">
         <Link
           href={backHref}
           aria-label={t("nav.back")}
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted"
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <ChevronLeft className="size-4" aria-hidden />
         </Link>
