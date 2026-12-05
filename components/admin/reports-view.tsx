@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/table";
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
-import { useAdminReports } from "@/lib/api/admin-queries";
+import { useAdminReportAnalytics } from "@/lib/api/admin-queries";
 
 import { Bars, Empty, FormError, LoadingRows, Section, StatCard, message } from "./admin-ui";
 
@@ -47,7 +47,7 @@ type ReportSnapshot = {
 export function ReportsView() {
   const t = useT();
   const [days, setDays] = useState(30);
-  const query = useAdminReports(days);
+  const query = useAdminReportAnalytics(days);
 
   if (query.isPending) {
     return <LoadingRows />;

@@ -40,9 +40,9 @@ import {
 } from "@/lib/api/admin-queries";
 import {
   useAdminAudit,
-  useAdminReports,
   useAdminSettings,
   useAdminTickets,
+  useModerationReports,
   useResolveReport,
   useTicketClose,
   useTicketReply,
@@ -72,7 +72,7 @@ function StateBadge({ state }: { state: string }) {
 function ReportQueue() {
   const t = useT();
   const [filter, setFilter] = useState<"all" | ReportState>("all");
-  const reports = useAdminReports(filter === "all" ? undefined : filter);
+  const reports = useModerationReports(filter === "all" ? undefined : filter);
   const resolve = useResolveReport();
 
   const [activeId, setActiveId] = useState<string | null>(null);

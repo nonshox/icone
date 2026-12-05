@@ -24,7 +24,7 @@ const channels = [
     href: `https://t.me/${publicConfig.telegramBotUsername}?start=web`,
     external: true,
   },
-  { id: "email", href: "mailto:hello@icone.uz", external: false },
+  { id: "email", href: "mailto:support@icone.uz", external: false },
 ] as const;
 
 const fixes = [1, 2, 3, 4, 5] as const;

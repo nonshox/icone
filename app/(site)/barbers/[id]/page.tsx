@@ -34,7 +34,7 @@ import { reviewsWithAuthors } from "@/lib/domain/review";
 import { getBarberHours } from "@/lib/domain/schedule";
 import { formatDate, formatPrice, label } from "@/lib/domain/time";
 import type { HourRow, PortfolioItem, Review } from "@/lib/domain/types";
-import { cn } from "@/lib/utils";
+import { cn, displayPlaceName } from "@/lib/utils";
 import { PageMain } from "@/components/layout/page-main";
 
 export async function generateMetadata({
@@ -199,7 +199,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               </div>
             </div>
 
-            {barber.address || barber.city ? (
+            {barber.address || displayPlaceName(barber.city) ? (
               <div className="mt-4 space-y-2">
                 <p className="flex items-start gap-2 text-sm text-muted-foreground">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
@@ -215,7 +215,13 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                 </p>
                 <div className="flex flex-wrap items-center gap-4 pl-6 text-xs">
                   {(() => {
-                    const q = [barber.address, barber.city].filter(Boolean).join(", ");
+                    const q = [
+                      barber.address,
+                      displayPlaceName(barber.district),
+                      displayPlaceName(barber.city),
+                    ]
+                      .filter(Boolean)
+                      .join(", ");
                     const google =
                       barber.lat && barber.lng
                         ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`

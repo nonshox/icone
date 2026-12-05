@@ -8,8 +8,8 @@ import { api } from "./client";
 import { keys } from "./queries";
 
 export const customerKeys = {
-  notifications: ["notifications"] as const,
-  settings: ["settings"] as const,
+  notifications: keys.notifications,
+  settings: keys.settings,
 };
 
 export type NotificationInbox = {

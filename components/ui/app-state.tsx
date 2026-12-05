@@ -40,6 +40,8 @@ export function EmptyState({
   const body = children ?? description;
   return (
     <div
+      role="status"
+      aria-live="polite"
       className={cn(
         "flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border/80 bg-card/50 px-5 py-10 sm:items-center sm:text-center",
         className,

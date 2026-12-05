@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+
 export default function Page() {
-  redirect("/portfolio");
+  redirect("/barber-account?tab=services");
 }

@@ -1,4 +1,5 @@
 "use client";
+import { displayPlaceName } from "@/lib/utils";
 
 import { Loader2, Pencil } from "lucide-react";
 import { Fragment, useState, type FormEvent, type ReactNode } from "react";
@@ -361,7 +362,7 @@ export function BarbersView() {
                         <p className="font-medium">{barber.name}</p>
                         <p className="text-xs text-muted-foreground">{barber.title || "?"}</p>
                       </TableCell>
-                      <TableCell>{barber.city || "Tashkent"}</TableCell>
+                      <TableCell>{displayPlaceName(barber.city) || "Tashkent"}</TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
                           <Badge variant={barber.active ? "secondary" : "outline"}>

@@ -8,7 +8,7 @@ import { getBarber, isBookable } from "@/lib/domain/professional";
 import { reviewsWithAuthors } from "@/lib/domain/review";
 import { getBarberHours } from "@/lib/domain/schedule";
 import { apiError, apiOk, tooManyRequests } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -18,7 +18,7 @@ type Context = { params: Promise<{ id: string }> };
  * this one document bundle.
  */
 export async function GET(request: NextRequest, context: Context) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const ip = clientIp(request);
   const limited = await rateLimit(`barber:${ip}`, 120, 60000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
   const { id } = await context.params;

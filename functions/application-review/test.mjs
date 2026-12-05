@@ -26,7 +26,7 @@ test("forwards a direct terminal decision to the protected app endpoint", async 
   const previousUrl = process.env.APP_URL;
   const previousSecret = process.env.APPWRITE_APPLICATION_HOOK_SECRET;
   let request;
-  process.env.APP_URL = "https://icone-uz.vercel.app/";
+  process.env.APP_URL = "https://icone.uz/";
   process.env.APPWRITE_APPLICATION_HOOK_SECRET = "a".repeat(32);
   globalThis.fetch = async (url, options) => {
     request = { url, options };
@@ -42,7 +42,7 @@ test("forwards a direct terminal decision to the protected app endpoint", async 
     await handleApplicationEvent(functionContext);
 
     assert.equal(result.body.ok, true);
-    assert.equal(request.url, "https://icone-uz.vercel.app/api/hooks/applications");
+    assert.equal(request.url, "https://icone.uz/api/hooks/applications");
     assert.equal(request.options.headers.authorization, `Bearer ${"a".repeat(32)}`);
     assert.deepEqual(JSON.parse(request.options.body), {
       applicationId: "application-id",

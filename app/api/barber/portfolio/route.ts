@@ -19,6 +19,7 @@ import {
   reorderPortfolio,
   updatePortfolioItem,
 } from "@/lib/domain/portfolio";
+import { deleteImage } from "@/lib/domain/upload";
 import { apiError, apiOk } from "@/lib/http";
 
 const MAX_PORTFOLIO_ITEMS = 30;
@@ -149,10 +150,15 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const mine = await allPortfolio(barber);
-    if (!mine.some((item) => item.id === id)) {
+    const current = mine.find((item) => item.id === id);
+    if (!current) {
       return apiError("That photo is not yours.", 404, "not_found");
     }
-    return apiOk({ item: await updatePortfolioItem(id, patch) });
+    const item = await updatePortfolioItem(id, patch);
+    if (typeof patch.url === "string" && patch.url !== current.url) {
+      await deleteImage(current.url).catch(() => undefined);
+    }
+    return apiOk({ item });
   } catch (error) {
     return businessFailure(error, "Could not update the photo.", "photo_failed");
   }
@@ -178,10 +184,12 @@ export async function DELETE(request: NextRequest) {
 
   try {
     const mine = await allPortfolio(barber);
-    if (!mine.some((item) => item.id === parsed.data)) {
+    const current = mine.find((item) => item.id === parsed.data);
+    if (!current) {
       return apiError("That photo is not yours.", 404, "not_found");
     }
     await deletePortfolioItem(parsed.data);
+    await deleteImage(current.url).catch(() => undefined);
     return apiOk();
   } catch (error) {
     return businessFailure(error, "Could not remove the photo.", "photo_failed");

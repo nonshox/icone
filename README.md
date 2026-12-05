@@ -1,7 +1,7 @@
 # icone
 
 Solo-barber booking for Tashkent. Telegram sign-in, live availability and a
-simple barber workspace on Appwrite. Production: <https://icone-uz.vercel.app>.
+simple barber workspace on Appwrite. Production: <https://icone.uz>.
 
 Auth, booking and daily Telegram reminders are live. See
 [`docs/PROJECT.md`](./docs/PROJECT.md) for the project map and what ships next.
@@ -30,7 +30,7 @@ Open <http://localhost:3000>.
 
 Only two env files exist: `.env.example` (committed template, every key listed)
 and `.env` (gitignored, same keys with real values). Vercel overrides the public
-values in production: `NEXT_PUBLIC_APP_URL=https://icone-uz.vercel.app`.
+values in production: `NEXT_PUBLIC_APP_URL=https://icone.uz`.
 Server secrets are set in the Vercel dashboard.
 
 Server-only secrets (`APPWRITE_API_KEY`, `TELEGRAM_BOT_TOKEN`,
@@ -39,6 +39,9 @@ GitHub's `CRON_SECRET` repository secret to the same value as
 `TELEGRAM_WEBHOOK_SECRET` so the daily reminder job can authenticate. The
 Appwrite API key also needs database scopes — see
 [`docs/DATA.md`](./docs/DATA.md#setup).
+
+For schema migrations, backups/restores, and rollback safeguards see
+[`docs/DB-MIGRATIONS.md`](./docs/DB-MIGRATIONS.md).
 
 ### Telegram
 

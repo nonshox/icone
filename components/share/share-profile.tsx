@@ -246,6 +246,8 @@ export function ShareProfile({
                     <img
                       src={qr}
                       alt={t("share.qr")}
+                      loading="lazy"
+                      decoding="async"
                       className="size-44 rounded-xl bg-muted object-contain p-1"
                     />
                   )}

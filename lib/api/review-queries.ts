@@ -30,7 +30,7 @@ export function useCreateReview() {
       // Mark both caches before refetching so the review form does not flash
       // back on a stale list read.
       queryClient.setQueriesData<{ id: string; reviewed?: boolean }[]>(
-        { queryKey: ["bookings"] },
+        { queryKey: keys.bookingsRoot },
         (list) => list?.map((row) => (row.id === input.booking ? { ...row, reviewed: true } : row)),
       );
       queryClient.setQueryData<{ id: string; reviewed?: boolean }>(
@@ -38,8 +38,8 @@ export function useCreateReview() {
         (row) => (row ? { ...row, reviewed: true } : row),
       );
       void queryClient.invalidateQueries({ queryKey: keys.booking(input.booking) });
-      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
-      void queryClient.invalidateQueries({ queryKey: ["reviews"] });
+      void queryClient.invalidateQueries({ queryKey: keys.bookingsRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.reviewsRoot });
       void queryClient.invalidateQueries({ queryKey: keys.barbers });
     },
   });

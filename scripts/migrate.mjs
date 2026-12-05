@@ -442,7 +442,7 @@ const steps = [
   },
 ];
 
-async function currentVersion() {
+async function currentVersion({ dryRun = false } = {}) {
   try {
     const document = await db.getDocument({
       databaseId,
@@ -452,6 +452,7 @@ async function currentVersion() {
     return Number(document.version ?? 0);
   } catch (error) {
     if (!isMissing(error)) throw error;
+    if (dryRun) return 0;
     await db.createDocument({
       databaseId,
       collectionId: MIGRATIONS,
@@ -472,6 +473,7 @@ async function recordVersion(version) {
 }
 
 async function main() {
+  const dryRun = process.argv.includes("--dry-run");
   if (steps.length !== SCHEMA_VERSION) {
     throw new Error(
       `migration steps (${steps.length}) do not match SCHEMA_VERSION (${SCHEMA_VERSION})`,
@@ -495,27 +497,33 @@ async function main() {
 
   // The version document must exist even on a database created before this
   // runner shipped. Creating it is bookkeeping, never a data migration.
-  await ensureCollectionDefinition(MIGRATIONS, {
-    attributes: [
-      { key: "version", type: "integer", min: 0, default: 0 },
-      { key: "at", type: "integer", min: 0, default: 0 },
-      { key: "note", type: "string", size: 128, default: "" },
-    ],
-    indexes: [],
-  });
-  let version = await currentVersion();
-  log(`Database: ${databaseId} — schema version ${version}\n`);
+  if (!dryRun) {
+    await ensureCollectionDefinition(MIGRATIONS, {
+      attributes: [
+        { key: "version", type: "integer", min: 0, default: 0 },
+        { key: "at", type: "integer", min: 0, default: 0 },
+        { key: "note", type: "string", size: 128, default: "" },
+      ],
+      indexes: [],
+    });
+  }
+  let version = await currentVersion({ dryRun });
+  log(`Database: ${databaseId} — schema version ${version}${dryRun ? " (dry-run)" : ""}\n`);
 
   for (const step of steps) {
     if (step.version <= version) continue;
     log(`step ${step.version}: ${step.name}`);
+    if (dryRun) {
+      log("  - pending (dry-run, no changes applied)");
+      continue;
+    }
     await step.apply();
     version = step.version;
     await recordVersion(version);
     log(`  ✓ version ${version} recorded\n`);
   }
 
-  log(`done — schema version ${version}\n`);
+  log(`${dryRun ? "dry-run complete" : "done"} — schema version ${version}\n`);
 }
 
 await main();

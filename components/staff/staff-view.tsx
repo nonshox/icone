@@ -8,6 +8,7 @@ import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
 import { FormError, LoadingRows, message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -455,12 +456,11 @@ export function StaffView() {
             <Label htmlFor="d-date" className="text-xs">
               <T k="common.date" />
             </Label>
-            <Input
-              id="d-date"
-              type="date"
+            <DatePicker
               value={dayDate}
-              onChange={(e) => setDayDate(e.target.value)}
+              onChange={setDayDate}
               className="h-9"
+              placeholder={t("common.date")}
             />
           </div>
           <div className="space-y-1">

@@ -7,7 +7,7 @@ import { serverEnv } from "@/lib/env";
 import { sendTelegramMessage } from "@/lib/telegram/notify";
 
 import { getProfiles } from "./account";
-import { create, first, list, str, update, type Row } from "./crud";
+import { count as countRows, create, first, list, str, update, type Row } from "./crud";
 import { formatPhone } from "./directory";
 import { label } from "./time";
 import type { Locale, Notification, NotificationPrefs } from "./types";
@@ -145,12 +145,10 @@ export async function listNotifications(
 }
 
 export async function unreadCount(userId: string): Promise<number> {
-  const rows = await list(TABLES.notifications, [
+  return countRows(TABLES.notifications, [
     Query.equal("user", userId),
     Query.equal("state", "new"),
-    Query.limit(100),
   ]);
-  return rows.length;
 }
 
 export async function markRead(userId: string, id?: string): Promise<void> {

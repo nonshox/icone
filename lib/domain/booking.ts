@@ -13,7 +13,7 @@ import {
   isBookableDate,
   isFree,
 } from "./availability";
-import { resolveOffer, servicesFor } from "./catalog";
+import { resolveOffer, resolveOffers, servicesFor } from "./catalog";
 import { getBarber, isBookable } from "./professional";
 import { attachCustomer, customerFor, upsertCustomer } from "./customers";
 import { shopClock, today } from "./time";
@@ -223,14 +223,11 @@ export async function book(input: BookInput): Promise<BookResult> {
 
   // Resolve every service against this barber; retired or unassigned services
   // never reach the calendar.
-  const offers: OfferedService[] = [];
-  for (const serviceId of input.services) {
-    const offer = await resolveOffer(input.barber, serviceId);
-    if (!offer || !offer.active) {
-      return fail(404, "no_service", "One of those services is no longer offered.");
-    }
-    offers.push(offer);
+  const resolved = await resolveOffers(input.barber, input.services);
+  if (!resolved || resolved.some((offer) => !offer.active)) {
+    return fail(404, "no_service", "One of those services is no longer offered.");
   }
+  const offers: OfferedService[] = resolved;
 
   const clock = shopClock();
   const start = Math.round(input.start);

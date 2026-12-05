@@ -75,8 +75,9 @@ export const navSections: readonly NavSection[] = [
     title: "nav.forBarbers",
     audience: "professional",
     links: [
-      { href: "/barber", label: "nav.workspace" },
+      { href: "/workspace", label: "nav.workspace" },
       { href: "/barber-account", label: "nav.account" },
+      { href: "/portfolio", label: "work.portfolio.title" },
       { href: "/settings", label: "nav.settings" },
     ],
   },

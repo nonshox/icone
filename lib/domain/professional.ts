@@ -290,6 +290,5 @@ export function parsedLangs(barber: BarberRow): Locale[] {
 }
 
 export async function getBarberByUser(userId: string): Promise<Barber | null> {
-  const rows = await list(TABLES.barbers, [Query.equal("user", userId), Query.limit(1)]);
-  return rows[0] ? toBarber(rows[0]) : null;
+  return barberForUser(userId);
 }

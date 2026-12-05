@@ -27,7 +27,7 @@ const serverEnvSchema = z.object({
   TELEGRAM_WEBHOOK_SECRET: z.string().min(16),
   CRON_SECRET: z.string().min(16).optional(),
   NEXT_PUBLIC_APP_VERSION: z.string().max(32).default("1.0.0"),
-  NEXT_PUBLIC_APP_URL: z.string().url().default("https://icone-uz.vercel.app"),
+  NEXT_PUBLIC_APP_URL: z.string().url().default("https://icone.uz"),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

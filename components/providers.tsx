@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 
 import { TelegramAutoSignIn } from "@/components/auth/telegram-auto-sign-in";
 import { LocaleInitializer } from "@/components/i18n/locale-initializer";
+import { WebVitals } from "@/components/observability/web-vitals";
 import { Toaster } from "@/components/ui/sonner";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -30,6 +31,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <TelegramAutoSignIn />
         <LocaleInitializer />
+        <WebVitals />
         {children}
         <Toaster position="bottom-center" />
       </QueryClientProvider>

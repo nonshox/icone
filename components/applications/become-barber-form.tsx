@@ -225,7 +225,13 @@ function ApplicationForm({
                     >
                       {imageUrl(url) ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={imageUrl(url)} alt="" className="size-full object-cover" />
+                        <img
+                          src={imageUrl(url)}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="size-full object-cover"
+                        />
                       ) : (
                         <span className="grid size-full place-items-center text-muted-foreground">
                           <ImageIcon className="size-5" aria-hidden />
@@ -297,7 +303,7 @@ export function BecomeBarberForm() {
   const role = me.data?.profile?.role;
   const approved = application?.appState === "approved" || application?.state === "approved";
   const promoted = isStaff(role) || me.data?.professional === true || approved;
-  const dashboard = role === "admin" ? "/admin" : "/barber";
+  const dashboard = role === "admin" ? "/admin" : "/workspace";
 
   if (promoted) {
     return (

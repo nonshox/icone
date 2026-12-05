@@ -75,7 +75,7 @@ export function ImageUpload({ value, onChange, folder, id, label }: Props) {
         >
           {src ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt="" className="size-full object-cover" />
+            <img src={src} alt="" decoding="async" className="size-full object-cover" />
           ) : (
             <span className="grid size-full place-items-center text-muted-foreground">
               <ImageIcon className="size-7" aria-hidden />

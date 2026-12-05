@@ -30,7 +30,24 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
               src={photo}
               alt=""
               loading="lazy"
+              decoding="async"
               className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (img.dataset.fallback) {
+                  img.style.display = "none";
+                  return;
+                }
+                img.dataset.fallback = "1";
+                if (photo.includes("/preview?"))
+                  img.src = photo
+                    .replace("/preview?", "/view?")
+                    .replace(/&output=[^&]+/, "")
+                    .replace(/&quality=[^&]+/, "")
+                    .replace(/&width=[^&]+/, "")
+                    .replace(/&height=[^&]+/, "");
+                else img.style.display = "none";
+              }}
             />
           ) : (
             <span className="grid size-full place-items-center text-muted-foreground/70">

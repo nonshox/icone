@@ -78,8 +78,17 @@ function PhotoCard({
         <img
           src={imageUrl(item.url)}
           alt={item.note || t("work.portfolio.untitled")}
+          loading="lazy"
+          decoding="async"
           className="aspect-[4/5] w-full object-cover"
           draggable={false}
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (img.dataset.fallback) return;
+            img.dataset.fallback = "1";
+            const view = imageUrl(item.url, { original: true });
+            if (view && view !== img.src) img.src = view;
+          }}
         />
         {dragHandle ? <div className="absolute top-1.5 left-1.5">{dragHandle}</div> : null}
         {!overlay ? (

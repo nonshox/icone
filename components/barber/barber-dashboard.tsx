@@ -20,6 +20,7 @@ import { T } from "@/components/i18n/t";
 import { message } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useAgenda, useBookings, useSetStatus } from "@/lib/api/queries";
@@ -142,12 +143,7 @@ function MoveSheet({ booking, onClose }: { booking: BookingRow; onClose: () => v
             <label className="text-sm font-medium" htmlFor="move-date">
               <T k="common.date" />
             </label>
-            <Input
-              id="move-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <DatePicker value={date} onChange={setDate} placeholder={t("common.date")} />
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium" htmlFor="move-time">
@@ -332,12 +328,10 @@ export function BarberDashboard() {
           </Button>
           <div className="inline-flex h-9 min-w-0 items-center gap-2 rounded-md border border-input bg-background px-2.5 shadow-xs">
             <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            <input
-              type="date"
+            <DatePicker
               value={day}
-              onChange={(e) => setDate(e.target.value || today)}
-              className="h-full min-w-0 w-[8.5rem] bg-transparent text-sm font-medium outline-none [color-scheme:light] dark:[color-scheme:dark]"
-              aria-label={t("common.date")}
+              onChange={(v) => setDate(v || today)}
+              className="h-full min-w-[9.5rem] border-0 bg-transparent px-2 shadow-none"
             />
           </div>
           <Button

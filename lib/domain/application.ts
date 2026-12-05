@@ -420,7 +420,7 @@ export async function decideApplication(input: {
       await notify({
         userId: application.user,
         key: "application.approved",
-        link: "/barber",
+        link: "/workspace",
         force: true,
       });
 

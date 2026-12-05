@@ -32,7 +32,7 @@ import {
 } from "@/lib/api/barber-queries";
 import { imageUrl } from "@/lib/client/files";
 import { useT } from "@/lib/i18n/use-t";
-import { cn } from "@/lib/utils";
+import { cn, displayPlaceName } from "@/lib/utils";
 
 type Form = {
   name: string;
@@ -223,7 +223,19 @@ export function BarberAccount() {
               >
                 {avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={avatar} alt="" className="size-full object-cover" />
+                  <img
+                    src={avatar}
+                    alt=""
+                    decoding="async"
+                    className="size-full object-cover"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (img.dataset.fallback) return;
+                      img.dataset.fallback = "1";
+                      const view = imageUrl(barber.photo, { original: true });
+                      if (view && view !== img.src) img.src = view;
+                    }}
+                  />
                 ) : (
                   <Camera className="size-6" aria-hidden />
                 )}
@@ -274,10 +286,16 @@ export function BarberAccount() {
                       <ExternalLink className="size-3.5" aria-hidden />@{instagram}
                     </a>
                   ) : null}
-                  {barber.address || barber.city ? (
+                  {barber.address || displayPlaceName(barber.city) ? (
                     <span className="inline-flex items-center gap-1.5">
                       <MapPin className="size-3.5" aria-hidden />
-                      {[barber.address, barber.city].filter(Boolean).join(", ")}
+                      {[
+                        barber.address,
+                        displayPlaceName(barber.district),
+                        displayPlaceName(barber.city),
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
                     </span>
                   ) : null}
                 </div>

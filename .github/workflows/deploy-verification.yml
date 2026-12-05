@@ -6,7 +6,7 @@ on:
       target_url:
         description: "Base URL to verify (staging or production)"
         required: true
-        default: "https://icone-uz.vercel.app"
+        default: "https://icone.uz"
   workflow_run:
     workflows: ["CI"]
     types: [completed]
@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 10
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     env:
-      TARGET_URL: ${{ inputs.target_url || vars.APP_URL || 'https://icone-uz.vercel.app' }}
+      TARGET_URL: ${{ inputs.target_url || 'https://icone.uz' }}
     steps:
       - name: Verify public pages
         run: |

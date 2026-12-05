@@ -1270,7 +1270,7 @@ export const ru: Record<string, string> = {
   "support.channel.email.title": "Электронная почта",
   "support.channel.email.body":
     "Для письменных обращений, вопросов по аккаунту и конфиденциальности.",
-  "support.channel.email.action": "hello@icone.uz",
+  "support.channel.email.action": "support@icone.uz",
   "support.fixes": "Быстрые решения",
   "support.fix.1.title": "Код входа не пришёл",
   "support.fix.1.body":
@@ -1390,7 +1390,7 @@ export const ru: Record<string, string> = {
   "legal.privacy.s8.body":
     "Мы обновим эту страницу, если политика существенно изменится. Ниже указана дата текущей версии.",
   "legal.privacy.questions.title": "Вопросы о ваших данных",
-  "legal.privacy.questions.body": "Напишите на hello@icone.uz или в Telegram-бот.",
+  "legal.privacy.questions.body": "Напишите на support@icone.uz или в Telegram-бот.",
   "booking.nextAvailable": "Ближайшая свободная дата",
   "booking.checkAllProfessionals": "Проверить всех мастеров",
   "booking.noOpeningFound": "Ближайшие две недели свободного времени нет.",

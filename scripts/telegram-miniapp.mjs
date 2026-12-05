@@ -26,7 +26,7 @@ function readEnv(file) {
 }
 
 const env = readEnv(".env");
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone-uz.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
 const action = process.argv[2] ?? "info";
 const api = (method) => `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`;

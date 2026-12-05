@@ -4,11 +4,11 @@ import type { NextRequest } from "next/server";
 
 import { isBookableDate, getSlots } from "@/lib/domain/availability";
 import { visitDuration } from "@/lib/domain/booking";
-import { resolveOffer } from "@/lib/domain/catalog";
+import { resolveOffers } from "@/lib/domain/catalog";
 import { getBarber, isBookable } from "@/lib/domain/professional";
 import { visitPrice } from "@/lib/domain/pricing";
 import { apiError, apiOk, tooManyRequests } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import type { BarberRow } from "@/lib/domain/professional";
 import type { OfferedService } from "@/lib/domain/types";
 
@@ -22,12 +22,9 @@ import type { OfferedService } from "@/lib/domain/types";
  */
 
 async function offersFor(barberId: string, services: string[]): Promise<OfferedService[] | null> {
-  const offers: OfferedService[] = [];
-  for (const service of services) {
-    const offer = await resolveOffer(barberId, service);
-    if (!offer || !offer.active || !offer.assigned) return null;
-    offers.push(offer);
-  }
+  const offers = await resolveOffers(barberId, services);
+  if (!offers) return null;
+  if (offers.some((offer) => !offer.active || !offer.assigned)) return null;
   return offers;
 }
 
@@ -52,7 +49,7 @@ function envelope(
 }
 
 export async function GET(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const ip = clientIp(request);
   const limited = await rateLimit(`availability:${ip}`, 120, 60000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
   const params = request.nextUrl.searchParams;

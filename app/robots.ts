@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 
-const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone-uz.vercel.app";
+const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
 /** Session-bound screens and endpoints must never be indexed; /book is public. */
 const privatePaths = [
   "/account",
   "/admin",
+  "/workspace",
   "/barber",
   "/bookings",
   "/notifications",

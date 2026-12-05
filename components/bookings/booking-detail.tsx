@@ -1,4 +1,5 @@
 "use client";
+import { displayPlaceName } from "@/lib/utils";
 
 import { CalendarDays, Clock, Loader2, MapPin, Navigation, Star } from "lucide-react";
 import Link from "next/link";
@@ -202,7 +203,13 @@ export function BookingDetail({ id }: { id: string }) {
                   </div>
                 </div>
                 {(() => {
-                  const q = [barber.address, barber.city].filter(Boolean).join(", ");
+                  const q = [
+                    barber.address,
+                    displayPlaceName(barber.district),
+                    displayPlaceName(barber.city),
+                  ]
+                    .filter(Boolean)
+                    .join(", ");
                   const google =
                     barber.lat && barber.lng
                       ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`

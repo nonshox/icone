@@ -87,9 +87,10 @@ export function useCreateBooking() {
         body: JSON.stringify(input),
       }).then((r) => r.booking),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
-      void queryClient.invalidateQueries({ queryKey: ["availability"] });
-      void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });
+      void queryClient.invalidateQueries({ queryKey: keys.bookingsRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.agendaRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.availabilityRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.availabilityQuoteRoot });
     },
   });
 }
@@ -104,10 +105,10 @@ export function useSetStatus() {
         body: JSON.stringify({ status: input.status }),
       }).then((r) => r.booking),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
-      void queryClient.invalidateQueries({ queryKey: ["agenda"] });
-      void queryClient.invalidateQueries({ queryKey: ["availability"] });
-      void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });
+      void queryClient.invalidateQueries({ queryKey: keys.bookingsRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.agendaRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.availabilityRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.availabilityQuoteRoot });
     },
   });
 }
@@ -123,10 +124,10 @@ export function useCancelBooking() {
       }).then((response) => response.booking),
     onSuccess: (_booking, id) => {
       void queryClient.invalidateQueries({ queryKey: bookingKeys.detail(id) });
-      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
-      void queryClient.invalidateQueries({ queryKey: ["agenda"] });
-      void queryClient.invalidateQueries({ queryKey: ["availability"] });
-      void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });
+      void queryClient.invalidateQueries({ queryKey: keys.bookingsRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.agendaRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.availabilityRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.availabilityQuoteRoot });
     },
   });
 }
@@ -147,10 +148,10 @@ export function useRescheduleBooking() {
         row ? { ...row, ...booking } : row,
       );
       void queryClient.invalidateQueries({ queryKey: bookingKeys.detail(input.id) });
-      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
-      void queryClient.invalidateQueries({ queryKey: ["agenda"] });
-      void queryClient.invalidateQueries({ queryKey: ["availability"] });
-      void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });
+      void queryClient.invalidateQueries({ queryKey: keys.bookingsRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.agendaRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.availabilityRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.availabilityQuoteRoot });
     },
   });
 }

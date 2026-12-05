@@ -14,6 +14,7 @@ directly or export `runtime`. Mutations check same-origin and use rate limits.
 | `GET /api/places` | Uzbekistan location hierarchy (regions; `?parent=<id>` loads districts/cities/villages) + service categories |
 | `GET /api/availability?barber=&date=&services=` | Server-computed availability and quote for one barber |
 | `GET /api/health` | Readiness probe |
+| `POST /api/client-errors` | Rate-limited client error/perf telemetry intake (sanitized; no secrets/tokens) |
 | `POST /api/auth/phone/start`, `POST /api/auth/phone/verify` | Telegram phone-code sign-in |
 | `POST /api/auth/telegram/mini`, `POST /api/auth/telegram/phone` | Mini App sign-in and phone save |
 | `GET/POST /api/bookings`, `GET/POST/PATCH /api/bookings/:id` | List, create, read, cancel and reschedule bookings |

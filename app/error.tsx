@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 
 import { T } from "@/components/i18n/t";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import Link from "next/link";
+import { reportError } from "@/lib/observability/client";
 
 export default function ErrorPage({
   error,
@@ -16,6 +17,7 @@ export default function ErrorPage({
 }) {
   useEffect(() => {
     console.error("[app] route error", error);
+    reportError(error, { kind: "error", name: "route_error", digest: error.digest });
   }, [error]);
 
   return (
@@ -30,6 +32,9 @@ export default function ErrorPage({
           <p className="text-sm leading-relaxed text-muted-foreground">
             <T k="error.body" />
           </p>
+          {error.digest ? (
+            <p className="text-xs text-muted-foreground">Error id: {error.digest}</p>
+          ) : null}
           <div className="flex gap-2">
             <Button type="button" onClick={reset}>
               <T k="common.tryAgain" />

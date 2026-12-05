@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { T } from "@/components/i18n/t";
 import { FormError, LoadingRows, message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useBarberCustomers } from "@/lib/api/barber-queries";
@@ -311,12 +312,10 @@ export function AppointmentEditor({
           <Label htmlFor="editor-date">
             <T k="common.date" />
           </Label>
-          <Input
-            id="editor-date"
-            type="date"
+          <DatePicker
             value={date}
-            onChange={(event) => {
-              setPickedDate(event.target.value);
+            onChange={(value) => {
+              setPickedDate(value);
               setStart("");
               setSuccess("");
             }}

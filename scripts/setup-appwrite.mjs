@@ -148,6 +148,31 @@ const schema = {
 
   // A barber's personal price/duration for one catalogue service. Distinct
   // from `empser`, which is an override for one employee of a business.
+  offers: {
+    attributes: [
+      { key: "barber", type: "string", size: 36, required: true },
+      { key: "service", type: "string", size: 36, required: true },
+      { key: "business", type: "string", size: 36, default: "" },
+      { key: "price", type: "integer", min: 0, default: 0 },
+      { key: "time", type: "integer", min: 0, default: 0 },
+      { key: "active", type: "boolean", default: true },
+      { key: "sort", type: "integer", min: 0, max: 999, default: 0 },
+    ],
+    indexes: [{ key: "pair", attributes: ["barber", "service"], type: "unique" }],
+  },
+
+  conversations: {
+    attributes: [
+      { key: "id1", type: "string", size: 36, required: true },
+      { key: "id2", type: "string", size: 36, required: true },
+      { key: "pair", type: "string", size: 80, required: true },
+      { key: "last", type: "string", size: 1024, default: "" },
+      { key: "lastAt", type: "integer", min: 0, default: 0 },
+      { key: "unread1", type: "integer", min: 0, default: 0 },
+      { key: "unread2", type: "integer", min: 0, default: 0 },
+    ],
+    indexes: [{ key: "pair", attributes: ["pair"], type: "unique" }],
+  },
 
   /* ------------------------------------------------------------ schedule */
 

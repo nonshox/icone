@@ -163,6 +163,8 @@ function MarkerCard({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={photos[Math.min(index, photos.length - 1)]}
+              loading="lazy"
+              decoding="async"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
               }}
@@ -604,7 +606,9 @@ export function MapCanvas({
   const stopPointer = (event: PointerEvent) => event.stopPropagation();
 
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-border bg-card", className)}>
+    <div
+      className={cn("h-full overflow-hidden rounded-xl border border-border bg-card", className)}
+    >
       <div
         ref={frame}
         tabIndex={0}
@@ -652,6 +656,7 @@ export function MapCanvas({
               src={`https://tile.openstreetmap.org/${tileZoom}/${tile.wrappedX}/${tile.y}.png`}
               alt=""
               draggable={false}
+              decoding="async"
               className="pointer-events-none absolute max-w-none select-none"
               style={{ width: TILE, height: TILE, left: tile.px, top: tile.py }}
             />

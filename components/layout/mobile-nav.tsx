@@ -24,7 +24,7 @@ const tabs = [
 ] as const;
 
 const professionalTabs = [
-  { href: "/barber", key: "nav.today", Icon: LayoutDashboard },
+  { href: "/workspace", key: "nav.today", Icon: LayoutDashboard },
   { href: "/portfolio", key: "work.portfolio.title", Icon: Images },
   { href: "/barber-account", key: "nav.account", Icon: UserRound },
 ] as const;
@@ -52,11 +52,8 @@ function MobileNavInner() {
         <div className="mx-auto flex max-w-lg items-stretch gap-1 px-3 pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
           {bottomTabs.map(({ href, key, Icon }) => {
             const path = href.split("?")[0];
-            const exactOnly = path === "/barber" || path === "/admin";
-            const active =
-              path === "/barber-account"
-                ? pathname === "/barber-account"
-                : pathname === path || (!exactOnly && pathname.startsWith(`${path}/`));
+            const exactOnly = path === "/workspace" || path === "/admin";
+            const active = pathname === path || (!exactOnly && pathname.startsWith(`${path}/`));
             return (
               <Link
                 key={href}

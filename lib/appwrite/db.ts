@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Databases } from "node-appwrite";
+import { Databases, Storage } from "node-appwrite";
 
 import { createAdminClient } from "./server";
 import { serverEnv } from "@/lib/env";
@@ -36,9 +36,19 @@ export const TABLES = {
 
 export type Table = (typeof TABLES)[keyof typeof TABLES];
 
+let adminDbClient: Databases | null = null;
+let adminStorageClient: Storage | null = null;
+
 /** Admin database client. Bypasses collection permissions — server only. */
 export function adminDb(): Databases {
-  return new Databases(createAdminClient());
+  if (!adminDbClient) adminDbClient = new Databases(createAdminClient());
+  return adminDbClient;
+}
+
+/** Admin storage client. Reused across server calls in the same process. */
+export function adminStorage(): Storage {
+  if (!adminStorageClient) adminStorageClient = new Storage(createAdminClient());
+  return adminStorageClient;
 }
 
 export function databaseId(): string {

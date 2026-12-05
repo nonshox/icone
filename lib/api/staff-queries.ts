@@ -58,9 +58,9 @@ export function useMyChair() {
     queryFn: async (): Promise<MyChairData> => {
       const [settings, hours, days, breaks] = await Promise.all([
         api<{ barber: Barber | null }>("/api/barber/settings"),
-        api<{ hours: HourRow[] }>("/api/staff/hours"),
-        api<{ days: DayRow[] }>("/api/staff/days"),
-        api<{ breaks: StaffBreak[] }>("/api/staff/breaks"),
+        api<{ hours: HourRow[] }>("/api/barber/schedule/hours"),
+        api<{ days: DayRow[] }>("/api/barber/schedule/days"),
+        api<{ breaks: StaffBreak[] }>("/api/barber/schedule/breaks"),
       ]);
       return {
         barber: settings.barber,
@@ -76,7 +76,7 @@ export function useCreateMyHour() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: HourInput) =>
-      api<{ ok: true }>("/api/staff/hours", {
+      api<{ ok: true }>("/api/barber/schedule/hours", {
         method: "POST",
         body: JSON.stringify(input),
       }),
@@ -88,7 +88,7 @@ export function useDeleteMyHour() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: { day: number; start: number }) =>
-      api<{ ok: true }>("/api/staff/hours", {
+      api<{ ok: true }>("/api/barber/schedule/hours", {
         method: "DELETE",
         body: JSON.stringify(input),
       }),
@@ -100,7 +100,7 @@ export function useSaveMyDay() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: DayInput) =>
-      api<{ ok: true }>("/api/staff/days", {
+      api<{ ok: true }>("/api/barber/schedule/days", {
         method: "POST",
         body: JSON.stringify(input),
       }),
@@ -112,7 +112,7 @@ export function useDeleteMyDay() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (date: string) =>
-      api<{ ok: true }>("/api/staff/days", {
+      api<{ ok: true }>("/api/barber/schedule/days", {
         method: "DELETE",
         body: JSON.stringify({ date }),
       }),
@@ -125,7 +125,7 @@ export function useCreateMyBreak() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: BreakInput) =>
-      api<{ ok: true }>("/api/staff/breaks", {
+      api<{ ok: true }>("/api/barber/schedule/breaks", {
         method: "POST",
         body: JSON.stringify(input),
       }),
@@ -138,7 +138,7 @@ export function useDeleteMyBreak() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
-      api<{ ok: true }>(`/api/staff/breaks?id=${encodeURIComponent(id)}`, {
+      api<{ ok: true }>(`/api/barber/schedule/breaks?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
       }),
     onSuccess: () => refresh(client),

@@ -1,9 +1,9 @@
-"server-only";
+import "server-only";
 
 import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
-import { create, first, list, num, str, update, type Row } from "./crud";
+import { create, get, list, num, str, update, type Row } from "./crud";
 import type { OfferedService, Service } from "./types";
 
 export function toService(row: Row): Service {
@@ -36,8 +36,9 @@ export function toEmployeeService(_row: Row) {
 }
 
 export async function getService(id: string): Promise<Service | null> {
-  const row = await first(TABLES.services, [Query.equal("$id", id)]);
-  return row ? toService(row) : null;
+  const row = await get(TABLES.services, id);
+  if (!row) return null;
+  return toService(row);
 }
 
 export async function listBarberServices(barberId: string): Promise<Service[]> {
@@ -99,6 +100,24 @@ export async function resolveOffer(
 ): Promise<OfferedService | null> {
   const offered = await servicesFor(barberId);
   return offered.find((service) => service.id === serviceId) ?? null;
+}
+
+/** Resolve many services for one barber in a single catalog read. */
+export async function resolveOffers(
+  barberId: string,
+  serviceIds: string[],
+): Promise<OfferedService[] | null> {
+  const unique = [...new Set(serviceIds.filter(Boolean))];
+  if (unique.length === 0) return [];
+  const offered = await servicesFor(barberId);
+  const byId = new Map(offered.map((service) => [service.id, service]));
+  const resolved: OfferedService[] = [];
+  for (const id of unique) {
+    const offer = byId.get(id);
+    if (!offer) return null;
+    resolved.push(offer);
+  }
+  return resolved;
 }
 
 export async function performedIds(barberId: string): Promise<Set<string>> {

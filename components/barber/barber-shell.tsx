@@ -7,7 +7,7 @@ import { getActor } from "@/lib/domain/access";
 /** Session check happens inside Suspense so the page shell stays static. */
 export async function BarberGate({
   children,
-  signInNext = "/barber",
+  signInNext = "/workspace",
 }: {
   children: ReactNode;
   signInNext?: string;
@@ -17,10 +17,12 @@ export async function BarberGate({
   if (!actor) {
     redirect(`/sign-in?next=${encodeURIComponent(signInNext)}`);
   }
-  if (actor.profile.role === "admin") redirect("/admin");
+  // Admins can also use barber/customer areas when they have the right profile.
   // A promoted account can still book as a customer: only a chair or an
   // active membership makes this account a professional.
-  if (!actor.summary.professional) redirect("/account");
+  if (!actor.summary.professional) {
+    redirect(actor.profile.role === "admin" ? "/admin" : "/account");
+  }
 
   return <>{children}</>;
 }
@@ -42,7 +44,7 @@ export function BarberSkeleton() {
 export function BarberShell({
   title,
   children,
-  signInNext = "/barber",
+  signInNext = "/workspace",
 }: {
   title?: ReactNode;
   children: ReactNode;

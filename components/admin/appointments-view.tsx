@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -111,16 +111,13 @@ export function AppointmentsView() {
             <Label htmlFor="appt-date">
               <T k="common.date" />
             </Label>
-            <Input
-              id="appt-date"
-              type="date"
+            <DatePicker
               value={filter.date ?? ""}
-              onChange={(event) =>
-                setFilter((current) => ({
-                  ...current,
-                  date: event.target.value || undefined,
-                }))
+              onChange={(value) =>
+                setFilter((current) => ({ ...current, date: value || undefined }))
               }
+              className="h-9 w-auto min-w-[180px]"
+              placeholder={t("common.date")}
             />
           </div>
           <div className="space-y-1.5">

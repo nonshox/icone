@@ -15,21 +15,22 @@ export type MeResponse = {
   professional: boolean;
 };
 
+const meQuery = {
+  queryKey: keys.me,
+  queryFn: () => api<MeResponse>("/api/me"),
+  // A 401 for a guest is expected, not a failed request worth retrying.
+  retry: false,
+} as const;
+
 /** Shared cached read behind both the role-aware navigation and the profile. */
 export function useMe() {
-  return useQuery({
-    queryKey: keys.me,
-    queryFn: () => api<MeResponse>("/api/me"),
-    // A 401 for a guest is expected, not a failed request worth retrying.
-    retry: false,
-  });
+  return useQuery(meQuery);
 }
 
 export function useProfile() {
   return useQuery({
-    queryKey: keys.me,
-    queryFn: () => api<MeResponse>("/api/me"),
-    select: (response) => response.profile,
+    ...meQuery,
+    select: (response: MeResponse) => response.profile,
   });
 }
 
@@ -44,6 +45,7 @@ export function useUpdateProfile() {
       }).then((r) => r.profile),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: keys.me });
+      void queryClient.invalidateQueries({ queryKey: keys.settings });
     },
   });
 }

@@ -9,6 +9,7 @@
   - Unit/integration tests (`vitest run`)
   - i18n dictionary parity
   - Production build (`next build`)
+  - Playwright Chromium install + E2E smoke tests (`playwright test`)
   - Dependency security audit (`npm audit --omit=dev --audit-level=high`)
 - `.github/workflows/deploy-verification.yml` ? smoke-verifies a deployed URL (manual, or after CI success on `main`).
   - Checks public pages, `/api/health`, and protected-route redirect behavior.
@@ -21,7 +22,6 @@
 
 ### Existing
 - `CRON_SECRET` (secret): same value as `TELEGRAM_WEBHOOK_SECRET`; used by reminders workflow.
-- `APP_URL` (variable, optional): defaults to `https://icone-uz.vercel.app`.
 
 ### Optional Vercel Actions deploy
 - `VERCEL_TOKEN` (secret)
@@ -69,3 +69,5 @@ Git fallback:
 3. Verify with Deploy Verification workflow.
 
 Never roll back by deleting production data. If a migration caused the issue, ship a forward-fix migration.
+
+For database/config backup, restore, schema versioning, destructive-change safeguards, and staging recovery verification, see [`docs/DB-MIGRATIONS.md`](./DB-MIGRATIONS.md).

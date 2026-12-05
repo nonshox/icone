@@ -8,7 +8,7 @@ import { T } from "@/components/i18n/t";
 import { message } from "@/components/ui/app-state";
 import { useT } from "@/lib/i18n/use-t";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAvailabilityQuote } from "@/lib/api/queries";
@@ -91,17 +91,16 @@ export function RescheduleControl({ booking }: { booking: BookingRow }) {
             <Label htmlFor={`reschedule-date-${booking.id}`}>
               <T k="visits.newDate" />
             </Label>
-            <Input
-              id={`reschedule-date-${booking.id}`}
-              type="date"
+            <DatePicker
               value={date}
               min={shopDate}
               max={maxDate}
               className="h-9 w-full sm:w-52"
-              onChange={(event) => {
-                setDate(event.target.value);
+              onChange={(value) => {
+                setDate(value);
                 setStart(null);
               }}
+              placeholder={t("common.date")}
             />
           </div>
 

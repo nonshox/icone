@@ -22,6 +22,7 @@ import {
   updateService,
 } from "@/lib/domain/catalog";
 import type { Service } from "@/lib/domain/types";
+import { deleteImage } from "@/lib/domain/upload";
 import { apiError, apiOk } from "@/lib/http";
 
 const createSchema = z.object({
@@ -158,6 +159,9 @@ export async function PATCH(request: NextRequest) {
       return apiError("That service is not yours.", 404, "not_found");
     }
     const updated = await updateService(id, patch);
+    if (typeof patch.image === "string" && patch.image !== existing.image) {
+      await deleteImage(existing.image).catch(() => undefined);
+    }
     return apiOk({ service: updated });
   } catch (error) {
     return businessFailure(error, "Could not update the service.", "service_failed");

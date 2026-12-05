@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { BookingRow, OfferedService } from "@/lib/domain/types";
 
 import { api } from "./client";
+import { keys } from "./query-keys";
 
 export type WalkinSource = "walkin" | "phone" | "manual";
 
@@ -51,16 +52,18 @@ export function useCreateWalkin() {
         body: JSON.stringify(input),
       }).then((response) => response.booking),
     onSuccess: () => {
-      for (const prefix of [
-        "agenda",
-        "availability",
-        "availability-quote",
-        "barber",
-        "bookings",
-        "customers",
-        "analytics",
+      for (const queryKey of [
+        keys.agendaRoot,
+        keys.availabilityRoot,
+        keys.availabilityQuoteRoot,
+        ["barber"],
+        keys.bookingsRoot,
+        ["barber", "customers"],
+        ["customers"],
+        ["analytics"],
+        ["admin", "dashboard"],
       ]) {
-        void client.invalidateQueries({ queryKey: [prefix] });
+        void client.invalidateQueries({ queryKey });
       }
     },
   });

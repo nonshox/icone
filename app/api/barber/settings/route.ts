@@ -14,6 +14,7 @@ import { setPrefs } from "@/lib/domain/account";
 import { audit } from "@/lib/domain/audit";
 import { getBarber, updateBarber } from "@/lib/domain/professional";
 import type { NotificationPrefs } from "@/lib/domain/types";
+import { deleteImage } from "@/lib/domain/upload";
 import { apiError, apiOk } from "@/lib/http";
 
 const phone = z
@@ -135,6 +136,7 @@ export async function PATCH(request: NextRequest) {
   try {
     let barber = await getBarber(workspace.barber);
     if (!barber) return apiError("No barber profile to edit.", 404, "no_barber");
+    const previous = barber;
     if (parsed.data.profile) {
       barber = await updateBarber(workspace.barber, parsed.data.profile);
     }
@@ -146,6 +148,13 @@ export async function PATCH(request: NextRequest) {
         mergedPrefs(actor.profile.prefs, parsed.data.prefs),
       );
       prefs = profile.prefs;
+    }
+
+    if (parsed.data.profile?.photo && parsed.data.profile.photo !== previous.photo) {
+      await deleteImage(previous.photo).catch(() => undefined);
+    }
+    if (parsed.data.profile?.cover && parsed.data.profile.cover !== previous.cover) {
+      await deleteImage(previous.cover).catch(() => undefined);
     }
 
     await audit({

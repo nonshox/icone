@@ -63,6 +63,12 @@ database or `cmd /c "npm run db:migrate"` for an existing database. Existing
 business and team data is retained; no destructive migration is part of the
 solo-barber conversion.
 
+- `cmd /c "npm run db:verify"` — read-only schema/config verification (no writes, no secrets printed).
+- `cmd /c "npm run db:migrate -- --dry-run"` — show pending migration steps without applying.
+- `cmd /c "npm run db:backup -- --out backups/<env>-YYYYMMDD-HHmmss.json"` — logical JSON export (may contain personal data; store securely, never commit).
+
+See [`DB-MIGRATIONS.md`](./DB-MIGRATIONS.md) for backup/restore, schema versioning, destructive-change safeguards, and rollback/recovery procedures.
+
 Secrets such as `APPWRITE_API_KEY`, `TELEGRAM_BOT_TOKEN` and
 `TELEGRAM_WEBHOOK_SECRET` are server-only. See `.env.example` for the
 environment-variable inventory.

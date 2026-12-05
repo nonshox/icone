@@ -18,6 +18,7 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
 
   const map: Record<string, string> = {
     account: "account.title",
+    workspace: "nav.workspace",
     barber: "nav.workspace",
     "barber-account": "nav.account",
     bookings: "visits.title",
@@ -68,14 +69,33 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
       crumbs.push({ label: t("nav.book") });
       break;
     }
-    // Barber workspace subpages redirect to /barber-account tabs
+    // Workspace/account structure
+    if (segments[0] === "workspace") {
+      crumbs.push({ label: t("nav.workspace"), href: isLast ? undefined : "/workspace" });
+      continue;
+    }
+    if (segments[0] === "barber-account" && i === 0) {
+      crumbs.push({ label: t("nav.workspace"), href: "/workspace" });
+      crumbs.push({ label: t("nav.account"), href: isLast ? undefined : "/barber-account" });
+      if (segments.length > 1 && !isLast) continue;
+      break;
+    }
+    if (segments[0] === "portfolio" && i === 0) {
+      crumbs.push({ label: t("nav.workspace"), href: "/workspace" });
+      crumbs.push({ label: t("work.portfolio.work"), href: isLast ? undefined : "/portfolio" });
+      break;
+    }
+    if (segments[0] === "settings" && i === 0) {
+      crumbs.push({ label: t("nav.workspace"), href: "/workspace" });
+      crumbs.push({ label: t("nav.settings"), href: isLast ? undefined : "/settings" });
+      break;
+    }
     if (
       segments[0] === "barber" &&
       i === 1 &&
       ["services", "portfolio", "clients", "bookings", "account"].includes(seg)
     ) {
       crumbs.push({ label: t("nav.account"), href: isLast ? undefined : "/barber-account" });
-      if (!isLast) continue;
       break;
     }
 

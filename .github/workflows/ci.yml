@@ -67,6 +67,12 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E smoke tests
+        run: npm run test:e2e -- --reporter=line
+
   security:
     name: Security checks
     runs-on: ubuntu-latest

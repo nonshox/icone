@@ -47,10 +47,12 @@ training data.
   The preceding report step counts duplicate `clients` by `(business, phone)`
   and mismatched `barbers.user` / `memberships.barber` links, printing counts
   without changing data.
+- `npm run db:verify` is a **read-only** preflight (env presence, schema version, required collections, bucket metadata). `npm run db:migrate -- --dry-run` shows pending steps without writes.
 - When adding a step, append it to `steps` in `scripts/migrate.mjs`, bump
   `SCHEMA_VERSION` there **and** in `scripts/setup-appwrite.mjs`, and add the
   same collection/attribute definitions to the setup schema so fresh installs
   and deploys converge.
+- Destructive schema/data changes are not allowed in automatic migrations. Follow [`docs/DB-MIGRATIONS.md`](./DB-MIGRATIONS.md) for backup/restore, safeguards, and rollback.
 - Direct Appwrite application approvals use the Git-backed function at
   `functions/application-review` and the authenticated
   `/api/hooks/applications` route. Configure the application update event and

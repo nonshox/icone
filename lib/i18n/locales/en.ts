@@ -1270,7 +1270,7 @@ export const en: Record<string, string> = {
   "support.channel.telegram.action": "Open the bot",
   "support.channel.email.title": "Email",
   "support.channel.email.body": "For written records, account and privacy requests.",
-  "support.channel.email.action": "hello@icone.uz",
+  "support.channel.email.action": "support@icone.uz",
   "support.fixes": "Quick fixes",
   "support.fix.1.title": "The sign-in code never arrived",
   "support.fix.1.body":
@@ -1389,7 +1389,7 @@ export const en: Record<string, string> = {
   "legal.privacy.s8.body":
     "We update this page if the policy changes materially. The date below refers to the current version.",
   "legal.privacy.questions.title": "Questions about your data",
-  "legal.privacy.questions.body": "Email hello@icone.uz or use the Telegram bot.",
+  "legal.privacy.questions.body": "Email support@icone.uz or use the Telegram bot.",
   "booking.nextAvailable": "Next available date",
   "booking.checkAllProfessionals": "Check all professionals",
   "booking.noOpeningFound": "No openings found in the next two weeks.",

@@ -25,6 +25,7 @@ export function useBookingSearch(query: string) {
   return useQuery({
     queryKey: keys.bookingSearch(query),
     queryFn: () => api<{ results: SearchResult[] }>(query).then((r) => r.results),
+    enabled: Boolean(query),
     staleTime: 30_000,
   });
 }

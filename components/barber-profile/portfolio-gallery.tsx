@@ -50,7 +50,15 @@ export function PortfolioGallery({ items }: Props) {
                 src={imageUrl(item.url)}
                 alt={item.note || t("work.portfolio.untitled")}
                 loading="lazy"
+                decoding="async"
                 className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (img.dataset.fallback) return;
+                  img.dataset.fallback = "1";
+                  const view = imageUrl(item.url, { original: true });
+                  if (view && view !== img.src) img.src = view;
+                }}
               />
               <span
                 className="pointer-events-none absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10"
@@ -109,7 +117,15 @@ export function PortfolioGallery({ items }: Props) {
               <img
                 src={imageUrl(active.url)}
                 alt={active.note || t("work.portfolio.untitled")}
+                decoding="async"
                 className="max-h-[78dvh] w-auto max-w-full rounded-2xl object-contain"
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (img.dataset.fallback) return;
+                  img.dataset.fallback = "1";
+                  const view = imageUrl(active.url, { original: true });
+                  if (view && view !== img.src) img.src = view;
+                }}
               />
 
               {open < items.length - 1 ? (

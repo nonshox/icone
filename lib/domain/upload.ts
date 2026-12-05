@@ -1,9 +1,8 @@
 import "server-only";
 
-import { AppwriteException, ID, Storage } from "node-appwrite";
+import { AppwriteException, ID } from "node-appwrite";
 
-import { bucketId } from "@/lib/appwrite/db";
-import { createAdminClient } from "@/lib/appwrite/server";
+import { adminStorage, bucketId } from "@/lib/appwrite/db";
 
 /**
  * Image uploads.
@@ -24,8 +23,8 @@ const ALLOWED: Record<string, string> = {
 
 export type UploadResult = { ok: true; id: string; url: string } | { ok: false; message: string };
 
-function storage(): Storage {
-  return new Storage(createAdminClient());
+function storage() {
+  return adminStorage();
 }
 
 function extension(type: string): string | null {
@@ -45,7 +44,10 @@ async function hasImageSignature(file: File, ext: string): Promise<boolean> {
 }
 
 /** Public URL for a stored file, or "" for anything we do not recognise. */
-export function fileUrl(name: string): string {
+export function fileUrl(
+  name: string,
+  options: { width?: number; height?: number; quality?: number; original?: boolean } = {},
+): string {
   if (!name) return "";
   if (/^(https?:|data:|blob:)/.test(name)) return name;
 
@@ -56,9 +58,22 @@ export function fileUrl(name: string): string {
 
   if (!endpoint || !project) return name;
 
-  return `${endpoint.replace(/\/$/, "")}/storage/buckets/${encodeURIComponent(
+  const base = `${endpoint.replace(/\/$/, "")}/storage/buckets/${encodeURIComponent(
     publicBucket || bucketId(),
-  )}/files/${encodeURIComponent(name)}/view?project=${project}`;
+  )}/files/${encodeURIComponent(name)}`;
+
+  if (options.original || (!options.width && !options.height && options.quality === undefined)) {
+    return `${base}/view?project=${encodeURIComponent(project)}`;
+  }
+
+  const params = new URLSearchParams({
+    project,
+    output: "webp",
+    quality: String(options.quality ?? 75),
+  });
+  if (options.width) params.set("width", String(Math.round(options.width)));
+  if (options.height) params.set("height", String(Math.round(options.height)));
+  return `${base}/preview?${params.toString()}`;
 }
 
 /** Strip the URL back down to the stored file name, for deletes and reads. */
@@ -147,5 +162,5 @@ export async function replaceImage(
 
 /** Cheap guard used by the upload route before any work happens. */
 export function isImageFile(file: File): boolean {
-  return Boolean(extension(file.type)) && file.size <= MAX_UPLOAD_BYTES;
+  return Boolean(extension(file.type)) && file.size > 0 && file.size <= MAX_UPLOAD_BYTES;
 }

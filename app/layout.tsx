@@ -28,7 +28,7 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone-uz.vercel.app";
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
 // Static metadata cannot read the browser's locale: Uzbek is the default.
 const siteTitle = metaText("meta.site.title");

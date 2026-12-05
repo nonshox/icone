@@ -1275,7 +1275,7 @@ export const uz: Record<string, string> = {
   "support.channel.telegram.action": "Botni ochish",
   "support.channel.email.title": "Elektron pochta",
   "support.channel.email.body": "Yozma ma'lumot, hisob va maxfiylik so'rovlari uchun.",
-  "support.channel.email.action": "hello@icone.uz",
+  "support.channel.email.action": "support@icone.uz",
   "support.fixes": "Tez yechimlar",
   "support.fix.1.title": "Kirish kodi kelmadi",
   "support.fix.1.body":
@@ -1398,7 +1398,7 @@ export const uz: Record<string, string> = {
   "legal.privacy.s8.body":
     "Siyosat sezilarli darajada o'zgarsa, bu sahifani yangilaymiz. Pastdagi sana joriy versiyaga tegishli.",
   "legal.privacy.questions.title": "Ma'lumotlaringiz haqida savollar",
-  "legal.privacy.questions.body": "hello@icone.uz ga yozing yoki Telegram botidan foydalaning.",
+  "legal.privacy.questions.body": "support@icone.uz ga yozing yoki Telegram botidan foydalaning.",
   "booking.nextAvailable": "Eng yaqin bo'sh sana",
   "booking.checkAllProfessionals": "Barcha sartaroshlarni tekshirish",
   "booking.noOpeningFound": "Keyingi ikki haftada bo'sh vaqt topilmadi.",

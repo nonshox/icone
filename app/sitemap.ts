@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone-uz.vercel.app";
+const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 // Fixed date so the sitemap is deterministic at build time.
 const updated = "2026-11-27";
 
@@ -31,7 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // of the index because they depend on a session cookie.
     route("/bookings", "weekly", 0.4),
     route("/account", "monthly", 0.4),
-    route("/barber", "monthly", 0.3),
+    route("/workspace", "monthly", 0.3),
     route("/barber-account", "monthly", 0.3),
     route("/portfolio", "monthly", 0.3),
     route("/notifications", "weekly", 0.3),

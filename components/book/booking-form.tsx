@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { T } from "@/components/i18n/t";
 import { EmptyState, ErrorState, LoadingRows, message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { SheetFooter } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -467,14 +467,13 @@ export function BookingForm() {
                   </Button>
                 ))}
               </div>
-              <Input
-                type="date"
+              <DatePicker
                 value={date}
                 min={shopDate}
                 max={maxDate}
-                onChange={(event) => setDate(event.target.value)}
-                className="h-9 w-44"
-                aria-label={t("booking.orPickDate")}
+                onChange={setDate}
+                className="h-9 w-52"
+                placeholder={t("booking.orPickDate")}
               />
             </Section>
 
