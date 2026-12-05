@@ -7,11 +7,10 @@ import { T } from "@/components/i18n/t";
 import { cn } from "@/lib/utils";
 
 const items = [
-  { href: "/barber", label: "nav.workspace", exact: true },
+  { href: "/barber", label: "nav.today", exact: true },
   { href: "/barber/bookings", label: "nav.bookings" },
-  { href: "/barber/services", label: "nav.services" },
-  { href: "/barber/clients", label: "work.customers.title" },
-  { href: "/barber/settings", label: "nav.settings" },
+  { href: "/barber/account", label: "nav.account" },
+  { href: "/settings", label: "nav.settings" },
 ] as const;
 
 export function BarberNav() {

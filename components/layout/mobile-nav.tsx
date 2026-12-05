@@ -25,7 +25,7 @@ const tabs = [
 const professionalTabs = [
   { href: "/barber", key: "nav.today", Icon: LayoutDashboard },
   { href: "/barber/bookings", key: "nav.bookings", Icon: CalendarClock },
-  { href: "/account", key: "nav.account", Icon: UserRound },
+  { href: "/barber/account", key: "nav.account", Icon: UserRound },
 ] as const;
 
 const adminTabs = [

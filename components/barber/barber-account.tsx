@@ -7,9 +7,11 @@ import { toast } from "sonner";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { T } from "@/components/i18n/t";
+import { BarberCustomers } from "@/components/barber/barber-customers";
 import { BarberPortfolio } from "@/components/barber/barber-portfolio";
 import { BarberServices } from "@/components/barber/barber-services";
 import { ProfessionalBookings } from "@/components/barber/professional-bookings";
+import { StaffView } from "@/components/staff/staff-view";
 import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useBarberSettings, useUpdateBarberSettings, useUploadImage } from "@/lib/api/barber-queries";
 import { imageUrl } from "@/lib/client/files";
 import { useT } from "@/lib/i18n/use-t";
+import { cn } from "@/lib/utils";
 
 type Form = {
   name: string;
@@ -35,12 +38,24 @@ type Form = {
   showTelegram: boolean;
 };
 
+const tabs = [
+  { id: "profile", key: "work.settings.profile" },
+  { id: "services", key: "nav.services" },
+  { id: "portfolio", key: "work.portfolio.title" },
+  { id: "bookings", key: "nav.bookings" },
+  { id: "customers", key: "work.customers.title" },
+  { id: "schedule", key: "work.staff.hours" },
+] as const;
+
+type TabId = (typeof tabs)[number]["id"];
+
 export function BarberAccount() {
   const t = useT();
   const settings = useBarberSettings();
   const save = useUpdateBarberSettings();
   const upload = useUploadImage();
   const fileRef = useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState<TabId>("profile");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<Form>({ name: "", title: "", bio: "", phone: "", telegram: "", social: "", address: "", city: "", district: "", started: "", showPhone: true, showTelegram: false });
 
@@ -116,71 +131,90 @@ export function BarberAccount() {
   }
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex min-w-0 items-start gap-4">
+    <div className="space-y-5">
+      <div className="inline-flex max-w-full overflow-x-auto rounded-xl bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex min-w-max gap-1">
+          {tabs.map((item) => (
             <button
+              key={item.id}
               type="button"
-              onClick={() => fileRef.current?.click()}
-              className="group relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-muted-foreground"
-              aria-label={t("common.edit")}
-              title={t("common.edit")}
-            >
-              {avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatar} alt="" className="size-full object-cover" />
-              ) : (
-                <Camera className="size-6" aria-hidden />
+              onClick={() => setTab(item.id)}
+              className={cn(
+                "rounded-lg px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap",
+                tab === item.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
               )}
-              <span className="absolute inset-0 grid place-items-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">
-                {upload.isPending ? <Loader2 className="size-5 animate-spin text-white" aria-hidden /> : <Camera className="size-5 text-white" aria-hidden />}
-              </span>
+            >
+              <T k={item.key} />
             </button>
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { onAvatar(e.target.files?.[0]); e.currentTarget.value = ""; }} />
+          ))}
+        </div>
+      </div>
 
-            <div className="min-w-0">
-              <h1 className="truncate text-xl font-semibold tracking-tight">{barber.name}</h1>
-              {barber.title ? <p className="mt-0.5 text-sm text-brand-strong">{barber.title}</p> : null}
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                {barber.phone ? <span className="inline-flex items-center gap-1.5"><Phone className="size-3.5" aria-hidden />{barber.phone}</span> : null}
-                {barber.address || barber.city ? <span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" aria-hidden />{[barber.address, barber.city].filter(Boolean).join(", ")}</span> : null}
-                {instagram ? <a href={`https://instagram.com/${instagram}`} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 hover:text-foreground"><ExternalLink className="size-3.5" aria-hidden />@{instagram}</a> : null}
+      {tab === "profile" ? (
+        <section className="max-w-3xl rounded-2xl border border-border bg-card p-4 sm:p-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 items-start gap-4">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="group relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-muted-foreground"
+                aria-label={t("common.edit")}
+                title={t("common.edit")}
+              >
+                {avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatar} alt="" className="size-full object-cover" />
+                ) : (
+                  <Camera className="size-6" aria-hidden />
+                )}
+                <span className="absolute inset-0 grid place-items-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">
+                  {upload.isPending ? <Loader2 className="size-5 animate-spin text-white" aria-hidden /> : <Camera className="size-5 text-white" aria-hidden />}
+                </span>
+              </button>
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { onAvatar(e.target.files?.[0]); e.currentTarget.value = ""; }} />
+
+              <div className="min-w-0">
+                <h2 className="truncate text-xl font-semibold tracking-tight">{barber.name}</h2>
+                {barber.title ? <p className="mt-0.5 text-sm text-brand-strong">{barber.title}</p> : null}
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                  {barber.phone ? <span className="inline-flex items-center gap-1.5"><Phone className="size-3.5" aria-hidden />{barber.phone}</span> : null}
+                  {barber.telegram ? <span className="inline-flex items-center gap-1.5"><ExternalLink className="size-3.5" aria-hidden />@{barber.telegram.replace(/^@/, "")}</span> : null}
+                  {instagram ? <a href={`https://instagram.com/${instagram}`} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 hover:text-foreground"><ExternalLink className="size-3.5" aria-hidden />@{instagram}</a> : null}
+                  {barber.address || barber.city ? <span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" aria-hidden />{[barber.address, barber.city].filter(Boolean).join(", ")}</span> : null}
+                </div>
+                {barber.bio ? <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{barber.bio}</p> : null}
               </div>
-              {barber.bio ? <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{barber.bio}</p> : null}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <Link href={`/barbers/${barber.id}`} className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
+                <T k="work.view" />
+              </Link>
+              <Button type="button" variant="outline" size="sm" className="h-9" onClick={openEdit}>
+                <Pencil className="size-3.5" aria-hidden />
+                <T k="common.edit" />
+              </Button>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <Link href={`/barbers/${barber.id}`} className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
-              <T k="work.view" />
-            </Link>
-            <Button type="button" variant="outline" size="sm" className="h-9" onClick={openEdit}>
-              <Pencil className="size-3.5" aria-hidden />
-              <T k="common.edit" />
-            </Button>
+          <dl className="mt-5 grid gap-3 border-t border-border/60 pt-4 text-sm sm:grid-cols-2">
+            <div><dt className="text-muted-foreground"><T k="common.phone" /></dt><dd className="mt-0.5 font-medium">{barber.phone || "?"}</dd></div>
+            <div><dt className="text-muted-foreground">Telegram</dt><dd className="mt-0.5 font-medium">{barber.telegram ? `@${barber.telegram.replace(/^@/, "")}` : "?"}</dd></div>
+            <div><dt className="text-muted-foreground">Instagram</dt><dd className="mt-0.5 font-medium">{instagram ? `@${instagram}` : "?"}</dd></div>
+            <div><dt className="text-muted-foreground"><T k="work.settings.started" /></dt><dd className="mt-0.5 font-medium">{barber.started || "?"}</dd></div>
+          </dl>
+
+          <div className="mt-5 flex justify-end">
+            <SignOutButton />
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold"><T k="nav.services" /></h2>
-        <BarberServices />
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold"><T k="work.portfolio.title" /></h2>
-        <BarberPortfolio />
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold"><T k="nav.bookings" /></h2>
-        <ProfessionalBookings />
-      </section>
-
-      <div className="flex justify-end">
-        <SignOutButton />
-      </div>
+      {tab === "services" ? <div className="max-w-4xl"><BarberServices /></div> : null}
+      {tab === "portfolio" ? <div className="max-w-5xl"><BarberPortfolio /></div> : null}
+      {tab === "bookings" ? <div className="max-w-5xl"><ProfessionalBookings /></div> : null}
+      {tab === "customers" ? <div className="max-w-5xl"><BarberCustomers /></div> : null}
+      {tab === "schedule" ? <div className="max-w-3xl"><StaffView /></div> : null}
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="max-w-[440px]">

@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { LocationPicker } from "@/components/location/location-picker";
-import { StaffView } from "@/components/staff/staff-view";
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
 import { Button } from "@/components/ui/button";
@@ -310,12 +309,6 @@ function SettingsForm({
       </div>
         </form>
 
-      <div className="space-y-4 border-t border-border/70 pt-6">
-        <div>
-          <h2 className="text-base font-semibold"><T k="work.staff.hours" /></h2>
-        </div>
-        <StaffView />
-      </div>
     </div>
   );
 }
