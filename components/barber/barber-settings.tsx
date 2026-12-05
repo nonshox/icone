@@ -15,7 +15,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
 import {
   useBarberSettings,
   useUpdateBarberSettings,
@@ -96,15 +95,7 @@ function SettingsForm({
   const [form, setForm] = useState<FormState>(() => stateFrom(chair));
   const [notificationPrefs, setNotificationPrefs] = useState(prefs);
   const [formError, setFormError] = useState<string | null>(null);
-  const [tab, setTab] = useState<"profile" | "location" | "policies" | "notifications" | "schedule">("profile");
 
-  const tabs = [
-    { id: "profile", label: "work.settings.profile" },
-    { id: "location", label: "work.settings.location" },
-    { id: "policies", label: "work.settings.policies" },
-    { id: "notifications", label: "work.settings.notifications" },
-    { id: "schedule", label: "work.staff.hours" },
-  ] as const;
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -185,28 +176,8 @@ function SettingsForm({
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1">
-        {tabs.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id)}
-            aria-pressed={tab === item.id}
-            className={cn(
-              "shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              tab === item.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <T k={item.label} />
-          </button>
-        ))}
-      </div>
-
-      {tab === "schedule" ? (
-        <StaffView />
-      ) : (
-        <form onSubmit={submit} className="space-y-6">
-            <div className={tab === "profile" ? "space-y-6" : "hidden"}>
+      <form onSubmit={submit} className="space-y-6">
+      <div className="space-y-6">
       <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
@@ -367,7 +338,11 @@ function SettingsForm({
       </Card>
       </div>
 
-      <div className={tab === "location" ? "space-y-6" : "hidden"}>
+      <div className="space-y-6 border-t border-border/70 pt-6">
+        <div className="mb-2">
+          <h2 className="text-base font-semibold"><T k="work.settings.location" /></h2>
+          <p className="text-sm text-muted-foreground"><T k="work.settings.locationHint" /></p>
+        </div>
       <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
@@ -407,7 +382,11 @@ function SettingsForm({
       </Card>
       </div>
 
-      <div className={tab === "policies" ? "space-y-6" : "hidden"}>
+      <div className="space-y-6 border-t border-border/70 pt-6">
+        <div className="mb-2">
+          <h2 className="text-base font-semibold"><T k="work.settings.policies" /></h2>
+          <p className="text-sm text-muted-foreground"><T k="work.settings.policiesHint" /></p>
+        </div>
       <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
@@ -440,7 +419,11 @@ function SettingsForm({
       </Card>
       </div>
 
-      <div className={tab === "notifications" ? "space-y-6" : "hidden"}>
+      <div className="space-y-6 border-t border-border/70 pt-6">
+        <div className="mb-2">
+          <h2 className="text-base font-semibold"><T k="work.settings.notifications" /></h2>
+          <p className="text-sm text-muted-foreground"><T k="work.settings.notificationsHint" /></p>
+        </div>
       <Card className={panelClass}>
         <CardHeader>
           <CardTitle>
@@ -488,7 +471,13 @@ function SettingsForm({
         <FormError text={formError} />
       </div>
         </form>
-      )}
+
+      <div className="space-y-4 border-t border-border/70 pt-6">
+        <div>
+          <h2 className="text-base font-semibold"><T k="work.staff.hours" /></h2>
+        </div>
+        <StaffView />
+      </div>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import {
   CalendarPlus,
   ClipboardList,
   LayoutDashboard,
-  Scissors,
+  UserRound,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -25,7 +25,7 @@ const tabs = [
 const professionalTabs = [
   { href: "/barber", key: "nav.today", Icon: LayoutDashboard },
   { href: "/barber/bookings", key: "nav.bookings", Icon: CalendarClock },
-  { href: "/barber/manage", key: "nav.manage", Icon: Scissors },
+  { href: "/account", key: "nav.account", Icon: UserRound },
 ] as const;
 
 const adminTabs = [
@@ -54,8 +54,7 @@ function MobileNavInner() {
             const active =
               pathname === href ||
               (!exactOnly && pathname.startsWith(`${href}/`)) ||
-              (href === "/barber/manage" &&
-                (pathname.startsWith("/barber/services") || pathname.startsWith("/barber/portfolio")));
+false;
             return (
               <Link
                 key={href}
