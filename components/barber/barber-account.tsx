@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { T } from "@/components/i18n/t";
 import { BarberCustomers } from "@/components/barber/barber-customers";
-import { BarberPortfolio } from "@/components/barber/barber-portfolio";
 import { BarberServices } from "@/components/barber/barber-services";
 import { ProfessionalBookings } from "@/components/barber/professional-bookings";
 import { StaffView } from "@/components/staff/staff-view";
@@ -42,7 +41,6 @@ type Form = {
 const tabs = [
   { id: "profile", key: "work.settings.profile" },
   { id: "services", key: "nav.services" },
-  { id: "portfolio", key: "work.portfolio.title" },
   { id: "bookings", key: "nav.bookings" },
   { id: "customers", key: "work.customers.title" },
   { id: "schedule", key: "work.staff.hours" },
@@ -214,7 +212,6 @@ export function BarberAccount() {
       ) : null}
 
       {tab === "services" ? <div className="max-w-4xl"><BarberServices /></div> : null}
-      {tab === "portfolio" ? <div className="max-w-5xl"><BarberPortfolio /></div> : null}
       {tab === "bookings" ? <div className="max-w-5xl"><ProfessionalBookings /></div> : null}
       {tab === "customers" ? <div className="max-w-5xl"><BarberCustomers /></div> : null}
       {tab === "schedule" ? <div className="max-w-3xl"><StaffView /></div> : null}

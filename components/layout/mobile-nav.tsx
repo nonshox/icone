@@ -4,6 +4,7 @@ import {
   CalendarClock,
   CalendarPlus,
   ClipboardList,
+  Images,
   LayoutDashboard,
   UserRound,
   Users,
@@ -24,7 +25,7 @@ const tabs = [
 
 const professionalTabs = [
   { href: "/barber", key: "nav.today", Icon: LayoutDashboard },
-  { href: "/barber-account?tab=bookings", key: "nav.bookings", Icon: CalendarClock },
+  { href: "/barber/portfolio", key: "work.portfolio.title", Icon: Images },
   { href: "/barber-account", key: "nav.account", Icon: UserRound },
 ] as const;
 
