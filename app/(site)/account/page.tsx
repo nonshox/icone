@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { routeMetadata } from "@/lib/metadata";
 import { AccountView } from "@/components/account/account-view";
+import { BarberAccount } from "@/components/barber/barber-account";
 import { T } from "@/components/i18n/t";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getActor } from "@/lib/domain/access";
@@ -29,6 +30,10 @@ async function AccountPanel() {
     redirect(`/sign-in?next=${encodeURIComponent("/account")}`);
   }
 
+  if (actor?.summary.professional) {
+    return <BarberAccount />;
+  }
+
   return <AccountView profile={profile} />;
 }
 
@@ -44,7 +49,7 @@ function AccountSkeleton() {
 export default function AccountPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="narrow">
+      <PageMain>
         <h1 className="page-title mb-4"><T k="account.title" /></h1>
         <Suspense fallback={<AccountSkeleton />}>
           <AccountPanel />
