@@ -380,15 +380,11 @@ export function BookingForm() {
 
   return (
     <>
-      <div className="space-y-3 px-4 pt-4">
-        <ol
-          aria-label={t("booking.progress")}
-          className="grid grid-cols-3 gap-1"
-        >
+      <div className="px-4 pt-3">
+        <ol aria-label={t("booking.progress")} className="grid grid-cols-3 gap-1">
           {steps.map((key, index) => {
             const available = availableSteps[index];
             const active = activeStep === index;
-
             return (
               <li key={key} className="min-w-0">
                 <button
@@ -397,27 +393,14 @@ export function BookingForm() {
                   disabled={!available}
                   onClick={() => setActiveStep(index)}
                   className={cn(
-                    "flex min-h-14 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
-                    active
-                      ? "bg-primary/10 text-primary"
-                      : available
-                        ? "text-muted-foreground hover:bg-muted"
-                        : "text-muted-foreground/60",
+                    "flex h-9 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-center transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
+                    active ? "bg-primary/10 text-primary" : available ? "text-muted-foreground hover:bg-muted" : "text-muted-foreground/50",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "grid size-5 place-items-center rounded-full border text-[10px] font-medium",
-                      active
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-current",
-                    )}
-                  >
+                  <span className={cn("grid size-4 place-items-center rounded-full text-[10px] font-medium", active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
                     {index + 1}
                   </span>
-                  <span className="w-full truncate text-[10px] leading-tight sm:text-xs">
-                    <T k={key} />
-                  </span>
+                  <span className="truncate text-[11px] font-medium sm:text-xs"><T k={key} /></span>
                 </button>
               </li>
             );
@@ -425,7 +408,7 @@ export function BookingForm() {
         </ol>
       </div>
 
-      <div className="space-y-6 px-4 py-4">
+      <div className="space-y-5 px-4 py-3">
         {activeStep === 0 ? (
           <Section
             title={<T k="booking.services" />}
@@ -453,7 +436,7 @@ export function BookingForm() {
             ) : visibleServices.length === 0 ? (
               <EmptyState description={<T k="booking.noServicesAvailable" />} />
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-1.5 sm:grid-cols-2">
                 {visibleServices.map((item) => {
                   const selected = servicesInDraft.includes(item.id);
                   const offer = resolved.find((entry) => entry.id === item.id);
@@ -465,15 +448,9 @@ export function BookingForm() {
                       size="sm"
                       aria-pressed={selected}
                       onClick={() => toggleService(item.id)}
-                      className="h-auto min-h-10 w-full justify-start gap-2 py-2 font-normal"
+                      className="h-auto min-h-9 w-full justify-start gap-2 rounded-lg py-1.5 font-normal"
                     >
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "grid size-4 shrink-0 place-items-center rounded border",
-                          selected ? "border-primary bg-primary/20" : "border-muted-foreground/40",
-                        )}
-                      >
+                      <span aria-hidden className={cn("grid size-4 shrink-0 place-items-center rounded border", selected ? "border-primary bg-primary/20" : "border-muted-foreground/30")}>
                         {selected ? <Check className="size-3" aria-hidden /> : null}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-left">{item.name}</span>
@@ -676,8 +653,7 @@ export function BookingForm() {
               {start !== null ? ` · ${label(start)}` : ""}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground">{t("booking.totalHint")}</p>
-          <p className="text-xs text-muted-foreground">{t("booking.cancelPolicy")}</p>
+          {activeStep === steps.length - 1 ? <p className="text-xs text-muted-foreground">{t("booking.cancelPolicy")}</p> : null}
           {authUnavailable ? (
             <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive">
               <span>{t("booking.authUnavailable")}</span>
