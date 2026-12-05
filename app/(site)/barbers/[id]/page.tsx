@@ -269,6 +269,23 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               </div>
             ) : null}
 
+            {(barber.phone && barber.showPhone !== false) || (barber.telegram && barber.showTelegram !== false) ? (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {barber.phone && barber.showPhone !== false ? (
+                  <a href={`tel:${barber.phone.replace(/[^\d+]/g, "")}`} className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
+                    <Phone className="size-4 text-brand-strong" aria-hidden />
+                    {barber.phone}
+                  </a>
+                ) : null}
+                {barber.telegram && barber.showTelegram !== false ? (
+                  <a href={`https://t.me/${barber.telegram.replace(/^@/, "")}`} target="_blank" rel="noreferrer noopener" className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
+                    <ExternalLink className="size-4 text-brand-strong" aria-hidden />
+                    @{barber.telegram.replace(/^@/, "")}
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
+
             {barber.bio ? (
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{barber.bio}</p>
             ) : null}
@@ -374,14 +391,8 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
           )}
         </Section>
 
-        <Section title={<T k="barber.goodToKnow" />}>
-          {splitList(barber.facilities).length === 0 &&
-          !barber.policy &&
-          !(barber.phone && barber.showPhone !== false) &&
-          !(barber.telegram && barber.showTelegram !== false) &&
-          !barber.social ? (
-            <Empty><T k="barber.noDetails" /></Empty>
-          ) : (
+        {splitList(barber.facilities).length > 0 || barber.policy || barber.social ? (
+          <Section title={<T k="barber.goodToKnow" />}>
             <div className="space-y-4">
               {splitList(barber.facilities).length > 0 ? (
                 <div className="flex flex-wrap gap-2">
@@ -398,26 +409,6 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                   <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
                   <p>{barber.policy}</p>
                 </div>
-              ) : null}
-              {barber.phone && barber.showPhone !== false ? (
-                <a
-                  href={`tel:${barber.phone.replace(/[^\d+]/g, "")}`}
-                  className="flex items-center gap-2 text-sm font-medium hover:underline"
-                >
-                  <Phone className="size-4 text-brand-strong" aria-hidden />
-                  {barber.phone}
-                </a>
-              ) : null}
-              {barber.telegram && barber.showTelegram !== false ? (
-                <a
-                  href={`https://t.me/${barber.telegram.replace(/^@/, "")}`}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="flex items-center gap-2 text-sm font-medium hover:underline"
-                >
-                  <ExternalLink className="size-4 text-brand-strong" aria-hidden />
-                  @{barber.telegram.replace(/^@/, "")}
-                </a>
               ) : null}
               {barber.social ? (
                 /^https?:\/\//.test(barber.social) ? (
@@ -439,15 +430,11 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               ) : null}
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Clock3 className="size-3.5" aria-hidden />
-                {barber.confirm ? (
-                  <T k="barber.confirmYes" />
-                ) : (
-                  <T k="barber.confirmNo" />
-                )}
+                {barber.confirm ? <T k="barber.confirmYes" /> : <T k="barber.confirmNo" />}
               </p>
             </div>
-          )}
-        </Section>
+          </Section>
+        ) : null}
       </div>
     </div> 
   );

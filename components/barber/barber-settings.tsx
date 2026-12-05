@@ -307,23 +307,34 @@ function SettingsForm({
             <Label htmlFor="biz-telegram">Telegram</Label>
             <Input id="biz-telegram" value={form.telegram} placeholder="@username" onChange={(event) => set("telegram", event.target.value)} />
           </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2">
-            <div>
-              <p className="text-sm font-medium"><T k="common.phone" /></p>
-              <p className="text-xs text-muted-foreground">{t("work.settings.showPhoneHint")}</p>
+          <div className="rounded-xl border border-border p-3 space-y-3">
+            <p className="text-sm font-medium">Profile contacts</p>
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="show-phone" className="text-sm text-muted-foreground">{t("work.settings.showPhoneHint")}</label>
+              <button
+                id="show-phone"
+                type="button"
+                role="switch"
+                aria-checked={form.showPhone}
+                onClick={() => setForm((c) => ({ ...c, showPhone: !c.showPhone }))}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showPhone ? "bg-brand border-brand" : "bg-muted border-border"}`}
+              >
+                <span className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${form.showPhone ? "translate-x-5" : "translate-x-1"}`} />
+              </button>
             </div>
-            <Button type="button" variant={form.showPhone ? "secondary" : "outline"} size="sm" onClick={() => set("showPhone", !form.showPhone)}>
-              {form.showPhone ? t("common.visible") : t("common.hidden")}
-            </Button>
-          </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2">
-            <div>
-              <p className="text-sm font-medium">Telegram</p>
-              <p className="text-xs text-muted-foreground">{t("work.settings.showTelegramHint")}</p>
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="show-telegram" className="text-sm text-muted-foreground">{t("work.settings.showTelegramHint")}</label>
+              <button
+                id="show-telegram"
+                type="button"
+                role="switch"
+                aria-checked={form.showTelegram}
+                onClick={() => setForm((c) => ({ ...c, showTelegram: !c.showTelegram }))}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showTelegram ? "bg-brand border-brand" : "bg-muted border-border"}`}
+              >
+                <span className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${form.showTelegram ? "translate-x-5" : "translate-x-1"}`} />
+              </button>
             </div>
-            <Button type="button" variant={form.showTelegram ? "secondary" : "outline"} size="sm" onClick={() => set("showTelegram", !form.showTelegram)}>
-              {form.showTelegram ? t("common.visible") : t("common.hidden")}
-            </Button>
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="biz-skills">
