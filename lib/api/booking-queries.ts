@@ -2,14 +2,54 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { BookingRow } from "@/lib/domain/types";
+import type { BookingRow, Status } from "@/lib/domain/types";
 
 import { api } from "./client";
-import { keys, useCreateReview } from "./queries";
+import { keys } from "./query-keys";
+import { useCreateReview } from "./review-queries";
 
 export const bookingKeys = {
   detail: (id: string) => keys.booking(id),
 };
+
+export function useBookings(options?: { scope?: "upcoming" | "past"; from?: string }) {
+  const scope = options?.scope ?? "all";
+  const from = options?.from ?? "";
+  return useQuery({
+    queryKey: keys.bookings(scope, from),
+    queryFn: () => {
+      const params = new URLSearchParams();
+      if (scope === "upcoming" || scope === "past") {
+        params.set("scope", scope);
+        params.set("from", from);
+      }
+      const qs = params.toString();
+      return api<{ bookings: BookingRow[] }>(`/api/bookings${qs ? `?${qs}` : ""}`).then((r) => r.bookings);
+    },
+    enabled: (scope !== "upcoming" && scope !== "past") || Boolean(from),
+    staleTime: 10_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+/**
+ * One day of the staff calendar. An empty `barber` lets the server scope the
+ * agenda to the signed-in professional (or every chair for an admin).
+ */
+export function useAgenda(date: string, barber = "") {
+  return useQuery({
+    queryKey: keys.agenda(date, barber),
+    queryFn: () =>
+      api<{ bookings: BookingRow[] }>(
+        `/api/bookings?date=${date}${barber ? `&barber=${barber}` : ""}`,
+      ).then((r) => r.bookings),
+    enabled: Boolean(date),
+    staleTime: 5_000,
+    refetchInterval: 10_000,
+    refetchOnWindowFocus: true,
+  });
+}
 
 /** One visit. The detail route already resolves its `reviewed` flag. */
 export function useBooking(id: string) {
@@ -25,6 +65,48 @@ export function useBooking(id: string) {
     staleTime: 5_000,
     refetchInterval: 10_000,
     refetchOnWindowFocus: true,
+  });
+}
+
+export function useCreateBooking() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: {
+      barber: string;
+      /** Every service in the visit, in performance order. */
+      services: string[];
+      date: string;
+      start: number;
+      note?: string;
+    }) =>
+      api<{ booking: BookingRow }>("/api/bookings", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }).then((r) => r.booking),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
+      void queryClient.invalidateQueries({ queryKey: ["availability"] });
+      void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });
+    },
+  });
+}
+
+export function useSetStatus() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: { id: string; status: Status }) =>
+      api<{ booking: BookingRow }>(`/api/bookings/${input.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: input.status }),
+      }).then((r) => r.booking),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
+      void queryClient.invalidateQueries({ queryKey: ["agenda"] });
+      void queryClient.invalidateQueries({ queryKey: ["availability"] });
+      void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });
+    },
   });
 }
 
