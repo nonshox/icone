@@ -10,18 +10,22 @@ describe("pricing", () => {
   });
 
   it("sums visit price", () => {
-    expect(visitPrice([
-      { price: 50000, time: 30 },
-      { price: 30000, time: 20 },
-    ])).toBe(80000);
+    expect(
+      visitPrice([
+        { price: 50000, time: 30 },
+        { price: 30000, time: 20 },
+      ]),
+    ).toBe(80000);
     expect(visitPrice([])).toBe(0);
   });
 
   it("computes visit time including last buffer", () => {
-    expect(visitTime([
-      { price: 50000, time: 30, buffer: 10 },
-      { price: 30000, time: 20, buffer: 15 },
-    ])).toBe(65);
+    expect(
+      visitTime([
+        { price: 50000, time: 30, buffer: 10 },
+        { price: 30000, time: 20, buffer: 15 },
+      ]),
+    ).toBe(65);
     expect(visitTime([{ price: 1, time: 30 }])).toBe(30);
     expect(visitTime([])).toBe(0);
   });

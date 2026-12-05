@@ -47,9 +47,18 @@ export async function GET(request: NextRequest) {
   const east = numberParam(params, "east");
   const west = numberParam(params, "west");
   if (
-    north !== undefined && south !== undefined && east !== undefined && west !== undefined &&
-    north >= -90 && north <= 90 && south >= -90 && south <= 90 &&
-    east >= -180 && east <= 180 && west >= -180 && west <= 180 &&
+    north !== undefined &&
+    south !== undefined &&
+    east !== undefined &&
+    west !== undefined &&
+    north >= -90 &&
+    north <= 90 &&
+    south >= -90 &&
+    south <= 90 &&
+    east >= -180 &&
+    east <= 180 &&
+    west >= -180 &&
+    west <= 180 &&
     north > south
   ) {
     query.north = north;
@@ -61,9 +70,14 @@ export async function GET(request: NextRequest) {
   const from = numberParam(params, "from");
   const to = numberParam(params, "to");
   if (
-    from !== undefined && to !== undefined &&
-    Number.isInteger(from) && Number.isInteger(to) &&
-    from >= 0 && from <= 1439 && to >= 0 && to <= 1439
+    from !== undefined &&
+    to !== undefined &&
+    Number.isInteger(from) &&
+    Number.isInteger(to) &&
+    from >= 0 &&
+    from <= 1439 &&
+    to >= 0 &&
+    to <= 1439
   ) {
     query.from = from;
     query.to = to;

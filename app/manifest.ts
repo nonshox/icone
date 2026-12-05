@@ -7,8 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "icone — your chair is waiting",
     short_name: "icone",
-    description:
-      "Book Tashkent's sharpest barbers in seconds. No calls, no queues, no passwords.",
+    description: "Book Tashkent's sharpest barbers in seconds. No calls, no queues, no passwords.",
     id: `${site}/`,
     start_url: "/",
     scope: "/",

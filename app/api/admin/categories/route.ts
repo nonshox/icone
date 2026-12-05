@@ -62,10 +62,7 @@ export async function GET() {
   if (!guard.ok) return guard.response;
 
   try {
-    const rows = await list(TABLES.categories, [
-      Query.orderAsc("name"),
-      Query.limit(100),
-    ]);
+    const rows = await list(TABLES.categories, [Query.orderAsc("name"), Query.limit(100)]);
     return NextResponse.json({ ok: true as const, categories: rows.map(categoryOf) });
   } catch (error) {
     console.error("[admin] categories list failed", error);
@@ -87,23 +84,14 @@ export async function POST(request: NextRequest) {
   }
   const parsed = z.object({ name }).safeParse(body);
   if (!parsed.success) {
-    return apiError(
-      firstIssue(parsed.error, "Check the category name."),
-      400,
-      "invalid_category",
-    );
+    return apiError(firstIssue(parsed.error, "Check the category name."), 400, "invalid_category");
   }
 
   try {
     await createCategory(parsed.data.name, actor.userId);
-    const row = await first(TABLES.categories, [
-      Query.equal("name", clean(parsed.data.name, 32)),
-    ]);
+    const row = await first(TABLES.categories, [Query.equal("name", clean(parsed.data.name, 32))]);
     if (!row) return apiError("Could not read that category.", 502, "category_failed");
-    return NextResponse.json(
-      { ok: true as const, category: categoryOf(row) },
-      { status: 201 },
-    );
+    return NextResponse.json({ ok: true as const, category: categoryOf(row) }, { status: 201 });
   } catch (error) {
     console.error("[admin] category create failed", error);
     return apiError("Could not add the category.", 502, "category_failed");
@@ -124,11 +112,7 @@ export async function PATCH(request: NextRequest) {
   }
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) {
-    return apiError(
-      firstIssue(parsed.error, "Check the category."),
-      400,
-      "invalid_category",
-    );
+    return apiError(firstIssue(parsed.error, "Check the category."), 400, "invalid_category");
   }
 
   try {
@@ -162,15 +146,9 @@ export async function DELETE(request: NextRequest) {
   if (guard instanceof NextResponse) return guard;
   const actor = guard.actor;
 
-  const parsed = z
-    .object({ id })
-    .safeParse({ id: request.nextUrl.searchParams.get("id") });
+  const parsed = z.object({ id }).safeParse({ id: request.nextUrl.searchParams.get("id") });
   if (!parsed.success) {
-    return apiError(
-      firstIssue(parsed.error, "Pick a category."),
-      400,
-      "invalid_id",
-    );
+    return apiError(firstIssue(parsed.error, "Pick a category."), 400, "invalid_id");
   }
 
   try {

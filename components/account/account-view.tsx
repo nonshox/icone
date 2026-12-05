@@ -85,7 +85,8 @@ export function AccountView({ profile }: { profile: Profile }) {
           setOpen(false);
           toast.success(t("settings.saved"));
         },
-        onError: (error) => toast.error(t("settings.failed"), { description: message(error, t("common.tryAgain")) }),
+        onError: (error) =>
+          toast.error(t("settings.failed"), { description: message(error, t("common.tryAgain")) }),
       },
     );
   }
@@ -95,7 +96,8 @@ export function AccountView({ profile }: { profile: Profile }) {
     update.mutate(
       { prefs: { [key]: value } },
       {
-        onError: (error) => toast.error(t("settings.failed"), { description: message(error, t("common.tryAgain")) }),
+        onError: (error) =>
+          toast.error(t("settings.failed"), { description: message(error, t("common.tryAgain")) }),
       },
     );
   }
@@ -116,7 +118,10 @@ export function AccountView({ profile }: { profile: Profile }) {
             variant="outline"
             size="sm"
             className="h-9 shrink-0 rounded-xl"
-            onClick={() => { setName(currentName); setOpen(true); }}
+            onClick={() => {
+              setName(currentName);
+              setOpen(true);
+            }}
           >
             <Pencil className="size-3.5" aria-hidden />
             <T k="common.edit" />
@@ -125,7 +130,9 @@ export function AccountView({ profile }: { profile: Profile }) {
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-4">
-        <p className="mb-3 text-sm font-medium"><T k="settings.notifications" /></p>
+        <p className="mb-3 text-sm font-medium">
+          <T k="settings.notifications" />
+        </p>
         {settings.isPending ? (
           <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -134,7 +141,10 @@ export function AccountView({ profile }: { profile: Profile }) {
         ) : prefs ? (
           <ul className="divide-y divide-border/60">
             {prefRows.map((row) => (
-              <li key={row.key} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+              <li
+                key={row.key}
+                className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+              >
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{t(row.labelKey)}</p>
                   <p className="text-xs text-muted-foreground">{t(row.hintKey)}</p>
@@ -159,11 +169,23 @@ export function AccountView({ profile }: { profile: Profile }) {
         <SheetContent className="max-w-[400px]">
           <SheetHeader>
             <div className="min-w-0">
-              <SheetTitle><T k="settings.details" /></SheetTitle>
-              <p className="mt-1 text-sm text-muted-foreground"><T k="settings.detailsBody" /></p>
+              <SheetTitle>
+                <T k="settings.details" />
+              </SheetTitle>
+              <p className="mt-1 text-sm text-muted-foreground">
+                <T k="settings.detailsBody" />
+              </p>
             </div>
             <SheetClose
-              render={<Button type="button" variant="ghost" size="icon-sm" aria-label={t("common.close")} className="shrink-0" />}
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("common.close")}
+                  className="shrink-0"
+                />
+              }
             >
               <X className="size-4" aria-hidden />
             </SheetClose>
@@ -171,7 +193,9 @@ export function AccountView({ profile }: { profile: Profile }) {
 
           <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5">
             <div className="space-y-2">
-              <Label htmlFor="account-name"><T k="settings.displayName" /></Label>
+              <Label htmlFor="account-name">
+                <T k="settings.displayName" />
+              </Label>
               <Input
                 id="account-name"
                 value={name}
@@ -182,14 +206,23 @@ export function AccountView({ profile }: { profile: Profile }) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="account-phone"><T k="common.phone" /></Label>
+              <Label htmlFor="account-phone">
+                <T k="common.phone" />
+              </Label>
               <Input id="account-phone" value={phone} readOnly disabled className="bg-muted/40" />
-              <p className="text-xs leading-relaxed text-muted-foreground"><T k="settings.phoneHint" /></p>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                <T k="settings.phoneHint" />
+              </p>
             </div>
           </div>
 
           <SheetFooter>
-            <Button type="button" className="h-11 w-full rounded-xl" onClick={saveName} disabled={update.isPending || !name.trim()}>
+            <Button
+              type="button"
+              className="h-11 w-full rounded-xl"
+              onClick={saveName}
+              disabled={update.isPending || !name.trim()}
+            >
               {update.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               <T k="settings.save" />
             </Button>

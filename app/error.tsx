@@ -19,13 +19,12 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <main
-      id="main"
-      className="mx-auto flex min-h-dvh w-full max-w-md items-center px-6"
-    >
+    <main id="main" className="mx-auto flex min-h-dvh w-full max-w-md items-center px-6">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle><T k="error.title" /></CardTitle>
+          <CardTitle>
+            <T k="error.title" />
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm leading-relaxed text-muted-foreground">

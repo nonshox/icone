@@ -68,10 +68,7 @@ const patchSchema = z.object({
 
 type PrefsPatch = z.infer<typeof prefsSchema>;
 
-function mergedPrefs(
-  current: NotificationPrefs,
-  patch: PrefsPatch,
-): NotificationPrefs {
+function mergedPrefs(current: NotificationPrefs, patch: PrefsPatch): NotificationPrefs {
   const next: NotificationPrefs = { ...current };
   if (typeof patch.booking === "boolean") next.booking = patch.booking;
   if (typeof patch.newBookings === "boolean") next.booking = patch.newBookings;
@@ -117,22 +114,14 @@ export async function PATCH(request: NextRequest) {
   const guarded = await requireWorkspace("settings.profile");
   if (!guarded.ok) return guarded.response;
 
-  const denied = await writeDenied(
-    request,
-    `barber:settings:${guarded.actor.userId}`,
-    60,
-  );
+  const denied = await writeDenied(request, `barber:settings:${guarded.actor.userId}`, 60);
   if (denied) return denied;
 
   const json = await readJson(request);
   if (!json.ok) return json.response;
   const parsed = patchSchema.safeParse(json.value);
   if (!parsed.success) {
-    return apiError(
-      firstIssue(parsed.error, "Check your settings."),
-      400,
-      "invalid_settings",
-    );
+    return apiError(firstIssue(parsed.error, "Check your settings."), 400, "invalid_settings");
   }
   if (!parsed.data.profile && !parsed.data.prefs) {
     return apiError("Nothing to update.", 400, "invalid_settings");

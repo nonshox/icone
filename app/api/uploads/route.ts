@@ -9,13 +9,7 @@ import { rateLimit } from "@/lib/rate-limit";
 
 type Folder = Parameters<typeof uploadImage>[1];
 
-const FOLDERS = new Set<Folder>([
-  "avatar",
-  "logo",
-  "cover",
-  "portfolio",
-  "service",
-]);
+const FOLDERS = new Set<Folder>(["avatar", "logo", "cover", "portfolio", "service"]);
 
 /**
  * POST /api/uploads — store one image in Appwrite Storage.
@@ -26,11 +20,7 @@ const FOLDERS = new Set<Folder>([
  */
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) {
-    return apiError(
-      "This request came from an unexpected origin.",
-      403,
-      "bad_origin",
-    );
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   }
 
   const guarded = await requireUser();
@@ -60,11 +50,7 @@ export async function POST(request: NextRequest) {
 
   const file = form.get("file");
   if (!(file instanceof File) || !isImageFile(file)) {
-    return apiError(
-      "Use a JPEG, PNG, WebP or AVIF image up to 5 MB.",
-      400,
-      "invalid_file",
-    );
+    return apiError("Use a JPEG, PNG, WebP or AVIF image up to 5 MB.", 400, "invalid_file");
   }
 
   try {

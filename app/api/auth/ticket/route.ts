@@ -15,8 +15,7 @@ import { rateLimit } from "@/lib/rate-limit";
  */
 export async function GET(request: NextRequest) {
   const base = serverEnv().NEXT_PUBLIC_APP_URL;
-  const fail = () =>
-    NextResponse.redirect(new URL("/sign-in?error=link", base), 303);
+  const fail = () => NextResponse.redirect(new URL("/sign-in?error=link", base), 303);
 
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||

@@ -87,13 +87,7 @@ export const adminKeys = {
   dashboard: ["admin", "dashboard"] as const,
   reports: (days: number) => ["admin", "reports", days] as const,
   appointments: (filter: AppointmentFilter) =>
-    [
-      "admin",
-      "appointments",
-      filter.status ?? "",
-      filter.date ?? "",
-      filter.barber ?? "",
-    ] as const,
+    ["admin", "appointments", filter.status ?? "", filter.date ?? "", filter.barber ?? ""] as const,
   appointmentDetail: (id: string) => ["admin", "appointment", id] as const,
   portfolio: (barber: string) => ["admin", "portfolio", barber] as const,
   categories: ["admin", "categories"] as const,
@@ -112,9 +106,7 @@ export function useAdminBarbers() {
   return useQuery({
     queryKey: adminKeys.barbers,
     queryFn: () =>
-      api<{ barbers: AdminBarber[] }>("/api/admin/barbers").then(
-        (result) => result.barbers,
-      ),
+      api<{ barbers: AdminBarber[] }>("/api/admin/barbers").then((result) => result.barbers),
   });
 }
 
@@ -122,25 +114,21 @@ export function useAdminServices() {
   return useQuery({
     queryKey: adminKeys.services,
     queryFn: () =>
-      api<{ services: Service[] }>("/api/admin/services").then(
-        (result) => result.services,
-      ),
+      api<{ services: Service[] }>("/api/admin/services").then((result) => result.services),
   });
 }
 
 export function useAdminHours() {
   return useQuery({
     queryKey: adminKeys.hours,
-    queryFn: () =>
-      api<{ hours: Hour[] }>("/api/admin/hours").then((result) => result.hours),
+    queryFn: () => api<{ hours: Hour[] }>("/api/admin/hours").then((result) => result.hours),
   });
 }
 
 export function useAdminDays() {
   return useQuery({
     queryKey: adminKeys.days,
-    queryFn: () =>
-      api<{ days: DayOverride[] }>("/api/admin/days").then((result) => result.days),
+    queryFn: () => api<{ days: DayOverride[] }>("/api/admin/days").then((result) => result.days),
   });
 }
 
@@ -148,19 +136,14 @@ export function useAdminReviews() {
   return useQuery({
     queryKey: adminKeys.reviews,
     queryFn: () =>
-      api<{ reviews: AdminReview[] }>("/api/admin/reviews").then(
-        (result) => result.reviews,
-      ),
+      api<{ reviews: AdminReview[] }>("/api/admin/reviews").then((result) => result.reviews),
   });
 }
 
 export function useAdminUsers() {
   return useQuery({
     queryKey: adminKeys.users,
-    queryFn: () =>
-      api<{ users: AdminUser[] }>("/api/admin/users").then(
-        (result) => result.users,
-      ),
+    queryFn: () => api<{ users: AdminUser[] }>("/api/admin/users").then((result) => result.users),
   });
 }
 
@@ -168,9 +151,7 @@ export function useAdminDashboard() {
   return useQuery({
     queryKey: adminKeys.dashboard,
     queryFn: () =>
-      api<{ stats: DashboardData }>("/api/admin/dashboard").then(
-        (result) => result.stats,
-      ),
+      api<{ stats: DashboardData }>("/api/admin/dashboard").then((result) => result.stats),
     staleTime: 15_000,
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
@@ -201,9 +182,9 @@ export function useAdminAppointments(filter: AppointmentFilter = {}) {
   return useQuery({
     queryKey: adminKeys.appointments(filter),
     queryFn: () =>
-      api<{ bookings: BookingRow[] }>(
-        `/api/admin/appointments${suffix ? `?${suffix}` : ""}`,
-      ).then((result) => result.bookings),
+      api<{ bookings: BookingRow[] }>(`/api/admin/appointments${suffix ? `?${suffix}` : ""}`).then(
+        (result) => result.bookings,
+      ),
     staleTime: 10_000,
     refetchInterval: 15_000,
     refetchOnWindowFocus: true,
@@ -239,9 +220,7 @@ export function useAdminCategories() {
   return useQuery({
     queryKey: adminKeys.categories,
     queryFn: () =>
-      api<{ categories: Category[] }>("/api/admin/categories").then(
-        (result) => result.categories,
-      ),
+      api<{ categories: Category[] }>("/api/admin/categories").then((result) => result.categories),
   });
 }
 

@@ -89,8 +89,7 @@ function ProfessionalVerification() {
 
   // The endpoint applies one filter at a time, so combine both here as well.
   const rows = (professionals.data ?? []).filter((row) => {
-    const matchesVerified =
-      verified === "all" || row.verified === (verified === "true");
+    const matchesVerified = verified === "all" || row.verified === (verified === "true");
     const matchesQuery =
       !query.trim() || row.name.toLowerCase().includes(query.trim().toLowerCase());
     return matchesVerified && matchesQuery;
@@ -107,7 +106,9 @@ function ProfessionalVerification() {
     <Section title={<T k="padmin.verify.title" />} description={<T k="padmin.verify.desc" />}>
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="verify-filter"><T k="common.status" /></Label>
+          <Label htmlFor="verify-filter">
+            <T k="common.status" />
+          </Label>
           <Select
             value={verified}
             onValueChange={(value) => setVerified(value as "all" | "true" | "false")}
@@ -116,14 +117,22 @@ function ProfessionalVerification() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all"><T k="padmin.verify.all" /></SelectItem>
-              <SelectItem value="true"><T k="padmin.verify.verified" /></SelectItem>
-              <SelectItem value="false"><T k="padmin.verify.unverified" /></SelectItem>
+              <SelectItem value="all">
+                <T k="padmin.verify.all" />
+              </SelectItem>
+              <SelectItem value="true">
+                <T k="padmin.verify.verified" />
+              </SelectItem>
+              <SelectItem value="false">
+                <T k="padmin.verify.unverified" />
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="verify-search"><T k="padmin.verify.search" /></Label>
+          <Label htmlFor="verify-search">
+            <T k="padmin.verify.search" />
+          </Label>
           <Input
             id="verify-search"
             value={query}
@@ -140,17 +149,29 @@ function ProfessionalVerification() {
       {professionals.isPending ? (
         <LoadingRows />
       ) : rows.length === 0 ? (
-        <Empty><T k="padmin.verify.empty" /></Empty>
+        <Empty>
+          <T k="padmin.verify.empty" />
+        </Empty>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead><T k="common.name" /></TableHead>
-                <TableHead><T k="admin.city" /></TableHead>
-                <TableHead><T k="admin.rating" /></TableHead>
-                <TableHead><T k="common.status" /></TableHead>
-                <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                <TableHead>
+                  <T k="common.name" />
+                </TableHead>
+                <TableHead>
+                  <T k="admin.city" />
+                </TableHead>
+                <TableHead>
+                  <T k="admin.rating" />
+                </TableHead>
+                <TableHead>
+                  <T k="common.status" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <T k="admin.actions" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -159,7 +180,8 @@ function ProfessionalVerification() {
                   <TableCell>
                     <p className="font-medium">{row.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {row.city || "—"}{row.district ? ` · ${row.district}` : ""}
+                      {row.city || "—"}
+                      {row.district ? ` · ${row.district}` : ""}
                     </p>
                   </TableCell>
                   <TableCell>{row.city || "—"}</TableCell>
@@ -182,16 +204,12 @@ function ProfessionalVerification() {
                         variant="outline"
                         disabled={update.isPending}
                         onClick={() => {
-                          if (
-                            row.verified &&
-                            !window.confirm(t("padmin.verify.confirmUnverify"))
-                          ) return;
+                          if (row.verified && !window.confirm(t("padmin.verify.confirmUnverify")))
+                            return;
                           patch(row.id, { id: row.id, kind: "barber", verified: !row.verified });
                         }}
                       >
-                        {row.verified
-                          ? t("padmin.verify.unverify")
-                          : t("padmin.verify.verify")}
+                        {row.verified ? t("padmin.verify.unverify") : t("padmin.verify.verify")}
                       </Button>
                       <Select
                         value={row.state}
@@ -200,7 +218,8 @@ function ProfessionalVerification() {
                           if (
                             state === "suspended" &&
                             !window.confirm(t("padmin.verify.confirmSuspend"))
-                          ) return;
+                          )
+                            return;
                           patch(row.id, { id: row.id, kind: "barber", state });
                         }}
                       >
@@ -211,9 +230,15 @@ function ProfessionalVerification() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="draft"><T k="padmin.verify.draft" /></SelectItem>
-                          <SelectItem value="active"><T k="padmin.verify.active" /></SelectItem>
-                          <SelectItem value="suspended"><T k="padmin.verify.suspended" /></SelectItem>
+                          <SelectItem value="draft">
+                            <T k="padmin.verify.draft" />
+                          </SelectItem>
+                          <SelectItem value="active">
+                            <T k="padmin.verify.active" />
+                          </SelectItem>
+                          <SelectItem value="suspended">
+                            <T k="padmin.verify.suspended" />
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -270,8 +295,8 @@ export function BarbersView() {
         phone: draft.phone,
         years: Number(draft.years) || 0,
         photo: draft.photo,
-          social: draft.social,
-          policy: draft.policy,
+        social: draft.social,
+        policy: draft.policy,
         confirm: draft.confirm,
       },
       {
@@ -294,23 +319,38 @@ export function BarbersView() {
 
   return (
     <div className="space-y-6">
-      <Section title={<T k="admin.barbers.title" />} description={<T k="admin.barbers.description" />}>
+      <Section
+        title={<T k="admin.barbers.title" />}
+        description={<T k="admin.barbers.description" />}
+      >
         <FormError text={error} />
 
         {list.isPending ? (
           <LoadingRows />
         ) : barbers.length === 0 ? (
-          <Empty><T k="admin.noBarbers" /></Empty>
+          <Empty>
+            <T k="admin.noBarbers" />
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead><T k="common.name" /></TableHead>
-                  <TableHead><T k="admin.city" /></TableHead>
-                  <TableHead><T k="common.status" /></TableHead>
-                  <TableHead><T k="admin.featured" /></TableHead>
-                  <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                  <TableHead>
+                    <T k="common.name" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="admin.city" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="common.status" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="admin.featured" />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <T k="admin.actions" />
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -319,9 +359,7 @@ export function BarbersView() {
                     <TableRow>
                       <TableCell>
                         <p className="font-medium">{barber.name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {barber.title || "?"}
-                        </p>
+                        <p className="text-xs text-muted-foreground">{barber.title || "?"}</p>
                       </TableCell>
                       <TableCell>{barber.city || "Tashkent"}</TableCell>
                       <TableCell>
@@ -330,7 +368,9 @@ export function BarbersView() {
                             {barber.active ? t("admin.active") : t("admin.offline")}
                           </Badge>
                           {barber.verified ? (
-                            <Badge variant="outline"><T k="admin.verified" /></Badge>
+                            <Badge variant="outline">
+                              <T k="admin.verified" />
+                            </Badge>
                           ) : null}
                         </div>
                       </TableCell>
@@ -489,7 +529,10 @@ export function BarbersView() {
                                 checked={draft.confirm}
                                 onCheckedChange={(value) => patch("confirm", value)}
                               />
-                              <Label htmlFor={`barber-confirm-${barber.id}`} className="cursor-pointer">
+                              <Label
+                                htmlFor={`barber-confirm-${barber.id}`}
+                                className="cursor-pointer"
+                              >
                                 <T k="admin.requiresConfirmation" />
                               </Label>
                             </div>
@@ -519,16 +562,26 @@ export function BarbersView() {
         {portfolio.isPending ? (
           <LoadingRows />
         ) : (portfolio.data ?? []).length === 0 ? (
-          <Empty><T k="admin.noPortfolio" /></Empty>
+          <Empty>
+            <T k="admin.noPortfolio" />
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead><T k="common.name" /></TableHead>
-                  <TableHead><T k="admin.image" /></TableHead>
-                  <TableHead><T k="common.note" /></TableHead>
-                  <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                  <TableHead>
+                    <T k="common.name" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="admin.image" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="common.note" />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <T k="admin.actions" />
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -556,8 +609,7 @@ export function BarbersView() {
                           if (!window.confirm(t("admin.confirmRemoveImage"))) return;
                           removeImage.mutate(item.id, {
                             onSuccess: () => toast.success(t("admin.removed")),
-                            onError: (cause) =>
-                              toast.error(message(cause, t("admin.saveError"))),
+                            onError: (cause) => toast.error(message(cause, t("admin.saveError"))),
                           });
                         }}
                       >
@@ -575,7 +627,15 @@ export function BarbersView() {
   );
 }
 
-function Field({ label, wide, children }: { label: ReactNode; wide?: boolean; children: ReactNode }) {
+function Field({
+  label,
+  wide,
+  children,
+}: {
+  label: ReactNode;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className={`space-y-1.5 ${wide ? "sm:col-span-2" : ""}`}>
       <Label>

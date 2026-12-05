@@ -2,13 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/use-t";
 import { useLocaleStore } from "@/lib/store/locale";
 
@@ -58,10 +52,8 @@ export function Bars({
   const locale = useLocaleStore((state) => state.locale);
   const values = points.map((point) => point.value);
   const max = Math.max(1, ...values);
-  const numberFormat =
-    locale === "uz" ? "uz-UZ" : locale === "ru" ? "ru-RU" : "en-US";
-  const render = (value: number) =>
-    format ? format(value) : value.toLocaleString(numberFormat);
+  const numberFormat = locale === "uz" ? "uz-UZ" : locale === "ru" ? "ru-RU" : "en-US";
+  const render = (value: number) => (format ? format(value) : value.toLocaleString(numberFormat));
 
   return (
     <div>

@@ -1,4 +1,3 @@
-
 import { routeMetadata } from "@/lib/metadata";
 import { AdminFrame } from "@/components/admin/admin-frame";
 import { ModerationView } from "@/components/admin/moderation-view";

@@ -138,7 +138,8 @@ export const uz: Record<string, string> = {
   "upload.uploading": "Yuklanmoqda…",
   "upload.done": "Rasm saqlandi",
   "upload.failed": "Rasm yuklanmadi",
-  "upload.hint": "JPEG, PNG, WebP yoki AVIF · telefondagi katta rasmlar avtomatik optimallashtiriladi",
+  "upload.hint":
+    "JPEG, PNG, WebP yoki AVIF · telefondagi katta rasmlar avtomatik optimallashtiriladi",
   "upload.camera": "Kamera",
   "apply.modelTitle": "Biznes modelingiz",
   "apply.modelA": "Mustaqil sartarosh",
@@ -241,7 +242,8 @@ export const uz: Record<string, string> = {
   "landing.badge": "Toshkentda bron qilish ochiq",
   "landing.heroA": "Sizning o'rningiz",
   "landing.heroB": "kutmoqda.",
-  "landing.subtitle": "Toshkentning eng yaxshi sartaroshlarini soniyalarda bron qiling. Qo'ng'iroq yo'q, navbat yo'q, parol yo'q.",
+  "landing.subtitle":
+    "Toshkentning eng yaxshi sartaroshlarini soniyalarda bron qiling. Qo'ng'iroq yo'q, navbat yo'q, parol yo'q.",
   "landing.telegramOnly": "Telegram orqali kirish — parolsiz.",
   "landing.explore": "Sartaroshlarni ko'rish",
   "landing.liveCatalog": "Jonli katalog",
@@ -295,11 +297,13 @@ export const uz: Record<string, string> = {
   "auth.backHome": "Bosh sahifaga",
   "auth.brandLine1": "Yaxshi soch kuni,",
   "auth.brandLine2": "oldindan bron qilingan.",
-  "auth.brandBody": "icone mustaqil sartaroshlarga tez yozilishga yordam beradi. Bir marta kiring — keyingi bo'sh o'rin bir tegish uzoqlikda.",
+  "auth.brandBody":
+    "icone mustaqil sartaroshlarga tez yozilishga yordam beradi. Bir marta kiring — keyingi bo'sh o'rin bir tegish uzoqlikda.",
   "auth.est": "Toshkent · 2026-yildan",
   "auth.crafted": "Uzbekistonda yaratilgan",
   "auth.members": "A'zolar",
-  "auth.legal": "Davom etish bilan siz faqat bron bilan bog'liq xabarlarni olishga rozilik bildirasiz. Axborot xatlari yo'q.",
+  "auth.legal":
+    "Davom etish bilan siz faqat bron bilan bog'liq xabarlarni olishga rozilik bildirasiz. Axborot xatlari yo'q.",
   "auth.needHelp": "Yordam kerakmi?",
   "barber.featured": "Tanlangan",
   "barber.bioFallback": "Aniq kesimlar, tinch o'rin.",
@@ -373,7 +377,8 @@ export const uz: Record<string, string> = {
   "visits.review": "Sharh yozish",
   "visits.reviewed": "Sharh yozilgan",
   "visits.details": "Tashrif tafsilotlari",
-  "visits.cancelHintLate": "Boshlanishiga {minutes} daqiqadan kam qoldi. O'zgartirish uchun barber bilan bog'laning.",
+  "visits.cancelHintLate":
+    "Boshlanishiga {minutes} daqiqadan kam qoldi. O'zgartirish uchun barber bilan bog'laning.",
   "visits.cancelAsk": "Bekor qilinsinmi?",
   "visits.cancelled": "Bekor qilindi",
   "visits.cancelFailed": "Bekor qilinmadi",
@@ -545,7 +550,8 @@ export const uz: Record<string, string> = {
   "work.portfolio.dragHint": "Mijozlar ko‘radigan tartibni o‘zgartirish uchun rasmlarni torting.",
   "work.portfolio.drag": "Tartibni o‘zgartirish uchun torting",
   "work.portfolio.manualAdd": "Bitta rasmni qo‘lda qo‘shish yoki tahrirlash",
-  "work.portfolio.addPhotosHint": "Telefondan bir nechta rasm tanlang. Yuklashdan oldin ular avtomatik optimallashtiriladi.",
+  "work.portfolio.addPhotosHint":
+    "Telefondan bir nechta rasm tanlang. Yuklashdan oldin ular avtomatik optimallashtiriladi.",
   "work.portfolio.addPhotos": "Rasmlar qo‘shish",
   "work.portfolio.image": "Ish rasmi",
   "work.portfolio.group": "Guruh",
@@ -601,7 +607,8 @@ export const uz: Record<string, string> = {
   "work.settings.policiesHint": "Bron oldidan ko'rsatiladi.",
   "work.settings.confirm": "Har bir bronni tasdiqlash",
   "work.settings.cutoff": "Bekor qilish/ko'chirish chegarasi (daqiqa)",
-  "work.settings.cutoffHint": "Mijoz boshlanishidan shu daqiqa oldin bekor qilishi yoki ko'chirishi mumkin. Shundan keyin faqat siz orqali. Standart: 120.",
+  "work.settings.cutoffHint":
+    "Mijoz boshlanishidan shu daqiqa oldin bekor qilishi yoki ko'chirishi mumkin. Shundan keyin faqat siz orqali. Standart: 120.",
   "work.settings.confirmHint": "Yangi bronlarni oldin tasdiqlang.",
   "work.settings.policy": "Siyosat",
   "work.settings.notifications": "Xabarnomalar",
@@ -905,24 +912,28 @@ export const uz: Record<string, string> = {
   "landing.faqMore": "Barcha savollar va javoblar",
   "help.eyebrow": "Yordam markazi",
   "help.title": "Bron qilish, bosqichma-bosqich.",
-  "help.intro": "Bron qilish, tashriflarni boshqarish va ko'rinish uchun kerak bo'lgan hamma narsa — bir joyda.",
+  "help.intro":
+    "Bron qilish, tashriflarni boshqarish va ko'rinish uchun kerak bo'lgan hamma narsa — bir joyda.",
   "help.step1": "Xizmat tanlang",
   "help.step1Body": "Narxlar UZS da, har bir xizmatning davomiyligi ko'rsatilgan.",
   "help.step2": "Ustani tanlang",
   "help.step2Body": "Profil, sharhlar, ish vaqti va ishlarni ko'rib chiqing.",
   "help.step3": "Vaqtni band qiling",
-  "help.step3Body": "Bo'sh vaqtlar 15 daqiqalik jadvalda; har bir ustaning ish vaqti hisobga olinadi.",
+  "help.step3Body":
+    "Bo'sh vaqtlar 15 daqiqalik jadvalda; har bir ustaning ish vaqti hisobga olinadi.",
   "help.step4": "Keling",
   "help.step4Body": "Bron „Tashriflarim“da manzil va vaqt bilan paydo bo'ladi.",
   "help.faqTitle": "Ko'p so'raladigan savollar",
   "help.q1": "Qanday kiraman?",
-  "help.a1": "Parol yo'q — veb-saytda yoki Mini Ilovada Telegram bilan kirasiz. Sessiya HttpOnly cookie da saqlanadi.",
+  "help.a1":
+    "Parol yo'q — veb-saytda yoki Mini Ilovada Telegram bilan kirasiz. Sessiya HttpOnly cookie da saqlanadi.",
   "help.q2": "Bronni bekor qila olamanmi?",
   "help.a2": "Ha, kelgusi bronni „Tashriflarim“da bekor qiling.",
   "help.q3": "Necha kun oldin bron qilsam bo'ladi?",
   "help.a3": "60 kungacha, har bir ustaning haftalik va maxsus ish vaqtlariga qarab.",
   "help.q4": "Vaqt band bo'lib qolsa nima qilaman?",
-  "help.a4": "Bir vaqtni ikki kishi tanlasa, avvalroq tasdiqlangan so'rov qoladi. Yaqinroq boshqa vaqtni tanlab ko'ring.",
+  "help.a4":
+    "Bir vaqtni ikki kishi tanlasa, avvalroq tasdiqlangan so'rov qoladi. Yaqinroq boshqa vaqtni tanlab ko'ring.",
   "help.q5": "Sharhni qachon qoldiraman?",
   "help.a5": "Tashrif tugallangan deb belgilanganda — har bir bron uchun bitta sharh.",
   "help.q6": "Ma'lumotlarimni qayerdan o'zgartiraman?",
@@ -970,7 +981,8 @@ export const uz: Record<string, string> = {
   "work.analytics.popular": "Mashhur xizmatlar",
   "work.analytics.period": "Davr",
   "invites.title": "Jamoa takliflari",
-  "invites.subtitle": "O'z akkauntingiz bilan sartaroshxonaga qo'shiling. Ma'lumotlar almashilmaydi.",
+  "invites.subtitle":
+    "O'z akkauntingiz bilan sartaroshxonaga qo'shiling. Ma'lumotlar almashilmaydi.",
   "invites.empty": "Sizda kutilayotgan taklif yo'q.",
   "invites.joined": "Jamoaga qo'shildingiz.",
   "invites.failed": "Taklifni yangilab bo'lmadi.",
@@ -1102,8 +1114,10 @@ export const uz: Record<string, string> = {
   "support.kind.other": "Boshqa",
   "work.staff.cloneWeek": "Haftani keyingisiga nusxalash",
   "work.staff.cloneTitle": "Bu haftani keyingisiga nusxalash?",
-  "work.staff.cloneHint": "Haftalik ish vaqtingiz keyingi haftaning mos kunlariga sana o'zgartirishlari sifatida ko'chiriladi. O'sha sanalardagi eski o'zgartirishlar almashtiriladi.",
-  "work.staff.cloneBreaks": "Takroriy tanaffuslar har hafta o'zi qo'llaniladi — ularni nusxalash shart emas.",
+  "work.staff.cloneHint":
+    "Haftalik ish vaqtingiz keyingi haftaning mos kunlariga sana o'zgartirishlari sifatida ko'chiriladi. O'sha sanalardagi eski o'zgartirishlar almashtiriladi.",
+  "work.staff.cloneBreaks":
+    "Takroriy tanaffuslar har hafta o'zi qo'llaniladi — ularni nusxalash shart emas.",
   "work.staff.cloneConfirm": "Keyingi haftaga nusxalash",
   "work.staff.cloneCancel": "Bekor qilish",
   "work.staff.cloneSuccess": "Keyingi haftaning ish vaqti nusxalandi.",
@@ -1136,11 +1150,13 @@ export const uz: Record<string, string> = {
   "booking.noServicesAvailable": "Bu sartarosh uchun xizmat yo'q.",
   "booking.noBarbers": "Hozircha sartarosh yo'q.",
   "booking.visitTime": "Vizit vaqti",
-  "booking.totalHint": "Narx va vaqt sartarosh tomonidan tasdiqlanadi. To'lov bevosita sartaroshga qilinadi.",
+  "booking.totalHint":
+    "Narx va vaqt sartarosh tomonidan tasdiqlanadi. To'lov bevosita sartaroshga qilinadi.",
   "visits.reschedule": "Vaqtni o'zgartirish",
   "visits.rescheduleTitle": "Yangi vaqt tanlang",
   "visits.rescheduleSave": "Vaqtni saqlash",
-  "visits.rescheduleHint": "Vizit faqat yangi vaqt bo'sh bo'lsa va bekor qilish muddati ichida bo'lsa ko'chiriladi.",
+  "visits.rescheduleHint":
+    "Vizit faqat yangi vaqt bo'sh bo'lsa va bekor qilish muddati ichida bo'lsa ko'chiriladi.",
   "visits.rescheduled": "Vaqt o'zgartirildi",
   "visits.rescheduleFailed": "Vaqt o'zgartirilmadi",
   "visits.newDate": "Yangi sana",
@@ -1189,11 +1205,13 @@ export const uz: Record<string, string> = {
   "walkin.title": "Kirish tashrifi",
   "walkin.subtitle": "Bron qilmagan mijozni qo'shing. Vaqt darhol onlayn bron uchun yopiladi.",
   "work.staff.breaks": "Tanaffuslar",
-  "work.staff.breaksHint": "Haftaning ma'lum kunlarida takrorlanadigan tanaffuslar. Ular bo'sh vaqtlardan chiqarib tashlanadi.",
+  "work.staff.breaksHint":
+    "Haftaning ma'lum kunlarida takrorlanadigan tanaffuslar. Ular bo'sh vaqtlardan chiqarib tashlanadi.",
   "work.staff.addBreak": "Tanaffus qo'shish",
   "work.staff.breaksEmpty": "Hali tanaffus yo'q.",
   "work.services.employeeMenu": "Xodim menyusi",
-  "work.services.employeeMenuHint": "Umumiy katalogdan xizmatlarni xodimlarga biriktiring, narx va davomiylikni sozlang.",
+  "work.services.employeeMenuHint":
+    "Umumiy katalogdan xizmatlarni xodimlarga biriktiring, narx va davomiylikni sozlang.",
   "work.services.noEmployees": "Hali xodim yo'q. Avval Jamoa bo'limida taklif yuboring.",
   "work.services.pickEmployee": "Xodimni tanlang",
   "work.services.employeeRequired": "Avval xodim tanlang.",
@@ -1205,17 +1223,20 @@ export const uz: Record<string, string> = {
   "work.services.assign": "Biriktirish",
   "work.services.unassign": "Biriktirishni olish",
   "work.services.inherit": "Katalog narxidan",
-  "work.services.overrideHint": "Narx yoki davomiylik o'zgartirilsa, faqat shu xodimga qo'llaniladi.",
+  "work.services.overrideHint":
+    "Narx yoki davomiylik o'zgartirilsa, faqat shu xodimga qo'llaniladi.",
   "work.services.allAssigned": "Barcha xizmatlar biriktirildi.",
   "work.branches.hoursTitle": "Filial ish vaqti",
-  "work.branches.hoursHint": "Filialning haftalik ish vaqti. O'zgartirishlar bron vaqtlariga darhol ta'sir qiladi.",
+  "work.branches.hoursHint":
+    "Filialning haftalik ish vaqti. O'zgartirishlar bron vaqtlariga darhol ta'sir qiladi.",
   "work.branches.hoursPick": "Filialni tanlang",
   "work.branches.hoursEmpty": "Bu filial uchun ish vaqti belgilanmagan.",
   "work.branches.hoursLoadError": "Ish vaqtini yuklab bo'lmadi.",
   "work.branches.addWindow": "Vaqt qo'shish",
   "work.team.active": "Faol",
   "work.team.inactive": "NoFaol",
-  "work.team.permsHint": "Belgilash — aniq ruxsat, o'chirish — taqiq. «Asl holatga» roldagi standartni qaytaradi.",
+  "work.team.permsHint":
+    "Belgilash — aniq ruxsat, o'chirish — taqiq. «Asl holatga» roldagi standartni qaytaradi.",
   "work.team.resetPerm": "Asl holatga",
   "role.owner": "Egasi",
   "role.manager": "Menejer",
@@ -1257,7 +1278,8 @@ export const uz: Record<string, string> = {
   "support.channel.email.action": "hello@icone.uz",
   "support.fixes": "Tez yechimlar",
   "support.fix.1.title": "Kirish kodi kelmadi",
-  "support.fix.1.body": "Telegram botga /start yuborib, kodni qayta so'lang. Kodlar 5 daqiqada eskiradi.",
+  "support.fix.1.body":
+    "Telegram botga /start yuborib, kodni qayta so'lang. Kodlar 5 daqiqada eskiradi.",
   "support.fix.2.title": "Tanlagan vaqt band bo'lib qoldi",
   "support.fix.2.body": "Boshqa birov oldin band qilgan. Sartarosh profilidan boshqa vaqt tanlang.",
   "support.fix.3.title": "Tashrifni o'zgartirish kerak",
@@ -1265,11 +1287,13 @@ export const uz: Record<string, string> = {
   "support.fix.4.title": "Eslatma kelmadi",
   "support.fix.4.body": "Telegramni bog'lang va Sozlamalarda „Tashrif eslatmalari“ni yoqing.",
   "support.fix.5.title": "Sharh yuborilmayapti",
-  "support.fix.5.body": "Tashrif tugallangan deb belgilanganda sharh ochiladi — har bron uchun bittadan.",
+  "support.fix.5.body":
+    "Tashrif tugallangan deb belgilanganda sharh ochiladi — har bron uchun bittadan.",
   "support.related": "Qo'shimcha o'qish",
   "support.relatedBody": "Ko'proq javoblar.",
   "support.response.title": "Javob vaqti",
-  "support.response.body": "Telegramda ish kunlarida bir necha soat ichida, pochta orqali taxminan bir kun.",
+  "support.response.body":
+    "Telegramda ish kunlarida bir necha soat ichida, pochta orqali taxminan bir kun.",
   "support.response.hint": "Kunlik tashrif haqida birinchi xabaringizda eslatib qo'ying.",
   "map.filters": "Filtrlar ({n})",
   "visits.manage": "Boshqarish",
@@ -1289,20 +1313,25 @@ export const uz: Record<string, string> = {
   "work.settings.locationHint": "Xaritada ko'rsatiladi — mijozlar sizni topishi uchun.",
   "work.settings.latitude": "Kenglik",
   "work.settings.longitude": "Uzunlik",
-  "work.settings.coordsHint": "Xarita koordinatalari. Raqamlarni kiriting yoki brauzer joylashuvidan foydalaning.",
+  "work.settings.coordsHint":
+    "Xarita koordinatalari. Raqamlarni kiriting yoki brauzer joylashuvidan foydalaning.",
   "work.settings.useMyLocation": "Brauzer joylashuvimdan foydalanish",
   "work.settings.locating": "Joylashuv aniqlanmoqda…",
   "work.settings.locationFound": "Joylashuv yangilandi",
-  "work.settings.locationError": "Joylashuvni olishning iloji bo'lmadi. Koordinatalarni qo'lda kiriting.",
+  "work.settings.locationError":
+    "Joylashuvni olishning iloji bo'lmadi. Koordinatalarni qo'lda kiriting.",
   "work.settings.coordsInvalid": "Kenglik -90 va 90, uzunlik -180 va 180 orasida bo'lishi kerak.",
   "meta.site.title": "icone — o'rningiz kutmoqda",
-  "meta.site.description": "Toshkentdagi eng yaxshi sartaroshlarni soniyalarda bron qiling. Jonli vaqtlar, haqiqiy profillar va Telegram bilan bir tegishda kirish. Qo'ng'iroq yo'q, navbat yo'q, parol yo'q.",
+  "meta.site.description":
+    "Toshkentdagi eng yaxshi sartaroshlarni soniyalarda bron qiling. Jonli vaqtlar, haqiqiy profillar va Telegram bilan bir tegishda kirish. Qo'ng'iroq yo'q, navbat yo'q, parol yo'q.",
   "meta.site.ogLocale": "uz_UZ",
   "meta.home.title": "icone — Toshkentda sartarosh bron qilish",
-  "meta.home.description": "Toshkentdagi mustaqil sartaroshlarni toping va bron qiling. Jonli bo'sh vaqtlar, ochiq narxlar va Telegram bilan parolsiz kirish.",
+  "meta.home.description":
+    "Toshkentdagi mustaqil sartaroshlarni toping va bron qiling. Jonli bo'sh vaqtlar, ochiq narxlar va Telegram bilan parolsiz kirish.",
   "meta.private.description": "icone dagi shaxsiy makingiz — Telegram bilan kiring.",
   "meta.terms.description": "icone orqali o'rin bron qilganda qo'llaniladigan shartlar.",
-  "meta.privacy.description": "icone qanday ma'lumot saqlaydi, nima uchun va sizda qanday tanlov bor.",
+  "meta.privacy.description":
+    "icone qanday ma'lumot saqlaydi, nima uchun va sizda qanday tanlov bor.",
   "meta.barber.title": "Sartarosh — icone",
   "meta.barber.suffix": "sartarosh",
   "meta.shop.title": "Sartaroshxona — icone",
@@ -1315,42 +1344,59 @@ export const uz: Record<string, string> = {
   "legal.supportLink": "Yordamga murojaat qilish →",
   "legal.terms.title": "Foydalanish shartlari",
   "legal.terms.s1.title": "icone dan foydalanish",
-  "legal.terms.s1.body": "icone Toshkentdagi a'zolarni sartaroshlar bilan bog'laydi. Bron xizmatini biz boshqaramiz, kesimni sartarosh qiladi. Bron qilish o'z vaqtida kelishga rozilik bildirish demak.",
+  "legal.terms.s1.body":
+    "icone Toshkentdagi a'zolarni sartaroshlar bilan bog'laydi. Bron xizmatini biz boshqaramiz, kesimni sartarosh qiladi. Bron qilish o'z vaqtida kelishga rozilik bildirish demak.",
   "legal.terms.s2.title": "Akkauntlar",
-  "legal.terms.s2.body": "Telegram orqali kiring. To'g'ri ma'lumot bering va Telegram akkauntingizga kirishni saqlang. Bir kishi — bitta akkaunt.",
+  "legal.terms.s2.body":
+    "Telegram orqali kiring. To'g'ri ma'lumot bering va Telegram akkauntingizga kirishni saqlang. Bir kishi — bitta akkaunt.",
   "legal.terms.s3.title": "Bronlar",
-  "legal.terms.s3.body": "Vaqt «Tashriflarim»da paydo bo'lganda band bo'ladi. Kun ichidagi bron uchun kamida 30 daqiqa oldin murojaat qiling; taqvim 60 kun oldin ochiladi. Bir vaqtni ikki kishi tanlasa, oldingi so'rov yutadi.",
+  "legal.terms.s3.body":
+    "Vaqt «Tashriflarim»da paydo bo'lganda band bo'ladi. Kun ichidagi bron uchun kamida 30 daqiqa oldin murojaat qiling; taqvim 60 kun oldin ochiladi. Bir vaqtni ikki kishi tanlasa, oldingi so'rov yutadi.",
   "legal.terms.s4.title": "O'zgartirish va bekor qilish",
-  "legal.terms.s4.body": "Kelgusi bronni «Tashriflarim»da imkon qadar erta bekor qiling. Takroriy kelmaslik bron qilish imkoniyatini cheklashi mumkin.",
+  "legal.terms.s4.body":
+    "Kelgusi bronni «Tashriflarim»da imkon qadar erta bekor qiling. Takroriy kelmaslik bron qilish imkoniyatini cheklashi mumkin.",
   "legal.terms.s5.title": "Narxlar va to'lov",
-  "legal.terms.s5.body": "Narxlar tasdiqlashdan oldin UZSda ko'rsatiladi. To'lov bevosita sartaroshga qilinadi; platforma onlayn to'lov olmaydi va komissiya olmaydi.",
+  "legal.terms.s5.body":
+    "Narxlar tasdiqlashdan oldin UZSda ko'rsatiladi. To'lov bevosita sartaroshga qilinadi; platforma onlayn to'lov olmaydi va komissiya olmaydi.",
   "legal.terms.s6.title": "Sharhlar",
-  "legal.terms.s6.body": "Har bir tugallangan bron uchun bitta sharh. Sharh faqat o'zingizning tashrifingiz haqida bo'lishi kerak; haqoratli yoki aloqasiz sharhlarni yashirishimiz mumkin.",
+  "legal.terms.s6.body":
+    "Har bir tugallangan bron uchun bitta sharh. Sharh faqat o'zingizning tashrifingiz haqida bo'lishi kerak; haqoratli yoki aloqasiz sharhlarni yashirishimiz mumkin.",
   "legal.terms.s7.title": "Xizmat mavjudligi",
-  "legal.terms.s7.body": "Ish vaqti, jadval va sartaroshlar o'zgarishi mumkin. Agar tashrif amalga o'shmasa, sizga xabar beramiz va boshqa vaqt topishga yordam beramiz.",
+  "legal.terms.s7.body":
+    "Ish vaqti, jadval va sartaroshlar o'zgarishi mumkin. Agar tashrif amalga o'shmasa, sizga xabar beramiz va boshqa vaqt topishga yordam beramiz.",
   "legal.terms.s8.title": "Mas'uliyat",
-  "legal.terms.s8.body": "Kesim uchun sartarosh, bron platformasi uchun icone javobgar. Soch olish uchrashuvidan kutilmagan yo'qotishlar uchun javobgarlik olinmaydi.",
+  "legal.terms.s8.body":
+    "Kesim uchun sartarosh, bron platformasi uchun icone javobgar. Soch olish uchrashuvidan kutilmagan yo'qotishlar uchun javobgarlik olinmaydi.",
   "legal.terms.s9.title": "Shartlarning o'zgarishi",
-  "legal.terms.s9.body": "Shartlarni yangilashimiz mumkin. Joriy versiya har doim pastki sana bilan shu sahifada.",
+  "legal.terms.s9.body":
+    "Shartlarni yangilashimiz mumkin. Joriy versiya har doim pastki sana bilan shu sahifada.",
   "legal.terms.law.title": "Qo'llaniladigan qonun",
   "legal.terms.law.body": "Bu shartlar O'zbekiston Respublikasi qonuni bilan tartibga solinadi.",
   "legal.privacy.title": "Maxfiylik siyosati",
   "legal.privacy.s1.title": "Qanday ma'lumot saqlaymiz",
-  "legal.privacy.s1.body": "Ism, telefon va kirish identifikatori (Telegram id), shuningdek bronlar, sharhlar, saqlangan sartaroshlar, bildirishnomalar va afzalliklar.",
+  "legal.privacy.s1.body":
+    "Ism, telefon va kirish identifikatori (Telegram id), shuningdek bronlar, sharhlar, saqlangan sartaroshlar, bildirishnomalar va afzalliklar.",
   "legal.privacy.s2.title": "Nega saqlaymiz",
-  "legal.privacy.s2.body": "O'rin band qilish, tashriflarni ko'rsatish, eslatma yuborish va yordam ko'rsatish uchun. Ma'lumotlaringizni reklama uchun ishlatmaymiz.",
+  "legal.privacy.s2.body":
+    "O'rin band qilish, tashriflarni ko'rsatish, eslatma yuborish va yordam ko'rsatish uchun. Ma'lumotlaringizni reklama uchun ishlatmaymiz.",
   "legal.privacy.s3.title": "Qayerda saqlanadi",
-  "legal.privacy.s3.body": "Ma'lumotlar Appwrite (fra mintaqasi) da. Sessiya maxfiy kaliti faqat HttpOnly cookie da, hech qachon localStorage da; server API kaliti brauzerga yetib bormaydi.",
+  "legal.privacy.s3.body":
+    "Ma'lumotlar Appwrite (fra mintaqasi) da. Sessiya maxfiy kaliti faqat HttpOnly cookie da, hech qachon localStorage da; server API kaliti brauzerga yetib bormaydi.",
   "legal.privacy.s4.title": "Kim ko'ra oladi",
-  "legal.privacy.s4.body": "Sartarosh tashrif uchun ismingiz, xizmat, vaqt va izohingizni ko'radi. Admin xodimlari katalogni boshqaradi va sharhlarni tekshiradi. Ma'lumotlaringizni sotmaymiz yoki ijaraga bermaymiz.",
+  "legal.privacy.s4.body":
+    "Sartarosh tashrif uchun ismingiz, xizmat, vaqt va izohingizni ko'radi. Admin xodimlari katalogni boshqaradi va sharhlarni tekshiradi. Ma'lumotlaringizni sotmaymiz yoki ijaraga bermaymiz.",
   "legal.privacy.s5.title": "Sizning tanlovingiz",
-  "legal.privacy.s5.body": "Sozlamalarda ma'lumotlar va afzalliklaringizni o'zgartiring. Ma'lumotlaringizni eksport qilish yoki o'chirish uchun yordamga yozing; qonun talab qilgan hollar bundan mustasno.",
+  "legal.privacy.s5.body":
+    "Sozlamalarda ma'lumotlar va afzalliklaringizni o'zgartiring. Ma'lumotlaringizni eksport qilish yoki o'chirish uchun yordamga yozing; qonun talab qilgan hollar bundan mustasno.",
   "legal.privacy.s6.title": "Saqlash muddati",
-  "legal.privacy.s6.body": "Bron va sharh yozuvlari tarixingiz uchun saqlanadi. Akkaunt yopilganda shaxsiy ma'lumotlar o'chiriladi, qonun talab qilganlari bundan mustasno.",
+  "legal.privacy.s6.body":
+    "Bron va sharh yozuvlari tarixingiz uchun saqlanadi. Akkaunt yopilganda shaxsiy ma'lumotlar o'chiriladi, qonun talab qilganlari bundan mustasno.",
   "legal.privacy.s7.title": "Xavfsizlik",
-  "legal.privacy.s7.body": "Barcha imtiyozli amallar serverda bajariladi. Parol yo'q — kirish qisqa muddatli kod yoki imzolangan Telegram ma'lumoti bilan amalga oshiriladi.",
+  "legal.privacy.s7.body":
+    "Barcha imtiyozli amallar serverda bajariladi. Parol yo'q — kirish qisqa muddatli kod yoki imzolangan Telegram ma'lumoti bilan amalga oshiriladi.",
   "legal.privacy.s8.title": "O'zgarishlar",
-  "legal.privacy.s8.body": "Siyosat sezilarli darajada o'zgarsa, bu sahifani yangilaymiz. Pastdagi sana joriy versiyaga tegishli.",
+  "legal.privacy.s8.body":
+    "Siyosat sezilarli darajada o'zgarsa, bu sahifani yangilaymiz. Pastdagi sana joriy versiyaga tegishli.",
   "legal.privacy.questions.title": "Ma'lumotlaringiz haqida savollar",
   "legal.privacy.questions.body": "hello@icone.uz ga yozing yoki Telegram botidan foydalaning.",
   "booking.nextAvailable": "Eng yaqin bo'sh sana",
@@ -1375,7 +1421,8 @@ export const uz: Record<string, string> = {
   /* Public shell redesign — role context, landing and trust copy. */
   "nav.customer": "Mijoz",
   "landing.headline": "O'rningiz bir tegishda band bo'ladi.",
-  "landing.heroBody": "Toshkentdagi ishonchli sartaroshlarni toping, bo'sh vaqtni tanlang va navbatsiz kiring.",
+  "landing.heroBody":
+    "Toshkentdagi ishonchli sartaroshlarni toping, bo'sh vaqtni tanlang va navbatsiz kiring.",
   "landing.openMap": "Xaritani ochish",
   "landing.barberCtaTitle": "Sartaroshmisiz? Ishingizni o'zingiz boshqaring.",
   "landing.barberCtaBody": "Profil, narxlar, kun tartibi va bronlar — bitta ish maydonida.",
@@ -1389,7 +1436,8 @@ export const uz: Record<string, string> = {
   /* Home: one screen, location + time in one card, one CTA into /book. */
   "discovery.eyebrow": "O‘zbekiston bo‘ylab · mustaqil sartaroshlar",
   "discovery.heroTitle": "O'zingizga mos o'rinni bugun toping.",
-  "discovery.heroBody": "Mustaqil sartarosh, xizmat yoki hududni qidiring. Haqiqiy bo'sh vaqtlar va ochiq narxlar — hammasi bir joyda.",
+  "discovery.heroBody":
+    "Mustaqil sartarosh, xizmat yoki hududni qidiring. Haqiqiy bo'sh vaqtlar va ochiq narxlar — hammasi bir joyda.",
   "discovery.searchLabel": "Sartarosh, xizmat yoki joy qidirish",
   "discovery.searchPlaceholder": "Sartarosh, xizmat yoki joy…",
   "discovery.findBarbers": "Sartaroshlarni topish",
@@ -1458,6 +1506,7 @@ export const uz: Record<string, string> = {
   "work.view": "Profilni ko?rish",
   "booking.call": "Qo'ng'iroq",
   "booking.reschedule": "Ko'chirish",
-  "booking.rescheduleHint": "Yangi sana va vaqtni tanlang. Saqlashdan oldin vaqt bo'shligi tekshiriladi.",
+  "booking.rescheduleHint":
+    "Yangi sana va vaqtni tanlang. Saqlashdan oldin vaqt bo'shligi tekshiriladi.",
   "common.previous": "Oldingi",
 };

@@ -79,11 +79,7 @@ export async function POST(request: NextRequest) {
   if (!json.ok) return json.response;
   const parsed = createSchema.safeParse(json.value);
   if (!parsed.success) {
-    return apiError(
-      firstIssue(parsed.error, "Check the date override."),
-      400,
-      "invalid_day",
-    );
+    return apiError(firstIssue(parsed.error, "Check the date override."), 400, "invalid_day");
   }
 
   try {

@@ -5,9 +5,7 @@ import type { NextResponse } from "next/server";
 import { getActor, can, type Actor, type Capability, type Scope } from "@/lib/domain/access";
 import { apiError } from "@/lib/http";
 
-export type Guarded =
-  | { ok: true; actor: Actor }
-  | { ok: false; response: NextResponse };
+export type Guarded = { ok: true; actor: Actor } | { ok: false; response: NextResponse };
 
 /** Signed-in account, any role. */
 export async function requireUser(): Promise<Guarded> {
@@ -22,10 +20,7 @@ export async function requireUser(): Promise<Guarded> {
 }
 
 /** Signed-in account with a specific capability in an optional scope. */
-export async function requireCap(
-  capability: Capability,
-  scope: Scope = {},
-): Promise<Guarded> {
+export async function requireCap(capability: Capability, scope: Scope = {}): Promise<Guarded> {
   const guarded = await requireUser();
   if (!guarded.ok) return guarded;
   if (!can(guarded.actor, capability, scope)) {

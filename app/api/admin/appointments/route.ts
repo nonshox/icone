@@ -58,9 +58,7 @@ export async function GET(request: NextRequest) {
     if (barber) queries.unshift(Query.equal("barber", barber));
 
     const rows = await list(TABLES.bookings, queries);
-    const bookings = rows
-      .map(toBooking)
-      .filter((booking) => !wanted || booking.status === wanted);
+    const bookings = rows.map(toBooking).filter((booking) => !wanted || booking.status === wanted);
     const enriched = await toBookingRows(bookings);
 
     return apiOk({
@@ -84,11 +82,7 @@ export async function PATCH(request: NextRequest) {
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
 
-  const limit = await rateLimit(
-    `admin:appointments:${guard.actor.userId}`,
-    60,
-    10 * 60_000,
-  );
+  const limit = await rateLimit(`admin:appointments:${guard.actor.userId}`, 60, 10 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   let body: unknown;

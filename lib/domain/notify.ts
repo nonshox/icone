@@ -169,9 +169,7 @@ export async function markRead(userId: string, id?: string): Promise<void> {
     Query.equal("state", "new"),
     Query.limit(100),
   ]);
-  await Promise.all(
-    rows.map((row) => update(TABLES.notifications, row.$id, { state: "read" })),
-  );
+  await Promise.all(rows.map((row) => update(TABLES.notifications, row.$id, { state: "read" })));
 }
 
 /* -------------------------------------------------------------- telegram */
@@ -187,13 +185,7 @@ export async function telegram(
 
   try {
     const env = serverEnv();
-    await sendTelegramMessage(
-      env.TELEGRAM_BOT_TOKEN,
-      chatId,
-      text,
-      link,
-      buttonLabel,
-    );
+    await sendTelegramMessage(env.TELEGRAM_BOT_TOKEN, chatId, text, link, buttonLabel);
     return true;
   } catch (error) {
     console.error("[notify] telegram failed", error);
@@ -282,9 +274,7 @@ export async function notifyMany(
   input: Omit<NotifyInput, "userId">,
 ): Promise<number> {
   const unique = [...new Set(userIds.filter(Boolean))];
-  const results = await Promise.all(
-    unique.map((userId) => notify({ ...input, userId })),
-  );
+  const results = await Promise.all(unique.map((userId) => notify({ ...input, userId })));
   return results.filter(Boolean).length;
 }
 
@@ -297,11 +287,7 @@ export async function businessAudience(..._args: unknown[]): Promise<string[]> {
 /* --------------------------------------------------------------- helpers */
 
 /** Standard params for an appointment-shaped notification. */
-export function appointmentParams(input: {
-  date: string;
-  start: number;
-  barber: string;
-}): Params {
+export function appointmentParams(input: { date: string; start: number; barber: string }): Params {
   return {
     date: input.date,
     time: label(input.start),

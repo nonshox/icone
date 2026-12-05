@@ -119,6 +119,5 @@ export async function runReminders(): Promise<ReminderCounts> {
   // Requests that can now be satisfied are announced in the same run.
   counts.reconciled = await reconcileBookings();
 
-
   return counts;
 }

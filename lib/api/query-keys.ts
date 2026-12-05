@@ -7,12 +7,8 @@ export const keys = {
   services: ["services"] as const,
   availability: (barber: string, date: string, services: string[]) =>
     ["availability", barber, date, [...services]] as const,
-  availabilityQuote: (
-    barber: string,
-    date: string,
-    services: string[],
-    scope = "",
-  ) => ["availability-quote", barber, date, [...services], scope] as const,
+  availabilityQuote: (barber: string, date: string, services: string[], scope = "") =>
+    ["availability-quote", barber, date, [...services], scope] as const,
   bookings: (scope = "all", from = "") => ["bookings", scope, from] as const,
   booking: (id: string) => ["booking", id] as const,
   agenda: (date: string, barber: string) => ["agenda", date, barber] as const,

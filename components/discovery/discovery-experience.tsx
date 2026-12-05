@@ -97,13 +97,17 @@ export function DiscoveryExperience() {
             ))}
           </nav>
         </div>
-
       </section>
 
-      <section aria-labelledby="discovery-featured" className="border-t border-border/80 pt-6 pb-8 sm:pt-8 sm:pb-10">
+      <section
+        aria-labelledby="discovery-featured"
+        className="border-t border-border/80 pt-6 pb-8 sm:pt-8 sm:pb-10"
+      >
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="eyebrow"><T k="discovery.localDirectory" /></p>
+            <p className="eyebrow">
+              <T k="discovery.localDirectory" />
+            </p>
             <h2
               id="discovery-featured"
               className="mt-1 text-xl font-semibold tracking-[-0.03em] text-balance sm:text-2xl"
@@ -116,7 +120,10 @@ export function DiscoveryExperience() {
             className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             <T k="discovery.viewAll" />
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            <ArrowRight
+              className="size-4 transition-transform group-hover:translate-x-0.5"
+              aria-hidden
+            />
           </Link>
         </div>
 
@@ -126,7 +133,11 @@ export function DiscoveryExperience() {
               <LoadingRows count={3} rowClassName="h-72 rounded-2xl" />
             </div>
           ) : featured.isError ? (
-            <ErrorState error={featured.error} fallback={t("map.loadError")} onRetry={() => void featured.refetch()} />
+            <ErrorState
+              error={featured.error}
+              fallback={t("map.loadError")}
+              onRetry={() => void featured.refetch()}
+            />
           ) : featured.data?.length ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {featured.data.slice(0, 3).map((result, index) => (
@@ -153,7 +164,10 @@ export function DiscoveryExperience() {
               <T k="discovery.forBarbersBody" />
             </p>
           </div>
-          <Link href="/become-barber" className={cn(buttonVariants({ size: "lg" }), "shrink-0 rounded-xl px-6")}>
+          <Link
+            href="/become-barber"
+            className={cn(buttonVariants({ size: "lg" }), "shrink-0 rounded-xl px-6")}
+          >
             <T k="discovery.forBarbersCta" />
           </Link>
         </div>

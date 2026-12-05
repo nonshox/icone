@@ -10,10 +10,7 @@ export function apiError(
   status: number,
   code = "request_failed",
 ): NextResponse<ApiErrorBody> {
-  return NextResponse.json(
-    { ok: false as const, error: { message, code } },
-    { status },
-  );
+  return NextResponse.json({ ok: false as const, error: { message, code } }, { status });
 }
 
 export function apiOk<T extends Record<string, unknown>>(

@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { CANCELLABLE, COMPLETED_STATUSES, DISMISSED_STATUSES, HOLDING_STATUSES, isCancellable, isCompleted, isDismissed, isHolding, isVisit } from "@/lib/domain/types";
+import {
+  CANCELLABLE,
+  COMPLETED_STATUSES,
+  DISMISSED_STATUSES,
+  HOLDING_STATUSES,
+  isCancellable,
+  isCompleted,
+  isDismissed,
+  isHolding,
+  isVisit,
+} from "@/lib/domain/types";
 
 describe("booking status helpers", () => {
   it("treats pending/confirmed as holding", () => {

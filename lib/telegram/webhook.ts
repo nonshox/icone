@@ -7,10 +7,7 @@ import { timingSafeEqual } from "node:crypto";
 dns.setDefaultResultOrder("ipv4first");
 
 /** Compare Telegram's secret header without leaking its length or content. */
-export function isValidSecret(
-  provided: string | null,
-  expected: string,
-): boolean {
+export function isValidSecret(provided: string | null, expected: string): boolean {
   if (!provided) return false;
 
   const actual = Buffer.from(provided, "utf8");
@@ -29,14 +26,11 @@ export async function sendMessage(
   const payload: Record<string, unknown> = { chat_id: chatId, text };
   if (replyMarkup) payload.reply_markup = replyMarkup;
 
-  const response = await fetch(
-    `https://api.telegram.org/bot${token}/sendMessage`,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
-    },
-  );
+  const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 
   if (!response.ok) {
     throw new Error(`sendMessage returned ${response.status}`);

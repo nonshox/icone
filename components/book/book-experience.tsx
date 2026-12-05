@@ -6,11 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { T } from "@/components/i18n/t";
-import {
-  EmptyState,
-  ErrorState,
-  LoadingRows,
-} from "@/components/ui/app-state";
+import { EmptyState, ErrorState, LoadingRows } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -162,12 +158,8 @@ export function BookExperience() {
       ? t(CATEGORY_KEYS[serviceParam])
       : serviceParam
     : t("map.allServices");
-  const selectedTimeWindow = TIME_WINDOWS.find(
-    (window) => window.value === timeWindow,
-  );
-  const timeWindowLabel = selectedTimeWindow
-    ? t(selectedTimeWindow.key)
-    : t("map.timeWindow.any");
+  const selectedTimeWindow = TIME_WINDOWS.find((window) => window.value === timeWindow);
+  const timeWindowLabel = selectedTimeWindow ? t(selectedTimeWindow.key) : t("map.timeWindow.any");
 
   // Debounce text and price input; selection filters write immediately.
   useEffect(() => {
@@ -194,8 +186,8 @@ export function BookExperience() {
   function patchParams(patch: Record<string, string | null>) {
     if ("city" in patch || "district" in patch) {
       saveLocationPreference(
-        "city" in patch ? patch.city ?? "" : params.get("city") ?? "",
-        "district" in patch ? patch.district ?? "" : params.get("district") ?? "",
+        "city" in patch ? (patch.city ?? "") : (params.get("city") ?? ""),
+        "district" in patch ? (patch.district ?? "") : (params.get("district") ?? ""),
       );
     }
     const next = new URLSearchParams(params.toString());
@@ -226,28 +218,38 @@ export function BookExperience() {
   const results = useMemo(() => resultsQuery.data ?? [], [resultsQuery.data]);
   const [selectedPoint, setSelectedPoint] = useState<string | null>(null);
   const [showMap, setShowMap] = useState(true);
-  const [pendingBounds, setPendingBounds] = useState<{ north:number;south:number;east:number;west:number } | null>(null);
-  const [mapCenterOverride, setMapCenterOverride] = useState<{ lat:number; lng:number } | null>(null);
+  const [pendingBounds, setPendingBounds] = useState<{
+    north: number;
+    south: number;
+    east: number;
+    west: number;
+  } | null>(null);
+  const [mapCenterOverride, setMapCenterOverride] = useState<{ lat: number; lng: number } | null>(
+    null,
+  );
 
   const appliedBounds = useMemo(() => {
     const north = Number(params.get("north"));
     const south = Number(params.get("south"));
     const east = Number(params.get("east"));
     const west = Number(params.get("west"));
-    if ([north,south,east,west].every(Number.isFinite) && north > south && (north !== 0 || south !== 0)) {
+    if (
+      [north, south, east, west].every(Number.isFinite) &&
+      north > south &&
+      (north !== 0 || south !== 0)
+    ) {
       return { north, south, east, west };
     }
     return null;
   }, [params]);
 
   const canSearchArea = Boolean(
-    pendingBounds && (
-      !appliedBounds ||
+    pendingBounds &&
+    (!appliedBounds ||
       Math.abs(pendingBounds.north - appliedBounds.north) > 0.0005 ||
       Math.abs(pendingBounds.south - appliedBounds.south) > 0.0005 ||
       Math.abs(pendingBounds.east - appliedBounds.east) > 0.0005 ||
-      Math.abs(pendingBounds.west - appliedBounds.west) > 0.0005
-    )
+      Math.abs(pendingBounds.west - appliedBounds.west) > 0.0005),
   );
 
   function applySearchArea() {
@@ -270,7 +272,10 @@ export function BookExperience() {
       lat: coords.lat.toFixed(5),
       lng: coords.lng.toFixed(5),
       sort: "nearest",
-      north: null, south: null, east: null, west: null,
+      north: null,
+      south: null,
+      east: null,
+      west: null,
     });
   }
 
@@ -300,7 +305,12 @@ export function BookExperience() {
     if (mapCenterOverride) return mapCenterOverride;
     const latParam = Number(params.get("lat"));
     const lngParam = Number(params.get("lng"));
-    if (Number.isFinite(latParam) && Number.isFinite(lngParam) && latParam !== 0 && lngParam !== 0) {
+    if (
+      Number.isFinite(latParam) &&
+      Number.isFinite(lngParam) &&
+      latParam !== 0 &&
+      lngParam !== 0
+    ) {
       return { lat: latParam, lng: lngParam };
     }
     if (mapPoints.length > 0) {
@@ -324,9 +334,7 @@ export function BookExperience() {
   });
   const placeRows = places.data;
   const selectedCityPlace = placeRows
-    ? [...placeRows.regions, ...placeRows.cities].find(
-        (place) => place.name === params.get("city"),
-      )
+    ? [...placeRows.regions, ...placeRows.cities].find((place) => place.name === params.get("city"))
     : undefined;
   const selectedRegion =
     selectedCityPlace?.kind === "region"
@@ -337,20 +345,30 @@ export function BookExperience() {
 
   const regionChildren = useQuery({
     queryKey: ["places", "children", selectedRegion?.id ?? ""],
-    queryFn: () => api<{ places: Place[] }>(`/api/places?parent=${encodeURIComponent(selectedRegion?.id ?? "")}&categories=0`),
+    queryFn: () =>
+      api<{ places: Place[] }>(
+        `/api/places?parent=${encodeURIComponent(selectedRegion?.id ?? "")}&categories=0`,
+      ),
     enabled: Boolean(selectedRegion?.id),
     staleTime: 30 * 60_000,
   });
-  const districtOptions = (regionChildren.data?.places ?? []).filter((p) => p.kind === "district" || p.kind === "city");
+  const districtOptions = (regionChildren.data?.places ?? []).filter(
+    (p) => p.kind === "district" || p.kind === "city",
+  );
   const selectedDistrict = districtOptions.find((p) => p.name === params.get("district"));
 
   const districtChildren = useQuery({
     queryKey: ["places", "children", selectedDistrict?.id ?? ""],
-    queryFn: () => api<{ places: Place[] }>(`/api/places?parent=${encodeURIComponent(selectedDistrict?.id ?? "")}&categories=0`),
+    queryFn: () =>
+      api<{ places: Place[] }>(
+        `/api/places?parent=${encodeURIComponent(selectedDistrict?.id ?? "")}&categories=0`,
+      ),
     enabled: Boolean(selectedDistrict?.id),
     staleTime: 30 * 60_000,
   });
-  const localityOptions = (districtChildren.data?.places ?? []).filter((p) => p.kind === "village" || p.kind === "town" || p.kind === "mahalla");
+  const localityOptions = (districtChildren.data?.places ?? []).filter(
+    (p) => p.kind === "village" || p.kind === "town" || p.kind === "mahalla",
+  );
 
   const regionOptions = placeRows?.regions ?? [];
   const legacyCityOption =
@@ -360,7 +378,7 @@ export function BookExperience() {
       : null;
   const cityOptions = regionOptions.length
     ? [...regionOptions, ...(legacyCityOption ? [legacyCityOption] : [])]
-    : placeRows?.cities ?? [];
+    : (placeRows?.cities ?? []);
 
   function chooseCity(value: string | null) {
     if (!value) return;
@@ -384,7 +402,6 @@ export function BookExperience() {
       opened.current = false;
     }
   }, [hasTarget]);
-
 
   /** Opening a card writes the canonical draft params into the same URL. */
   function openBooking(result: SearchResult) {
@@ -420,20 +437,20 @@ export function BookExperience() {
     next.delete("sort");
     setQueryDraft("");
     setMaxPriceDraft(null);
-    router.replace(
-      next.toString() ? `/book?${next.toString()}` : "/book",
-      { scroll: false },
-    );
+    router.replace(next.toString() ? `/book?${next.toString()}` : "/book", { scroll: false });
   }
 
   const chips: Array<{ id: string; label: string; clear: () => void }> = [];
-  const chip = (id: string, label: string, clear: () => void) =>
-    chips.push({ id, label, clear });
+  const chip = (id: string, label: string, clear: () => void) => chips.push({ id, label, clear });
   if (params.get("city")) {
-    chip("city", params.get("city") ?? "", () => patchParams({ city: null, district: null, locality: null }));
+    chip("city", params.get("city") ?? "", () =>
+      patchParams({ city: null, district: null, locality: null }),
+    );
   }
   if (params.get("district")) {
-    chip("district", params.get("district") ?? "", () => patchParams({ district: null, locality: null }));
+    chip("district", params.get("district") ?? "", () =>
+      patchParams({ district: null, locality: null }),
+    );
   }
   if (params.get("locality")) {
     chip("locality", params.get("locality") ?? "", () => patchParams({ locality: null }));
@@ -449,14 +466,10 @@ export function BookExperience() {
     );
   }
   if (params.get("maxPrice")) {
-    chip(
-      "price",
-      `${t("common.price")} ≤ ${formatPrice(Number(params.get("maxPrice")))}`,
-      () => {
-        setMaxPriceDraft(null);
-        patchParams({ maxPrice: null });
-      },
-    );
+    chip("price", `${t("common.price")} ≤ ${formatPrice(Number(params.get("maxPrice")))}`, () => {
+      setMaxPriceDraft(null);
+      patchParams({ maxPrice: null });
+    });
   }
   if (params.get("open") === "1") {
     chip("open", t("map.openNow"), () => patchParams({ open: null }));
@@ -476,7 +489,10 @@ export function BookExperience() {
         <div className="min-w-0 space-y-3">
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
               <Input
                 id="book-q"
                 type="search"
@@ -509,8 +525,12 @@ export function BookExperience() {
               className="h-10 shrink-0 gap-1.5 rounded-xl px-3"
             >
               <SlidersHorizontal className="size-4" aria-hidden />
-              <span className="hidden sm:inline">{t("map.filters").replace("{n}", String(chips.length))}</span>
-              {chips.length > 0 ? <span className="tabular-nums text-xs">{chips.length}</span> : null}
+              <span className="hidden sm:inline">
+                {t("map.filters").replace("{n}", String(chips.length))}
+              </span>
+              {chips.length > 0 ? (
+                <span className="tabular-nums text-xs">{chips.length}</span>
+              ) : null}
             </Button>
             <Button
               type="button"
@@ -527,141 +547,196 @@ export function BookExperience() {
             <DialogContent className="max-w-[480px]">
               <DialogHeader>
                 <div className="min-w-0">
-                  <DialogTitle><T k="map.filtersTitle" /></DialogTitle>
-                  <DialogDescription>{t("map.filters").replace("{n}", String(chips.length))}</DialogDescription>
+                  <DialogTitle>
+                    <T k="map.filtersTitle" />
+                  </DialogTitle>
+                  <DialogDescription>
+                    {t("map.filters").replace("{n}", String(chips.length))}
+                  </DialogDescription>
                 </div>
                 <DialogClose
-                  render={<Button type="button" variant="ghost" size="icon-sm" aria-label={t("common.close")} className="shrink-0" />}
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t("common.close")}
+                      className="shrink-0"
+                    />
+                  }
                 >
                   <X className="size-4" aria-hidden />
                 </DialogClose>
               </DialogHeader>
               <div className="max-h-[60vh] space-y-4 overflow-y-auto px-5 py-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="book-city"><T k="map.region" /></Label>
-                <Select value={params.get("city") || ALL} onValueChange={chooseCity}>
-                  <SelectTrigger id="book-city" className="h-9 w-full">
-                    <SelectValue>{params.get("city") || t("map.allRegions")}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={ALL}>{t("map.allRegions")}</SelectItem>
-                    {cityOptions.map((city) => (
-                      <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="book-district"><T k="discovery.district" /></Label>
-                <Select
-                  value={params.get("district") || ALL}
-                  disabled={!selectedRegion}
-                  onValueChange={(value) => patchParams({ district: value === ALL ? null : value, locality: null })}
-                >
-                  <SelectTrigger id="book-district" className="h-9 w-full">
-                    <SelectValue>{params.get("district") || t("discovery.anyDistrict")}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={ALL}>{t("discovery.anyDistrict")}</SelectItem>
-                    {districtOptions.map((place) => (
-                      <SelectItem key={place.id} value={place.name}>{place.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="book-locality">{t("map.locality")}</Label>
-                <Select
-                  value={params.get("locality") || ALL}
-                  disabled={!selectedDistrict || localityOptions.length === 0}
-                  onValueChange={(value) => patchParams({ locality: value === ALL ? null : value })}
-                >
-                  <SelectTrigger id="book-locality" className="h-9 w-full">
-                    <SelectValue>{params.get("locality") || t("map.anyLocality")}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={ALL}>{t("map.anyLocality")}</SelectItem>
-                    {localityOptions.map((place) => (
-                      <SelectItem key={place.id} value={place.name}>{place.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="book-service"><T k="map.allServices" /></Label>
-                <Select
-                  value={params.get("service") || ALL}
-                  onValueChange={(value) => patchParams({ service: value === ALL ? null : value })}
-                >
-                  <SelectTrigger id="book-service" className="h-9 w-full">
-                    <SelectValue>{serviceLabel}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={ALL}>{t("map.allServices")}</SelectItem>
-                    {(places.data?.categories ?? []).map((category) => (
-                      <SelectItem key={category.id} value={category.name}>
-                        {CATEGORY_KEYS[category.name] ? t(CATEGORY_KEYS[category.name]) : category.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="book-time"><T k="map.timeWindow" /></Label>
-                <Select
-                  value={timeWindow || ALL}
-                  onValueChange={(value) => {
-                    if (value === ALL) patchParams({ from: null, to: null });
-                    else {
-                      const [from, to] = String(value).split("-");
-                      patchParams({ from, to });
+                <div className="space-y-1.5">
+                  <Label htmlFor="book-city">
+                    <T k="map.region" />
+                  </Label>
+                  <Select value={params.get("city") || ALL} onValueChange={chooseCity}>
+                    <SelectTrigger id="book-city" className="h-9 w-full">
+                      <SelectValue>{params.get("city") || t("map.allRegions")}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>{t("map.allRegions")}</SelectItem>
+                      {cityOptions.map((city) => (
+                        <SelectItem key={city.id} value={city.name}>
+                          {city.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="book-district">
+                    <T k="discovery.district" />
+                  </Label>
+                  <Select
+                    value={params.get("district") || ALL}
+                    disabled={!selectedRegion}
+                    onValueChange={(value) =>
+                      patchParams({ district: value === ALL ? null : value, locality: null })
                     }
-                  }}
-                >
-                  <SelectTrigger id="book-time" className="h-9 w-full">
-                    <SelectValue>{timeWindowLabel}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={ALL}>{t("map.timeWindow.any")}</SelectItem>
-                    {TIME_WINDOWS.map((window) => (
-                      <SelectItem key={window.value} value={window.value}>{t(window.key)}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="book-price"><T k="map.maxPrice" /></Label>
-                <Input
-                  id="book-price"
-                  type="number"
-                  min={0}
-                  step={10000}
-                  value={maxPriceDraft ?? params.get("maxPrice") ?? ""}
-                  onChange={(event) => setMaxPriceDraft(event.target.value)}
-                  placeholder={t("map.maxPricePlaceholder")}
-                  className="h-9"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="book-sort"><T k="map.sort" /></Label>
-                <Select
-                  value={sort}
-                  onValueChange={(value) => patchParams({ sort: value === "recommended" ? null : value })}
-                >
-                  <SelectTrigger id="book-sort" className="h-9 w-full">
-                    <SelectValue>{t(`map.sort.${sort}`)}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SORTS.map((key) => (
-                      <SelectItem key={key} value={key}>{t(`map.sort.${key}`)}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                  >
+                    <SelectTrigger id="book-district" className="h-9 w-full">
+                      <SelectValue>
+                        {params.get("district") || t("discovery.anyDistrict")}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>{t("discovery.anyDistrict")}</SelectItem>
+                      {districtOptions.map((place) => (
+                        <SelectItem key={place.id} value={place.name}>
+                          {place.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="book-locality">{t("map.locality")}</Label>
+                  <Select
+                    value={params.get("locality") || ALL}
+                    disabled={!selectedDistrict || localityOptions.length === 0}
+                    onValueChange={(value) =>
+                      patchParams({ locality: value === ALL ? null : value })
+                    }
+                  >
+                    <SelectTrigger id="book-locality" className="h-9 w-full">
+                      <SelectValue>{params.get("locality") || t("map.anyLocality")}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>{t("map.anyLocality")}</SelectItem>
+                      {localityOptions.map((place) => (
+                        <SelectItem key={place.id} value={place.name}>
+                          {place.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="book-service">
+                    <T k="map.allServices" />
+                  </Label>
+                  <Select
+                    value={params.get("service") || ALL}
+                    onValueChange={(value) =>
+                      patchParams({ service: value === ALL ? null : value })
+                    }
+                  >
+                    <SelectTrigger id="book-service" className="h-9 w-full">
+                      <SelectValue>{serviceLabel}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>{t("map.allServices")}</SelectItem>
+                      {(places.data?.categories ?? []).map((category) => (
+                        <SelectItem key={category.id} value={category.name}>
+                          {CATEGORY_KEYS[category.name]
+                            ? t(CATEGORY_KEYS[category.name])
+                            : category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="book-time">
+                    <T k="map.timeWindow" />
+                  </Label>
+                  <Select
+                    value={timeWindow || ALL}
+                    onValueChange={(value) => {
+                      if (value === ALL) patchParams({ from: null, to: null });
+                      else {
+                        const [from, to] = String(value).split("-");
+                        patchParams({ from, to });
+                      }
+                    }}
+                  >
+                    <SelectTrigger id="book-time" className="h-9 w-full">
+                      <SelectValue>{timeWindowLabel}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>{t("map.timeWindow.any")}</SelectItem>
+                      {TIME_WINDOWS.map((window) => (
+                        <SelectItem key={window.value} value={window.value}>
+                          {t(window.key)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="book-price">
+                    <T k="map.maxPrice" />
+                  </Label>
+                  <Input
+                    id="book-price"
+                    type="number"
+                    min={0}
+                    step={10000}
+                    value={maxPriceDraft ?? params.get("maxPrice") ?? ""}
+                    onChange={(event) => setMaxPriceDraft(event.target.value)}
+                    placeholder={t("map.maxPricePlaceholder")}
+                    className="h-9"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="book-sort">
+                    <T k="map.sort" />
+                  </Label>
+                  <Select
+                    value={sort}
+                    onValueChange={(value) =>
+                      patchParams({ sort: value === "recommended" ? null : value })
+                    }
+                  >
+                    <SelectTrigger id="book-sort" className="h-9 w-full">
+                      <SelectValue>{t(`map.sort.${sort}`)}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SORTS.map((key) => (
+                        <SelectItem key={key} value={key}>
+                          {t(`map.sort.${key}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               {chips.length > 0 ? (
                 <div className="border-t border-border px-5 py-3">
-                  <Button type="button" variant="ghost" size="sm" className="w-full rounded-xl" onClick={() => { resetFilters(); setFiltersOpen(false); }}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="w-full rounded-xl"
+                    onClick={() => {
+                      resetFilters();
+                      setFiltersOpen(false);
+                    }}
+                  >
                     <T k="map.reset" />
                   </Button>
                 </div>
@@ -670,7 +745,11 @@ export function BookExperience() {
           </Dialog>
 
           <div className="flex items-center gap-2">
-            <div ref={daysRef} className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-live="polite">
+            <div
+              ref={daysRef}
+              className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              aria-live="polite"
+            >
               <Button
                 type="button"
                 size="sm"
@@ -744,7 +823,13 @@ export function BookExperience() {
                   <X className="size-3" aria-hidden />
                 </Button>
               ))}
-              <Button type="button" size="xs" variant="ghost" onClick={resetFilters} className="h-6 px-2 font-normal text-brand-strong">
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                onClick={resetFilters}
+                className="h-6 px-2 font-normal text-brand-strong"
+              >
                 <T k="map.reset" />
               </Button>
             </div>
@@ -783,7 +868,10 @@ export function BookExperience() {
               {resultsQuery.isLoading ? (
                 <LoadingRows className="min-h-[180px]" />
               ) : resultsQuery.isError ? (
-                <ErrorState fallback={t("map.loadError")} onRetry={() => void resultsQuery.refetch()} />
+                <ErrorState
+                  fallback={t("map.loadError")}
+                  onRetry={() => void resultsQuery.refetch()}
+                />
               ) : results.length === 0 ? (
                 <EmptyState description={<T k="search.empty" />} className="gap-2 px-4 py-8" />
               ) : (
@@ -827,7 +915,9 @@ export function BookExperience() {
               <SheetTitle className="truncate">
                 {activeResult?.name ?? <T k="booking.title" />}
               </SheetTitle>
-              <SheetDescription><T k="booking.subtitle" /></SheetDescription>
+              <SheetDescription>
+                <T k="booking.subtitle" />
+              </SheetDescription>
             </div>
             <SheetClose
               render={

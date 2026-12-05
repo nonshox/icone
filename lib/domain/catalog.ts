@@ -24,7 +24,15 @@ export function toService(row: Row): Service {
 }
 
 export function toEmployeeService(_row: Row) {
-  return { id: _row.$id, barber: str(_row.barber), service: str(_row.service), price: num(_row.price), time: num(_row.time), active: _row.active !== false, sort: num(_row.sort) };
+  return {
+    id: _row.$id,
+    barber: str(_row.barber),
+    service: str(_row.service),
+    price: num(_row.price),
+    time: num(_row.time),
+    active: _row.active !== false,
+    sort: num(_row.sort),
+  };
 }
 
 export async function getService(id: string): Promise<Service | null> {
@@ -33,7 +41,12 @@ export async function getService(id: string): Promise<Service | null> {
 }
 
 export async function listBarberServices(barberId: string): Promise<Service[]> {
-  const rows = await list(TABLES.services, [Query.equal("barber", barberId), Query.orderAsc("sort"), Query.orderAsc("$createdAt"), Query.limit(200)]);
+  const rows = await list(TABLES.services, [
+    Query.equal("barber", barberId),
+    Query.orderAsc("sort"),
+    Query.orderAsc("$createdAt"),
+    Query.limit(200),
+  ]);
   return rows.map(toService);
 }
 
@@ -49,7 +62,12 @@ export async function listEmployeeServices(..._args: unknown[]) {
 
 export async function servicesForBase(barberId: string): Promise<OfferedService[]> {
   const own = await listBarberServices(barberId);
-  return own.map((service) => ({ ...service, ownPrice: service.price, ownTime: service.time, assigned: true }));
+  return own.map((service) => ({
+    ...service,
+    ownPrice: service.price,
+    ownTime: service.time,
+    assigned: true,
+  }));
 }
 
 export async function servicesFor(barberId: string): Promise<OfferedService[]> {
@@ -67,12 +85,18 @@ export async function canPerform(barberId: string, serviceId: string): Promise<b
   return offered.some((service) => service.id === serviceId && service.active);
 }
 
-export async function resolveOfferBase(barberId: string, serviceId: string): Promise<OfferedService | null> {
+export async function resolveOfferBase(
+  barberId: string,
+  serviceId: string,
+): Promise<OfferedService | null> {
   const offered = await servicesForBase(barberId);
   return offered.find((service) => service.id === serviceId) ?? null;
 }
 
-export async function resolveOffer(barberId: string, serviceId: string): Promise<OfferedService | null> {
+export async function resolveOffer(
+  barberId: string,
+  serviceId: string,
+): Promise<OfferedService | null> {
   const offered = await servicesFor(barberId);
   return offered.find((service) => service.id === serviceId) ?? null;
 }
@@ -83,8 +107,16 @@ export async function performedIds(barberId: string): Promise<Set<string>> {
 }
 
 export async function createService(input: {
-  barber: string; name: string; note?: string; price: number; time: number;
-  image?: string; category?: string; featured?: boolean; sort?: number; buffer?: number;
+  barber: string;
+  name: string;
+  note?: string;
+  price: number;
+  time: number;
+  image?: string;
+  category?: string;
+  featured?: boolean;
+  sort?: number;
+  buffer?: number;
 }): Promise<Service> {
   const row = await create(TABLES.services, {
     barber: input.barber,
@@ -102,7 +134,21 @@ export async function createService(input: {
   return toService(row);
 }
 
-export async function updateService(id: string, patch: Partial<{ name: string; note: string; price: number; time: number; active: boolean; image: string; category: string; featured: boolean; sort: number; buffer: number }>): Promise<Service> {
+export async function updateService(
+  id: string,
+  patch: Partial<{
+    name: string;
+    note: string;
+    price: number;
+    time: number;
+    active: boolean;
+    image: string;
+    category: string;
+    featured: boolean;
+    sort: number;
+    buffer: number;
+  }>,
+): Promise<Service> {
   const data: Record<string, unknown> = {};
   if (typeof patch.name === "string") data.name = patch.name.trim();
   if (typeof patch.note === "string") data.note = patch.note.trim();
@@ -122,10 +168,22 @@ export async function retireService(id: string): Promise<void> {
   await update(TABLES.services, id, { active: false });
 }
 
-export async function assignService(..._args: unknown[]) { void _args; return null; }
-export async function setEmployeeService(..._args: unknown[]) { void _args; return null; }
-export async function unassignService(..._args: unknown[]) { void _args; return; }
-export async function assignAllServices(..._args: unknown[]) { void _args; return; }
+export async function assignService(..._args: unknown[]) {
+  void _args;
+  return null;
+}
+export async function setEmployeeService(..._args: unknown[]) {
+  void _args;
+  return null;
+}
+export async function unassignService(..._args: unknown[]) {
+  void _args;
+  return;
+}
+export async function assignAllServices(..._args: unknown[]) {
+  void _args;
+  return;
+}
 
 export async function categories(): Promise<string[]> {
   const rows = await list(TABLES.categories, [Query.equal("active", true), Query.limit(100)]);

@@ -48,7 +48,9 @@ export default function AccountPage() {
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="narrow">
-        <h1 className="page-title mb-4"><T k="account.title" /></h1>
+        <h1 className="page-title mb-4">
+          <T k="account.title" />
+        </h1>
         <Suspense fallback={<AccountSkeleton />}>
           <AccountPanel />
         </Suspense>

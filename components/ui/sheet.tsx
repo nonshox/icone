@@ -15,10 +15,7 @@ const SheetTrigger = DialogPrimitive.Trigger;
 const SheetClose = DialogPrimitive.Close;
 const SheetPortal = DialogPrimitive.Portal;
 
-function SheetOverlay({
-  className,
-  ...props
-}: DialogBackdropProps) {
+function SheetOverlay({ className, ...props }: DialogBackdropProps) {
   return (
     <DialogPrimitive.Backdrop
       data-slot="sheet-overlay"
@@ -75,10 +72,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function SheetTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Title>) {
+function SheetTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
       data-slot="sheet-title"

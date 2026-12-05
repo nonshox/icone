@@ -143,12 +143,44 @@ export function formatPhone(value: string): string {
  * same Latin space, so a Russian name matches a Latin place row.
  */
 const CYR_TO_LAT: Record<string, string> = {
-  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z",
-  и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r",
-  с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh",
-  щ: "sch", ъ: "", ы: "y", э: "e", ю: "yu", я: "ya", ь: "",
+  а: "a",
+  б: "b",
+  в: "v",
+  г: "g",
+  д: "d",
+  е: "e",
+  ё: "e",
+  ж: "zh",
+  з: "z",
+  и: "i",
+  й: "y",
+  к: "k",
+  л: "l",
+  м: "m",
+  н: "n",
+  о: "o",
+  п: "p",
+  р: "r",
+  с: "s",
+  т: "t",
+  у: "u",
+  ф: "f",
+  х: "h",
+  ц: "ts",
+  ч: "ch",
+  ш: "sh",
+  щ: "sch",
+  ъ: "",
+  ы: "y",
+  э: "e",
+  ю: "yu",
+  я: "ya",
+  ь: "",
   // Uzbek Cyrillic
-  ў: "o", ғ: "g", қ: "q", ҳ: "h",
+  ў: "o",
+  ғ: "g",
+  қ: "q",
+  ҳ: "h",
 };
 
 /** Words OSM appends to a name but the places dataset never stores. */
@@ -190,11 +222,7 @@ function nameForms(value: string): string[] {
  * Resolve a free-text geocoder name to one row of the places dataset.
  * Returns the row itself so callers get the canonical `name` and its parent.
  */
-export function matchPlace(
-  value: string,
-  places: Place[],
-  kind?: Place["kind"],
-): Place | null {
+export function matchPlace(value: string, places: Place[], kind?: Place["kind"]): Place | null {
   const forms = nameForms(value);
   if (forms.length === 0) return null;
 
@@ -216,9 +244,7 @@ export function nearestPlace(
   maxKm = Infinity,
 ): { place: Place; km: number } | null {
   const regions = places.filter((place) => place.kind === "region");
-  const candidates = regions.length
-    ? regions
-    : places.filter((place) => place.kind === "city");
+  const candidates = regions.length ? regions : places.filter((place) => place.kind === "city");
   let best: { place: Place; km: number } | null = null;
   for (const place of candidates) {
     if (!place.lat || !place.lng) continue;
@@ -240,8 +266,7 @@ export function distanceKm(
   const dLng = ((b.lng - a.lng) * Math.PI) / 180;
   const lat1 = (a.lat * Math.PI) / 180;
   const lat2 = (b.lat * Math.PI) / 180;
-  const h =
-    Math.sin(dLat / 2) ** 2 + Math.sin(dLng / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
+  const h = Math.sin(dLat / 2) ** 2 + Math.sin(dLng / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
   return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(Math.max(0, h)))) * 10) / 10;
 }
 

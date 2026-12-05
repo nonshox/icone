@@ -35,12 +35,8 @@ export default function GlobalError({
             height={96}
             style={{ margin: "0 auto 12px", borderRadius: 10 }}
           />
-          <h1 style={{ fontSize: 20, margin: "0 0 8px" }}>
-            {t("error.title")}
-          </h1>
-          <p style={{ fontSize: 14, opacity: 0.7, margin: "0 0 20px" }}>
-            {t("error.body")}
-          </p>
+          <h1 style={{ fontSize: 20, margin: "0 0 8px" }}>{t("error.title")}</h1>
+          <p style={{ fontSize: 14, opacity: 0.7, margin: "0 0 20px" }}>{t("error.body")}</p>
           <button
             type="button"
             onClick={reset}

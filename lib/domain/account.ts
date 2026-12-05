@@ -4,16 +4,7 @@ import { cache } from "react";
 
 import { TABLES } from "@/lib/appwrite/db";
 
-import {
-  clean,
-  createOrGet,
-  get,
-  getMany,
-  json,
-  str,
-  update,
-  type Row,
-} from "./crud";
+import { clean, createOrGet, get, getMany, json, str, update, type Row } from "./crud";
 import { DEFAULT_PREFS, type Locale, type NotificationPrefs, type Profile } from "./types";
 
 const SIZES = { name: 64, phone: 32 };
@@ -57,20 +48,16 @@ export async function ensureProfile(user: {
   const username = clean(user.username ?? "", 64);
 
   try {
-    const row = await createOrGet(
-      TABLES.users,
-      user.$id,
-      {
-        name,
-        phone: "",
-        username,
-        role: "client",
-        locale: "uz",
-        prefs: "",
-        plan: "free",
-        state: "active",
-      },
-    );
+    const row = await createOrGet(TABLES.users, user.$id, {
+      name,
+      phone: "",
+      username,
+      role: "client",
+      locale: "uz",
+      prefs: "",
+      plan: "free",
+      state: "active",
+    });
     const profile = toProfile(row);
     if (username && !profile.username) {
       const updated = await update(TABLES.users, user.$id, { username });
@@ -102,25 +89,16 @@ export async function updateProfile(
 }
 
 /** Promote an account when it becomes a professional. Customer pages stay open. */
-export async function setRole(
-  userId: string,
-  role: "client" | "barber" | "admin",
-): Promise<void> {
+export async function setRole(userId: string, role: "client" | "barber" | "admin"): Promise<void> {
   await update(TABLES.users, userId, { role });
 }
 
-export async function setLocale(
-  userId: string,
-  locale: Locale,
-): Promise<Profile> {
+export async function setLocale(userId: string, locale: Locale): Promise<Profile> {
   const row = await update(TABLES.users, userId, { locale });
   return toProfile(row);
 }
 
-export async function setPrefs(
-  userId: string,
-  prefs: NotificationPrefs,
-): Promise<Profile> {
+export async function setPrefs(userId: string, prefs: NotificationPrefs): Promise<Profile> {
   const normalized: NotificationPrefs = {
     booking: !!prefs.booking,
     reminder: !!prefs.reminder,
@@ -135,5 +113,3 @@ export async function setPrefs(
 export async function suspendProfile(userId: string, suspended: boolean): Promise<void> {
   await update(TABLES.users, userId, { state: suspended ? "suspended" : "active" });
 }
-
-

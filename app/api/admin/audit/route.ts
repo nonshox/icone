@@ -33,10 +33,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const [entries, actions] = await Promise.all([
-      listAudit(parsed.data),
-      auditActions(),
-    ]);
+    const [entries, actions] = await Promise.all([listAudit(parsed.data), auditActions()]);
     return apiOk({ entries, actions });
   } catch (error) {
     console.error("[admin] audit list failed", error);

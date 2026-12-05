@@ -27,27 +27,18 @@ export function StatCard({
     <Card className={cn("border-border shadow-none ring-0", className)}>
       <CardContent className="flex items-center justify-between gap-3 p-5">
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-            {label}
-          </p>
+          <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
           <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
-          {note ? (
-            <p className="mt-1 text-xs text-muted-foreground">{note}</p>
-          ) : null}
+          {note ? <p className="mt-1 text-xs text-muted-foreground">{note}</p> : null}
         </div>
-        {Icon ? (
-          <Icon className="size-4 shrink-0 text-brand-strong" aria-hidden />
-        ) : null}
+        {Icon ? <Icon className="size-4 shrink-0 text-brand-strong" aria-hidden /> : null}
       </CardContent>
     </Card>
   );
 
   if (href) {
     return (
-      <Link
-        href={href}
-        className="block rounded-xl focus-visible:ring-2 focus-visible:ring-ring"
-      >
+      <Link href={href} className="block rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
         {card}
       </Link>
     );

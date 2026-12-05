@@ -42,21 +42,13 @@ export function DraftSync() {
   const rawStart = params.get("start");
   const parsedStart = rawStart === null ? Number.NaN : Number(rawStart);
   const start =
-    Number.isInteger(parsedStart) && parsedStart >= 0 && parsedStart < 1440
-      ? parsedStart
-      : null;
-  const hasDraft = Boolean(
-    barber || serviceKey || note || date || start !== null,
-  );
+    Number.isInteger(parsedStart) && parsedStart >= 0 && parsedStart < 1440 ? parsedStart : null;
+  const hasDraft = Boolean(barber || serviceKey || note || date || start !== null);
   // Discovery filters change the URL too. Only a real change to a draft field
   // may rehydrate — otherwise a filter toggle would wipe a picked slot.
-  const signature = [
-    barber,
-    serviceKey,
-    date,
-    start === null ? "" : String(start),
-    note,
-  ].join("\u0000");
+  const signature = [barber, serviceKey, date, start === null ? "" : String(start), note].join(
+    "\u0000",
+  );
   const lastSignature = useRef("");
 
   useEffect(() => {
@@ -70,15 +62,7 @@ export function DraftSync() {
       start,
       note,
     });
-  }, [
-    hasDraft,
-    signature,
-    barber,
-    serviceKey,
-    date,
-    start,
-    note,
-  ]);
+  }, [hasDraft, signature, barber, serviceKey, date, start, note]);
 
   return null;
 }

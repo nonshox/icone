@@ -254,9 +254,7 @@ export async function upsertCustomer(input: CustomerInput): Promise<CustomerReco
     aliases: JSON.stringify(aliases),
   };
 
-  const row = current
-    ? await update(CUSTOMERS, current.id, data)
-    : await create(CUSTOMERS, data);
+  const row = current ? await update(CUSTOMERS, current.id, data) : await create(CUSTOMERS, data);
   return toCustomer(row);
 }
 

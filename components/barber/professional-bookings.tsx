@@ -3,12 +3,7 @@
 import { useBookings, useSetStatus } from "@/lib/api/queries";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { T } from "@/components/i18n/t";
-import {
-  EmptyState,
-  ErrorState,
-  LoadingRows,
-  message,
-} from "@/components/ui/app-state";
+import { EmptyState, ErrorState, LoadingRows, message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { formatDate, label } from "@/lib/domain/time";
 import type { BookingRow, Status } from "@/lib/domain/types";
@@ -34,10 +29,7 @@ function group(rows: BookingRow[]): Array<[string, BookingRow[]]> {
   }
   return [...byDate.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, list]) => [
-      date,
-      list.sort((a, b) => a.start - b.start),
-    ]);
+    .map(([date, list]) => [date, list.sort((a, b) => a.start - b.start)]);
 }
 
 /** One compact list of real appointments — no calendar tabs or second inbox. */
@@ -50,8 +42,7 @@ export function ProfessionalBookings() {
     setStatus.mutate(
       { id, status },
       {
-        onSuccess: () =>
-          toast.success(`${t("work.agenda.toastStatus")}: ${t(`status.${status}`)}`),
+        onSuccess: () => toast.success(`${t("work.agenda.toastStatus")}: ${t(`status.${status}`)}`),
         onError: (error) =>
           toast.error(t("work.toast.failed"), {
             description: message(error, t("common.tryAgain")),
@@ -80,15 +71,10 @@ export function ProfessionalBookings() {
     <div className="space-y-5">
       {group(rows).map(([date, list]) => (
         <section key={date}>
-          <h2 className="mb-2 text-xs font-medium text-muted-foreground">
-            {formatDate(date)}
-          </h2>
+          <h2 className="mb-2 text-xs font-medium text-muted-foreground">{formatDate(date)}</h2>
           <ul className="divide-y divide-border rounded-xl border border-border bg-card">
             {list.map((row) => (
-              <li
-                key={row.id}
-                className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5"
-              >
+              <li key={row.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
                 <span className="w-14 shrink-0 text-sm font-medium tabular-nums">
                   {label(row.start)}
                 </span>

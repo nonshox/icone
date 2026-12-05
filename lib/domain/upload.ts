@@ -22,9 +22,7 @@ const ALLOWED: Record<string, string> = {
   "image/avif": "avif",
 };
 
-export type UploadResult =
-  | { ok: true; id: string; url: string }
-  | { ok: false; message: string };
+export type UploadResult = { ok: true; id: string; url: string } | { ok: false; message: string };
 
 function storage(): Storage {
   return new Storage(createAdminClient());

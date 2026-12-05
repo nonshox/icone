@@ -54,10 +54,7 @@ export async function GET() {
       Query.limit(40),
     ]);
     const ids = new Map(
-      stored.map((row) => [
-        key(num(row.day), num(row.start), num(row.end)),
-        row.$id,
-      ]),
+      stored.map((row) => [key(num(row.day), num(row.start), num(row.end)), row.$id]),
     );
     return apiOk({
       hours: rows.map((row) => ({
@@ -83,11 +80,7 @@ export async function POST(request: NextRequest) {
   if (!json.ok) return json.response;
   const parsed = createSchema.safeParse(json.value);
   if (!parsed.success) {
-    return apiError(
-      firstIssue(parsed.error, "Check the opening hours."),
-      400,
-      "invalid_hours",
-    );
+    return apiError(firstIssue(parsed.error, "Check the opening hours."), 400, "invalid_hours");
   }
 
   try {

@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+coverage
+playwright-report
+test-results
+package-lock.json
+tsconfig.tsbuildinfo
+*.md
+public
+functions/application-review/src

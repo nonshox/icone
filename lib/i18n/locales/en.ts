@@ -241,7 +241,8 @@ export const en: Record<string, string> = {
   "landing.badge": "Now booking in Tashkent",
   "landing.heroA": "Your chair is",
   "landing.heroB": "waiting.",
-  "landing.subtitle": "Book Tashkent's sharpest barbers in seconds. No calls, no queues, no passwords.",
+  "landing.subtitle":
+    "Book Tashkent's sharpest barbers in seconds. No calls, no queues, no passwords.",
   "landing.telegramOnly": "Sign in via Telegram — no password.",
   "landing.explore": "Explore barbers",
   "landing.liveCatalog": "Live catalogue",
@@ -295,11 +296,13 @@ export const en: Record<string, string> = {
   "auth.backHome": "Back home",
   "auth.brandLine1": "Good hair days,",
   "auth.brandLine2": "booked ahead.",
-  "auth.brandBody": "icone helps you book independent barbers without waiting. Sign in once, and your next chair is always a tap away.",
+  "auth.brandBody":
+    "icone helps you book independent barbers without waiting. Sign in once, and your next chair is always a tap away.",
   "auth.est": "Tashkent · est. 2026",
   "auth.crafted": "Crafted in Uzbekistan",
   "auth.members": "Members",
-  "auth.legal": "By continuing you agree to receive booking-related messages only. No newsletters, ever.",
+  "auth.legal":
+    "By continuing you agree to receive booking-related messages only. No newsletters, ever.",
   "auth.needHelp": "Need a hand?",
   "barber.featured": "Featured",
   "barber.bioFallback": "Precision cuts, calm chair.",
@@ -373,7 +376,8 @@ export const en: Record<string, string> = {
   "visits.review": "Leave a review",
   "visits.reviewed": "Reviewed",
   "visits.details": "Visit details",
-  "visits.cancelHintLate": "Less than {minutes} minutes left. Contact the barber to change this visit.",
+  "visits.cancelHintLate":
+    "Less than {minutes} minutes left. Contact the barber to change this visit.",
   "visits.cancelAsk": "Cancel this booking?",
   "visits.cancelled": "Booking cancelled",
   "visits.cancelFailed": "Could not cancel",
@@ -545,7 +549,8 @@ export const en: Record<string, string> = {
   "work.portfolio.dragHint": "Drag photos to change the order customers see.",
   "work.portfolio.drag": "Drag to reorder",
   "work.portfolio.manualAdd": "Add or edit one photo manually",
-  "work.portfolio.addPhotosHint": "Select multiple photos from your phone. We optimize them automatically before upload.",
+  "work.portfolio.addPhotosHint":
+    "Select multiple photos from your phone. We optimize them automatically before upload.",
   "work.portfolio.addPhotos": "Add photos",
   "work.portfolio.image": "Work photo",
   "work.portfolio.group": "Group",
@@ -601,7 +606,8 @@ export const en: Record<string, string> = {
   "work.settings.policiesHint": "Shown before a booking is made.",
   "work.settings.confirm": "Confirm each booking",
   "work.settings.cutoff": "Cancel/reschedule cutoff (minutes)",
-  "work.settings.cutoffHint": "Customers can cancel or reschedule until this many minutes before the start. After that, they must contact you. Default: 120.",
+  "work.settings.cutoffHint":
+    "Customers can cancel or reschedule until this many minutes before the start. After that, they must contact you. Default: 120.",
   "work.settings.confirmHint": "Approve every new request first.",
   "work.settings.policy": "Policy",
   "work.settings.notifications": "Notifications",
@@ -916,13 +922,15 @@ export const en: Record<string, string> = {
   "help.step4Body": "Your booking appears under My visits with the address and time.",
   "help.faqTitle": "Common questions",
   "help.q1": "How do I sign in?",
-  "help.a1": "No password: use Telegram on the website or in the Mini App. The session stays in an HttpOnly cookie.",
+  "help.a1":
+    "No password: use Telegram on the website or in the Mini App. The session stays in an HttpOnly cookie.",
   "help.q2": "Can I cancel a booking?",
   "help.a2": "Yes — cancel a future booking under My visits.",
   "help.q3": "How far ahead can I book?",
   "help.a3": "Up to 60 days, based on each barber's weekly hours and date overrides.",
   "help.q4": "What if a slot disappears?",
-  "help.a4": "If two people request the same time, the earlier confirmed request keeps it. Try another nearby time.",
+  "help.a4":
+    "If two people request the same time, the earlier confirmed request keeps it. Try another nearby time.",
   "help.q5": "When can I leave a review?",
   "help.a5": "Once the visit is marked completed — one review per booking.",
   "help.q6": "Where do I change my details?",
@@ -1102,8 +1110,10 @@ export const en: Record<string, string> = {
   "support.kind.other": "Other",
   "work.staff.cloneWeek": "Copy week to next week",
   "work.staff.cloneTitle": "Copy this week to next week?",
-  "work.staff.cloneHint": "Your weekly hours are copied to the same weekdays next week as date overrides. Any existing overrides on those dates are replaced.",
-  "work.staff.cloneBreaks": "Recurring breaks already apply every week — there is no need to copy them.",
+  "work.staff.cloneHint":
+    "Your weekly hours are copied to the same weekdays next week as date overrides. Any existing overrides on those dates are replaced.",
+  "work.staff.cloneBreaks":
+    "Recurring breaks already apply every week — there is no need to copy them.",
   "work.staff.cloneConfirm": "Copy to next week",
   "work.staff.cloneCancel": "Cancel",
   "work.staff.cloneSuccess": "Next week's hours were copied.",
@@ -1140,7 +1150,8 @@ export const en: Record<string, string> = {
   "visits.reschedule": "Reschedule",
   "visits.rescheduleTitle": "Pick a new time",
   "visits.rescheduleSave": "Save new time",
-  "visits.rescheduleHint": "The visit moves only if the new slot is free and inside the cancellation window.",
+  "visits.rescheduleHint":
+    "The visit moves only if the new slot is free and inside the cancellation window.",
   "visits.rescheduled": "Time changed",
   "visits.rescheduleFailed": "Could not reschedule",
   "visits.newDate": "New date",
@@ -1187,13 +1198,16 @@ export const en: Record<string, string> = {
   "work.agenda.month.11": "November",
   "work.agenda.month.12": "December",
   "walkin.title": "Walk-in visit",
-  "walkin.subtitle": "Register a customer who arrived without a booking. The time is blocked for online booking immediately.",
+  "walkin.subtitle":
+    "Register a customer who arrived without a booking. The time is blocked for online booking immediately.",
   "work.staff.breaks": "Breaks",
-  "work.staff.breaksHint": "Recurring breaks on specific weekdays. They are excluded from bookable time.",
+  "work.staff.breaksHint":
+    "Recurring breaks on specific weekdays. They are excluded from bookable time.",
   "work.staff.addBreak": "Add break",
   "work.staff.breaksEmpty": "No breaks yet.",
   "work.services.employeeMenu": "Employee menu",
-  "work.services.employeeMenuHint": "Assign shared services to employees and set their price and duration.",
+  "work.services.employeeMenuHint":
+    "Assign shared services to employees and set their price and duration.",
   "work.services.noEmployees": "No employees yet. Invite someone from the Team page first.",
   "work.services.pickEmployee": "Pick an employee",
   "work.services.employeeRequired": "Pick an employee first.",
@@ -1208,14 +1222,16 @@ export const en: Record<string, string> = {
   "work.services.overrideHint": "Price or duration changes apply to this employee only.",
   "work.services.allAssigned": "All services are assigned.",
   "work.branches.hoursTitle": "Branch working hours",
-  "work.branches.hoursHint": "Weekly hours for this branch. Changes affect bookable slots immediately.",
+  "work.branches.hoursHint":
+    "Weekly hours for this branch. Changes affect bookable slots immediately.",
   "work.branches.hoursPick": "Pick a branch",
   "work.branches.hoursEmpty": "No working hours set for this branch.",
   "work.branches.hoursLoadError": "Could not load working hours.",
   "work.branches.addWindow": "Add window",
   "work.team.active": "Active",
   "work.team.inactive": "Inactive",
-  "work.team.permsHint": "Checked grants explicitly; unchecked denies. Reset restores the role default.",
+  "work.team.permsHint":
+    "Checked grants explicitly; unchecked denies. Reset restores the role default.",
   "work.team.resetPerm": "Reset",
   "role.owner": "Owner",
   "role.manager": "Manager",
@@ -1257,7 +1273,8 @@ export const en: Record<string, string> = {
   "support.channel.email.action": "hello@icone.uz",
   "support.fixes": "Quick fixes",
   "support.fix.1.title": "The sign-in code never arrived",
-  "support.fix.1.body": "Send /start to the Telegram bot to request a new code. Codes expire after five minutes.",
+  "support.fix.1.body":
+    "Send /start to the Telegram bot to request a new code. Codes expire after five minutes.",
   "support.fix.2.title": "The chosen slot was taken",
   "support.fix.2.body": "Someone reserved it first. Pick another time from the barber profile.",
   "support.fix.3.title": "I need to change a visit",
@@ -1294,12 +1311,15 @@ export const en: Record<string, string> = {
   "work.settings.locating": "Locating…",
   "work.settings.locationFound": "Location updated",
   "work.settings.locationError": "Could not get your location. Enter the coordinates manually.",
-  "work.settings.coordsInvalid": "Latitude must be between -90 and 90, longitude between -180 and 180.",
+  "work.settings.coordsInvalid":
+    "Latitude must be between -90 and 90, longitude between -180 and 180.",
   "meta.site.title": "icone — your chair is waiting",
-  "meta.site.description": "Book Tashkent's sharpest barbers in seconds. Live availability, real profiles and one-tap Telegram sign-in. No calls, no queues, no passwords.",
+  "meta.site.description":
+    "Book Tashkent's sharpest barbers in seconds. Live availability, real profiles and one-tap Telegram sign-in. No calls, no queues, no passwords.",
   "meta.site.ogLocale": "en_US",
   "meta.home.title": "icone — barber booking in Tashkent",
-  "meta.home.description": "Find and book independent barbers in Tashkent. Live availability, honest prices and one-tap Telegram sign-in.",
+  "meta.home.description":
+    "Find and book independent barbers in Tashkent. Live availability, honest prices and one-tap Telegram sign-in.",
   "meta.private.description": "Your private space on icone — sign in with Telegram.",
   "meta.terms.description": "The terms that apply when you book a chair through icone.",
   "meta.privacy.description": "What icone stores, why it stores it and the choices you have.",
@@ -1315,42 +1335,59 @@ export const en: Record<string, string> = {
   "legal.supportLink": "Contact support →",
   "legal.terms.title": "Terms of use",
   "legal.terms.s1.title": "Using icone",
-  "legal.terms.s1.body": "icone connects members in Tashkent with barbers. We run the booking service; the barber provides the cut. Booking means you agree to arrive on time.",
+  "legal.terms.s1.body":
+    "icone connects members in Tashkent with barbers. We run the booking service; the barber provides the cut. Booking means you agree to arrive on time.",
   "legal.terms.s2.title": "Accounts",
-  "legal.terms.s2.body": "Sign in with Telegram. Give accurate details and keep access to your Telegram account. One person per account.",
+  "legal.terms.s2.body":
+    "Sign in with Telegram. Give accurate details and keep access to your Telegram account. One person per account.",
   "legal.terms.s3.title": "Bookings",
-  "legal.terms.s3.body": "A slot is held once it appears under My visits. Same-day bookings need at least 30 minutes of lead time; the calendar opens 60 days ahead. If two people request the same time, the earlier request keeps it.",
+  "legal.terms.s3.body":
+    "A slot is held once it appears under My visits. Same-day bookings need at least 30 minutes of lead time; the calendar opens 60 days ahead. If two people request the same time, the earlier request keeps it.",
   "legal.terms.s4.title": "Changes and cancellations",
-  "legal.terms.s4.body": "Cancel a future booking from My visits as early as you can. Repeated no-shows may limit your ability to book.",
+  "legal.terms.s4.body":
+    "Cancel a future booking from My visits as early as you can. Repeated no-shows may limit your ability to book.",
   "legal.terms.s5.title": "Prices and payment",
-  "legal.terms.s5.body": "Prices are shown in UZS before you confirm. Payment is settled directly with the barber; the platform takes no online payment and no commission.",
+  "legal.terms.s5.body":
+    "Prices are shown in UZS before you confirm. Payment is settled directly with the barber; the platform takes no online payment and no commission.",
   "legal.terms.s6.title": "Reviews",
-  "legal.terms.s6.body": "One review per completed booking. Reviews must describe your own visit; we may hide abusive or unrelated ones.",
+  "legal.terms.s6.body":
+    "One review per completed booking. Reviews must describe your own visit; we may hide abusive or unrelated ones.",
   "legal.terms.s7.title": "Availability of the service",
-  "legal.terms.s7.body": "Hours, schedules and barbers can change. If a visit cannot go ahead, we will tell you and help find another time.",
+  "legal.terms.s7.body":
+    "Hours, schedules and barbers can change. If a visit cannot go ahead, we will tell you and help find another time.",
   "legal.terms.s8.title": "Responsibility",
-  "legal.terms.s8.body": "The barber is responsible for the cut; icone for the booking platform. Neither is liable for losses not reasonably expected from a haircut appointment.",
+  "legal.terms.s8.body":
+    "The barber is responsible for the cut; icone for the booking platform. Neither is liable for losses not reasonably expected from a haircut appointment.",
   "legal.terms.s9.title": "Changes to these terms",
-  "legal.terms.s9.body": "We may update these terms. The current version is always on this page with the date below.",
+  "legal.terms.s9.body":
+    "We may update these terms. The current version is always on this page with the date below.",
   "legal.terms.law.title": "Governing law",
   "legal.terms.law.body": "These terms are governed by the law of the Republic of Uzbekistan.",
   "legal.privacy.title": "Privacy policy",
   "legal.privacy.s1.title": "What we store",
-  "legal.privacy.s1.body": "Your name, phone and sign-in identifier (Telegram id), plus bookings, reviews, saved barbers, notifications and preferences.",
+  "legal.privacy.s1.body":
+    "Your name, phone and sign-in identifier (Telegram id), plus bookings, reviews, saved barbers, notifications and preferences.",
   "legal.privacy.s2.title": "Why we store it",
-  "legal.privacy.s2.body": "To reserve chairs, show visits, send reminders and help support. We never use your details for advertising.",
+  "legal.privacy.s2.body":
+    "To reserve chairs, show visits, send reminders and help support. We never use your details for advertising.",
   "legal.privacy.s3.title": "Where it lives",
-  "legal.privacy.s3.body": "Data sits in Appwrite (fra region). Your session secret is in an HttpOnly cookie, never in localStorage, and the server API key never reaches the browser.",
+  "legal.privacy.s3.body":
+    "Data sits in Appwrite (fra region). Your session secret is in an HttpOnly cookie, never in localStorage, and the server API key never reaches the browser.",
   "legal.privacy.s4.title": "Who can see it",
-  "legal.privacy.s4.body": "A barber sees your name, service, time and note for a visit. Admin staff manage the catalogue and moderate reviews. We do not sell or rent your data.",
+  "legal.privacy.s4.body":
+    "A barber sees your name, service, time and note for a visit. Admin staff manage the catalogue and moderate reviews. We do not sell or rent your data.",
   "legal.privacy.s5.title": "Your choices",
-  "legal.privacy.s5.body": "Settings lets you change your details and preferences. Ask support to export or delete your data; we comply unless the law requires a record.",
+  "legal.privacy.s5.body":
+    "Settings lets you change your details and preferences. Ask support to export or delete your data; we comply unless the law requires a record.",
   "legal.privacy.s6.title": "Retention",
-  "legal.privacy.s6.body": "Booking and review records stay for your history. Closing your account removes personal details, except what the law requires.",
+  "legal.privacy.s6.body":
+    "Booking and review records stay for your history. Closing your account removes personal details, except what the law requires.",
   "legal.privacy.s7.title": "Security",
-  "legal.privacy.s7.body": "All privileged access runs server-side. There are no passwords — sign-in uses a short-lived code or a signed Telegram payload.",
+  "legal.privacy.s7.body":
+    "All privileged access runs server-side. There are no passwords — sign-in uses a short-lived code or a signed Telegram payload.",
   "legal.privacy.s8.title": "Changes",
-  "legal.privacy.s8.body": "We update this page if the policy changes materially. The date below refers to the current version.",
+  "legal.privacy.s8.body":
+    "We update this page if the policy changes materially. The date below refers to the current version.",
   "legal.privacy.questions.title": "Questions about your data",
   "legal.privacy.questions.body": "Email hello@icone.uz or use the Telegram bot.",
   "booking.nextAvailable": "Next available date",
@@ -1375,7 +1412,8 @@ export const en: Record<string, string> = {
   /* Public shell redesign — role context, landing and trust copy. */
   "nav.customer": "Customer",
   "landing.headline": "Your chair, booked in a tap.",
-  "landing.heroBody": "Find trusted barbers in Tashkent, pick an open slot, and walk in without waiting.",
+  "landing.heroBody":
+    "Find trusted barbers in Tashkent, pick an open slot, and walk in without waiting.",
   "landing.openMap": "Open map",
   "landing.barberCtaTitle": "A barber? Run your work your way.",
   "landing.barberCtaBody": "Profile, prices, schedule and bookings — all in one quiet workspace.",
@@ -1389,7 +1427,8 @@ export const en: Record<string, string> = {
   /* Home: one screen, location + time in one card, one CTA into /book. */
   "discovery.eyebrow": "Across Uzbekistan · independent barbers",
   "discovery.heroTitle": "Find your chair today.",
-  "discovery.heroBody": "Search an independent barber, service or place. Real open slots and clear prices, all in one quiet page.",
+  "discovery.heroBody":
+    "Search an independent barber, service or place. Real open slots and clear prices, all in one quiet page.",
   "discovery.searchLabel": "Search a barber, service or place",
   "discovery.searchPlaceholder": "Barber, service or place…",
   "discovery.findBarbers": "Find barbers",

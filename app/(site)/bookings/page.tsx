@@ -18,7 +18,9 @@ async function VisitsGate() {
 }
 
 function VisitsSkeleton() {
-  return <div className="h-40 animate-pulse rounded-2xl border border-border bg-muted/40" aria-hidden />;
+  return (
+    <div className="h-40 animate-pulse rounded-2xl border border-border bg-muted/40" aria-hidden />
+  );
 }
 
 export default function BookingsPage() {

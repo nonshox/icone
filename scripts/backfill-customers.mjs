@@ -35,10 +35,8 @@ const client = new Client()
 const db = new Databases(client);
 const databaseId = env.APPWRITE_DATABASE_ID;
 
-const str = (value, fallback = "") =>
-  typeof value === "string" ? value : fallback;
-const bool = (value, fallback = false) =>
-  typeof value === "boolean" ? value : fallback;
+const str = (value, fallback = "") => (typeof value === "string" ? value : fallback);
+const bool = (value, fallback = false) => (typeof value === "boolean" ? value : fallback);
 const log = (message) => console.log(message);
 
 function normalizePhone(value) {
@@ -299,9 +297,7 @@ async function main() {
     }
   }
 
-  log(
-    `  clients=${counts.clients} bookings=${counts.bookings} candidates=${counts.candidates}`,
-  );
+  log(`  clients=${counts.clients} bookings=${counts.bookings} candidates=${counts.candidates}`);
   log(
     `  created=${counts.created} existing=${counts.existing} conflicts=${counts.conflicts} errors=${counts.errors}`,
   );

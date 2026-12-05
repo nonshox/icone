@@ -35,9 +35,7 @@ const faqs = [
 const linkGroups = [
   {
     title: "nav.discover",
-    links: [
-      { href: "/book", label: "nav.book" },
-    ],
+    links: [{ href: "/book", label: "nav.book" }],
   },
   {
     title: "help.yourAccount",
@@ -48,9 +46,7 @@ const linkGroups = [
   },
   {
     title: "nav.forBarbers",
-    links: [
-      { href: "/become-barber", label: "nav.becomeBarber" },
-    ],
+    links: [{ href: "/become-barber", label: "nav.becomeBarber" }],
   },
   {
     title: "help.stillStuck",
@@ -65,9 +61,7 @@ const linkGroups = [
 export default function HelpPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain
-        width="default"
-      >
+      <PageMain width="default">
         <div className="space-y-2">
           <p className="eyebrow-brand">
             <T k="help.eyebrow" />
@@ -81,20 +75,28 @@ export default function HelpPage() {
         </div>
 
         <section className="mt-10 space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight"><T k="landing.how" /></h2>
+          <h2 className="text-xl font-semibold tracking-tight">
+            <T k="landing.how" />
+          </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {steps.map((step) => (
               <div key={step.number} className="rounded-2xl border border-border/70 bg-card/60 p-4">
                 <p className="text-xs font-medium tabular-nums text-brand-strong">{step.number}</p>
-                <h3 className="mt-2 font-medium"><T k={step.title} /></h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><T k={step.body} /></p>
+                <h3 className="mt-2 font-medium">
+                  <T k={step.title} />
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  <T k={step.body} />
+                </p>
               </div>
             ))}
           </div>
         </section>
 
         <section className="mt-12 space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight"><T k="help.faqTitle" /></h2>
+          <h2 className="text-xl font-semibold tracking-tight">
+            <T k="help.faqTitle" />
+          </h2>
           <div className="space-y-2">
             {faqs.map((item) => (
               <details
@@ -108,14 +110,18 @@ export default function HelpPage() {
                     aria-hidden
                   />
                 </summary>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground"><T k={item.a} /></p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  <T k={item.a} />
+                </p>
               </details>
             ))}
           </div>
         </section>
 
         <section className="mt-12 space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight"><T k="nav.help" /></h2>
+          <h2 className="text-xl font-semibold tracking-tight">
+            <T k="nav.help" />
+          </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {linkGroups.map((group) => (
               <div key={group.title} className="rounded-2xl border border-border/70 bg-card/60 p-4">
@@ -141,20 +147,31 @@ export default function HelpPage() {
 
         <section className="mt-12 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-border/70 bg-card/60 p-5">
-            <h2 className="font-medium"><T k="nav.telegram" /></h2>
-            <p className="mt-1 text-sm text-muted-foreground"><T k="auth.telegramHelp" /></p>
+            <h2 className="font-medium">
+              <T k="nav.telegram" />
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              <T k="auth.telegramHelp" />
+            </p>
             <a
               href={`https://t.me/${publicConfig.telegramBotUsername}`}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-4 h-9 rounded-xl")}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "mt-4 h-9 rounded-xl",
+              )}
             >
               <T k="nav.telegram" />
             </a>
           </div>
           <div className="rounded-2xl border border-border/70 bg-card/60 p-5">
-            <h2 className="font-medium"><T k="help.stillStuck" /></h2>
-            <p className="mt-1 text-sm text-muted-foreground"><T k="help.stillStuckBody" /></p>
+            <h2 className="font-medium">
+              <T k="help.stillStuck" />
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              <T k="help.stillStuckBody" />
+            </p>
             <Link
               href="/support"
               className={cn(buttonVariants({ size: "sm" }), "mt-4 h-9 rounded-xl")}
@@ -163,8 +180,12 @@ export default function HelpPage() {
             </Link>
           </div>
           <div className="rounded-2xl border border-border/70 bg-card/60 p-5">
-            <h2 className="font-medium"><T k="help.yourAccount" /></h2>
-            <p className="mt-1 text-sm text-muted-foreground"><T k="help.accountBody" /></p>
+            <h2 className="font-medium">
+              <T k="help.yourAccount" />
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              <T k="help.accountBody" />
+            </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href="/settings"

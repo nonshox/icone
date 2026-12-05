@@ -10,7 +10,10 @@ describe("http helpers", () => {
 
     const err = apiError("Nope", 400, "bad");
     expect(err.status).toBe(400);
-    await expect(err.json()).resolves.toEqual({ ok: false, error: { message: "Nope", code: "bad" } });
+    await expect(err.json()).resolves.toEqual({
+      ok: false,
+      error: { message: "Nope", code: "bad" },
+    });
   });
 
   it("returns 429 with retry header", async () => {
@@ -20,9 +23,27 @@ describe("http helpers", () => {
   });
 
   it("checks same-origin safely", () => {
-    expect(isSameOrigin(new Request("https://example.com/api", { headers: { origin: "https://example.com", host: "example.com" } }))).toBe(true);
-    expect(isSameOrigin(new Request("https://example.com/api", { headers: { origin: "https://evil.com", host: "example.com" } }))).toBe(false);
+    expect(
+      isSameOrigin(
+        new Request("https://example.com/api", {
+          headers: { origin: "https://example.com", host: "example.com" },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isSameOrigin(
+        new Request("https://example.com/api", {
+          headers: { origin: "https://evil.com", host: "example.com" },
+        }),
+      ),
+    ).toBe(false);
     expect(isSameOrigin(new Request("https://example.com/api"))).toBe(true);
-    expect(isSameOrigin(new Request("https://example.com/api", { headers: { origin: "not-a-url", host: "example.com" } }))).toBe(false);
+    expect(
+      isSameOrigin(
+        new Request("https://example.com/api", {
+          headers: { origin: "not-a-url", host: "example.com" },
+        }),
+      ),
+    ).toBe(false);
   });
 });

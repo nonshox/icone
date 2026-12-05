@@ -51,21 +51,34 @@ export function ApplicationsView() {
   const error = errorText ?? (list.error ? message(list.error, t("admin.loadError")) : null);
 
   return (
-    <Section title={<T k="admin.applications.title" />} description={<T k="admin.applications.description" />}>
+    <Section
+      title={<T k="admin.applications.title" />}
+      description={<T k="admin.applications.description" />}
+    >
       <FormError text={error} />
       {list.isPending ? (
         <LoadingRows />
       ) : (list.data ?? []).length === 0 ? (
-        <Empty><T k="admin.noApplications" /></Empty>
+        <Empty>
+          <T k="admin.noApplications" />
+        </Empty>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead><T k="common.name" /></TableHead>
-                <TableHead><T k="admin.city" /></TableHead>
-                <TableHead><T k="common.status" /></TableHead>
-                <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                <TableHead>
+                  <T k="common.name" />
+                </TableHead>
+                <TableHead>
+                  <T k="admin.city" />
+                </TableHead>
+                <TableHead>
+                  <T k="common.status" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <T k="admin.actions" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -110,7 +123,10 @@ export function ApplicationsView() {
                               placeholder={t("admin.appNote")}
                               className="h-8 w-32"
                               onChange={(event) =>
-                                setNotes((current) => ({ ...current, [item.id]: event.target.value }))
+                                setNotes((current) => ({
+                                  ...current,
+                                  [item.id]: event.target.value,
+                                }))
                               }
                             />
                             <Button
@@ -132,9 +148,7 @@ export function ApplicationsView() {
                             </Button>
                           </>
                         ) : (
-                          <span className="text-xs text-muted-foreground">
-                            {item.note || "—"}
-                          </span>
+                          <span className="text-xs text-muted-foreground">{item.note || "—"}</span>
                         )}
                       </div>
                     </TableCell>
@@ -144,19 +158,27 @@ export function ApplicationsView() {
                       <TableCell colSpan={5}>
                         <dl className="grid gap-2 rounded-lg border bg-muted/30 p-3 text-sm sm:grid-cols-2">
                           <div>
-                            <dt className="text-xs text-muted-foreground"><T k="common.phone" /></dt>
+                            <dt className="text-xs text-muted-foreground">
+                              <T k="common.phone" />
+                            </dt>
                             <dd>{item.phone || "—"}</dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-muted-foreground"><T k="admin.address" /></dt>
+                            <dt className="text-xs text-muted-foreground">
+                              <T k="admin.address" />
+                            </dt>
                             <dd>{item.address || "—"}</dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-muted-foreground"><T k="admin.bio" /></dt>
+                            <dt className="text-xs text-muted-foreground">
+                              <T k="admin.bio" />
+                            </dt>
                             <dd>{item.bio || "—"}</dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-muted-foreground"><T k="common.date" /></dt>
+                            <dt className="text-xs text-muted-foreground">
+                              <T k="common.date" />
+                            </dt>
                             <dd>{item.created.slice(0, 10)}</dd>
                           </div>
                         </dl>

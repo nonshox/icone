@@ -25,9 +25,7 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain
-        width="narrow"
-      >
+      <PageMain width="narrow">
         <div className="space-y-2">
           <p className="eyebrow-brand">
             <T k="legal.eyebrow" />
@@ -44,7 +42,9 @@ export default function PrivacyPage() {
           {sections.map((section) => (
             <Card key={section.titleKey} size="sm">
               <CardHeader>
-                <CardTitle><T k={section.titleKey} /></CardTitle>
+                <CardTitle>
+                  <T k={section.titleKey} />
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-sm leading-relaxed text-muted-foreground">
@@ -57,7 +57,9 @@ export default function PrivacyPage() {
 
         <Card className="mt-8">
           <CardHeader>
-            <CardTitle><T k="legal.privacy.questions.title" /></CardTitle>
+            <CardTitle>
+              <T k="legal.privacy.questions.title" />
+            </CardTitle>
             <CardDescription>
               <T k="legal.privacy.questions.body" />
             </CardDescription>
@@ -72,7 +74,6 @@ export default function PrivacyPage() {
           </CardContent>
         </Card>
       </PageMain>
-
     </div>
   );
 }

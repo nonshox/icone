@@ -2,12 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type {
-  Locale,
-  Notification,
-  NotificationPrefs,
-  Profile,
-} from "@/lib/domain/types";
+import type { Locale, Notification, NotificationPrefs, Profile } from "@/lib/domain/types";
 
 import { api } from "./client";
 import { keys } from "./queries";

@@ -16,15 +16,7 @@ import { optimizeImageFile } from "@/lib/client/image";
 
 import { api, ApiError } from "./client";
 
-export type {
-  Barber,
-  BookingRow,
-  Client,
-  Notification,
-  NotificationPrefs,
-  PortfolioItem,
-  Service,
-};
+export type { Barber, BookingRow, Client, Notification, NotificationPrefs, PortfolioItem, Service };
 
 export type Customer = Client & { visits: number; last: string; name: string };
 export type CustomerDetail = Customer & {
@@ -55,12 +47,7 @@ export type ServiceInput = {
   /** Appwrite file id (or a legacy external URL). */
   image?: string;
 };
-export type UploadFolder =
-  | "avatar"
-  | "logo"
-  | "cover"
-  | "portfolio"
-  | "service";
+export type UploadFolder = "avatar" | "logo" | "cover" | "portfolio" | "service";
 export type UploadedFile = { id: string; url: string };
 export type ServicePatch = Partial<ServiceInput> & { id: string };
 export type PortfolioPatch = Partial<PortfolioInput> & { id: string };
@@ -91,18 +78,14 @@ function refresh(client: QueryClient, catalogue = false) {
 export function useBarberServices() {
   return useQuery({
     queryKey: barberKeys.services,
-    queryFn: () =>
-      api<{ services: Service[] }>("/api/barber/services").then((r) => r.services),
+    queryFn: () => api<{ services: Service[] }>("/api/barber/services").then((r) => r.services),
   });
 }
 
 export function useBarberCustomers() {
   return useQuery({
     queryKey: barberKeys.customers,
-    queryFn: () =>
-      api<{ customers: Customer[] }>("/api/barber/customers").then(
-        (r) => r.customers,
-      ),
+    queryFn: () => api<{ customers: Customer[] }>("/api/barber/customers").then((r) => r.customers),
   });
 }
 
@@ -110,9 +93,9 @@ export function useBarberCustomer(id: string) {
   return useQuery({
     queryKey: barberKeys.customer(id),
     queryFn: () =>
-      api<{ customer: CustomerDetail }>(
-        `/api/barber/customers?id=${encodeURIComponent(id)}`,
-      ).then((r) => r.customer),
+      api<{ customer: CustomerDetail }>(`/api/barber/customers?id=${encodeURIComponent(id)}`).then(
+        (r) => r.customer,
+      ),
     enabled: Boolean(id),
   });
 }
@@ -120,10 +103,7 @@ export function useBarberCustomer(id: string) {
 export function useBarberPortfolio() {
   return useQuery({
     queryKey: barberKeys.portfolio,
-    queryFn: () =>
-      api<{ items: PortfolioItem[] }>("/api/barber/portfolio").then(
-        (r) => r.items,
-      ),
+    queryFn: () => api<{ items: PortfolioItem[] }>("/api/barber/portfolio").then((r) => r.items),
   });
 }
 
@@ -144,9 +124,7 @@ export function useBarberSettings() {
   return useQuery({
     queryKey: barberKeys.settings,
     queryFn: () =>
-      api<{ barber: Barber; prefs: NotificationPrefs; scope?: string }>(
-        "/api/barber/settings",
-      ),
+      api<{ barber: Barber; prefs: NotificationPrefs; scope?: string }>("/api/barber/settings"),
   });
 }
 
@@ -274,13 +252,10 @@ export function useUpdateBarberSettings() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: SettingsPatch) =>
-      api<{ barber: Barber; prefs: NotificationPrefs }>(
-        "/api/barber/settings",
-        {
-          method: "PATCH",
-          body: JSON.stringify(input),
-        },
-      ),
+      api<{ barber: Barber; prefs: NotificationPrefs }>("/api/barber/settings", {
+        method: "PATCH",
+        body: JSON.stringify(input),
+      }),
     onSuccess: () => refresh(client, true),
   });
 }
@@ -305,11 +280,7 @@ type UploadResponse = {
  * so the browser keeps the multipart boundary and reports real progress.
  * Cookies are sent automatically for this same-origin request.
  */
-function sendImage({
-  file,
-  folder,
-  onProgress,
-}: UploadVariables): Promise<UploadedFile> {
+function sendImage({ file, folder, onProgress }: UploadVariables): Promise<UploadedFile> {
   return new Promise((resolve, reject) => {
     const body = new FormData();
     body.append("file", file);
@@ -329,12 +300,7 @@ function sendImage({
       } catch {
         // Leave the generic message below.
       }
-      if (
-        xhr.status >= 200 &&
-        xhr.status < 300 &&
-        data?.ok &&
-        typeof data.id === "string"
-      ) {
+      if (xhr.status >= 200 && xhr.status < 300 && data?.ok && typeof data.id === "string") {
         resolve({ id: data.id, url: typeof data.url === "string" ? data.url : "" });
         return;
       }
@@ -346,8 +312,7 @@ function sendImage({
         ),
       );
     };
-    xhr.onerror = () =>
-      reject(new ApiError("Upload failed.", "upload_failed", 0));
+    xhr.onerror = () => reject(new ApiError("Upload failed.", "upload_failed", 0));
     xhr.send(body);
   });
 }

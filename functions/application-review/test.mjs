@@ -43,10 +43,7 @@ test("forwards a direct terminal decision to the protected app endpoint", async 
 
     assert.equal(result.body.ok, true);
     assert.equal(request.url, "https://icone-uz.vercel.app/api/hooks/applications");
-    assert.equal(
-      request.options.headers.authorization,
-      `Bearer ${"a".repeat(32)}`,
-    );
+    assert.equal(request.options.headers.authorization, `Bearer ${"a".repeat(32)}`);
     assert.deepEqual(JSON.parse(request.options.body), {
       applicationId: "application-id",
     });

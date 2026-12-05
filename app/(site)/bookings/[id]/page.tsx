@@ -30,17 +30,13 @@ function BookingSkeleton() {
   );
 }
 
-export default function BookingPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function BookingPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain
-        width="narrow"
-      >
-        <h1 className="page-title"><T k="visits.details" /></h1>
+      <PageMain width="narrow">
+        <h1 className="page-title">
+          <T k="visits.details" />
+        </h1>
 
         <div className="mt-6">
           <Suspense fallback={<BookingSkeleton />}>

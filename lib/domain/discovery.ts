@@ -21,12 +21,44 @@ import { addDays, shopClock } from "./time";
 /* ------------------------------------------------------------ text folding */
 
 const CYR_TO_LAT: Record<string, string> = {
-  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z",
-  и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r",
-  с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh",
-  щ: "sch", ъ: "", ы: "y", э: "e", ю: "yu", я: "ya", ь: "",
+  а: "a",
+  б: "b",
+  в: "v",
+  г: "g",
+  д: "d",
+  е: "e",
+  ё: "e",
+  ж: "zh",
+  з: "z",
+  и: "i",
+  й: "y",
+  к: "k",
+  л: "l",
+  м: "m",
+  н: "n",
+  о: "o",
+  п: "p",
+  р: "r",
+  с: "s",
+  т: "t",
+  у: "u",
+  ф: "f",
+  х: "h",
+  ц: "ts",
+  ч: "ch",
+  ш: "sh",
+  щ: "sch",
+  ъ: "",
+  ы: "y",
+  э: "e",
+  ю: "yu",
+  я: "ya",
+  ь: "",
   // Uzbek Cyrillic
-  ў: "o", ғ: "g", қ: "q", ҳ: "h",
+  ў: "o",
+  ғ: "g",
+  қ: "q",
+  ҳ: "h",
 };
 
 /**
@@ -63,13 +95,7 @@ export function matches(haystack: string, needle: string): boolean {
 
 /* -------------------------------------------------------------- shapes */
 
-export type SortKey =
-  | "recommended"
-  | "nearest"
-  | "rating"
-  | "price"
-  | "soonest"
-  | "reviews";
+export type SortKey = "recommended" | "nearest" | "rating" | "price" | "soonest" | "reviews";
 
 export const SORT_KEYS: readonly SortKey[] = [
   "recommended",
@@ -165,19 +191,10 @@ type Candidate = {
  * in a couple of pages; paging instead of a hard `limit` keeps busy menus and
  * review trails from silently truncating the candidate set.
  */
-async function paged(
-  table: string,
-  queries: string[],
-  page = 200,
-  maxRows = 4000,
-): Promise<Row[]> {
+async function paged(table: string, queries: string[], page = 200, maxRows = 4000): Promise<Row[]> {
   const rows: Row[] = [];
   for (let offset = 0; offset < maxRows; offset += page) {
-    const batch = await list(table, [
-      ...queries,
-      Query.limit(page),
-      Query.offset(offset),
-    ]);
+    const batch = await list(table, [...queries, Query.limit(page), Query.offset(offset)]);
     rows.push(...batch);
     if (batch.length < page) break;
   }
@@ -232,7 +249,6 @@ async function barberCandidates(): Promise<Candidate[]> {
   const out: Candidate[] = [];
 
   for (const barber of barbers) {
-
     out.push({
       id: barber.id,
       name: barber.name,
@@ -278,12 +294,7 @@ async function attachIndependentServices(candidates: Candidate[]): Promise<Candi
   const ids = candidates.map((row) => row.id);
   if (ids.length === 0) return candidates;
 
-  const rows = await pagedByField(
-    TABLES.services,
-    "barber",
-    ids,
-    [Query.equal("active", true)],
-  );
+  const rows = await pagedByField(TABLES.services, "barber", ids, [Query.equal("active", true)]);
   const byBarber = groupBy(rows, (row) => str(row.barber));
 
   return candidates.filter((candidate) => {
@@ -439,9 +450,12 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   const needle = query.q?.trim() ?? "";
   const within = query.within ?? 7;
   const origin =
-    typeof query.lat === "number" && Number.isFinite(query.lat) &&
-    typeof query.lng === "number" && Number.isFinite(query.lng) &&
-    Math.abs(query.lat) <= 90 && Math.abs(query.lng) <= 180
+    typeof query.lat === "number" &&
+    Number.isFinite(query.lat) &&
+    typeof query.lng === "number" &&
+    Number.isFinite(query.lng) &&
+    Math.abs(query.lat) <= 90 &&
+    Math.abs(query.lng) <= 180
       ? { lat: query.lat, lng: query.lng }
       : null;
   // A radius is only meaningful with an origin, and only when it is a real
@@ -462,8 +476,10 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
           distanceKm(origin, { lat: candidate.lat, lng: candidate.lng }) > radius
       : null;
   const bounds =
-    typeof query.north === "number" && typeof query.south === "number" &&
-    typeof query.east === "number" && typeof query.west === "number" &&
+    typeof query.north === "number" &&
+    typeof query.south === "number" &&
+    typeof query.east === "number" &&
+    typeof query.west === "number" &&
     query.north > query.south
       ? { north: query.north, south: query.south, east: query.east, west: query.west }
       : null;
@@ -472,15 +488,21 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
         if (candidate.lat === 0 && candidate.lng === 0) return true;
         if (candidate.lat < bounds.south || candidate.lat > bounds.north) return true;
         // Handle antimeridian crossing (unlikely for Uzbekistan but safe).
-        if (bounds.west <= bounds.east) return candidate.lng < bounds.west || candidate.lng > bounds.east;
+        if (bounds.west <= bounds.east)
+          return candidate.lng < bounds.west || candidate.lng > bounds.east;
         return candidate.lng < bounds.west && candidate.lng > bounds.east;
       }
     : null;
   // Both ends must be real minute-of-day integers; one alone is no filter.
   const timeWindow =
-    typeof query.from === "number" && Number.isInteger(query.from) &&
-    typeof query.to === "number" && Number.isInteger(query.to) &&
-    query.from >= 0 && query.from <= 1439 && query.to >= 0 && query.to <= 1439
+    typeof query.from === "number" &&
+    Number.isInteger(query.from) &&
+    typeof query.to === "number" &&
+    Number.isInteger(query.to) &&
+    query.from >= 0 &&
+    query.from <= 1439 &&
+    query.to >= 0 &&
+    query.to <= 1439
       ? { from: query.from, to: query.to }
       : null;
 
@@ -511,7 +533,8 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   const located = candidates.filter((candidate) => {
     if (query.city) {
       const cityOk = cityMatches.has(candidate.city);
-      const districtOk = regionDistrictNames.size > 0 && regionDistrictNames.has(candidate.district);
+      const districtOk =
+        regionDistrictNames.size > 0 && regionDistrictNames.has(candidate.district);
       const nameOk = cityMatches.has(candidate.district);
       if (!cityOk && !districtOk && !nameOk) return false;
     }
@@ -555,15 +578,13 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
       Math.abs(candidate.lng) <= 180;
     return {
       candidate,
-      distance: origin && hasDistance
-        ? distanceKm(origin, { lat: candidate.lat, lng: candidate.lng })
-        : 0,
+      distance:
+        origin && hasDistance ? distanceKm(origin, { lat: candidate.lat, lng: candidate.lng }) : 0,
       hasDistance,
     };
   });
 
-  const needsLive =
-    query.openNow || sort === "soonest" || !!query.within || !!timeWindow;
+  const needsLive = query.openNow || sort === "soonest" || !!query.within || !!timeWindow;
 
   // Pass 2: order by the cheap signals and shortlist before touching the
   // availability engine. "Soonest" has no static signal of its own, so it is
@@ -647,7 +668,9 @@ function compareRows(
     case "price":
       return a.candidate.price - b.candidate.price;
     case "reviews":
-      return (counts.get(b.candidate.reviewTarget) ?? 0) - (counts.get(a.candidate.reviewTarget) ?? 0);
+      return (
+        (counts.get(b.candidate.reviewTarget) ?? 0) - (counts.get(a.candidate.reviewTarget) ?? 0)
+      );
     case "soonest":
       return compareNext(a.next ?? null, b.next ?? null);
     case "recommended":

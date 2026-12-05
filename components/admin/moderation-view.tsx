@@ -121,17 +121,29 @@ function ReportQueue() {
     <Section title={<T k="padmin.reports.title" />} description={<T k="padmin.reports.desc" />}>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="report-state"><T k="padmin.reports.filter" /></Label>
+          <Label htmlFor="report-state">
+            <T k="padmin.reports.filter" />
+          </Label>
           <Select value={filter} onValueChange={(value) => setFilter(value as "all" | ReportState)}>
             <SelectTrigger id="report-state" className="h-9 w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all"><T k="padmin.state.all" /></SelectItem>
-              <SelectItem value="open"><T k="padmin.state.open" /></SelectItem>
-              <SelectItem value="review"><T k="padmin.state.review" /></SelectItem>
-              <SelectItem value="resolved"><T k="padmin.state.resolved" /></SelectItem>
-              <SelectItem value="rejected"><T k="padmin.state.rejected" /></SelectItem>
+              <SelectItem value="all">
+                <T k="padmin.state.all" />
+              </SelectItem>
+              <SelectItem value="open">
+                <T k="padmin.state.open" />
+              </SelectItem>
+              <SelectItem value="review">
+                <T k="padmin.state.review" />
+              </SelectItem>
+              <SelectItem value="resolved">
+                <T k="padmin.state.resolved" />
+              </SelectItem>
+              <SelectItem value="rejected">
+                <T k="padmin.state.rejected" />
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -144,26 +156,44 @@ function ReportQueue() {
       {reports.isPending ? (
         <LoadingRows />
       ) : rows.length === 0 ? (
-        <Empty><T k="padmin.reports.empty" /></Empty>
+        <Empty>
+          <T k="padmin.reports.empty" />
+        </Empty>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead><T k="padmin.reports.reporter" /></TableHead>
-                <TableHead><T k="padmin.reports.kind" /></TableHead>
-                <TableHead><T k="padmin.reports.target" /></TableHead>
-                <TableHead><T k="padmin.reports.note" /></TableHead>
-                <TableHead><T k="common.status" /></TableHead>
-                <TableHead><T k="common.date" /></TableHead>
-                <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                <TableHead>
+                  <T k="padmin.reports.reporter" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.reports.kind" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.reports.target" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.reports.note" />
+                </TableHead>
+                <TableHead>
+                  <T k="common.status" />
+                </TableHead>
+                <TableHead>
+                  <T k="common.date" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <T k="admin.actions" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.map((report) => (
                 <Fragment key={report.id}>
                   <TableRow>
-                    <TableCell className="font-mono text-xs">{report.reporter.slice(0, 10) || "—"}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {report.reporter.slice(0, 10) || "—"}
+                    </TableCell>
                     <TableCell>{report.kind}</TableCell>
                     <TableCell className="max-w-48 truncate font-mono text-xs">
                       {report.target || "—"}
@@ -174,13 +204,15 @@ function ReportQueue() {
                         <span className="block text-xs">· {report.detail}</span>
                       ) : null}
                     </TableCell>
-                    <TableCell><StateBadge state={report.state} /></TableCell>
+                    <TableCell>
+                      <StateBadge state={report.state} />
+                    </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {report.created.slice(0, 10)}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex flex-wrap justify-end gap-2">
-                        {(report.state === "open" || report.state === "review") ? (
+                        {report.state === "open" || report.state === "review" ? (
                           <>
                             <Button
                               type="button"
@@ -296,16 +328,26 @@ function TicketQueue() {
     <Section title={<T k="padmin.tickets.title" />} description={<T k="padmin.tickets.desc" />}>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="ticket-state"><T k="padmin.reports.filter" /></Label>
+          <Label htmlFor="ticket-state">
+            <T k="padmin.reports.filter" />
+          </Label>
           <Select value={filter} onValueChange={(value) => setFilter(value as "all" | TicketState)}>
             <SelectTrigger id="ticket-state" className="h-9 w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all"><T k="padmin.state.all" /></SelectItem>
-              <SelectItem value="open"><T k="padmin.state.open" /></SelectItem>
-              <SelectItem value="answered"><T k="padmin.state.answered" /></SelectItem>
-              <SelectItem value="closed"><T k="padmin.state.closed" /></SelectItem>
+              <SelectItem value="all">
+                <T k="padmin.state.all" />
+              </SelectItem>
+              <SelectItem value="open">
+                <T k="padmin.state.open" />
+              </SelectItem>
+              <SelectItem value="answered">
+                <T k="padmin.state.answered" />
+              </SelectItem>
+              <SelectItem value="closed">
+                <T k="padmin.state.closed" />
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -318,25 +360,41 @@ function TicketQueue() {
       {tickets.isPending ? (
         <LoadingRows />
       ) : rows.length === 0 ? (
-        <Empty><T k="padmin.tickets.empty" /></Empty>
+        <Empty>
+          <T k="padmin.tickets.empty" />
+        </Empty>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead><T k="padmin.tickets.user" /></TableHead>
-                <TableHead><T k="padmin.tickets.topic" /></TableHead>
-                <TableHead><T k="padmin.tickets.body" /></TableHead>
-                <TableHead><T k="common.status" /></TableHead>
-                <TableHead><T k="common.date" /></TableHead>
-                <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                <TableHead>
+                  <T k="padmin.tickets.user" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.tickets.topic" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.tickets.body" />
+                </TableHead>
+                <TableHead>
+                  <T k="common.status" />
+                </TableHead>
+                <TableHead>
+                  <T k="common.date" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <T k="admin.actions" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.map((ticket) => (
                 <Fragment key={ticket.id}>
                   <TableRow>
-                    <TableCell className="font-mono text-xs">{ticket.user.slice(0, 10) || "—"}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {ticket.user.slice(0, 10) || "—"}
+                    </TableCell>
                     <TableCell className="font-medium">{ticket.topic}</TableCell>
                     <TableCell className="max-w-72 whitespace-normal text-muted-foreground">
                       {ticket.body}
@@ -344,7 +402,9 @@ function TicketQueue() {
                         <span className="block text-xs">↳ {ticket.reply}</span>
                       ) : null}
                     </TableCell>
-                    <TableCell><StateBadge state={ticket.state} /></TableCell>
+                    <TableCell>
+                      <StateBadge state={ticket.state} />
+                    </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {ticket.created.slice(0, 10)}
                     </TableCell>
@@ -512,14 +572,18 @@ function SettingsFields({ settings }: { settings: PlatformSettings }) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="settings-notice"><T k="padmin.settings.notice" /></Label>
+        <Label htmlFor="settings-notice">
+          <T k="padmin.settings.notice" />
+        </Label>
         <Textarea
           id="settings-notice"
           value={draft.notice}
           maxLength={512}
           onChange={(event) => patch("notice", event.target.value)}
         />
-        <p className="text-xs text-muted-foreground"><T k="padmin.settings.noticeHint" /></p>
+        <p className="text-xs text-muted-foreground">
+          <T k="padmin.settings.noticeHint" />
+        </p>
       </div>
 
       <FormError text={formError} />
@@ -577,21 +641,32 @@ function AuditPanel() {
     <Section title={<T k="padmin.audit.title" />} description={<T k="padmin.audit.desc" />}>
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-1.5">
-          <Label htmlFor="audit-action"><T k="padmin.audit.action" /></Label>
-          <Select value={action || "all"} onValueChange={(value) => setAction(value === "all" || !value ? "" : value)}>
+          <Label htmlFor="audit-action">
+            <T k="padmin.audit.action" />
+          </Label>
+          <Select
+            value={action || "all"}
+            onValueChange={(value) => setAction(value === "all" || !value ? "" : value)}
+          >
             <SelectTrigger id="audit-action" className="h-9 w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all"><T k="padmin.audit.allActions" /></SelectItem>
+              <SelectItem value="all">
+                <T k="padmin.audit.allActions" />
+              </SelectItem>
               {actions.map((item) => (
-                <SelectItem key={item} value={item}>{item}</SelectItem>
+                <SelectItem key={item} value={item}>
+                  {item}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="audit-actor"><T k="padmin.audit.actor" /></Label>
+          <Label htmlFor="audit-actor">
+            <T k="padmin.audit.actor" />
+          </Label>
           <Input
             id="audit-actor"
             value={actor}
@@ -600,7 +675,9 @@ function AuditPanel() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="audit-kind"><T k="padmin.audit.kind" /></Label>
+          <Label htmlFor="audit-kind">
+            <T k="padmin.audit.kind" />
+          </Label>
           <Input
             id="audit-kind"
             value={kind}
@@ -609,7 +686,9 @@ function AuditPanel() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="audit-target"><T k="padmin.audit.target" /></Label>
+          <Label htmlFor="audit-target">
+            <T k="padmin.audit.target" />
+          </Label>
           <Input
             id="audit-target"
             value={target}
@@ -618,7 +697,9 @@ function AuditPanel() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="audit-limit"><T k="padmin.audit.limit" /></Label>
+          <Label htmlFor="audit-limit">
+            <T k="padmin.audit.limit" />
+          </Label>
           <Select value={String(limit)} onValueChange={(value) => setLimit(Number(value))}>
             <SelectTrigger id="audit-limit" className="h-9 w-full">
               <SelectValue />
@@ -638,18 +719,32 @@ function AuditPanel() {
       {query.isPending ? (
         <LoadingRows />
       ) : rows.length === 0 ? (
-        <Empty><T k="padmin.audit.empty" /></Empty>
+        <Empty>
+          <T k="padmin.audit.empty" />
+        </Empty>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead><T k="padmin.audit.at" /></TableHead>
-                <TableHead><T k="padmin.audit.actor" /></TableHead>
-                <TableHead><T k="padmin.audit.action" /></TableHead>
-                <TableHead><T k="padmin.audit.kind" /></TableHead>
-                <TableHead><T k="padmin.audit.target" /></TableHead>
-                <TableHead><T k="padmin.audit.detail" /></TableHead>
+                <TableHead>
+                  <T k="padmin.audit.at" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.audit.actor" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.audit.action" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.audit.kind" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.audit.target" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.audit.detail" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -658,7 +753,9 @@ function AuditPanel() {
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                     {entry.at.slice(0, 16).replace("T", " ")}
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{entry.actor.slice(0, 10) || "—"}</TableCell>
+                  <TableCell className="font-mono text-xs">
+                    {entry.actor.slice(0, 10) || "—"}
+                  </TableCell>
                   <TableCell className="text-xs">{entry.action}</TableCell>
                   <TableCell className="text-xs">{entry.kind || "—"}</TableCell>
                   <TableCell className="max-w-40 truncate font-mono text-xs">
@@ -747,18 +844,32 @@ export function ModerationView() {
         {reviews.isPending ? (
           <LoadingRows />
         ) : reviewRows.length === 0 ? (
-          <Empty><T k="admin.noReviews" /></Empty>
+          <Empty>
+            <T k="admin.noReviews" />
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead><T k="common.member" /></TableHead>
-                  <TableHead><T k="admin.chair" /></TableHead>
-                  <TableHead><T k="admin.rating" /></TableHead>
-                  <TableHead><T k="common.note" /></TableHead>
-                  <TableHead><T k="common.date" /></TableHead>
-                  <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                  <TableHead>
+                    <T k="common.member" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="admin.chair" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="admin.rating" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="common.note" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="common.date" />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <T k="admin.actions" />
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -767,7 +878,9 @@ export function ModerationView() {
                     <TableCell className="font-mono text-xs">
                       {review.userName || review.user.slice(0, 10)}
                     </TableCell>
-                    <TableCell>{chairNames.get(review.barber) ?? review.barber.slice(0, 8)}</TableCell>
+                    <TableCell>
+                      {chairNames.get(review.barber) ?? review.barber.slice(0, 8)}
+                    </TableCell>
                     <TableCell className="tabular-nums">{review.rate}/5</TableCell>
                     <TableCell className="max-w-72 whitespace-normal">
                       {review.note || "—"}
@@ -785,8 +898,7 @@ export function ModerationView() {
                           if (!window.confirm(t("admin.confirmRemoveReview"))) return;
                           removeReview.mutate(review.id, {
                             onSuccess: () => toast.success(t("admin.removed")),
-                            onError: (cause) =>
-                              toast.error(message(cause, t("admin.saveError"))),
+                            onError: (cause) => toast.error(message(cause, t("admin.saveError"))),
                           });
                         }}
                       >
@@ -805,16 +917,26 @@ export function ModerationView() {
         {portfolio.isPending ? (
           <LoadingRows />
         ) : (portfolio.data ?? []).length === 0 ? (
-          <Empty><T k="admin.noPortfolio" /></Empty>
+          <Empty>
+            <T k="admin.noPortfolio" />
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead><T k="common.name" /></TableHead>
-                  <TableHead><T k="admin.image" /></TableHead>
-                  <TableHead><T k="common.note" /></TableHead>
-                  <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                  <TableHead>
+                    <T k="common.name" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="admin.image" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="common.note" />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <T k="admin.actions" />
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -842,8 +964,7 @@ export function ModerationView() {
                           if (!window.confirm(t("admin.confirmRemoveImage"))) return;
                           removeImage.mutate(item.id, {
                             onSuccess: () => toast.success(t("admin.removed")),
-                            onError: (cause) =>
-                              toast.error(message(cause, t("admin.saveError"))),
+                            onError: (cause) => toast.error(message(cause, t("admin.saveError"))),
                           });
                         }}
                       >
@@ -862,7 +983,9 @@ export function ModerationView() {
         <Section title={<T k="admin.notice" />} description={<T k="admin.noticeDesc" />}>
           <form onSubmit={broadcast} className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="announce-title"><T k="common.name" /></Label>
+              <Label htmlFor="announce-title">
+                <T k="common.name" />
+              </Label>
               <Input
                 id="announce-title"
                 value={title}
@@ -871,7 +994,9 @@ export function ModerationView() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="announce-body"><T k="common.note" /></Label>
+              <Label htmlFor="announce-body">
+                <T k="common.note" />
+              </Label>
               <Textarea
                 id="announce-body"
                 value={body}
@@ -879,7 +1004,9 @@ export function ModerationView() {
                 onChange={(event) => setBody(event.target.value)}
               />
             </div>
-            <p className="text-xs text-muted-foreground"><T k="admin.noticeAudienceHint" /></p>
+            <p className="text-xs text-muted-foreground">
+              <T k="admin.noticeAudienceHint" />
+            </p>
             <Button type="submit" disabled={send.isPending}>
               {send.isPending ? <T k="admin.sending" /> : <T k="admin.sendNotice" />}
             </Button>
@@ -890,7 +1017,9 @@ export function ModerationView() {
           {announcements.isPending ? (
             <LoadingRows />
           ) : (announcements.data ?? []).length === 0 ? (
-            <Empty><T k="admin.noAnnouncements" /></Empty>
+            <Empty>
+              <T k="admin.noAnnouncements" />
+            </Empty>
           ) : (
             <ul className="divide-y">
               {(announcements.data ?? []).map((item, index) => (

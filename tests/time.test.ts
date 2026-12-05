@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, canCustomerCancelAt, formatDate, formatPrice, isDate, isPast, label, parseTime, shopClock, weekday } from "@/lib/domain/time";
+import {
+  addDays,
+  canCustomerCancelAt,
+  formatDate,
+  formatPrice,
+  isDate,
+  isPast,
+  label,
+  parseTime,
+  shopClock,
+  weekday,
+} from "@/lib/domain/time";
 
 describe("time", () => {
   it("formats and parses HH:MM", () => {

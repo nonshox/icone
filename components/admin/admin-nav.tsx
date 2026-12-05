@@ -24,11 +24,10 @@ const pillClass =
 export function AdminNav() {
   const pathname = usePathname();
   const t = useT();
-  const active = LINKS.filter(
-    (link) =>
-      link.href === "/admin"
-        ? pathname === "/admin"
-        : pathname === link.href || pathname.startsWith(`${link.href}/`),
+  const active = LINKS.filter((link) =>
+    link.href === "/admin"
+      ? pathname === "/admin"
+      : pathname === link.href || pathname.startsWith(`${link.href}/`),
   ).sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (

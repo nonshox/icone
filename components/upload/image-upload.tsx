@@ -1,13 +1,7 @@
 "use client";
 
 import { ImageIcon, Loader2, UploadCloud } from "lucide-react";
-import {
-  useId,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type ReactNode,
-} from "react";
+import { useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
@@ -32,13 +26,7 @@ type Phase = "idle" | "uploading" | "done" | "error";
  * hands the resulting Appwrite file id back to the caller; the preview URL is
  * only kept locally for immediate feedback.
  */
-export function ImageUpload({
-  value,
-  onChange,
-  folder,
-  id,
-  label,
-}: Props) {
+export function ImageUpload({ value, onChange, folder, id, label }: Props) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -124,7 +112,6 @@ export function ImageUpload({
               <UploadCloud className="size-4" aria-hidden />
               <T k={value ? "upload.change" : "upload.pick"} />
             </Button>
-
           </div>
 
           {phase === "done" ? (

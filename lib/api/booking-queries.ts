@@ -24,7 +24,9 @@ export function useBookings(options?: { scope?: "upcoming" | "past"; from?: stri
         params.set("from", from);
       }
       const qs = params.toString();
-      return api<{ bookings: BookingRow[] }>(`/api/bookings${qs ? `?${qs}` : ""}`).then((r) => r.bookings);
+      return api<{ bookings: BookingRow[] }>(`/api/bookings${qs ? `?${qs}` : ""}`).then(
+        (r) => r.bookings,
+      );
     },
     enabled: (scope !== "upcoming" && scope !== "past") || Boolean(from),
     staleTime: 10_000,

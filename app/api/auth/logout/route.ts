@@ -4,10 +4,7 @@ import { Account } from "node-appwrite";
 import { NextRequest, NextResponse } from "next/server";
 
 import { createSessionClient } from "@/lib/appwrite/server";
-import {
-  SESSION_COOKIE,
-  clearSessionCookieOptions,
-} from "@/lib/auth/cookies";
+import { SESSION_COOKIE, clearSessionCookieOptions } from "@/lib/auth/cookies";
 import { apiError, isSameOrigin } from "@/lib/http";
 
 /** POST /api/auth/logout — revoke the Appwrite session and clear the cookie. */

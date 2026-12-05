@@ -116,10 +116,17 @@ export async function createReview(input: {
   bookingId: string;
   rate: number;
   note?: string;
-}): Promise<{ ok: true; review: Review } | { ok: false; status: number; code: string; message: string }> {
+}): Promise<
+  { ok: true; review: Review } | { ok: false; status: number; code: string; message: string }
+> {
   const row = await first(TABLES.bookings, [Query.equal("$id", input.bookingId)]);
   if (!row) {
-    return { ok: false, status: 404, code: "no_booking", message: "That appointment no longer exists." };
+    return {
+      ok: false,
+      status: 404,
+      code: "no_booking",
+      message: "That appointment no longer exists.",
+    };
   }
 
   const booking = toBooking(row);
@@ -158,10 +165,14 @@ export async function createReview(input: {
     return { ok: true, review };
   } catch (error) {
     // The unique index on `booking` rejects a second review for the same visit.
-    const code =
-      error && typeof error === "object" && "code" in error ? Number(error.code) : 0;
+    const code = error && typeof error === "object" && "code" in error ? Number(error.code) : 0;
     if (code === 409) {
-      return { ok: false, status: 409, code: "already", message: "You already reviewed this visit." };
+      return {
+        ok: false,
+        status: 409,
+        code: "already",
+        message: "You already reviewed this visit.",
+      };
     }
     throw error;
   }
@@ -191,10 +202,7 @@ export async function pendingReview(userId: string): Promise<string[]> {
     Query.limit(100),
   ]);
 
-  const reviews = await list(TABLES.reviews, [
-    Query.equal("user", userId),
-    Query.limit(100),
-  ]);
+  const reviews = await list(TABLES.reviews, [Query.equal("user", userId), Query.limit(100)]);
   const done = new Set(reviews.map((row) => str(row.booking)));
 
   return rows.map((row) => toBooking(row).id).filter((id) => !done.has(id));

@@ -55,17 +55,12 @@ async function loadData(workspace: Workspace): Promise<CustomerData> {
     Query.limit(500),
   ]);
   const bookings = rows.map(toBooking);
-  const customerIds = [
-    ...new Set(bookings.map((row) => row.user || row.client).filter(Boolean)),
-  ];
+  const customerIds = [...new Set(bookings.map((row) => row.user || row.client).filter(Boolean))];
   const serviceIds = [...new Set(bookings.map((row) => row.service).filter(Boolean))];
 
   const [profiles, clientRows, serviceRows] = await Promise.all([
     getProfiles(customerIds),
-    list(TABLES.customers, [
-      Query.equal("business", workspace.barber),
-      Query.limit(200),
-    ]),
+    list(TABLES.customers, [Query.equal("business", workspace.barber), Query.limit(200)]),
     serviceIds.length > 0
       ? list(TABLES.services, [Query.equal("$id", serviceIds), Query.limit(100)])
       : [],
@@ -103,9 +98,7 @@ async function loadData(workspace: Workspace): Promise<CustomerData> {
 function toCustomer(id: string, data: CustomerData) {
   const mine = data.bookings.filter((row) => (row.user || row.client) === id);
   const profile = data.profiles.get(id);
-  const client = data.clientRows.find(
-    (row) => str(row.user) === id || row.$id === id,
-  );
+  const client = data.clientRows.find((row) => str(row.user) === id || row.$id === id);
   return {
     id,
     user: str(client?.user ?? id),
@@ -121,9 +114,7 @@ function toCustomer(id: string, data: CustomerData) {
       .filter((row) => isCompleted(row.status))
       .reduce((total, row) => total + row.price, 0),
     last: mine.reduce((last, row) => (row.date > last ? row.date : last), ""),
-    services: [
-      ...new Set(mine.map((row) => data.serviceNames.get(row.service) ?? "Service")),
-    ],
+    services: [...new Set(mine.map((row) => data.serviceNames.get(row.service) ?? "Service"))],
     note: data.notes.get(id) ?? "",
     noteId: data.noteIds.get(id) ?? "",
   };
@@ -164,14 +155,10 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const ids = [
-      ...new Set(data.bookings.map((row) => row.user || row.client).filter(Boolean)),
-    ];
+    const ids = [...new Set(data.bookings.map((row) => row.user || row.client).filter(Boolean))];
     const customers = ids
       .map((customerId) => toCustomer(customerId, data))
-      .sort((a, b) =>
-        a.last === b.last ? b.visits - a.visits : a.last < b.last ? 1 : -1,
-      );
+      .sort((a, b) => (a.last === b.last ? b.visits - a.visits : a.last < b.last ? 1 : -1));
     return apiOk({ customers });
   } catch (error) {
     return businessFailure(error, "Could not load your customers.", "customers_failed");
@@ -183,11 +170,7 @@ export async function PATCH(request: NextRequest) {
   const guarded = await requireWorkspace("customer.write");
   if (!guarded.ok) return guarded.response;
 
-  const denied = await writeDenied(
-    request,
-    `barber:customers:${guarded.actor.userId}`,
-    60,
-  );
+  const denied = await writeDenied(request, `barber:customers:${guarded.actor.userId}`, 60);
   if (denied) return denied;
 
   const json = await readJson(request);

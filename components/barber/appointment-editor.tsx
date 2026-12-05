@@ -137,7 +137,9 @@ export function AppointmentEditor({
   const filteredCustomers = (customers.data ?? []).filter((row) => {
     const needle = query.trim().toLowerCase();
     if (!needle) return true;
-    return row.name.toLowerCase().includes(needle) || (row.phone ?? "").toLowerCase().includes(needle);
+    return (
+      row.name.toLowerCase().includes(needle) || (row.phone ?? "").toLowerCase().includes(needle)
+    );
   });
 
   const modeLabels: Record<Mode, string> = {
@@ -157,7 +159,13 @@ export function AppointmentEditor({
           : true;
 
   const ready = Boolean(
-    barber && date && menu.length > 0 && services.length > 0 && startValid && clientReady && !create.isPending,
+    barber &&
+    date &&
+    menu.length > 0 &&
+    services.length > 0 &&
+    startValid &&
+    clientReady &&
+    !create.isPending,
   );
 
   function toggleService(id: string) {
@@ -220,7 +228,9 @@ export function AppointmentEditor({
       <Section step={1} title={<T k="booking.services" />}>
         {showBarber ? (
           <div className="space-y-1.5">
-            <Label htmlFor="editor-barber"><T k="walkin.professional" /></Label>
+            <Label htmlFor="editor-barber">
+              <T k="walkin.professional" />
+            </Label>
             <select
               id="editor-barber"
               value={barber}
@@ -234,20 +244,26 @@ export function AppointmentEditor({
             >
               <option value="">{t("walkin.choose")}</option>
               {(barbers.data ?? []).map((row) => (
-                <option key={row.id} value={row.id}>{row.name}</option>
+                <option key={row.id} value={row.id}>
+                  {row.name}
+                </option>
               ))}
             </select>
           </div>
         ) : null}
 
         {!barber ? (
-          <p className="text-sm text-muted-foreground"><T k="booking.pickServiceBarber" /></p>
+          <p className="text-sm text-muted-foreground">
+            <T k="booking.pickServiceBarber" />
+          </p>
         ) : offered.isPending ? (
           <LoadingRows count={4} />
         ) : offered.isError ? (
           <FormError text={t("walkin.loadError")} />
         ) : menu.length === 0 ? (
-          <p className="text-sm text-muted-foreground"><T k="walkin.noServices" /></p>
+          <p className="text-sm text-muted-foreground">
+            <T k="walkin.noServices" />
+          </p>
         ) : (
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("booking.services")}>
             {menu.map((row) => {
@@ -270,7 +286,12 @@ export function AppointmentEditor({
                 >
                   {checked ? <Check className="size-3.5" aria-hidden /> : null}
                   <span className="max-w-[14rem] truncate">{row.name}</span>
-                  <span className={cn("text-xs tabular-nums", checked ? "text-background/70" : "text-muted-foreground")}>
+                  <span
+                    className={cn(
+                      "text-xs tabular-nums",
+                      checked ? "text-background/70" : "text-muted-foreground",
+                    )}
+                  >
                     {row.ownTime}m
                   </span>
                 </button>
@@ -287,7 +308,9 @@ export function AppointmentEditor({
 
       <Section step={2} title={<T k="booking.dateAndTime" />}>
         <div className="space-y-1.5">
-          <Label htmlFor="editor-date"><T k="common.date" /></Label>
+          <Label htmlFor="editor-date">
+            <T k="common.date" />
+          </Label>
           <Input
             id="editor-date"
             type="date"
@@ -302,17 +325,29 @@ export function AppointmentEditor({
         </div>
 
         <div className="space-y-2">
-          <Label><T k="booking.time" /></Label>
+          <Label>
+            <T k="booking.time" />
+          </Label>
           {services.length === 0 ? (
-            <p className="text-sm text-muted-foreground"><T k="booking.pickServiceBarber" /></p>
+            <p className="text-sm text-muted-foreground">
+              <T k="booking.pickServiceBarber" />
+            </p>
           ) : slots.isFetching ? (
-            <p className="text-sm text-muted-foreground"><T k="common.loading" /></p>
+            <p className="text-sm text-muted-foreground">
+              <T k="common.loading" />
+            </p>
           ) : slots.isError ? (
             <FormError text={t("slots.error")} />
           ) : (slots.data ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground"><T k="slots.empty" /></p>
+            <p className="text-sm text-muted-foreground">
+              <T k="slots.empty" />
+            </p>
           ) : (
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-5" role="radiogroup" aria-label={t("booking.time")}>
+            <div
+              className="grid grid-cols-4 gap-2 sm:grid-cols-5"
+              role="radiogroup"
+              aria-label={t("booking.time")}
+            >
               {(slots.data ?? []).map((slot) => {
                 const value = String(slot.start);
                 const active = start === value;
@@ -340,7 +375,9 @@ export function AppointmentEditor({
             </div>
           )}
           {start && !startValid && !slots.isFetching ? (
-            <p className="text-xs text-muted-foreground"><T k="booking.noTimes" /></p>
+            <p className="text-xs text-muted-foreground">
+              <T k="booking.noTimes" />
+            </p>
           ) : null}
         </div>
       </Section>
@@ -384,7 +421,9 @@ export function AppointmentEditor({
             ) : customers.isError ? (
               <FormError text={t("walkin.loadError")} />
             ) : filteredCustomers.length === 0 ? (
-              <p className="text-sm text-muted-foreground"><T k="work.customers.empty" /></p>
+              <p className="text-sm text-muted-foreground">
+                <T k="work.customers.empty" />
+              </p>
             ) : (
               <ul className="max-h-44 space-y-1 overflow-y-auto">
                 {filteredCustomers.slice(0, 12).map((row) => {
@@ -400,11 +439,15 @@ export function AppointmentEditor({
                         }}
                         className={cn(
                           "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors",
-                          active ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/60",
+                          active
+                            ? "border-foreground bg-muted"
+                            : "border-transparent hover:bg-muted/60",
                         )}
                       >
                         <span className="min-w-0 flex-1 truncate font-medium">{row.name}</span>
-                        <span className="shrink-0 text-xs text-muted-foreground">{row.phone || ""}</span>
+                        <span className="shrink-0 text-xs text-muted-foreground">
+                          {row.phone || ""}
+                        </span>
                       </button>
                     </li>
                   );
@@ -417,26 +460,64 @@ export function AppointmentEditor({
         {mode === "new" || mode === "phone" ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="editor-name"><T k="apply.name" /></Label>
-              <Input id="editor-name" value={name} maxLength={64} onChange={(e) => setName(e.target.value)} className="h-10" />
+              <Label htmlFor="editor-name">
+                <T k="apply.name" />
+              </Label>
+              <Input
+                id="editor-name"
+                value={name}
+                maxLength={64}
+                onChange={(e) => setName(e.target.value)}
+                className="h-10"
+              />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="editor-phone"><T k="apply.phone" /></Label>
-              <Input id="editor-phone" value={phone} maxLength={32} inputMode="tel" placeholder="+998 90 123 45 67" onChange={(e) => setPhone(e.target.value)} className="h-10" />
+              <Label htmlFor="editor-phone">
+                <T k="apply.phone" />
+              </Label>
+              <Input
+                id="editor-phone"
+                value={phone}
+                maxLength={32}
+                inputMode="tel"
+                placeholder="+998 90 123 45 67"
+                onChange={(e) => setPhone(e.target.value)}
+                className="h-10"
+              />
             </div>
           </div>
         ) : null}
 
         {mode === "walkin" ? (
           <div className="space-y-1.5">
-            <Label htmlFor="editor-walkin-phone"><T k="common.phone" /> <span className="text-muted-foreground">({t("common.optional")})</span></Label>
-            <Input id="editor-walkin-phone" value={phone} maxLength={32} inputMode="tel" placeholder="+998 90 123 45 67" onChange={(e) => setPhone(e.target.value)} className="h-10" />
+            <Label htmlFor="editor-walkin-phone">
+              <T k="common.phone" />{" "}
+              <span className="text-muted-foreground">({t("common.optional")})</span>
+            </Label>
+            <Input
+              id="editor-walkin-phone"
+              value={phone}
+              maxLength={32}
+              inputMode="tel"
+              placeholder="+998 90 123 45 67"
+              onChange={(e) => setPhone(e.target.value)}
+              className="h-10"
+            />
           </div>
         ) : null}
 
         <div className="space-y-1.5">
-          <Label htmlFor="editor-note"><T k="walkin.note" /> <span className="text-muted-foreground">({t("common.optional")})</span></Label>
-          <Input id="editor-note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className="h-10" />
+          <Label htmlFor="editor-note">
+            <T k="walkin.note" />{" "}
+            <span className="text-muted-foreground">({t("common.optional")})</span>
+          </Label>
+          <Input
+            id="editor-note"
+            value={note}
+            maxLength={200}
+            onChange={(e) => setNote(e.target.value)}
+            className="h-10"
+          />
         </div>
       </Section>
 
@@ -449,10 +530,22 @@ export function AppointmentEditor({
             {picked.length > 0 ? `${formatPrice(totalPrice)} · ${totalTime}m` : "—"}
           </span>
         </div>
-        {error ? <div className="mb-3"><FormError text={error} /></div> : null}
-        {success ? <p role="status" className="mb-3 rounded-lg bg-muted px-3 py-2 text-sm">{success}</p> : null}
+        {error ? (
+          <div className="mb-3">
+            <FormError text={error} />
+          </div>
+        ) : null}
+        {success ? (
+          <p role="status" className="mb-3 rounded-lg bg-muted px-3 py-2 text-sm">
+            {success}
+          </p>
+        ) : null}
         <Button type="button" className="h-11 w-full" disabled={!ready} onClick={submit}>
-          {create.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+          {create.isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+          ) : (
+            <Plus className="size-4" aria-hidden />
+          )}
           {create.isPending ? t("common.loading") : t("walkin.register")}
         </Button>
       </div>

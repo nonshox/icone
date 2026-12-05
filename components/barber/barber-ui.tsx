@@ -22,8 +22,7 @@ export { StatusBadge } from "@/components/ui/status-badge";
  * The one professional-workspace surface: plain white, hairline border, no
  * blur and no decorative shadow. Dark mode inherits the same tokens.
  */
-export const panelClass =
-  "rounded-2xl border border-border/80 bg-card shadow-none ring-0";
+export const panelClass = "rounded-2xl border border-border/80 bg-card shadow-none ring-0";
 
 export function ToggleRow({
   label,
@@ -55,4 +54,3 @@ export function ToggleRow({
     </div>
   );
 }
-

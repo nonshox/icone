@@ -67,10 +67,7 @@ export async function GET() {
       ]),
     ]);
     const ids = new Map(
-      rows.map((row) => [
-        key(num(row.day), num(row.start), num(row.end), str(row.note)),
-        row.$id,
-      ]),
+      rows.map((row) => [key(num(row.day), num(row.start), num(row.end), str(row.note)), row.$id]),
     );
     return apiOk({
       breaks: breaks.map((row) => ({

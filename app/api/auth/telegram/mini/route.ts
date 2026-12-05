@@ -3,14 +3,8 @@ import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
-import {
-  SESSION_COOKIE,
-  sessionCookieOptions,
-} from "@/lib/auth/cookies";
-import {
-  signInWithTelegram,
-  verifyWebAppInitData,
-} from "@/lib/auth/telegram";
+import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/cookies";
+import { signInWithTelegram, verifyWebAppInitData } from "@/lib/auth/telegram";
 import { toSessionUser } from "@/lib/auth/user";
 import { createWebLoginTicket } from "@/lib/auth/web-login";
 import { ensureProfile } from "@/lib/domain/account";
@@ -32,11 +26,7 @@ export async function POST(request: NextRequest) {
     return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   }
 
-  const limit = await rateLimit(
-    `telegram:mini:${clientIp(request)}`,
-    20,
-    10 * 60_000,
-  );
+  const limit = await rateLimit(`telegram:mini:${clientIp(request)}`, 20, 10 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   let body: unknown;
@@ -52,10 +42,7 @@ export async function POST(request: NextRequest) {
   }
 
   const env = serverEnv();
-  const telegramUser = verifyWebAppInitData(
-    parsed.data.initData,
-    env.TELEGRAM_BOT_TOKEN,
-  );
+  const telegramUser = verifyWebAppInitData(parsed.data.initData, env.TELEGRAM_BOT_TOKEN);
 
   if (!telegramUser) {
     return apiError(
@@ -79,18 +66,10 @@ export async function POST(request: NextRequest) {
       user: toSessionUser(user),
       webLoginUrl,
     });
-    response.cookies.set(
-      SESSION_COOKIE,
-      session.secret,
-      sessionCookieOptions(session.expire),
-    );
+    response.cookies.set(SESSION_COOKIE, session.secret, sessionCookieOptions(session.expire));
     return response;
   } catch (error) {
     console.error("[auth] telegram mini sign-in failed", error);
-    return apiError(
-      "Could not sign you in. Try again from the bot.",
-      502,
-      "mini_sign_in_failed",
-    );
+    return apiError("Could not sign you in. Try again from the bot.", 502, "mini_sign_in_failed");
   }
 }

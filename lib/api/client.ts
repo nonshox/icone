@@ -30,9 +30,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
 
-  const body = (await response.json().catch(() => null)) as
-    | (T & Envelope)
-    | null;
+  const body = (await response.json().catch(() => null)) as (T & Envelope) | null;
 
   if (!response.ok || !body?.ok) {
     throw new ApiError(

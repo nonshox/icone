@@ -13,11 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  useSettings,
-  useUpdateSettings,
-  type SettingsData,
-} from "@/lib/api/customer-queries";
+import { useSettings, useUpdateSettings, type SettingsData } from "@/lib/api/customer-queries";
 import { useProfile } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import type { NotificationPrefs, Role } from "@/lib/domain/types";
@@ -52,9 +48,7 @@ function Toggle({
       onClick={() => onChange(!checked)}
       className={cn(
         "relative h-6 w-11 shrink-0 rounded-full border transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
-        checked
-          ? "border-brand bg-brand"
-          : "border-border bg-muted",
+        checked ? "border-brand bg-brand" : "border-border bg-muted",
       )}
     >
       <span
@@ -68,13 +62,7 @@ function Toggle({
   );
 }
 
-function SettingsForm({
-  data,
-  role,
-}: {
-  data: SettingsData;
-  role: Role;
-}) {
+function SettingsForm({ data, role }: { data: SettingsData; role: Role }) {
   const t = useT();
   const update = useUpdateSettings();
 
@@ -107,16 +95,22 @@ function SettingsForm({
   return (
     <ClientGate role={role}>
       <div className="grid gap-4 lg:grid-cols-[1fr_0.8fr]">
-      <form className="space-y-4" onSubmit={save}>
+        <form className="space-y-4" onSubmit={save}>
           <Card>
             <CardHeader>
-              <CardTitle><T k="settings.details" /></CardTitle>
-              <CardDescription><T k="settings.detailsBody" /></CardDescription>
+              <CardTitle>
+                <T k="settings.details" />
+              </CardTitle>
+              <CardDescription>
+                <T k="settings.detailsBody" />
+              </CardDescription>
             </CardHeader>
             <CardContent>
-            <div className="space-y-4">
+              <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="settings-name"><T k="settings.displayName" /></Label>
+                  <Label htmlFor="settings-name">
+                    <T k="settings.displayName" />
+                  </Label>
                   <Input
                     id="settings-name"
                     value={name}
@@ -127,7 +121,9 @@ function SettingsForm({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="settings-phone"><T k="common.phone" /></Label>
+                  <Label htmlFor="settings-phone">
+                    <T k="common.phone" />
+                  </Label>
                   <Input
                     id="settings-phone"
                     value={phone}
@@ -139,8 +135,6 @@ function SettingsForm({
                     <T k="settings.phoneHint" />
                   </p>
                 </div>
-
-
               </div>
             </CardContent>
           </Card>
@@ -151,12 +145,17 @@ function SettingsForm({
                 <Bell className="size-4 text-brand-strong" aria-hidden />
                 <T k="settings.notifications" />
               </CardTitle>
-              <CardDescription><T k="settings.notificationsBody" /></CardDescription>
+              <CardDescription>
+                <T k="settings.notificationsBody" />
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="divide-y divide-border/60">
                 {prefRows.map((row) => (
-                  <li key={row.key} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                  <li
+                    key={row.key}
+                    className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                  >
                     <div className="min-w-0">
                       <p className="text-sm font-medium">{t(row.labelKey)}</p>
                       <p className="text-xs text-muted-foreground">{t(row.hintKey)}</p>
@@ -164,12 +163,21 @@ function SettingsForm({
                     <Toggle
                       checked={prefs[row.key]}
                       label={t(row.labelKey)}
-                      onChange={(value) => setPrefs((current) => (current ? { ...current, [row.key]: value } : current))}
+                      onChange={(value) =>
+                        setPrefs((current) =>
+                          current ? { ...current, [row.key]: value } : current,
+                        )
+                      }
                     />
                   </li>
                 ))}
               </ul>
-              <Button type="submit" size="sm" className="mt-3 h-9 rounded-xl" disabled={update.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="mt-3 h-9 rounded-xl"
+                disabled={update.isPending}
+              >
                 {update.isPending ? (
                   <Loader2 className="size-3.5 animate-spin" aria-hidden />
                 ) : null}
@@ -186,17 +194,20 @@ function SettingsForm({
                 <ShieldCheck className="size-4 text-brand-strong" aria-hidden />
                 <T k="settings.account" />
               </CardTitle>
-              <CardDescription><T k="settings.accountBody" /></CardDescription>
+              <CardDescription>
+                <T k="settings.accountBody" />
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-muted-foreground"><T k="settings.role" /></span>
+                <span className="text-muted-foreground">
+                  <T k="settings.role" />
+                </span>
                 <Badge variant="outline">{t(`role.${role}`)}</Badge>
               </div>
               <SignOutButton />
             </CardContent>
           </Card>
-
         </div>
       </div>
     </ClientGate>

@@ -37,13 +37,7 @@ import {
 import { useProfile } from "@/lib/api/queries";
 import type { Role } from "@/lib/domain/types";
 
-import {
-  Empty,
-  FormError,
-  LoadingRows,
-  Section,
-  message,
-} from "./admin-ui";
+import { Empty, FormError, LoadingRows, Section, message } from "./admin-ui";
 
 export function UsersView() {
   const t = useT();
@@ -67,8 +61,7 @@ export function UsersView() {
       if (role !== "all" && user.role !== role) return false;
       if (state !== "all" && user.state !== state) return false;
       if (!term) return true;
-      return [user.name, user.phone, user.id]
-        .some((field) => field.toLowerCase().includes(term));
+      return [user.name, user.phone, user.id].some((field) => field.toLowerCase().includes(term));
     });
   }, [list.data, search, role, state]);
 
@@ -166,12 +159,11 @@ export function UsersView() {
     <Section title={<T k="admin.usersTotal" />} description={<T k="admin.users.description" />}>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
-          <Label htmlFor="user-search"><T k="common.search" /></Label>
+          <Label htmlFor="user-search">
+            <T k="common.search" />
+          </Label>
           <div className="relative">
-            <Search
-              className="absolute left-2 top-2.5 size-4 text-muted-foreground"
-              aria-hidden
-            />
+            <Search className="absolute left-2 top-2.5 size-4 text-muted-foreground" aria-hidden />
             <Input
               id="user-search"
               value={search}
@@ -182,29 +174,47 @@ export function UsersView() {
           </div>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="user-role-filter"><T k="admin.role" /></Label>
+          <Label htmlFor="user-role-filter">
+            <T k="admin.role" />
+          </Label>
           <Select value={role} onValueChange={(value) => setRoleFilter(String(value))}>
             <SelectTrigger id="user-role-filter" className="h-9 w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all"><T k="admin.allRoles" /></SelectItem>
-              <SelectItem value="client"><T k="admin.clients" /></SelectItem>
-              <SelectItem value="barber"><T k="admin.barberAccounts" /></SelectItem>
-              <SelectItem value="admin"><T k="admin.adminAccounts" /></SelectItem>
+              <SelectItem value="all">
+                <T k="admin.allRoles" />
+              </SelectItem>
+              <SelectItem value="client">
+                <T k="admin.clients" />
+              </SelectItem>
+              <SelectItem value="barber">
+                <T k="admin.barberAccounts" />
+              </SelectItem>
+              <SelectItem value="admin">
+                <T k="admin.adminAccounts" />
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="user-status-filter"><T k="common.status" /></Label>
+          <Label htmlFor="user-status-filter">
+            <T k="common.status" />
+          </Label>
           <Select value={state} onValueChange={(value) => setStateFilter(String(value))}>
             <SelectTrigger id="user-status-filter" className="h-9 w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all"><T k="admin.allAccounts" /></SelectItem>
-              <SelectItem value="active"><T k="admin.active" /></SelectItem>
-              <SelectItem value="suspended"><T k="admin.suspended" /></SelectItem>
+              <SelectItem value="all">
+                <T k="admin.allAccounts" />
+              </SelectItem>
+              <SelectItem value="active">
+                <T k="admin.active" />
+              </SelectItem>
+              <SelectItem value="suspended">
+                <T k="admin.suspended" />
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -215,17 +225,29 @@ export function UsersView() {
       {list.isPending ? (
         <LoadingRows />
       ) : users.length === 0 ? (
-        <Empty><T k="admin.emptyFilter" /></Empty>
+        <Empty>
+          <T k="admin.emptyFilter" />
+        </Empty>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead><T k="common.member" /></TableHead>
-                <TableHead><T k="admin.role" /></TableHead>
-                <TableHead><T k="admin.chair" /></TableHead>
-                <TableHead><T k="common.status" /></TableHead>
-                <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                <TableHead>
+                  <T k="common.member" />
+                </TableHead>
+                <TableHead>
+                  <T k="admin.role" />
+                </TableHead>
+                <TableHead>
+                  <T k="admin.chair" />
+                </TableHead>
+                <TableHead>
+                  <T k="common.status" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <T k="admin.actions" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -251,9 +273,15 @@ export function UsersView() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="client"><T k="admin.clients" /></SelectItem>
-                          <SelectItem value="barber"><T k="admin.barberAccounts" /></SelectItem>
-                          <SelectItem value="admin"><T k="admin.adminAccounts" /></SelectItem>
+                          <SelectItem value="client">
+                            <T k="admin.clients" />
+                          </SelectItem>
+                          <SelectItem value="barber">
+                            <T k="admin.barberAccounts" />
+                          </SelectItem>
+                          <SelectItem value="admin">
+                            <T k="admin.adminAccounts" />
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </TableCell>
@@ -270,7 +298,9 @@ export function UsersView() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="none"><T k="admin.noChair" /></SelectItem>
+                          <SelectItem value="none">
+                            <T k="admin.noChair" />
+                          </SelectItem>
                           {(chairs.data ?? []).map((chair) => (
                             <SelectItem key={chair.id} value={chair.id}>
                               {chair.name}
@@ -290,9 +320,7 @@ export function UsersView() {
                           type="button"
                           size="xs"
                           variant="outline"
-                          onClick={() =>
-                            setOpenId(openId === user.id ? null : user.id)
-                          }
+                          onClick={() => setOpenId(openId === user.id ? null : user.id)}
                         >
                           {openId === user.id ? <T k="common.close" /> : <T k="admin.details" />}
                         </Button>
@@ -306,7 +334,11 @@ export function UsersView() {
                           {setStatus.isPending ? (
                             <Loader2 className="size-3 animate-spin" aria-hidden />
                           ) : null}
-                          {user.state === "active" ? <T k="admin.suspend" /> : <T k="admin.reactivate" />}
+                          {user.state === "active" ? (
+                            <T k="admin.suspend" />
+                          ) : (
+                            <T k="admin.reactivate" />
+                          )}
                         </Button>
                       </div>
                     </TableCell>
@@ -316,19 +348,27 @@ export function UsersView() {
                       <TableCell colSpan={5}>
                         <dl className="grid gap-2 rounded-lg border bg-muted/30 p-3 text-sm sm:grid-cols-2">
                           <div>
-                            <dt className="text-xs text-muted-foreground"><T k="common.phone" /></dt>
+                            <dt className="text-xs text-muted-foreground">
+                              <T k="common.phone" />
+                            </dt>
                             <dd>{user.phone || "—"}</dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-muted-foreground"><T k="admin.joined" /></dt>
+                            <dt className="text-xs text-muted-foreground">
+                              <T k="admin.joined" />
+                            </dt>
                             <dd>{user.created ? user.created.slice(0, 10) : "—"}</dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-muted-foreground"><T k="admin.accountId" /></dt>
+                            <dt className="text-xs text-muted-foreground">
+                              <T k="admin.accountId" />
+                            </dt>
                             <dd className="font-mono text-xs">{user.id}</dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-muted-foreground"><T k="admin.language" /></dt>
+                            <dt className="text-xs text-muted-foreground">
+                              <T k="admin.language" />
+                            </dt>
                             <dd>{user.locale || "—"}</dd>
                           </div>
                         </dl>

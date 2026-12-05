@@ -10,11 +10,7 @@ import { can, onBarber, readableBarbers } from "@/lib/domain/access";
 import { toBooking, book } from "@/lib/domain/booking";
 import { toBookingRow, toBookingRows } from "@/lib/domain/appointment";
 import { list } from "@/lib/domain/crud";
-import {
-  appointmentParams,
-  notify,
-  notifyMany,
-} from "@/lib/domain/notify";
+import { appointmentParams, notify, notifyMany } from "@/lib/domain/notify";
 import { getBarber } from "@/lib/domain/professional";
 import { isDate } from "@/lib/domain/time";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
@@ -39,13 +35,8 @@ const bodySchema = z
 /** Booking rows with the flag both visit views use for the review form. */
 async function withReviewed(bookings: Awaited<ReturnType<typeof toBookingRows>>) {
   if (bookings.length === 0) return bookings;
-  const ids = new Set(
-    bookings.map((booking) => booking.id),
-  );
-  const rows = await list(TABLES.reviews, [
-    Query.equal("booking", [...ids]),
-    Query.limit(100),
-  ]);
+  const ids = new Set(bookings.map((booking) => booking.id));
+  const rows = await list(TABLES.reviews, [Query.equal("booking", [...ids]), Query.limit(100)]);
   const reviewed = new Set(rows.map((row) => String(row.booking)));
   return bookings.map((booking) => ({
     ...booking,
@@ -93,19 +84,13 @@ export async function GET(request: NextRequest) {
       }
       if (actor.profile.role === "barber" && !barberId) {
         if (!actor.barber) {
-          return apiError(
-            "Your account is not linked to a chair yet.",
-            403,
-            "no_chair",
-          );
+          return apiError("Your account is not linked to a chair yet.", 403, "no_chair");
         }
         barberId = actor.barber.id;
       }
 
       const candidates = barberId ? [barberId] : await readableBarbers(actor);
-      const allowed = candidates.filter((id) =>
-        can(actor, "calendar.read", { barber: id }),
-      );
+      const allowed = candidates.filter((id) => can(actor, "calendar.read", { barber: id }));
       if (allowed.length === 0 && actor.profile.role !== "admin") {
         return apiOk({ bookings: [] });
       }
@@ -245,7 +230,6 @@ export async function POST(request: NextRequest) {
         console.error("[booking] staff notice failed", error),
       );
     }
-
 
     return NextResponse.json(
       { ok: true as const, booking: { ...row, reviewed: false } },

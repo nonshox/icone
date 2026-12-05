@@ -87,13 +87,7 @@ export function ErrorState({
       {title ? <p className="font-medium text-destructive">{title}</p> : null}
       <p className="text-sm text-destructive">{text}</p>
       {onRetry ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="rounded-xl"
-          onClick={onRetry}
-        >
+        <Button type="button" variant="outline" size="sm" className="rounded-xl" onClick={onRetry}>
           <T k="common.tryAgain" />
         </Button>
       ) : null}

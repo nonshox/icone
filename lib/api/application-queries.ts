@@ -19,7 +19,8 @@ export type Application = {
   bio: string;
   photo: string;
   portfolio: string[];
-  state: "pending" | "approved" | "rejected" | "draft" | "submitted" | "review" | "info" | "suspended";
+  state:
+    "pending" | "approved" | "rejected" | "draft" | "submitted" | "review" | "info" | "suspended";
   /** Canonical state; `state` is the legacy three-value view. */
   appState?: string;
   note: string;
@@ -112,11 +113,7 @@ export function useApplications() {
 export function useDecideApplication() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: {
-      id: string;
-      decision: "approved" | "rejected";
-      note?: string;
-    }) =>
+    mutationFn: (input: { id: string; decision: "approved" | "rejected"; note?: string }) =>
       api<{ application: Application }>("/api/admin/applications", {
         method: "PATCH",
         body: JSON.stringify(input),

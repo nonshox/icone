@@ -19,9 +19,7 @@ export function useServiceNames() {
   return useCallback(
     (booking: Pick<BookingRow, "items" | "service" | "serviceName">): string => {
       const ids = booking.items.length > 0 ? booking.items : [booking.service];
-      const names = ids
-        .map((id) => byId.get(id))
-        .filter((name): name is string => Boolean(name));
+      const names = ids.map((id) => byId.get(id)).filter((name): name is string => Boolean(name));
       return names.length > 0 ? names.join(" + ") : booking.serviceName;
     },
     [byId],

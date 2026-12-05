@@ -32,8 +32,7 @@ export function useBookingSearch(query: string) {
 export function useServices() {
   return useQuery({
     queryKey: keys.services,
-    queryFn: () =>
-      api<{ services: Service[] }>("/api/services").then((r) => r.services),
+    queryFn: () => api<{ services: Service[] }>("/api/services").then((r) => r.services),
     staleTime: 5 * 60_000,
   });
 }
@@ -60,11 +59,7 @@ export type AvailabilityQuote = {
 };
 
 function availabilityIds(input: AvailabilityInput): string[] {
-  const ids = input.services?.length
-    ? input.services
-    : input.service
-      ? [input.service]
-      : [];
+  const ids = input.services?.length ? input.services : input.service ? [input.service] : [];
   return [...new Set(ids.filter(Boolean))];
 }
 
@@ -86,9 +81,7 @@ export function useAvailability(input: AvailabilityInput) {
   return useQuery({
     queryKey: keys.availability(input.barber, input.date, ids),
     queryFn: () =>
-      api<{ slots: Slot[] }>(`/api/availability?${availabilityQuery(input)}`).then(
-        (r) => r.slots,
-      ),
+      api<{ slots: Slot[] }>(`/api/availability?${availabilityQuery(input)}`).then((r) => r.slots),
     enabled: Boolean(input.barber && input.date && ids.length > 0),
     staleTime: 30_000,
     refetchOnWindowFocus: true,
@@ -100,8 +93,7 @@ export function useAvailabilityQuote(input: AvailabilityInput) {
   const ids = availabilityIds(input);
   return useQuery({
     queryKey: keys.availabilityQuote(input.barber, input.date, ids),
-    queryFn: () =>
-      api<AvailabilityQuote>(`/api/availability?${availabilityQuery(input)}`),
+    queryFn: () => api<AvailabilityQuote>(`/api/availability?${availabilityQuery(input)}`),
     enabled: Boolean(input.barber && input.date && ids.length > 0),
     staleTime: 30_000,
     refetchOnWindowFocus: true,

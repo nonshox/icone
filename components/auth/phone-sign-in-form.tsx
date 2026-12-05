@@ -78,8 +78,12 @@ export function PhoneSignInForm() {
     return (
       <form className="space-y-4" onSubmit={verifyCode}>
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground"><T k="auth.telegramHelp" /></p>
-          <Label htmlFor="otp-code"><T k="auth.code" /></Label>
+          <p className="text-sm text-muted-foreground">
+            <T k="auth.telegramHelp" />
+          </p>
+          <Label htmlFor="otp-code">
+            <T k="auth.code" />
+          </Label>
           <Input
             id="otp-code"
             inputMode="numeric"
@@ -103,15 +107,28 @@ export function PhoneSignInForm() {
             <T k="auth.openBot" />
           </a>
         ) : null}
-        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-        <Button type="submit" size="lg" className="h-11 w-full" disabled={pending || code.length !== 4}>
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        <Button
+          type="submit"
+          size="lg"
+          className="h-11 w-full"
+          disabled={pending || code.length !== 4}
+        >
           {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
           <T k="auth.verify" />
         </Button>
         <button
           type="button"
           className="w-full text-sm text-muted-foreground transition-colors hover:text-foreground"
-          onClick={() => { setStep("start"); setCode(""); setError(""); }}
+          onClick={() => {
+            setStep("start");
+            setCode("");
+            setError("");
+          }}
         >
           <T k="common.back" />
         </button>
@@ -131,8 +148,14 @@ export function PhoneSignInForm() {
         {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
         <T k="auth.sharePhone" />
       </Button>
-      <p className="text-center text-xs text-muted-foreground"><T k="auth.shareHelp" /></p>
-      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+      <p className="text-center text-xs text-muted-foreground">
+        <T k="auth.shareHelp" />
+      </p>
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

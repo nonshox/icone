@@ -14,9 +14,7 @@ function nonEmptyString(value: unknown): string | null {
 }
 
 /** Convert an Appwrite user into the small DTO the UI is allowed to see. */
-export function toSessionUser(
-  user: Models.User<Models.Preferences>,
-): SessionUser {
+export function toSessionUser(user: Models.User<Models.Preferences>): SessionUser {
   const prefs = (user.prefs ?? {}) as UserPreferences;
   const telegramId = nonEmptyString(prefs.telegramId);
   const telegramUsername = nonEmptyString(prefs.telegramUsername);

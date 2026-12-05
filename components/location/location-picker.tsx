@@ -58,9 +58,7 @@ export function LocationPicker({
 }) {
   const t = useT();
   const locale = useLocaleStore((state) => state.locale);
-  const [geocodeState, setGeocodeState] = useState<"idle" | "loading" | "saved" | "error">(
-    "idle",
-  );
+  const [geocodeState, setGeocodeState] = useState<"idle" | "loading" | "saved" | "error">("idle");
   const placesQuery = useQuery({
     queryKey: ["location-picker", "places"],
     queryFn: () => api<PlacesResponse>("/api/places"),
@@ -86,9 +84,7 @@ export function LocationPicker({
   const districtOptions = (places?.districts ?? []).filter(
     (place) => place.parent === districtParent?.id,
   );
-  const selectedDistrict = districtOptions.find(
-    (place) => place.name === value.district,
-  );
+  const selectedDistrict = districtOptions.find((place) => place.name === value.district);
   const selectedCenter =
     selectedDistrict && validPoint(selectedDistrict)
       ? selectedDistrict
@@ -119,9 +115,7 @@ export function LocationPicker({
               ? places?.regions.find((place) => place.id === city.parent)
               : undefined;
         const district = (places?.districts ?? []).find(
-          (place) =>
-            place.name === result.district &&
-            place.parent === (region ?? city)?.id,
+          (place) => place.name === result.district && place.parent === (region ?? city)?.id,
         );
 
         if (city) {
@@ -143,10 +137,7 @@ export function LocationPicker({
 
   if (placesQuery.isError) {
     return (
-      <ErrorState
-        fallback={t("location.placesError")}
-        onRetry={() => void placesQuery.refetch()}
-      />
+      <ErrorState fallback={t("location.placesError")} onRetry={() => void placesQuery.refetch()} />
     );
   }
 

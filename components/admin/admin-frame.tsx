@@ -28,8 +28,12 @@ export function AdminFrame({
   return (
     <PageMain width="wide">
       <div className="space-y-1">
-        <p className="eyebrow"><T k="nav.admin" /></p>
-        <h1 className="page-title"><T k={titleKey} /></h1>
+        <p className="eyebrow">
+          <T k="nav.admin" />
+        </p>
+        <h1 className="page-title">
+          <T k={titleKey} />
+        </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           <T k={descriptionKey} />
         </p>

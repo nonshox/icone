@@ -16,9 +16,20 @@ import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sheet, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { useBarberSettings, useUpdateBarberSettings, useUploadImage } from "@/lib/api/barber-queries";
+import {
+  useBarberSettings,
+  useUpdateBarberSettings,
+  useUploadImage,
+} from "@/lib/api/barber-queries";
 import { imageUrl } from "@/lib/client/files";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
@@ -55,17 +66,46 @@ export function BarberAccount() {
   const save = useUpdateBarberSettings();
   const upload = useUploadImage();
   const fileRef = useRef<HTMLInputElement>(null);
-  const initial = (search.get("tab") as TabId | null);
-  const [tab, setTab] = useState<TabId>(tabs.some((x) => x.id === initial) ? (initial as TabId) : "profile");
+  const initial = search.get("tab") as TabId | null;
+  const [tab, setTab] = useState<TabId>(
+    tabs.some((x) => x.id === initial) ? (initial as TabId) : "profile",
+  );
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState<Form>({ name: "", title: "", bio: "", phone: "", telegram: "", social: "", address: "", city: "", district: "", started: "", showPhone: true, showTelegram: false });
+  const [form, setForm] = useState<Form>({
+    name: "",
+    title: "",
+    bio: "",
+    phone: "",
+    telegram: "",
+    social: "",
+    address: "",
+    city: "",
+    district: "",
+    started: "",
+    showPhone: true,
+    showTelegram: false,
+  });
 
   const barber = settings.data?.barber;
-  if (settings.isPending) return <div className="py-8 text-sm text-muted-foreground"><T k="common.loading" /></div>;
-  if (settings.isError || !barber) return <p className="text-sm text-destructive">{message(settings.error, t("work.loadError"))}</p>;
+  if (settings.isPending)
+    return (
+      <div className="py-8 text-sm text-muted-foreground">
+        <T k="common.loading" />
+      </div>
+    );
+  if (settings.isError || !barber)
+    return (
+      <p className="text-sm text-destructive">{message(settings.error, t("work.loadError"))}</p>
+    );
 
   const avatar = imageUrl(barber.photo);
-  const instagram = barber.social ? barber.social.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/\/$/, "").split(/[/?#]/)[0] : "";
+  const instagram = barber.social
+    ? barber.social
+        .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+        .replace(/^@/, "")
+        .replace(/\/$/, "")
+        .split(/[/?#]/)[0]
+    : "";
 
   function openEdit() {
     if (!barber) return;
@@ -88,15 +128,24 @@ export function BarberAccount() {
 
   function onAvatar(file?: File | null) {
     if (!file || !barber) return;
-    upload.mutate({ file, folder: "avatar" }, {
-      onSuccess: (res) => {
-        save.mutate({ profile: { photo: res.id } }, {
-          onSuccess: () => toast.success(t("settings.saved")),
-          onError: (err) => toast.error(t("settings.failed"), { description: message(err, t("common.tryAgain")) }),
-        });
+    upload.mutate(
+      { file, folder: "avatar" },
+      {
+        onSuccess: (res) => {
+          save.mutate(
+            { profile: { photo: res.id } },
+            {
+              onSuccess: () => toast.success(t("settings.saved")),
+              onError: (err) =>
+                toast.error(t("settings.failed"), {
+                  description: message(err, t("common.tryAgain")),
+                }),
+            },
+          );
+        },
+        onError: (err) => toast.error(message(err, t("common.tryAgain"))),
       },
-      onError: (err) => toast.error(message(err, t("common.tryAgain"))),
-    });
+    );
   }
 
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -105,30 +154,38 @@ export function BarberAccount() {
     let years = 0;
     const m = started.match(/^(\d{4})-(\d{2})$/);
     if (m) {
-      const y = Number(m[1]); const mo = Number(m[2]) - 1;
+      const y = Number(m[1]);
+      const mo = Number(m[2]) - 1;
       const now = new Date();
-      years = Math.max(0, (now.getFullYear() - y) + ((now.getMonth() - mo) >= 0 ? 0 : -1));
+      years = Math.max(0, now.getFullYear() - y + (now.getMonth() - mo >= 0 ? 0 : -1));
     }
-    save.mutate({
-      profile: {
-        name: form.name.trim(),
-        title: form.title.trim(),
-        bio: form.bio.trim(),
-        phone: form.phone.trim(),
-        telegram: form.telegram.trim().replace(/^@/, ""),
-        social: form.social.trim().replace(/^@/, ""),
-        address: form.address.trim(),
-        city: form.city.trim(),
-        district: form.district.trim(),
-        started,
-        years,
-        showPhone: form.showPhone,
-        showTelegram: form.showTelegram,
+    save.mutate(
+      {
+        profile: {
+          name: form.name.trim(),
+          title: form.title.trim(),
+          bio: form.bio.trim(),
+          phone: form.phone.trim(),
+          telegram: form.telegram.trim().replace(/^@/, ""),
+          social: form.social.trim().replace(/^@/, ""),
+          address: form.address.trim(),
+          city: form.city.trim(),
+          district: form.district.trim(),
+          started,
+          years,
+          showPhone: form.showPhone,
+          showTelegram: form.showTelegram,
+        },
       },
-    }, {
-      onSuccess: () => { toast.success(t("settings.saved")); setOpen(false); },
-      onError: (err) => toast.error(t("settings.failed"), { description: message(err, t("common.tryAgain")) }),
-    });
+      {
+        onSuccess: () => {
+          toast.success(t("settings.saved"));
+          setOpen(false);
+        },
+        onError: (err) =>
+          toast.error(t("settings.failed"), { description: message(err, t("common.tryAgain")) }),
+      },
+    );
   }
 
   return (
@@ -142,7 +199,9 @@ export function BarberAccount() {
               onClick={() => setTab(item.id)}
               className={cn(
                 "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors whitespace-nowrap",
-                tab === item.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                tab === item.id
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <T k={item.key} />
@@ -169,26 +228,70 @@ export function BarberAccount() {
                   <Camera className="size-6" aria-hidden />
                 )}
                 <span className="absolute inset-0 grid place-items-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">
-                  {upload.isPending ? <Loader2 className="size-5 animate-spin text-white" aria-hidden /> : <Camera className="size-5 text-white" aria-hidden />}
+                  {upload.isPending ? (
+                    <Loader2 className="size-5 animate-spin text-white" aria-hidden />
+                  ) : (
+                    <Camera className="size-5 text-white" aria-hidden />
+                  )}
                 </span>
               </button>
-              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => { onAvatar(e.target.files?.[0]); e.currentTarget.value = ""; }} />
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                className="hidden"
+                onChange={(e) => {
+                  onAvatar(e.target.files?.[0]);
+                  e.currentTarget.value = "";
+                }}
+              />
 
               <div className="min-w-0">
                 <h2 className="truncate text-xl font-semibold tracking-tight">{barber.name}</h2>
-                {barber.title ? <p className="mt-0.5 text-sm text-brand-strong">{barber.title}</p> : null}
+                {barber.title ? (
+                  <p className="mt-0.5 text-sm text-brand-strong">{barber.title}</p>
+                ) : null}
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                  {barber.phone ? <span className="inline-flex items-center gap-1.5"><Phone className="size-3.5" aria-hidden />{barber.phone}</span> : null}
-                  {barber.telegram ? <span className="inline-flex items-center gap-1.5"><ExternalLink className="size-3.5" aria-hidden />@{barber.telegram.replace(/^@/, "")}</span> : null}
-                  {instagram ? <a href={`https://instagram.com/${instagram}`} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 hover:text-foreground"><ExternalLink className="size-3.5" aria-hidden />@{instagram}</a> : null}
-                  {barber.address || barber.city ? <span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" aria-hidden />{[barber.address, barber.city].filter(Boolean).join(", ")}</span> : null}
+                  {barber.phone ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Phone className="size-3.5" aria-hidden />
+                      {barber.phone}
+                    </span>
+                  ) : null}
+                  {barber.telegram ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <ExternalLink className="size-3.5" aria-hidden />@
+                      {barber.telegram.replace(/^@/, "")}
+                    </span>
+                  ) : null}
+                  {instagram ? (
+                    <a
+                      href={`https://instagram.com/${instagram}`}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex items-center gap-1.5 hover:text-foreground"
+                    >
+                      <ExternalLink className="size-3.5" aria-hidden />@{instagram}
+                    </a>
+                  ) : null}
+                  {barber.address || barber.city ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="size-3.5" aria-hidden />
+                      {[barber.address, barber.city].filter(Boolean).join(", ")}
+                    </span>
+                  ) : null}
                 </div>
-                {barber.bio ? <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{barber.bio}</p> : null}
+                {barber.bio ? (
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{barber.bio}</p>
+                ) : null}
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <Link href={`/barbers/${barber.id}`} className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
+              <Link
+                href={`/barbers/${barber.id}`}
+                className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+              >
                 <T k="work.view" />
               </Link>
               <Button type="button" variant="outline" size="sm" className="h-9" onClick={openEdit}>
@@ -199,10 +302,28 @@ export function BarberAccount() {
           </div>
 
           <dl className="mt-5 grid gap-3 border-t border-border/60 pt-4 text-sm sm:grid-cols-2">
-            <div><dt className="text-muted-foreground"><T k="common.phone" /></dt><dd className="mt-0.5 font-medium">{barber.phone || "?"}</dd></div>
-            <div><dt className="text-muted-foreground">Telegram</dt><dd className="mt-0.5 font-medium">{barber.telegram ? `@${barber.telegram.replace(/^@/, "")}` : "?"}</dd></div>
-            <div><dt className="text-muted-foreground">Instagram</dt><dd className="mt-0.5 font-medium">{instagram ? `@${instagram}` : "?"}</dd></div>
-            <div><dt className="text-muted-foreground"><T k="work.settings.started" /></dt><dd className="mt-0.5 font-medium">{barber.started || "?"}</dd></div>
+            <div>
+              <dt className="text-muted-foreground">
+                <T k="common.phone" />
+              </dt>
+              <dd className="mt-0.5 font-medium">{barber.phone || "?"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Telegram</dt>
+              <dd className="mt-0.5 font-medium">
+                {barber.telegram ? `@${barber.telegram.replace(/^@/, "")}` : "?"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Instagram</dt>
+              <dd className="mt-0.5 font-medium">{instagram ? `@${instagram}` : "?"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">
+                <T k="work.settings.started" />
+              </dt>
+              <dd className="mt-0.5 font-medium">{barber.started || "?"}</dd>
+            </div>
           </dl>
 
           <div className="mt-5 flex justify-end">
@@ -211,19 +332,47 @@ export function BarberAccount() {
         </section>
       ) : null}
 
-      {tab === "services" ? <div className="max-w-4xl"><BarberServices /></div> : null}
-      {tab === "bookings" ? <div className="max-w-5xl"><ProfessionalBookings /></div> : null}
-      {tab === "customers" ? <div className="max-w-5xl"><BarberCustomers /></div> : null}
-      {tab === "schedule" ? <div className="max-w-3xl"><StaffView /></div> : null}
+      {tab === "services" ? (
+        <div className="max-w-4xl">
+          <BarberServices />
+        </div>
+      ) : null}
+      {tab === "bookings" ? (
+        <div className="max-w-5xl">
+          <ProfessionalBookings />
+        </div>
+      ) : null}
+      {tab === "customers" ? (
+        <div className="max-w-5xl">
+          <BarberCustomers />
+        </div>
+      ) : null}
+      {tab === "schedule" ? (
+        <div className="max-w-3xl">
+          <StaffView />
+        </div>
+      ) : null}
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="max-w-[440px]">
           <SheetHeader>
             <div className="min-w-0">
-              <SheetTitle><T k="common.edit" /></SheetTitle>
+              <SheetTitle>
+                <T k="common.edit" />
+              </SheetTitle>
               <p className="mt-1 text-sm text-muted-foreground">{barber.name}</p>
             </div>
-            <SheetClose render={<Button type="button" variant="ghost" size="icon-sm" aria-label={t("common.close")} className="shrink-0" />}>
+            <SheetClose
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("common.close")}
+                  className="shrink-0"
+                />
+              }
+            >
               <X className="size-4" aria-hidden />
             </SheetClose>
           </SheetHeader>
@@ -231,67 +380,161 @@ export function BarberAccount() {
           <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
               <div className="space-y-1.5">
-                <Label htmlFor="acc-name"><T k="common.name" /></Label>
-                <Input id="acc-name" value={form.name} maxLength={64} onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))} />
+                <Label htmlFor="acc-name">
+                  <T k="common.name" />
+                </Label>
+                <Input
+                  id="acc-name"
+                  value={form.name}
+                  maxLength={64}
+                  onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))}
+                />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="acc-title"><T k="work.settings.title" /></Label>
-                <Input id="acc-title" value={form.title} maxLength={64} onChange={(e) => setForm((c) => ({ ...c, title: e.target.value }))} />
+                <Label htmlFor="acc-title">
+                  <T k="work.settings.title" />
+                </Label>
+                <Input
+                  id="acc-title"
+                  value={form.title}
+                  maxLength={64}
+                  onChange={(e) => setForm((c) => ({ ...c, title: e.target.value }))}
+                />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="acc-bio"><T k="work.settings.bio" /></Label>
-                <Textarea id="acc-bio" value={form.bio} rows={4} onChange={(e) => setForm((c) => ({ ...c, bio: e.target.value }))} />
+                <Label htmlFor="acc-bio">
+                  <T k="work.settings.bio" />
+                </Label>
+                <Textarea
+                  id="acc-bio"
+                  value={form.bio}
+                  rows={4}
+                  onChange={(e) => setForm((c) => ({ ...c, bio: e.target.value }))}
+                />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="acc-phone"><T k="common.phone" /></Label>
-                  <Input id="acc-phone" value={form.phone} maxLength={32} onChange={(e) => setForm((c) => ({ ...c, phone: e.target.value }))} />
+                  <Label htmlFor="acc-phone">
+                    <T k="common.phone" />
+                  </Label>
+                  <Input
+                    id="acc-phone"
+                    value={form.phone}
+                    maxLength={32}
+                    onChange={(e) => setForm((c) => ({ ...c, phone: e.target.value }))}
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="acc-telegram">Telegram</Label>
-                  <Input id="acc-telegram" value={form.telegram} maxLength={64} placeholder="@username" onChange={(e) => setForm((c) => ({ ...c, telegram: e.target.value }))} />
+                  <Input
+                    id="acc-telegram"
+                    value={form.telegram}
+                    maxLength={64}
+                    placeholder="@username"
+                    onChange={(e) => setForm((c) => ({ ...c, telegram: e.target.value }))}
+                  />
                 </div>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="acc-instagram">Instagram</Label>
-                <Input id="acc-instagram" value={form.social} maxLength={64} placeholder="username" onChange={(e) => setForm((c) => ({ ...c, social: e.target.value.replace(/^@/, "").trim() }))} />
+                <Input
+                  id="acc-instagram"
+                  value={form.social}
+                  maxLength={64}
+                  placeholder="username"
+                  onChange={(e) =>
+                    setForm((c) => ({ ...c, social: e.target.value.replace(/^@/, "").trim() }))
+                  }
+                />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="acc-city"><T k="work.settings.city" /></Label>
-                  <Input id="acc-city" value={form.city} maxLength={64} onChange={(e) => setForm((c) => ({ ...c, city: e.target.value }))} />
+                  <Label htmlFor="acc-city">
+                    <T k="work.settings.city" />
+                  </Label>
+                  <Input
+                    id="acc-city"
+                    value={form.city}
+                    maxLength={64}
+                    onChange={(e) => setForm((c) => ({ ...c, city: e.target.value }))}
+                  />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="acc-district"><T k="work.settings.district" /></Label>
-                  <Input id="acc-district" value={form.district} maxLength={64} onChange={(e) => setForm((c) => ({ ...c, district: e.target.value }))} />
+                  <Label htmlFor="acc-district">
+                    <T k="work.settings.district" />
+                  </Label>
+                  <Input
+                    id="acc-district"
+                    value={form.district}
+                    maxLength={64}
+                    onChange={(e) => setForm((c) => ({ ...c, district: e.target.value }))}
+                  />
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="acc-address"><T k="work.settings.address" /></Label>
-                <Input id="acc-address" value={form.address} maxLength={128} onChange={(e) => setForm((c) => ({ ...c, address: e.target.value }))} />
+                <Label htmlFor="acc-address">
+                  <T k="work.settings.address" />
+                </Label>
+                <Input
+                  id="acc-address"
+                  value={form.address}
+                  maxLength={128}
+                  onChange={(e) => setForm((c) => ({ ...c, address: e.target.value }))}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="acc-started">{t("work.settings.started")}</Label>
-                <Input id="acc-started" type="month" value={form.started} onChange={(e) => setForm((c) => ({ ...c, started: e.target.value }))} />
+                <Input
+                  id="acc-started"
+                  type="month"
+                  value={form.started}
+                  onChange={(e) => setForm((c) => ({ ...c, started: e.target.value }))}
+                />
               </div>
               <div className="rounded-xl border border-border p-3 space-y-3">
                 <p className="text-sm font-medium">{t("settings.preferences")}</p>
                 <div className="flex items-center justify-between gap-3">
-                  <label htmlFor="acc-show-phone" className="text-sm text-muted-foreground">{t("work.settings.showPhoneHint")}</label>
-                  <button id="acc-show-phone" type="button" role="switch" aria-checked={form.showPhone} onClick={() => setForm((c) => ({ ...c, showPhone: !c.showPhone }))} className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showPhone ? "bg-brand border-brand" : "bg-muted border-border"}`}>
-                    <span className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${form.showPhone ? "translate-x-5" : "translate-x-1"}`} />
+                  <label htmlFor="acc-show-phone" className="text-sm text-muted-foreground">
+                    {t("work.settings.showPhoneHint")}
+                  </label>
+                  <button
+                    id="acc-show-phone"
+                    type="button"
+                    role="switch"
+                    aria-checked={form.showPhone}
+                    onClick={() => setForm((c) => ({ ...c, showPhone: !c.showPhone }))}
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showPhone ? "bg-brand border-brand" : "bg-muted border-border"}`}
+                  >
+                    <span
+                      className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${form.showPhone ? "translate-x-5" : "translate-x-1"}`}
+                    />
                   </button>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <label htmlFor="acc-show-telegram" className="text-sm text-muted-foreground">{t("work.settings.showTelegramHint")}</label>
-                  <button id="acc-show-telegram" type="button" role="switch" aria-checked={form.showTelegram} onClick={() => setForm((c) => ({ ...c, showTelegram: !c.showTelegram }))} className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showTelegram ? "bg-brand border-brand" : "bg-muted border-border"}`}>
-                    <span className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${form.showTelegram ? "translate-x-5" : "translate-x-1"}`} />
+                  <label htmlFor="acc-show-telegram" className="text-sm text-muted-foreground">
+                    {t("work.settings.showTelegramHint")}
+                  </label>
+                  <button
+                    id="acc-show-telegram"
+                    type="button"
+                    role="switch"
+                    aria-checked={form.showTelegram}
+                    onClick={() => setForm((c) => ({ ...c, showTelegram: !c.showTelegram }))}
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showTelegram ? "bg-brand border-brand" : "bg-muted border-border"}`}
+                  >
+                    <span
+                      className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${form.showTelegram ? "translate-x-5" : "translate-x-1"}`}
+                    />
                   </button>
                 </div>
               </div>
             </div>
             <SheetFooter>
-              <Button type="submit" className="h-11 w-full rounded-xl" disabled={save.isPending || !form.name.trim()}>
+              <Button
+                type="submit"
+                className="h-11 w-full rounded-xl"
+                disabled={save.isPending || !form.name.trim()}
+              >
                 {save.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                 <T k="settings.save" />
               </Button>

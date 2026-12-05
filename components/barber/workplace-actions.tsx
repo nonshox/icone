@@ -7,13 +7,7 @@ import { useState } from "react";
 import { AppointmentEditor } from "@/components/barber/appointment-editor";
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useT } from "@/lib/i18n/use-t";
 
 /** One booking action on the workplace; the same editor as the old calendar. */
@@ -33,7 +27,9 @@ export function WorkplaceActions() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="flex w-full max-w-[560px] flex-col gap-0 p-0">
           <SheetHeader>
-            <SheetTitle><T k="walkin.title" /></SheetTitle>
+            <SheetTitle>
+              <T k="walkin.title" />
+            </SheetTitle>
             <SheetClose
               render={
                 <Button

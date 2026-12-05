@@ -71,7 +71,11 @@ export function overlaps(
 
 /* ------------------------------------------------------------ working time */
 
-async function baseWindows(owner: string, scope: "barber" | "branch", date: string): Promise<{
+async function baseWindows(
+  owner: string,
+  scope: "barber" | "branch",
+  date: string,
+): Promise<{
   windows: Window[];
   /** false when the owner has configured nothing at all for that scope. */
   configured: boolean;
@@ -95,12 +99,14 @@ async function baseWindows(owner: string, scope: "barber" | "branch", date: stri
   };
 }
 
-async function breaksFor(owner: string, scope: "barber" | "branch", date: string): Promise<Window[]> {
+async function breaksFor(
+  owner: string,
+  scope: "barber" | "branch",
+  date: string,
+): Promise<Window[]> {
   const rows: BreakRow[] = await getBreaks(owner, scope);
   const day = weekday(date);
-  return rows
-    .filter((row) => row.day === day)
-    .map((row) => ({ start: row.start, end: row.end }));
+  return rows.filter((row) => row.day === day).map((row) => ({ start: row.start, end: row.end }));
 }
 
 /**
@@ -217,9 +223,7 @@ export async function isFree(input: {
   if (!barber || !isBookable(barber)) return false;
 
   const windows = await getWindows(barber, input.date);
-  const inside = windows.some(
-    (window) => input.start >= window.start && input.end <= window.end,
-  );
+  const inside = windows.some((window) => input.start >= window.start && input.end <= window.end);
   if (!inside) return false;
 
   const busy = await busyFor(barber.id, input.date);

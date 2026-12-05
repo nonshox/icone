@@ -43,10 +43,7 @@ function pairKey(a, b) {
   const ids = [a, b].filter(Boolean).sort();
   if (ids.length !== 2 || !ids[0] || !ids[1]) return "";
   if (ids.some((id) => id.includes("|"))) {
-    const digest = createHash("sha1")
-      .update(`${ids[0]}|${ids[1]}`)
-      .digest("hex")
-      .slice(0, 24);
+    const digest = createHash("sha1").update(`${ids[0]}|${ids[1]}`).digest("hex").slice(0, 24);
     return `#${digest}`;
   }
   return `${ids[0]}|${ids[1]}`;

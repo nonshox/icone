@@ -115,11 +115,7 @@ export async function PATCH(request: NextRequest) {
 
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) {
-    return apiError(
-      parsed.error.issues[0]?.message ?? "Check the report.",
-      400,
-      "invalid_report",
-    );
+    return apiError(parsed.error.issues[0]?.message ?? "Check the report.", 400, "invalid_report");
   }
 
   try {

@@ -69,11 +69,7 @@ export function isCompleted(status: Status): boolean {
 }
 
 /** Terminal states where the appointment will not take place. */
-export const DISMISSED_STATUSES: readonly Status[] = [
-  "cancelled",
-  "rejected",
-  "noshow",
-];
+export const DISMISSED_STATUSES: readonly Status[] = ["cancelled", "rejected", "noshow"];
 
 export function isDismissed(status: Status): boolean {
   return DISMISSED_STATUSES.includes(status);

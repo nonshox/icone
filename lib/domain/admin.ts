@@ -89,11 +89,7 @@ export async function updateSettings(
   if (existing) {
     await update(TABLES.settings, SETTINGS_ID, { data, updatedby: actor });
   } else {
-    await create(
-      TABLES.settings,
-      { data, updatedby: actor },
-      SETTINGS_ID,
-    );
+    await create(TABLES.settings, { data, updatedby: actor }, SETTINGS_ID);
   }
 
   await audit({
@@ -222,10 +218,7 @@ export async function setUserState(
 ): Promise<void> {
   await update(TABLES.users, userId, { state });
 
-  const barberRows = await list(TABLES.barbers, [
-    Query.equal("user", userId),
-    Query.limit(10),
-  ]);
+  const barberRows = await list(TABLES.barbers, [Query.equal("user", userId), Query.limit(10)]);
   await Promise.all(
     barberRows.map((row) =>
       updateBarber(row.$id, {
@@ -397,11 +390,7 @@ export async function createTicket(input: {
   return toTicket(row);
 }
 
-export async function replyTicket(
-  id: string,
-  reply: string,
-  actor: string,
-): Promise<void> {
+export async function replyTicket(id: string, reply: string, actor: string): Promise<void> {
   await update(TABLES.tickets, id, {
     reply: clean(reply, 1024),
     state: "answered",
@@ -433,10 +422,7 @@ export async function moderateReview(
 }
 
 export async function applicationsQueue(limit = 100): Promise<Application[]> {
-  const rows = await list(TABLES.applications, [
-    Query.orderDesc("$createdAt"),
-    Query.limit(limit),
-  ]);
+  const rows = await list(TABLES.applications, [Query.orderDesc("$createdAt"), Query.limit(limit)]);
   return rows.map(toApplication);
 }
 
@@ -509,17 +495,7 @@ export async function exportBookings(
     Query.limit(1000),
   ]);
 
-  const header = [
-    "date",
-    "start",
-    "end",
-    "status",
-    "source",
-    "barber",
-    "service",
-    "price",
-    "note",
-  ];
+  const header = ["date", "start", "end", "status", "source", "barber", "service", "price", "note"];
 
   const lines = [header.join(",")];
   for (const row of rows) {

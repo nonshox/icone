@@ -78,11 +78,7 @@ export async function POST(request: NextRequest) {
 
   const barber = owned(guarded);
   if (!barber) {
-    return apiError(
-      "Your account is not linked to a professional profile.",
-      403,
-      "no_chair",
-    );
+    return apiError("Your account is not linked to a professional profile.", 403, "no_chair");
   }
 
   try {
@@ -124,11 +120,7 @@ export async function PATCH(request: NextRequest) {
 
   const barber = owned(guarded);
   if (!barber) {
-    return apiError(
-      "Your account is not linked to a professional profile.",
-      403,
-      "no_chair",
-    );
+    return apiError("Your account is not linked to a professional profile.", 403, "no_chair");
   }
 
   const order = orderSchema.safeParse(json.value);
@@ -181,11 +173,7 @@ export async function DELETE(request: NextRequest) {
 
   const barber = owned(guarded);
   if (!barber) {
-    return apiError(
-      "Your account is not linked to a professional profile.",
-      403,
-      "no_chair",
-    );
+    return apiError("Your account is not linked to a professional profile.", 403, "no_chair");
   }
 
   try {

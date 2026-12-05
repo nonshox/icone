@@ -23,16 +23,13 @@ export function workspaceOf(actor: Actor): Workspace {
 }
 
 export type WorkspaceGuarded =
-  | { ok: true; actor: Actor; workspace: Workspace }
-  | { ok: false; response: NextResponse };
+  { ok: true; actor: Actor; workspace: Workspace } | { ok: false; response: NextResponse };
 
 /**
  * Resolve the signed-in actor, pick their workspace, then check the capability
  * against that exact scope. Every professional route starts here.
  */
-export async function requireWorkspace(
-  capability: Capability,
-): Promise<WorkspaceGuarded> {
+export async function requireWorkspace(capability: Capability): Promise<WorkspaceGuarded> {
   const user = await requireUser();
   if (!user.ok) return user;
 
@@ -56,20 +53,14 @@ export async function writeDenied(
   limit = 90,
 ): Promise<NextResponse | null> {
   if (!isSameOrigin(request)) {
-    return apiError(
-      "This request came from an unexpected origin.",
-      403,
-      "bad_origin",
-    );
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   }
   const check = await rateLimit(key, limit, 10 * 60_000);
   if (!check.ok) return tooManyRequests(check.retryAfter);
   return null;
 }
 
-export type JsonResult =
-  | { ok: true; value: unknown }
-  | { ok: false; response: NextResponse };
+export type JsonResult = { ok: true; value: unknown } | { ok: false; response: NextResponse };
 
 export async function readJson(request: NextRequest): Promise<JsonResult> {
   try {
@@ -87,11 +78,7 @@ export function firstIssue(error: z.ZodError, fallback: string): string {
 }
 
 /** Stable, non-leaking fallback for a failed domain call. */
-export function businessFailure(
-  error: unknown,
-  fallback: string,
-  code: string,
-): NextResponse {
+export function businessFailure(error: unknown, fallback: string, code: string): NextResponse {
   console.error("[barber] request failed", error);
   return apiError(fallback, 502, code);
 }

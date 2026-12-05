@@ -8,26 +8,14 @@ import { T } from "@/components/i18n/t";
 import { useAvailability } from "@/lib/api/queries";
 import { useShopDate } from "@/lib/client/date";
 import { useT } from "@/lib/i18n/use-t";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { addDays, formatDate } from "@/lib/domain/time";
 import type { Service } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
 
 /** Nearby open times live in the client so no build-day clock leaks into HTML. */
-export function NextSlots({
-  barber,
-  service,
-}: {
-  barber: string;
-  service: Service | null;
-}) {
+export function NextSlots({ barber, service }: { barber: string; service: Service | null }) {
   const t = useT();
   const shopDate = useShopDate();
   const [selected, setSelected] = useState("");
@@ -47,7 +35,9 @@ export function NextSlots({
   return (
     <Card>
       <CardHeader>
-        <CardTitle><T k="barber.nextTimes" /></CardTitle>
+        <CardTitle>
+          <T k="barber.nextTimes" />
+        </CardTitle>
         {date && service ? (
           <CardDescription>
             {formatDate(date)} · {service.name}

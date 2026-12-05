@@ -15,7 +15,10 @@ import { apiError, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
-  code: z.string().trim().regex(/^\d{4}$/, "Enter the 4-digit code."),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, "Enter the 4-digit code."),
 });
 
 /** POST /api/auth/phone/verify — code typed where the request started. */
@@ -47,11 +50,7 @@ export async function POST(request: NextRequest) {
   try {
     const result = await verifyPhoneLogin(requestData.nonce, parsed.data.code);
     if (!result.session) {
-      return apiError(
-        `Wrong code. ${result.triesLeft} tries left.`,
-        400,
-        "invalid_code",
-      );
+      return apiError(`Wrong code. ${result.triesLeft} tries left.`, 400, "invalid_code");
     }
 
     const userId = result.userId;

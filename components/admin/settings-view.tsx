@@ -124,7 +124,9 @@ function PlacesManager() {
     <Section title={<T k="padmin.places.title" />} description={<T k="padmin.places.desc" />}>
       <form onSubmit={submit} className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-1.5">
-          <Label htmlFor="place-name"><T k="padmin.places.name" /></Label>
+          <Label htmlFor="place-name">
+            <T k="padmin.places.name" />
+          </Label>
           <Input
             id="place-name"
             value={draft.name}
@@ -133,7 +135,9 @@ function PlacesManager() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="place-kind"><T k="padmin.places.kind" /></Label>
+          <Label htmlFor="place-kind">
+            <T k="padmin.places.kind" />
+          </Label>
           <Select
             value={draft.kind}
             onValueChange={(value) => {
@@ -146,14 +150,22 @@ function PlacesManager() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="region"><T k="padmin.places.region" /></SelectItem>
-              <SelectItem value="city"><T k="padmin.places.city" /></SelectItem>
-              <SelectItem value="district"><T k="padmin.places.district" /></SelectItem>
+              <SelectItem value="region">
+                <T k="padmin.places.region" />
+              </SelectItem>
+              <SelectItem value="city">
+                <T k="padmin.places.city" />
+              </SelectItem>
+              <SelectItem value="district">
+                <T k="padmin.places.district" />
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="place-parent"><T k="padmin.places.parent" /></Label>
+          <Label htmlFor="place-parent">
+            <T k="padmin.places.parent" />
+          </Label>
           <Select
             value={draft.parent || "none"}
             disabled={draft.kind === "region"}
@@ -163,15 +175,21 @@ function PlacesManager() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none"><T k="padmin.places.noParent" /></SelectItem>
+              <SelectItem value="none">
+                <T k="padmin.places.noParent" />
+              </SelectItem>
               {parents.map((place) => (
-                <SelectItem key={place.id} value={place.id}>{place.name}</SelectItem>
+                <SelectItem key={place.id} value={place.id}>
+                  {place.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="place-ru"><T k="padmin.places.ru" /></Label>
+          <Label htmlFor="place-ru">
+            <T k="padmin.places.ru" />
+          </Label>
           <Input
             id="place-ru"
             value={draft.ru}
@@ -180,7 +198,9 @@ function PlacesManager() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="place-en"><T k="padmin.places.en" /></Label>
+          <Label htmlFor="place-en">
+            <T k="padmin.places.en" />
+          </Label>
           <Input
             id="place-en"
             value={draft.en}
@@ -189,7 +209,9 @@ function PlacesManager() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="place-lat"><T k="padmin.places.lat" /></Label>
+          <Label htmlFor="place-lat">
+            <T k="padmin.places.lat" />
+          </Label>
           <Input
             id="place-lat"
             type="number"
@@ -201,7 +223,9 @@ function PlacesManager() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="place-lng"><T k="padmin.places.lng" /></Label>
+          <Label htmlFor="place-lng">
+            <T k="padmin.places.lng" />
+          </Label>
           <Input
             id="place-lng"
             type="number"
@@ -226,17 +250,29 @@ function PlacesManager() {
       {places.isPending ? (
         <LoadingRows />
       ) : rows.length === 0 ? (
-        <Empty><T k="padmin.places.empty" /></Empty>
+        <Empty>
+          <T k="padmin.places.empty" />
+        </Empty>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead><T k="padmin.places.name" /></TableHead>
-                <TableHead><T k="padmin.places.kind" /></TableHead>
-                <TableHead><T k="padmin.places.parent" /></TableHead>
-                <TableHead><T k="common.status" /></TableHead>
-                <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                <TableHead>
+                  <T k="padmin.places.name" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.places.kind" />
+                </TableHead>
+                <TableHead>
+                  <T k="padmin.places.parent" />
+                </TableHead>
+                <TableHead>
+                  <T k="common.status" />
+                </TableHead>
+                <TableHead className="text-right">
+                  <T k="admin.actions" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -246,7 +282,7 @@ function PlacesManager() {
                   <TableRow key={place.id}>
                     <TableCell>
                       <p className="font-medium">{place.name}</p>
-                      {(place.ru || place.en) ? (
+                      {place.ru || place.en ? (
                         <p className="text-xs text-muted-foreground">
                           {[place.ru, place.en].filter(Boolean).join(" · ")}
                         </p>
@@ -261,9 +297,7 @@ function PlacesManager() {
                             : "padmin.places.district",
                       )}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {parent?.name ?? "—"}
-                    </TableCell>
+                    <TableCell className="text-muted-foreground">{parent?.name ?? "—"}</TableCell>
                     <TableCell>
                       <Badge variant={place.active ? "secondary" : "outline"}>
                         {place.active ? t("admin.active") : t("admin.hidden")}
@@ -276,20 +310,18 @@ function PlacesManager() {
                         variant="outline"
                         disabled={busy}
                         onClick={() => {
-                          if (!place.active && !window.confirm(t("padmin.places.confirmShow"))) return;
+                          if (!place.active && !window.confirm(t("padmin.places.confirmShow")))
+                            return;
                           toggle.mutate(
                             { id: place.id, active: !place.active },
                             {
                               onSuccess: () => toast.success(t("padmin.places.updated")),
-                              onError: (cause) =>
-                                toast.error(message(cause, t("admin.saveError"))),
+                              onError: (cause) => toast.error(message(cause, t("admin.saveError"))),
                             },
                           );
                         }}
                       >
-                        {place.active
-                          ? t("padmin.places.hide")
-                          : t("padmin.places.show")}
+                        {place.active ? t("padmin.places.hide") : t("padmin.places.show")}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -370,7 +402,9 @@ export function SettingsView() {
       <Section title={<T k="admin.categories" />} description={<T k="admin.categoriesDesc" />}>
         <form onSubmit={add} className="mb-4 flex flex-wrap items-end gap-3">
           <div className="min-w-48 flex-1 space-y-1.5">
-            <Label htmlFor="category-name"><T k="admin.newCategory" /></Label>
+            <Label htmlFor="category-name">
+              <T k="admin.newCategory" />
+            </Label>
             <Input
               id="category-name"
               value={name}
@@ -388,15 +422,23 @@ export function SettingsView() {
         {categories.isPending ? (
           <LoadingRows />
         ) : (categories.data ?? []).length === 0 ? (
-          <Empty><T k="admin.noCategories" /></Empty>
+          <Empty>
+            <T k="admin.noCategories" />
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead><T k="common.name" /></TableHead>
-                  <TableHead><T k="common.status" /></TableHead>
-                  <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                  <TableHead>
+                    <T k="common.name" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="common.status" />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <T k="admin.actions" />
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -467,11 +509,15 @@ export function SettingsView() {
                           variant="destructive"
                           disabled={remove.isPending}
                           onClick={() => {
-                            if (!window.confirm(t("admin.confirmRemoveCategory").replace("{name}", category.name))) return;
+                            if (
+                              !window.confirm(
+                                t("admin.confirmRemoveCategory").replace("{name}", category.name),
+                              )
+                            )
+                              return;
                             remove.mutate(category.id, {
                               onSuccess: () => toast.success(t("admin.removed")),
-                              onError: (cause) =>
-                                toast.error(message(cause, t("admin.saveError"))),
+                              onError: (cause) => toast.error(message(cause, t("admin.saveError"))),
                             });
                           }}
                         >
@@ -490,11 +536,16 @@ export function SettingsView() {
       <PlacesManager />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Section title={<T k="admin.featuredListings" />} description={<T k="admin.featuredDesc" />}>
+        <Section
+          title={<T k="admin.featuredListings" />}
+          description={<T k="admin.featuredDesc" />}
+        >
           {barbers.isPending ? (
             <LoadingRows />
           ) : (barbers.data ?? []).length === 0 ? (
-            <Empty><T k="admin.noBarbers" /></Empty>
+            <Empty>
+              <T k="admin.noBarbers" />
+            </Empty>
           ) : (
             <ul className="divide-y">
               {(barbers.data ?? []).map((barber) => (
@@ -510,8 +561,7 @@ export function SettingsView() {
                         { id: barber.id, featured: !barber.featured },
                         {
                           onSuccess: () => toast.success(t("admin.saved")),
-                          onError: (cause) =>
-                            toast.error(message(cause, t("admin.saveError"))),
+                          onError: (cause) => toast.error(message(cause, t("admin.saveError"))),
                         },
                       )
                     }
@@ -528,7 +578,9 @@ export function SettingsView() {
           {barbers.isPending ? (
             <LoadingRows />
           ) : (barbers.data ?? []).length === 0 ? (
-            <Empty><T k="admin.noBarbers" /></Empty>
+            <Empty>
+              <T k="admin.noBarbers" />
+            </Empty>
           ) : (
             <ul className="divide-y">
               {(barbers.data ?? []).map((barber) => (
@@ -546,10 +598,7 @@ export function SettingsView() {
 
       <Section title={<T k="admin.notice" />}>
         <p className="text-sm text-muted-foreground">
-          <Link
-            href="/admin/moderation"
-            className="text-primary underline underline-offset-2"
-          >
+          <Link href="/admin/moderation" className="text-primary underline underline-offset-2">
             <T k="admin.noticeComposerLink" />
           </Link>
         </p>

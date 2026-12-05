@@ -42,7 +42,7 @@ function visiblePrefs(profile: Profile): NotificationPrefs {
 export async function GET() {
   const guarded = await requireUser();
   if (!guarded.ok) return guarded.response;
-  
+
   return apiOk({
     profile: guarded.actor.profile,
     prefs: visiblePrefs(guarded.actor.profile),
@@ -57,7 +57,7 @@ export async function PATCH(request: NextRequest) {
 
   const guarded = await requireUser();
   if (!guarded.ok) return guarded.response;
-  
+
   const limit = await rateLimit(`settings:${guarded.actor.userId}`, 30, 10 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
@@ -80,7 +80,6 @@ export async function PATCH(request: NextRequest) {
     // Phone is verified via Telegram; manual changes are not accepted.
     const patch = {
       ...(typeof fields.name === "string" ? { name: fields.name } : {}),
-
     };
 
     let profile = guarded.actor.profile;
@@ -112,4 +111,3 @@ export async function PATCH(request: NextRequest) {
     return apiError("Could not save your settings.", 502, "settings_failed");
   }
 }
-

@@ -79,7 +79,9 @@ export function RescheduleControl({ booking }: { booking: BookingRow }) {
       {open ? (
         <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-medium"><T k="visits.rescheduleTitle" /></p>
+            <p className="text-sm font-medium">
+              <T k="visits.rescheduleTitle" />
+            </p>
             <p className="text-xs text-muted-foreground tabular-nums">
               {formatDate(booking.date)} · {label(booking.start)}
             </p>
@@ -104,7 +106,9 @@ export function RescheduleControl({ booking }: { booking: BookingRow }) {
           </div>
 
           <div className="space-y-2">
-            <Label><T k="visits.newTime" /></Label>
+            <Label>
+              <T k="visits.newTime" />
+            </Label>
             {!date ? (
               <p className="text-sm text-muted-foreground">
                 <T k="visits.pickDateFirst" />

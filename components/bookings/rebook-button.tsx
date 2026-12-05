@@ -15,19 +15,12 @@ import { useBookingDraft } from "@/lib/store/booking-draft";
  * No data is invented: only ids and the barber are copied; the customer picks
  * a new date and time from live availability.
  */
-export function RebookButton({
-  booking,
-  className,
-}: {
-  booking: BookingRow;
-  className?: string;
-}) {
+export function RebookButton({ booking, className }: { booking: BookingRow; className?: string }) {
   const router = useRouter();
   const t = useT();
 
   function rebook() {
-    const services =
-      booking.items.length > 0 ? booking.items : [booking.service];
+    const services = booking.items.length > 0 ? booking.items : [booking.service];
     useBookingDraft.getState().seed({ barber: booking.barber, services });
     toast.success(t("visits.rebookReady"));
     router.push("/book");

@@ -17,11 +17,7 @@ const createSchema = z
   .object({
     barber: z.string().trim().min(1, "Pick a barber.").max(36),
     scope: z.literal("barber").optional(),
-    day: z
-      .number()
-      .int("Pick a weekday.")
-      .min(0, "Pick a weekday.")
-      .max(6, "Pick a weekday."),
+    day: z.number().int("Pick a weekday.").min(0, "Pick a weekday.").max(6, "Pick a weekday."),
     start: z.number().int().min(0).max(1440),
     end: z.number().int().min(0).max(1440),
   })
@@ -64,9 +60,7 @@ export async function GET() {
 
   try {
     const rows = await list(TABLES.hours, [Query.limit(200)]);
-    const allHours = rows
-      .map(hourOf)
-      .filter((hour) => hour.scope === "barber");
+    const allHours = rows.map(hourOf).filter((hour) => hour.scope === "barber");
     const barbers = await getBarbers([...new Set(allHours.map((hour) => hour.barber))]);
     const hours = allHours
       .filter((hour) => {

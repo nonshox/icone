@@ -1,39 +1,26 @@
 "use client";
 
-import {
-  CalendarDays,
-  Clock,
-  Loader2,
-  MapPin,
-  Navigation,
-  Star,
-} from "lucide-react";
+import { CalendarDays, Clock, Loader2, MapPin, Navigation, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
-import {
-  EmptyState,
-  ErrorState,
-  FormError,
-  LoadingRows,
-  message,
-} from "@/components/ui/app-state";
+import { EmptyState, ErrorState, FormError, LoadingRows, message } from "@/components/ui/app-state";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
-import { useBarbers, useBookings, useCreateReview, useProfile, useSetStatus } from "@/lib/api/queries";
+import {
+  useBarbers,
+  useBookings,
+  useCreateReview,
+  useProfile,
+  useSetStatus,
+} from "@/lib/api/queries";
 import { useShopClock } from "@/lib/client/date";
 import { canCustomerCancelAt, formatDate, formatPrice, label } from "@/lib/domain/time";
 import { CANCELLABLE, type BookingRow } from "@/lib/domain/types";
@@ -111,10 +98,7 @@ export function BookingDetail({ id }: { id: string }) {
         title={t("visits.notFound")}
         description={t("visits.tryShort")}
         action={
-          <Link
-            href="/bookings"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
+          <Link href="/bookings" className={buttonVariants({ variant: "outline", size: "sm" })}>
             <T k="nav.myVisits" />
           </Link>
         }
@@ -126,8 +110,7 @@ export function BookingDetail({ id }: { id: string }) {
   const isStaff = profile.data?.role === "barber" || profile.data?.role === "admin";
   const cutoff = barber?.cutoff ?? 120;
   const insideCustomerWindow = canCustomerCancelAt(row.date, row.start, clock, cutoff);
-  const canCancel =
-    CANCELLABLE.includes(row.status) && (isStaff || insideCustomerWindow);
+  const canCancel = CANCELLABLE.includes(row.status) && (isStaff || insideCustomerWindow);
   const canRebook =
     row.status === "done" ||
     row.status === "noshow" ||
@@ -191,9 +174,7 @@ export function BookingDetail({ id }: { id: string }) {
               <dt className="eyebrow">
                 <T k="visits.price" />
               </dt>
-              <dd className="mt-1 text-sm font-medium tabular-nums">
-                {formatPrice(row.price)}
-              </dd>
+              <dd className="mt-1 text-sm font-medium tabular-nums">{formatPrice(row.price)}</dd>
             </div>
           </dl>
 
@@ -201,7 +182,9 @@ export function BookingDetail({ id }: { id: string }) {
             <>
               <Separator />
               <div className="space-y-2">
-                <p className="eyebrow"><T k="work.settings.location" /></p>
+                <p className="eyebrow">
+                  <T k="work.settings.location" />
+                </p>
                 <div className="flex items-start gap-2 text-sm">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
                   <div className="min-w-0">
@@ -210,33 +193,48 @@ export function BookingDetail({ id }: { id: string }) {
                     </p>
                     {barber.entrance ? (
                       <p className="mt-1 text-muted-foreground">
-                        <span className="font-medium text-foreground/80"><T k="barber.entrance" />:</span> {barber.entrance}
+                        <span className="font-medium text-foreground/80">
+                          <T k="barber.entrance" />:
+                        </span>{" "}
+                        {barber.entrance}
                       </p>
                     ) : null}
                   </div>
                 </div>
                 {(() => {
-                  const q = [ barber.address, barber.city].filter(Boolean).join(", ");
-                  const google = barber.lat && barber.lng
-                    ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`
-                    : q
-                      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
-                      : "";
-                  const yandex = barber.lat && barber.lng
-                    ? `https://yandex.com/maps/?rtext=~${barber.lat},${barber.lng}&rtt=auto`
-                    : q
-                      ? `https://yandex.com/maps/?text=${encodeURIComponent(q)}`
-                      : "";
-                  return (google || yandex) ? (
+                  const q = [barber.address, barber.city].filter(Boolean).join(", ");
+                  const google =
+                    barber.lat && barber.lng
+                      ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`
+                      : q
+                        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+                        : "";
+                  const yandex =
+                    barber.lat && barber.lng
+                      ? `https://yandex.com/maps/?rtext=~${barber.lat},${barber.lng}&rtt=auto`
+                      : q
+                        ? `https://yandex.com/maps/?text=${encodeURIComponent(q)}`
+                        : "";
+                  return google || yandex ? (
                     <div className="flex flex-wrap items-center gap-4">
                       {google ? (
-                        <a href={google} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong hover:underline">
+                        <a
+                          href={google}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong hover:underline"
+                        >
                           <Navigation className="size-4" aria-hidden />
                           <T k="map.directions" />
                         </a>
                       ) : null}
                       {yandex ? (
-                        <a href={yandex} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong hover:underline">
+                        <a
+                          href={yandex}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong hover:underline"
+                        >
                           <Navigation className="size-4" aria-hidden />
                           Yandex Maps
                         </a>
@@ -294,13 +292,13 @@ export function BookingDetail({ id }: { id: string }) {
                   <Star className="size-4 text-brand-strong" aria-hidden />
                   <T k="visits.reviewTitle" />
                 </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {t("visits.reviewQuestion")}
-                </p>
+                <p className="mt-1 text-sm text-muted-foreground">{t("visits.reviewQuestion")}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium"><T k="visits.rating" /></span>
+                <span className="text-sm font-medium">
+                  <T k="visits.rating" />
+                </span>
                 <div
                   role="radiogroup"
                   aria-label={t("visits.rating")}
@@ -328,7 +326,9 @@ export function BookingDetail({ id }: { id: string }) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor={`note-${row.id}`}><T k="visits.note" /></Label>
+                <Label htmlFor={`note-${row.id}`}>
+                  <T k="visits.note" />
+                </Label>
                 <Textarea
                   id={`note-${row.id}`}
                   value={note}
@@ -338,10 +338,7 @@ export function BookingDetail({ id }: { id: string }) {
                 />
               </div>
 
-              <Button
-                disabled={review.isPending}
-                onClick={() => submitReview(row)}
-              >
+              <Button disabled={review.isPending} onClick={() => submitReview(row)}>
                 {review.isPending ? (
                   <Loader2 className="size-3.5 animate-spin" aria-hidden />
                 ) : null}

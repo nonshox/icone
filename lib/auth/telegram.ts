@@ -1,11 +1,6 @@
 import "server-only";
 
-import {
-  AppwriteException,
-  Account,
-  Users,
-  type Models,
-} from "node-appwrite";
+import { AppwriteException, Account, Users, type Models } from "node-appwrite";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { createAdminClient } from "@/lib/appwrite/server";
@@ -29,10 +24,7 @@ const MAX_FUTURE_SKEW_SECONDS = 5 * 60;
  * derived differently from the Login Widget: HMAC(botToken, "WebAppData").
  * https://core.telegram.org/widgets/login#validating-data-received-via-the-mini-app
  */
-export function verifyWebAppInitData(
-  initData: string,
-  botToken: string,
-): TelegramUser | null {
+export function verifyWebAppInitData(initData: string, botToken: string): TelegramUser | null {
   const params = new URLSearchParams(initData);
   const providedHash = params.get("hash");
   if (!providedHash) return null;
@@ -43,19 +35,12 @@ export function verifyWebAppInitData(
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
 
-  const secretKey = createHmac("sha256", "WebAppData")
-    .update(botToken)
-    .digest();
-  const expectedHash = createHmac("sha256", secretKey)
-    .update(checkString)
-    .digest("hex");
+  const secretKey = createHmac("sha256", "WebAppData").update(botToken).digest();
+  const expectedHash = createHmac("sha256", secretKey).update(checkString).digest("hex");
 
   const provided = Buffer.from(providedHash, "utf8");
   const expected = Buffer.from(expectedHash, "utf8");
-  if (
-    provided.length !== expected.length ||
-    !timingSafeEqual(provided, expected)
-  ) {
+  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
     return null;
   }
 
@@ -63,10 +48,7 @@ export function verifyWebAppInitData(
   if (!Number.isFinite(authDate)) return null;
 
   const now = Math.floor(Date.now() / 1000);
-  if (
-    authDate > now + MAX_FUTURE_SKEW_SECONDS ||
-    now - authDate > MAX_AUTH_AGE_SECONDS
-  ) {
+  if (authDate > now + MAX_FUTURE_SKEW_SECONDS || now - authDate > MAX_AUTH_AGE_SECONDS) {
     return null;
   }
 
@@ -149,14 +131,21 @@ export async function signInWithTelegram(tg: TelegramUser): Promise<{
   const token = await users.createToken({ userId, length: 64, expire: 120 });
   // Keep the product profile in sync (username/photo for contact/profile).
   try {
-    const profile = await ensureProfile({ $id: userId, name: displayName, username: tg.username ?? "" });
+    const profile = await ensureProfile({
+      $id: userId,
+      name: displayName,
+      username: tg.username ?? "",
+    });
     if ((tg.username ?? "") && profile.username !== (tg.username ?? "")) {
       await updateProfile(userId, { username: tg.username ?? "" });
     }
     if (tg.photoUrl) {
       const barber = await getBarberByUser(userId);
       if (barber && !barber.photo) {
-        await updateBarber(barber.id, { photo: tg.photoUrl, telegram: tg.username ?? barber.telegram });
+        await updateBarber(barber.id, {
+          photo: tg.photoUrl,
+          telegram: tg.username ?? barber.telegram,
+        });
       } else if (barber && tg.username && !barber.telegram) {
         await updateBarber(barber.id, { telegram: tg.username });
       }

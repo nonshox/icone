@@ -149,7 +149,12 @@ for (const doc of existing) {
   const id = String(doc.$id);
   if (id.startsWith("reg_") || id.startsWith("dist_") || id.startsWith("vil_")) continue;
   if (!doc.active) continue;
-  await db.updateDocument({ databaseId, collectionId: tableId, documentId: id, data: { active: false } });
+  await db.updateDocument({
+    databaseId,
+    collectionId: tableId,
+    documentId: id,
+    data: { active: false },
+  });
   deactivated += 1;
 }
 
@@ -161,11 +166,24 @@ for (const doc of after) {
   if (!doc.active) continue;
   const key = `${norm(doc.kind)}|${norm(doc.parent)}|${norm(doc.name).toLowerCase()}`;
   if (seenActive.has(key)) {
-    await db.updateDocument({ databaseId, collectionId: tableId, documentId: doc.$id, data: { active: false } });
+    await db.updateDocument({
+      databaseId,
+      collectionId: tableId,
+      documentId: doc.$id,
+      data: { active: false },
+    });
     deduped += 1;
     continue;
   }
   seenActive.add(key);
 }
 
-console.log({ total: rows.length, existing: existing.length, created, updated, skipped, deactivatedLegacy: deactivated, deduped });
+console.log({
+  total: rows.length,
+  existing: existing.length,
+  created,
+  updated,
+  skipped,
+  deactivatedLegacy: deactivated,
+  deduped,
+});

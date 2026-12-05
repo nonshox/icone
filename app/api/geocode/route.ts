@@ -171,7 +171,7 @@ async function resolve(lat: number, lng: number): Promise<Resolved> {
   if (address && (rawCity || rawDistrict)) {
     const matchedCity = rawCity ? matchPlace(rawCity, list, "city") : null;
     const cityRegion = matchedCity?.parent
-      ? list.find((place) => place.id === matchedCity.parent && place.kind === "region") ?? null
+      ? (list.find((place) => place.id === matchedCity.parent && place.kind === "region") ?? null)
       : null;
     let regionPlace =
       (rawCity ? matchPlace(rawCity, list, "region") : null) ??
@@ -184,7 +184,12 @@ async function resolve(lat: number, lng: number): Promise<Resolved> {
       regionPlace = list.find((place) => place.id === parentId && place.kind === "region") ?? null;
     }
     // Never pair a district with a different region.
-    if (districtPlace && regionPlace && districtPlace.parent && districtPlace.parent !== regionPlace.id) {
+    if (
+      districtPlace &&
+      regionPlace &&
+      districtPlace.parent &&
+      districtPlace.parent !== regionPlace.id
+    ) {
       districtPlace = null;
     }
 
@@ -218,10 +223,7 @@ export async function GET(request: NextRequest) {
   const lat = coordinate(params, "lat");
   const lng = coordinate(params, "lng");
 
-  if (
-    lat === null || lng === null ||
-    lat < -90 || lat > 90 || lng < -180 || lng > 180
-  ) {
+  if (lat === null || lng === null || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
     return apiError("Valid lat and lng are required.", 400, "invalid_coordinates");
   }
 

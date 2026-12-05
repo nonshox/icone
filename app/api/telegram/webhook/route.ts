@@ -120,21 +120,15 @@ export async function POST(request: NextRequest) {
       await ensureUser(userId, name);
       const profile = await ensureProfile({ $id: userId, name });
       const link = await createWebLoginTicket(userId);
-      await sendMessage(
-        token,
-        chatId,
-        "Open icone.",
-        { inline_keyboard: [[{ text: "Open icone", url: link }]] },
-      );
+      await sendMessage(token, chatId, "Open icone.", {
+        inline_keyboard: [[{ text: "Open icone", url: link }]],
+      });
       if (!profile.phone) {
         await sendMessage(token, chatId, "Share your phone to continue.", shareKeyboard);
       }
     }
   } catch (error) {
-    console.error(
-      "[telegram] webhook failed",
-      error instanceof Error ? error.message : "unknown",
-    );
+    console.error("[telegram] webhook failed", error instanceof Error ? error.message : "unknown");
   }
 
   return ok();

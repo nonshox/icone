@@ -27,7 +27,15 @@ import { cn } from "@/lib/utils";
 
 const DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
-function Section({ title, hint, children }: { title: React.ReactNode; hint?: React.ReactNode; children: React.ReactNode }) {
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: React.ReactNode;
+  hint?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <section className="rounded-2xl border border-border bg-card p-4">
       <div className="mb-3">
@@ -69,7 +77,12 @@ export function StaffView() {
 
   if (chair.isPending) return <LoadingRows />;
   if (chair.isError) return <FormError text={message(chair.error, t("work.loadError"))} />;
-  if (!chair.data?.barber) return <p className="text-sm text-muted-foreground"><T k="work.staff.noChair" /></p>;
+  if (!chair.data?.barber)
+    return (
+      <p className="text-sm text-muted-foreground">
+        <T k="work.staff.noChair" />
+      </p>
+    );
 
   const hours = chair.data.hours ?? [];
   const breaks = chair.data.breaks ?? [];
@@ -80,11 +93,24 @@ export function StaffView() {
     setHourError(null);
     const from = parseTime(hourStart);
     const to = parseTime(hourEnd);
-    if (from === null || to === null || to <= from) { setHourError(t("work.staff.timeInvalid")); return; }
-    createHour.mutate({ day: Number(hourDay), start: from, end: to }, {
-      onSuccess: () => { toast.success(t("work.toast.saved")); setHourError(null); },
-      onError: (err) => { const m = message(err, t("work.toast.failed")); setHourError(m); toast.error(m); },
-    });
+    if (from === null || to === null || to <= from) {
+      setHourError(t("work.staff.timeInvalid"));
+      return;
+    }
+    createHour.mutate(
+      { day: Number(hourDay), start: from, end: to },
+      {
+        onSuccess: () => {
+          toast.success(t("work.toast.saved"));
+          setHourError(null);
+        },
+        onError: (err) => {
+          const m = message(err, t("work.toast.failed"));
+          setHourError(m);
+          toast.error(m);
+        },
+      },
+    );
   }
 
   function submitBreak(e: FormEvent<HTMLFormElement>) {
@@ -92,28 +118,61 @@ export function StaffView() {
     setBreakError(null);
     const from = parseTime(breakStart);
     const to = parseTime(breakEnd);
-    if (from === null || to === null || to <= from) { setBreakError(t("work.staff.timeInvalid")); return; }
-    createBreak.mutate({ day: Number(breakDay), start: from, end: to, note: breakNote.trim() }, {
-      onSuccess: () => { toast.success(t("work.toast.saved")); setBreakNote(""); setBreakError(null); },
-      onError: (err) => { const m = message(err, t("work.toast.failed")); setBreakError(m); toast.error(m); },
-    });
+    if (from === null || to === null || to <= from) {
+      setBreakError(t("work.staff.timeInvalid"));
+      return;
+    }
+    createBreak.mutate(
+      { day: Number(breakDay), start: from, end: to, note: breakNote.trim() },
+      {
+        onSuccess: () => {
+          toast.success(t("work.toast.saved"));
+          setBreakNote("");
+          setBreakError(null);
+        },
+        onError: (err) => {
+          const m = message(err, t("work.toast.failed"));
+          setBreakError(m);
+          toast.error(m);
+        },
+      },
+    );
   }
 
   function submitDay(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setDayError(null);
-    if (!dayDate) { setDayError(t("work.staff.dateRequired")); return; }
-    const open = dayOpen === "open";
-    let from = 0; let to = 0;
-    if (open) {
-      const a = parseTime(dayStart); const b = parseTime(dayEnd);
-      if (a === null || b === null || b <= a) { setDayError(t("work.staff.timeInvalid")); return; }
-      from = a; to = b;
+    if (!dayDate) {
+      setDayError(t("work.staff.dateRequired"));
+      return;
     }
-    saveDay.mutate({ date: dayDate, open, start: from, end: to, note: dayNote.trim() }, {
-      onSuccess: () => { toast.success(t("work.toast.saved")); setDayError(null); },
-      onError: (err) => { const m = message(err, t("work.toast.failed")); setDayError(m); toast.error(m); },
-    });
+    const open = dayOpen === "open";
+    let from = 0;
+    let to = 0;
+    if (open) {
+      const a = parseTime(dayStart);
+      const b = parseTime(dayEnd);
+      if (a === null || b === null || b <= a) {
+        setDayError(t("work.staff.timeInvalid"));
+        return;
+      }
+      from = a;
+      to = b;
+    }
+    saveDay.mutate(
+      { date: dayDate, open, start: from, end: to, note: dayNote.trim() },
+      {
+        onSuccess: () => {
+          toast.success(t("work.toast.saved"));
+          setDayError(null);
+        },
+        onError: (err) => {
+          const m = message(err, t("work.toast.failed"));
+          setDayError(m);
+          toast.error(m);
+        },
+      },
+    );
   }
 
   return (
@@ -121,84 +180,218 @@ export function StaffView() {
       <Section title={<T k="work.staff.weekly" />} hint={<T k="work.staff.weeklyHint" />}>
         <div className="space-y-2">
           {DAYS.map((day) => {
-            const rows = hours.filter((h) => h.day === day).sort((a,b) => a.start - b.start);
+            const rows = hours.filter((h) => h.day === day).sort((a, b) => a.start - b.start);
             return (
-              <div key={day} className="flex flex-col gap-2 rounded-xl border border-border/70 px-3 py-2.5 sm:flex-row sm:items-center">
-                <div className="w-28 shrink-0 text-sm font-medium"><T k={`day.${day}`} /></div>
+              <div
+                key={day}
+                className="flex flex-col gap-2 rounded-xl border border-border/70 px-3 py-2.5 sm:flex-row sm:items-center"
+              >
+                <div className="w-28 shrink-0 text-sm font-medium">
+                  <T k={`day.${day}`} />
+                </div>
                 <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
-                  {rows.length === 0 ? <span className="text-xs text-muted-foreground">?</span> : rows.map((hour: HourRow) => (
-                    <span key={`${hour.scope}-${hour.day}-${hour.start}-${hour.end}`} className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-1 text-xs tabular-nums">
-                      {label(hour.start)}?{label(hour.end)}
-                      <button type="button" aria-label={t("common.remove")} className="ml-0.5 rounded p-0.5 text-muted-foreground hover:text-foreground" disabled={removeHour.isPending} onClick={() => removeHour.mutate({ day: hour.day, start: hour.start }, { onSuccess: () => toast.success(t("work.toast.removed")), onError: (err) => toast.error(message(err, t("work.toast.failed"))) })}>
-                        <Trash2 className="size-3" aria-hidden />
-                      </button>
-                    </span>
-                  ))}
+                  {rows.length === 0 ? (
+                    <span className="text-xs text-muted-foreground">?</span>
+                  ) : (
+                    rows.map((hour: HourRow) => (
+                      <span
+                        key={`${hour.scope}-${hour.day}-${hour.start}-${hour.end}`}
+                        className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-1 text-xs tabular-nums"
+                      >
+                        {label(hour.start)}?{label(hour.end)}
+                        <button
+                          type="button"
+                          aria-label={t("common.remove")}
+                          className="ml-0.5 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                          disabled={removeHour.isPending}
+                          onClick={() =>
+                            removeHour.mutate(
+                              { day: hour.day, start: hour.start },
+                              {
+                                onSuccess: () => toast.success(t("work.toast.removed")),
+                                onError: (err) => toast.error(message(err, t("work.toast.failed"))),
+                              },
+                            )
+                          }
+                        >
+                          <Trash2 className="size-3" aria-hidden />
+                        </button>
+                      </span>
+                    ))
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
 
-        <form onSubmit={submitHour} className="mt-4 flex flex-wrap items-end gap-2 border-t border-border/60 pt-4">
+        <form
+          onSubmit={submitHour}
+          className="mt-4 flex flex-wrap items-end gap-2 border-t border-border/60 pt-4"
+        >
           <div className="space-y-1">
-            <Label htmlFor="h-day" className="text-xs"><T k="work.staff.day" /></Label>
-            <select id="h-day" value={hourDay} onChange={(e) => setHourDay(e.target.value)} className="h-9 rounded-lg border border-input bg-background px-2 text-sm">
-              {DAYS.map((d) => <option key={d} value={String(d)}>{t(`day.${d}`)}</option>)}
+            <Label htmlFor="h-day" className="text-xs">
+              <T k="work.staff.day" />
+            </Label>
+            <select
+              id="h-day"
+              value={hourDay}
+              onChange={(e) => setHourDay(e.target.value)}
+              className="h-9 rounded-lg border border-input bg-background px-2 text-sm"
+            >
+              {DAYS.map((d) => (
+                <option key={d} value={String(d)}>
+                  {t(`day.${d}`)}
+                </option>
+              ))}
             </select>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="h-start" className="text-xs"><T k="work.staff.opens" /></Label>
-            <Input id="h-start" type="time" value={hourStart} onChange={(e) => setHourStart(e.target.value)} className="h-9 w-[120px]" />
+            <Label htmlFor="h-start" className="text-xs">
+              <T k="work.staff.opens" />
+            </Label>
+            <Input
+              id="h-start"
+              type="time"
+              value={hourStart}
+              onChange={(e) => setHourStart(e.target.value)}
+              className="h-9 w-[120px]"
+            />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="h-end" className="text-xs"><T k="work.staff.closes" /></Label>
-            <Input id="h-end" type="time" value={hourEnd} onChange={(e) => setHourEnd(e.target.value)} className="h-9 w-[120px]" />
+            <Label htmlFor="h-end" className="text-xs">
+              <T k="work.staff.closes" />
+            </Label>
+            <Input
+              id="h-end"
+              type="time"
+              value={hourEnd}
+              onChange={(e) => setHourEnd(e.target.value)}
+              className="h-9 w-[120px]"
+            />
           </div>
           <Button type="submit" size="sm" className="h-9" disabled={createHour.isPending}>
-            {createHour.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+            {createHour.isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : (
+              <Plus className="size-4" aria-hidden />
+            )}
             <T k="work.staff.addHour" />
           </Button>
         </form>
-        {hourError ? <div className="mt-2"><FormError text={hourError} /></div> : null}
+        {hourError ? (
+          <div className="mt-2">
+            <FormError text={hourError} />
+          </div>
+        ) : null}
       </Section>
 
       <Section title={<T k="work.staff.breaks" />} hint={<T k="work.staff.breaksHint" />}>
         <div className="space-y-2">
-          {breaks.length === 0 ? <p className="text-sm text-muted-foreground"><T k="work.staff.breaksEmpty" /></p> : breaks.map((item: StaffBreak) => (
-            <div key={`${item.scope}-${item.day}-${item.start}-${item.end}-${item.id ?? ""}`} className="flex items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm">
-              <span className="w-28 shrink-0 font-medium"><T k={`day.${item.day}`} /></span>
-              <span className="tabular-nums">{label(item.start)}?{label(item.end)}</span>
-              {item.note ? <span className="min-w-0 truncate text-muted-foreground">? {item.note}</span> : null}
-              <button type="button" aria-label={t("common.remove")} className="ml-auto rounded p-1 text-muted-foreground hover:text-foreground" disabled={removeBreak.isPending || !item.id} onClick={() => item.id && removeBreak.mutate(item.id, { onSuccess: () => toast.success(t("work.toast.removed")), onError: (err) => toast.error(message(err, t("work.toast.failed"))) })}>
-                <Trash2 className="size-3.5" aria-hidden />
-              </button>
-            </div>
-          ))}
+          {breaks.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              <T k="work.staff.breaksEmpty" />
+            </p>
+          ) : (
+            breaks.map((item: StaffBreak) => (
+              <div
+                key={`${item.scope}-${item.day}-${item.start}-${item.end}-${item.id ?? ""}`}
+                className="flex items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm"
+              >
+                <span className="w-28 shrink-0 font-medium">
+                  <T k={`day.${item.day}`} />
+                </span>
+                <span className="tabular-nums">
+                  {label(item.start)}?{label(item.end)}
+                </span>
+                {item.note ? (
+                  <span className="min-w-0 truncate text-muted-foreground">? {item.note}</span>
+                ) : null}
+                <button
+                  type="button"
+                  aria-label={t("common.remove")}
+                  className="ml-auto rounded p-1 text-muted-foreground hover:text-foreground"
+                  disabled={removeBreak.isPending || !item.id}
+                  onClick={() =>
+                    item.id &&
+                    removeBreak.mutate(item.id, {
+                      onSuccess: () => toast.success(t("work.toast.removed")),
+                      onError: (err) => toast.error(message(err, t("work.toast.failed"))),
+                    })
+                  }
+                >
+                  <Trash2 className="size-3.5" aria-hidden />
+                </button>
+              </div>
+            ))
+          )}
         </div>
 
-        <form onSubmit={submitBreak} className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2">
+        <form
+          onSubmit={submitBreak}
+          className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2"
+        >
           <div className="space-y-1">
-            <Label htmlFor="b-day" className="text-xs"><T k="work.staff.day" /></Label>
-            <select id="b-day" value={breakDay} onChange={(e) => setBreakDay(e.target.value)} className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm">
-              {DAYS.map((d) => <option key={d} value={String(d)}>{t(`day.${d}`)}</option>)}
+            <Label htmlFor="b-day" className="text-xs">
+              <T k="work.staff.day" />
+            </Label>
+            <select
+              id="b-day"
+              value={breakDay}
+              onChange={(e) => setBreakDay(e.target.value)}
+              className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm"
+            >
+              {DAYS.map((d) => (
+                <option key={d} value={String(d)}>
+                  {t(`day.${d}`)}
+                </option>
+              ))}
             </select>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="b-note" className="text-xs"><T k="common.note" /></Label>
-            <Input id="b-note" value={breakNote} maxLength={64} onChange={(e) => setBreakNote(e.target.value)} className="h-9" placeholder={t("work.staff.noteHint")} />
+            <Label htmlFor="b-note" className="text-xs">
+              <T k="common.note" />
+            </Label>
+            <Input
+              id="b-note"
+              value={breakNote}
+              maxLength={64}
+              onChange={(e) => setBreakNote(e.target.value)}
+              className="h-9"
+              placeholder={t("work.staff.noteHint")}
+            />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="b-start" className="text-xs"><T k="work.staff.opens" /></Label>
-            <Input id="b-start" type="time" value={breakStart} onChange={(e) => setBreakStart(e.target.value)} className="h-9" />
+            <Label htmlFor="b-start" className="text-xs">
+              <T k="work.staff.opens" />
+            </Label>
+            <Input
+              id="b-start"
+              type="time"
+              value={breakStart}
+              onChange={(e) => setBreakStart(e.target.value)}
+              className="h-9"
+            />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="b-end" className="text-xs"><T k="work.staff.closes" /></Label>
-            <Input id="b-end" type="time" value={breakEnd} onChange={(e) => setBreakEnd(e.target.value)} className="h-9" />
+            <Label htmlFor="b-end" className="text-xs">
+              <T k="work.staff.closes" />
+            </Label>
+            <Input
+              id="b-end"
+              type="time"
+              value={breakEnd}
+              onChange={(e) => setBreakEnd(e.target.value)}
+              className="h-9"
+            />
           </div>
           <div className="sm:col-span-2 flex items-center gap-2">
             <Button type="submit" size="sm" className="h-9" disabled={createBreak.isPending}>
-              {createBreak.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+              {createBreak.isPending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <Plus className="size-4" aria-hidden />
+              )}
               <T k="work.staff.addBreak" />
             </Button>
             <FormError text={breakError} />
@@ -208,48 +401,128 @@ export function StaffView() {
 
       <Section title={<T k="work.staff.overrides" />} hint={<T k="work.staff.overridesHint" />}>
         <div className="space-y-2">
-          {days.length === 0 ? <p className="text-sm text-muted-foreground"><T k="work.staff.daysEmpty" /></p> : days.map((day: DayRow) => (
-            <div key={`${day.scope}-${day.date}`} className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm">
-              <span className="font-medium">{formatDate(day.date)}</span>
-              <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium", day.open ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-muted text-muted-foreground")}>
-                <T k={day.open ? "common.open" : "work.staff.closed"} />
-              </span>
-              <span className="tabular-nums text-muted-foreground">{day.open ? `${label(day.start)}?${label(day.end)}` : "?"}</span>
-              {day.note ? <span className="min-w-0 truncate text-muted-foreground">? {day.note}</span> : null}
-              <button type="button" aria-label={t("common.remove")} className="ml-auto rounded p-1 text-muted-foreground hover:text-foreground" disabled={removeDay.isPending} onClick={() => removeDay.mutate(day.date, { onSuccess: () => toast.success(t("work.toast.removed")), onError: (err) => toast.error(message(err, t("work.toast.failed"))) })}>
-                <Trash2 className="size-3.5" aria-hidden />
-              </button>
-            </div>
-          ))}
+          {days.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              <T k="work.staff.daysEmpty" />
+            </p>
+          ) : (
+            days.map((day: DayRow) => (
+              <div
+                key={`${day.scope}-${day.date}`}
+                className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm"
+              >
+                <span className="font-medium">{formatDate(day.date)}</span>
+                <span
+                  className={cn(
+                    "rounded-md px-1.5 py-0.5 text-[11px] font-medium",
+                    day.open
+                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                      : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  <T k={day.open ? "common.open" : "work.staff.closed"} />
+                </span>
+                <span className="tabular-nums text-muted-foreground">
+                  {day.open ? `${label(day.start)}?${label(day.end)}` : "?"}
+                </span>
+                {day.note ? (
+                  <span className="min-w-0 truncate text-muted-foreground">? {day.note}</span>
+                ) : null}
+                <button
+                  type="button"
+                  aria-label={t("common.remove")}
+                  className="ml-auto rounded p-1 text-muted-foreground hover:text-foreground"
+                  disabled={removeDay.isPending}
+                  onClick={() =>
+                    removeDay.mutate(day.date, {
+                      onSuccess: () => toast.success(t("work.toast.removed")),
+                      onError: (err) => toast.error(message(err, t("work.toast.failed"))),
+                    })
+                  }
+                >
+                  <Trash2 className="size-3.5" aria-hidden />
+                </button>
+              </div>
+            ))
+          )}
         </div>
 
-        <form onSubmit={submitDay} className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2">
+        <form
+          onSubmit={submitDay}
+          className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2"
+        >
           <div className="space-y-1">
-            <Label htmlFor="d-date" className="text-xs"><T k="common.date" /></Label>
-            <Input id="d-date" type="date" value={dayDate} onChange={(e) => setDayDate(e.target.value)} className="h-9" />
+            <Label htmlFor="d-date" className="text-xs">
+              <T k="common.date" />
+            </Label>
+            <Input
+              id="d-date"
+              type="date"
+              value={dayDate}
+              onChange={(e) => setDayDate(e.target.value)}
+              className="h-9"
+            />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="d-open" className="text-xs"><T k="common.status" /></Label>
-            <select id="d-open" value={dayOpen} onChange={(e) => setDayOpen(e.target.value)} className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm">
+            <Label htmlFor="d-open" className="text-xs">
+              <T k="common.status" />
+            </Label>
+            <select
+              id="d-open"
+              value={dayOpen}
+              onChange={(e) => setDayOpen(e.target.value)}
+              className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm"
+            >
               <option value="closed">{t("work.staff.closed")}</option>
               <option value="open">{t("common.open")}</option>
             </select>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="d-start" className="text-xs"><T k="work.staff.opens" /></Label>
-            <Input id="d-start" type="time" value={dayStart} disabled={dayOpen !== "open"} onChange={(e) => setDayStart(e.target.value)} className="h-9" />
+            <Label htmlFor="d-start" className="text-xs">
+              <T k="work.staff.opens" />
+            </Label>
+            <Input
+              id="d-start"
+              type="time"
+              value={dayStart}
+              disabled={dayOpen !== "open"}
+              onChange={(e) => setDayStart(e.target.value)}
+              className="h-9"
+            />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="d-end" className="text-xs"><T k="work.staff.closes" /></Label>
-            <Input id="d-end" type="time" value={dayEnd} disabled={dayOpen !== "open"} onChange={(e) => setDayEnd(e.target.value)} className="h-9" />
+            <Label htmlFor="d-end" className="text-xs">
+              <T k="work.staff.closes" />
+            </Label>
+            <Input
+              id="d-end"
+              type="time"
+              value={dayEnd}
+              disabled={dayOpen !== "open"}
+              onChange={(e) => setDayEnd(e.target.value)}
+              className="h-9"
+            />
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="d-note" className="text-xs"><T k="common.note" /></Label>
-            <Input id="d-note" value={dayNote} maxLength={64} onChange={(e) => setDayNote(e.target.value)} className="h-9" placeholder={t("work.staff.noteHint")} />
+            <Label htmlFor="d-note" className="text-xs">
+              <T k="common.note" />
+            </Label>
+            <Input
+              id="d-note"
+              value={dayNote}
+              maxLength={64}
+              onChange={(e) => setDayNote(e.target.value)}
+              className="h-9"
+              placeholder={t("work.staff.noteHint")}
+            />
           </div>
           <div className="sm:col-span-2 flex items-center gap-2">
             <Button type="submit" size="sm" className="h-9" disabled={saveDay.isPending}>
-              {saveDay.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+              {saveDay.isPending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <Plus className="size-4" aria-hidden />
+              )}
               <T k="work.staff.saveDay" />
             </Button>
             <FormError text={dayError} />

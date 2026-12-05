@@ -13,11 +13,7 @@ import {
   transition,
 } from "@/lib/domain/appointment";
 import { normalizeStatus, reschedule } from "@/lib/domain/booking";
-import {
-  appointmentParams,
-  notify,
-  notifyMany,
-} from "@/lib/domain/notify";
+import { appointmentParams, notify, notifyMany } from "@/lib/domain/notify";
 import { getBarber } from "@/lib/domain/professional";
 import { reviewForBooking } from "@/lib/domain/review";
 import { CANCELLABLE, STATUSES } from "@/lib/domain/types";
@@ -53,10 +49,7 @@ export async function GET(_request: NextRequest, context: Context) {
     if (detail.booking.user !== actor.userId && !staff) {
       return apiError("This booking is not yours.", 403, "forbidden");
     }
-    if (
-      staff &&
-      !onBarber(actor, detail.booking.barber)
-    ) {
+    if (staff && !onBarber(actor, detail.booking.barber)) {
       return apiError("This booking is not on your chair.", 403, "forbidden");
     }
     if (
@@ -124,17 +117,16 @@ export async function POST(request: NextRequest, context: Context) {
     if (!owner && !staff) {
       return apiError("This booking is not yours.", 403, "forbidden");
     }
-    if (
-      staff &&
-      !onBarber(actor, booking.barber)
-    ) {
+    if (staff && !onBarber(actor, booking.barber)) {
       return apiError("This booking is not on your chair.", 403, "forbidden");
     }
     if (staff) {
       const own = actor.barber?.id === booking.barber;
-      const permitted = own && can(actor, "appointment.manage", {
-        barber: booking.barber,
-      });
+      const permitted =
+        own &&
+        can(actor, "appointment.manage", {
+          barber: booking.barber,
+        });
       if (!permitted) {
         return apiError("You cannot change this booking.", 403, "forbidden");
       }
@@ -228,17 +220,16 @@ export async function PATCH(request: NextRequest, context: Context) {
     if (!staff && target !== "cancelled") {
       return apiError("You can only cancel your own booking.", 403, "forbidden");
     }
-    if (
-      staff &&
-      !onBarber(actor, booking.barber)
-    ) {
+    if (staff && !onBarber(actor, booking.barber)) {
       return apiError("This booking is not on your chair.", 403, "forbidden");
     }
     if (staff) {
       const own = actor.barber?.id === booking.barber;
-      const permitted = own && can(actor, "appointment.manage", {
-        barber: booking.barber,
-      });
+      const permitted =
+        own &&
+        can(actor, "appointment.manage", {
+          barber: booking.barber,
+        });
       if (!permitted) {
         return apiError("You cannot change this booking.", 403, "forbidden");
       }
@@ -287,9 +278,7 @@ export async function PATCH(request: NextRequest, context: Context) {
           key: "cancelled",
           params,
           link,
-        }).catch((error) =>
-          console.error("[booking] cancel notice failed", error),
-        );
+        }).catch((error) => console.error("[booking] cancel notice failed", error));
       }
     }
 

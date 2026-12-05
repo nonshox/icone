@@ -239,11 +239,7 @@ export async function book(input: BookInput): Promise<BookResult> {
   }
 
   if (input.date === clock.date && start < clock.minutes + LEAD_MINUTES) {
-    return fail(
-      409,
-      "too_soon",
-      `Pick a time at least ${LEAD_MINUTES} minutes from now.`,
-    );
+    return fail(409, "too_soon", `Pick a time at least ${LEAD_MINUTES} minutes from now.`);
   }
 
   const duration = visitDuration(offers, barber.buffer);
@@ -262,11 +258,11 @@ export async function book(input: BookInput): Promise<BookResult> {
       Query.equal("status", [...HOLDING_STATUSES]),
       Query.limit(100),
     ]);
-    const same = mine.map(toBooking).find((booking) =>
-      booking.barber === barber.id &&
-      booking.start === start &&
-      booking.end === end,
-    );
+    const same = mine
+      .map(toBooking)
+      .find(
+        (booking) => booking.barber === barber.id && booking.start === start && booking.end === end,
+      );
     if (same) {
       // Idempotent replay: same user retried the same slot (e.g. lost response).
       return { ok: true, booking: same };
@@ -282,27 +278,24 @@ export async function book(input: BookInput): Promise<BookResult> {
       Query.equal("status", [...HOLDING_STATUSES]),
       Query.limit(100),
     ]);
-    const same = mine.map(toBooking).find((booking) =>
-      booking.barber === barber.id &&
-      booking.start === start &&
-      booking.end === end,
-    );
+    const same = mine
+      .map(toBooking)
+      .find(
+        (booking) => booking.barber === barber.id && booking.start === start && booking.end === end,
+      );
     if (same) {
       return { ok: true, booking: same };
     }
   }
 
-  const status: Status =
-    input.forceStatus ?? (barber.confirm ? "pending" : "confirmed");
+  const status: Status = input.forceStatus ?? (barber.confirm ? "pending" : "confirmed");
 
   const row = await create(TABLES.bookings, {
     user: input.user,
     client: input.client ?? "",
     barber: barber.id,
     service: offers[0].id,
-    items: JSON.stringify(
-      (await import("./booking-items")).snapshotOffers(offers),
-    ),
+    items: JSON.stringify((await import("./booking-items")).snapshotOffers(offers)),
     date: input.date,
     start,
     end,
@@ -328,7 +321,13 @@ export async function book(input: BookInput): Promise<BookResult> {
     )[0];
     await discardBooking(booking.id, input.createdby ?? input.user, "lost_race", booking.status);
     // If the winner is the same user's same booking (duplicate submit/race), replay it.
-    if (winner && input.user && winner.user === input.user && winner.start === start && winner.end === end) {
+    if (
+      winner &&
+      input.user &&
+      winner.user === input.user &&
+      winner.start === start &&
+      winner.end === end
+    ) {
       return { ok: true, booking: winner };
     }
     return fail(409, "slot_taken", "That slot just went. Pick another time.");
@@ -382,7 +381,10 @@ export async function book(input: BookInput): Promise<BookResult> {
       if (customer) await attachCustomer(booking.id, customer.id);
     }
   } catch (error) {
-    console.error("[booking] customer link failed", error instanceof Error ? error.message : "unknown");
+    console.error(
+      "[booking] customer link failed",
+      error instanceof Error ? error.message : "unknown",
+    );
   }
 
   return { ok: true, booking };
@@ -468,9 +470,7 @@ export async function reconcileBookings(): Promise<number> {
     const sorted = [...candidates].sort((a, b) => a.start - b.start || a.end - b.end);
     const kept: Booking[] = [];
     for (const row of sorted) {
-      const overlap = kept.filter(
-        (other) => row.start < other.end && other.start < row.end,
-      );
+      const overlap = kept.filter((other) => row.start < other.end && other.start < row.end);
       if (overlap.length === 0) {
         kept.push(row);
         continue;
@@ -580,15 +580,14 @@ export async function reschedule(input: {
 
   // Working hours, breaks, date exceptions and every other holding booking are
   // checked with the old row excluded. `isFree` alone would count this row.
-  const busy = (await busyFor(barber.id, input.date)).filter(
-    (row) => row.id !== booking.id,
-  );
+  const busy = (await busyFor(barber.id, input.date)).filter((row) => row.id !== booking.id);
   const overlaps = busy.some((row) => input.start < row.end && row.start < end);
   if (overlaps) {
     return fail(409, "slot_taken", "That time is already taken.");
   }
-  const slot = (await getSlots({ barber: barber.id, date: input.date, time: duration }))
-    .find((candidate) => candidate.start === input.start);
+  const slot = (await getSlots({ barber: barber.id, date: input.date, time: duration })).find(
+    (candidate) => candidate.start === input.start,
+  );
   if (!slot) {
     return fail(409, "slot_taken", "That time is not available.");
   }
@@ -597,8 +596,17 @@ export async function reschedule(input: {
 
   // Narrow race window: refuse if the appointment changed since we read it.
   const latest = await getBooking(booking.id);
-  if (!latest || latest.status !== booking.status || latest.date !== booking.date || latest.start !== booking.start) {
-    return fail(409, "reschedule_conflict", "This appointment was just changed. Refresh and try again.");
+  if (
+    !latest ||
+    latest.status !== booking.status ||
+    latest.date !== booking.date ||
+    latest.start !== booking.start
+  ) {
+    return fail(
+      409,
+      "reschedule_conflict",
+      "This appointment was just changed. Refresh and try again.",
+    );
   }
 
   const row = await update(TABLES.bookings, booking.id, {
@@ -607,14 +615,7 @@ export async function reschedule(input: {
     end,
   });
 
-  await logStatus(
-    booking.id,
-    booking.status,
-    booking.status,
-    input.by,
-    "rescheduled",
-    previous,
-  );
+  await logStatus(booking.id, booking.status, booking.status, input.by, "rescheduled", previous);
 
   return { ok: true, booking: toBooking(row) };
 }

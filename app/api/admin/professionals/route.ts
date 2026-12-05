@@ -4,10 +4,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { requireAdmin } from "@/lib/api/guard";
-import {
-  listProfessionals,
-  verifyProfessional,
-} from "@/lib/domain/admin";
+import { listProfessionals, verifyProfessional } from "@/lib/domain/admin";
 import { audit } from "@/lib/domain/audit";
 import { getBarber, updateBarber } from "@/lib/domain/professional";
 import type { ProState } from "@/lib/domain/types";

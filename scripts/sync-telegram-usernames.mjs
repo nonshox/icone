@@ -36,11 +36,22 @@ for (;;) {
   for (const user of res.users) {
     total += 1;
     const username = String(user.prefs?.telegramUsername ?? "").trim();
-    if (!username) { skipped += 1; continue; }
+    if (!username) {
+      skipped += 1;
+      continue;
+    }
     try {
       const doc = await db.getDocument({ databaseId, collectionId: tableId, documentId: user.$id });
-      if (String(doc.username ?? "") === username) { skipped += 1; continue; }
-      await db.updateDocument({ databaseId, collectionId: tableId, documentId: user.$id, data: { username } });
+      if (String(doc.username ?? "") === username) {
+        skipped += 1;
+        continue;
+      }
+      await db.updateDocument({
+        databaseId,
+        collectionId: tableId,
+        documentId: user.$id,
+        data: { username },
+      });
       updated += 1;
       console.log("updated", user.$id, username);
     } catch (e) {

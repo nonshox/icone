@@ -102,7 +102,10 @@ export async function listAudit(filter: AuditFilter = {}): Promise<ReturnType<ty
 }
 
 /** Everything that happened to one record, newest first. */
-export async function auditFor(kind: string, target: string): Promise<ReturnType<typeof toAudit>[]> {
+export async function auditFor(
+  kind: string,
+  target: string,
+): Promise<ReturnType<typeof toAudit>[]> {
   return listAudit({ kind, target });
 }
 

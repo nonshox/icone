@@ -21,12 +21,8 @@ export async function GET(request: NextRequest) {
       Query.orderAsc("sort"),
       Query.limit(200),
     ]);
-    const services = rows
-      .map(toService)
-      .filter((service) => Boolean(service.barber));
-    const barbers = await getBarbers([
-      ...new Set(services.map((service) => service.barber)),
-    ]);
+    const services = rows.map(toService).filter((service) => Boolean(service.barber));
+    const barbers = await getBarbers([...new Set(services.map((service) => service.barber))]);
     return apiOk({
       services: services.filter((service) => {
         const barber = barbers.get(service.barber);

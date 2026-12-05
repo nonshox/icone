@@ -1,23 +1,12 @@
 "use client";
 
-import {
-  CalendarDays,
-  Check,
-  Clock3,
-  Loader2,
-  Scissors,
-} from "lucide-react";
+import { CalendarDays, Check, Clock3, Loader2, Scissors } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
-import {
-  EmptyState,
-  ErrorState,
-  LoadingRows,
-  message,
-} from "@/components/ui/app-state";
+import { EmptyState, ErrorState, LoadingRows, message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,14 +40,7 @@ function compatible(service: Service, barber: Barber | undefined): boolean {
 const RECOVERY_DAYS = 14;
 const OTHER_BARBER_DAYS = 7;
 /** Draft params own the sign-in round trip; discovery filters ride along. */
-const DRAFT_PARAMS = new Set([
-  "barber",
-  "services",
-  "service",
-  "date",
-  "start",
-  "note",
-]);
+const DRAFT_PARAMS = new Set(["barber", "services", "service", "date", "start", "note"]);
 
 function Section({
   title,
@@ -102,8 +84,7 @@ export function BookingForm() {
   const hydrate = useBookingDraft((state) => state.hydrate);
 
   const me = useMe();
-  const unauthenticated =
-    me.isError && me.error instanceof ApiError && me.error.status === 401;
+  const unauthenticated = me.isError && me.error instanceof ApiError && me.error.status === 401;
   const authUnavailable = me.isError && !unauthenticated;
   const guest = unauthenticated || (me.isSuccess && !me.data?.user);
   const [activeStep, setActiveStep] = useState(0);
@@ -112,10 +93,7 @@ export function BookingForm() {
   const submittingRef = useRef(false);
 
   const shopDate = useShopDate();
-  const maxDate = useMemo(
-    () => (shopDate ? addDays(shopDate, 60) : ""),
-    [shopDate],
-  );
+  const maxDate = useMemo(() => (shopDate ? addDays(shopDate, 60) : ""), [shopDate]);
   const date = storedDate || shopDate || "";
 
   // A short week strip plus a real date input. `addDays` is pure, and nothing
@@ -123,9 +101,7 @@ export function BookingForm() {
   const days = useMemo(() => {
     if (!shopDate) return [];
     const strip = Array.from({ length: 7 }, (_, index) => addDays(shopDate, index));
-    return storedDate && !strip.includes(storedDate)
-      ? [...strip, storedDate].sort()
-      : strip;
+    return storedDate && !strip.includes(storedDate) ? [...strip, storedDate].sort() : strip;
   }, [shopDate, storedDate]);
 
   const services = useServices();
@@ -141,8 +117,7 @@ export function BookingForm() {
   }
 
   const visibleServices = useMemo(
-    () =>
-      (services.data ?? []).filter((item) => compatible(item, barber)),
+    () => (services.data ?? []).filter((item) => compatible(item, barber)),
     [services.data, barber],
   );
 
@@ -151,9 +126,7 @@ export function BookingForm() {
   useEffect(() => {
     if (!explicitBarber || !barber || !services.data) return;
     const allowed = new Set(
-      (services.data ?? [])
-        .filter((item) => compatible(item, barber))
-        .map((item) => item.id),
+      (services.data ?? []).filter((item) => compatible(item, barber)).map((item) => item.id),
     );
     const kept = servicesInDraft.filter((id) => allowed.has(id));
     if (kept.length !== servicesInDraft.length) setServices(kept);
@@ -186,27 +159,14 @@ export function BookingForm() {
   // A stale URL/start must never reach the booking endpoint as "ready".
   const slotValid = quote.data?.slots?.some((slot) => slot.start === start) ?? false;
   const ready =
-    servicesInDraft.length > 0 &&
-    Boolean(matchedBarber && date && start !== null) &&
-    slotValid;
+    servicesInDraft.length > 0 && Boolean(matchedBarber && date && start !== null) && slotValid;
   const dateStep = 1;
   const reviewStep = 2;
   const steps = ["booking.services", "booking.dateTime", "booking.review"] as const;
-  const availableSteps = [
-    true,
-    servicesInDraft.length > 0 && Boolean(matchedBarber),
-    ready,
-  ];
-  const canContinue =
-    activeStep === 0
-      ? servicesInDraft.length > 0
-      : ready;
-  const selectedBarber = barbers.data?.find(
-    (item) => item.id === matchedBarber,
-  );
-  const summaryBarber = selectedBarber
-    ? barberLabel(selectedBarber)
-    : t("booking.barber");
+  const availableSteps = [true, servicesInDraft.length > 0 && Boolean(matchedBarber), ready];
+  const canContinue = activeStep === 0 ? servicesInDraft.length > 0 : ready;
+  const selectedBarber = barbers.data?.find((item) => item.id === matchedBarber);
+  const summaryBarber = selectedBarber ? barberLabel(selectedBarber) : t("booking.barber");
 
   // The draft survives sign-in as canonical URL params (note included) even
   // when the round trip reloads the page; discovery filters ride along so the
@@ -307,9 +267,7 @@ export function BookingForm() {
               : null;
           }),
         );
-        const hit = matches.find(
-          (row): row is { barber: string; start: number } => row !== null,
-        );
+        const hit = matches.find((row): row is { barber: string; start: number } => row !== null);
         if (hit) {
           hydrate({
             barber: hit.barber,
@@ -352,9 +310,7 @@ export function BookingForm() {
       });
 
       toast.success(
-        booking.status === "pending"
-          ? t("booking.pendingSuccess")
-          : t("booking.booked"),
+        booking.status === "pending" ? t("booking.pendingSuccess") : t("booking.booked"),
         {
           description: `${selectedNames.join(" + ")} · ${booking.barberName} · ${formatDate(booking.date)} ${label(booking.start)}`,
         },
@@ -394,13 +350,26 @@ export function BookingForm() {
                   onClick={() => setActiveStep(index)}
                   className={cn(
                     "flex h-9 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-center transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
-                    active ? "bg-primary/10 text-primary" : available ? "text-muted-foreground hover:bg-muted" : "text-muted-foreground/50",
+                    active
+                      ? "bg-primary/10 text-primary"
+                      : available
+                        ? "text-muted-foreground hover:bg-muted"
+                        : "text-muted-foreground/50",
                   )}
                 >
-                  <span className={cn("grid size-4 place-items-center rounded-full text-[10px] font-medium", active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+                  <span
+                    className={cn(
+                      "grid size-4 place-items-center rounded-full text-[10px] font-medium",
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground",
+                    )}
+                  >
                     {index + 1}
                   </span>
-                  <span className="truncate text-[11px] font-medium sm:text-xs"><T k={key} /></span>
+                  <span className="truncate text-[11px] font-medium sm:text-xs">
+                    <T k={key} />
+                  </span>
                 </button>
               </li>
             );
@@ -450,7 +419,13 @@ export function BookingForm() {
                       onClick={() => toggleService(item.id)}
                       className="h-auto min-h-9 w-full justify-start gap-2 rounded-lg py-1.5 font-normal"
                     >
-                      <span aria-hidden className={cn("grid size-4 shrink-0 place-items-center rounded border", selected ? "border-primary bg-primary/20" : "border-muted-foreground/30")}>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "grid size-4 shrink-0 place-items-center rounded border",
+                          selected ? "border-primary bg-primary/20" : "border-muted-foreground/30",
+                        )}
+                      >
                         {selected ? <Check className="size-3" aria-hidden /> : null}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-left">{item.name}</span>
@@ -470,9 +445,7 @@ export function BookingForm() {
             <Section
               title={<T k="booking.date" />}
               action={
-                <span className="text-xs text-muted-foreground">
-                  {t("booking.timezone")}
-                </span>
+                <span className="text-xs text-muted-foreground">{t("booking.timezone")}</span>
               }
             >
               <div className="flex flex-wrap gap-2">
@@ -490,9 +463,7 @@ export function BookingForm() {
                     <span className="text-[10px] opacity-80">
                       {t(`day.${weekday(day)}`).slice(0, 3)}
                     </span>
-                    <span className="text-xs font-medium tabular-nums">
-                      {Number(day.slice(8))}
-                    </span>
+                    <span className="text-xs font-medium tabular-nums">{Number(day.slice(8))}</span>
                   </Button>
                 ))}
               </div>
@@ -550,9 +521,7 @@ export function BookingForm() {
                       disabled={recoveryBusy}
                       onClick={() => void findNextDate()}
                     >
-                      {recoveryBusy
-                        ? t("common.loading")
-                        : t("booking.nextAvailable")}
+                      {recoveryBusy ? t("common.loading") : t("booking.nextAvailable")}
                     </Button>
                     <Button
                       type="button"
@@ -563,15 +532,12 @@ export function BookingForm() {
                     >
                       {t("booking.checkAllProfessionals")}
                     </Button>
-
-                    
                   </div>
                   {recovery ? (
                     <p role="status" className="text-xs text-muted-foreground">
                       {recovery}
                     </p>
                   ) : null}
-
                 </div>
               )}
             </Section>
@@ -599,9 +565,7 @@ export function BookingForm() {
                 <dt className="text-xs text-muted-foreground">
                   <T k="booking.services" />
                 </dt>
-                <dd className="break-words font-medium">
-                  {selectedNames.join(" + ")}
-                </dd>
+                <dd className="break-words font-medium">{selectedNames.join(" + ")}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">
@@ -621,9 +585,7 @@ export function BookingForm() {
                 <dt className="text-xs text-muted-foreground">
                   <T k="common.price" />
                 </dt>
-                <dd className="font-semibold tabular-nums">
-                  {formatPrice(totalPrice)}
-                </dd>
+                <dd className="font-semibold tabular-nums">{formatPrice(totalPrice)}</dd>
               </div>
             </dl>
           </div>
@@ -653,16 +615,16 @@ export function BookingForm() {
               {start !== null ? ` · ${label(start)}` : ""}
             </span>
           </div>
-          {activeStep === steps.length - 1 ? <p className="text-xs text-muted-foreground">{t("booking.cancelPolicy")}</p> : null}
+          {activeStep === steps.length - 1 ? (
+            <p className="text-xs text-muted-foreground">{t("booking.cancelPolicy")}</p>
+          ) : null}
           {authUnavailable ? (
-            <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive">
+            <div
+              role="alert"
+              className="flex flex-wrap items-center gap-2 text-xs text-destructive"
+            >
               <span>{t("booking.authUnavailable")}</span>
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                onClick={() => void me.refetch()}
-              >
+              <Button type="button" size="xs" variant="outline" onClick={() => void me.refetch()}>
                 <T k="common.tryAgain" />
               </Button>
             </div>
@@ -670,7 +632,10 @@ export function BookingForm() {
         </div>
         {activeStep === steps.length - 1 ? (
           <p className="text-xs text-muted-foreground">
-            {t("booking.cutoffHint").replace("{minutes}", String((selectedBarber as { cutoff?: number } | undefined)?.cutoff ?? 120))}
+            {t("booking.cutoffHint").replace(
+              "{minutes}",
+              String((selectedBarber as { cutoff?: number } | undefined)?.cutoff ?? 120),
+            )}
           </p>
         ) : null}
         {activeStep < steps.length - 1 ? (
@@ -689,9 +654,7 @@ export function BookingForm() {
             disabled={!ready || create.isPending || me.isPending || authUnavailable}
             onClick={submit}
           >
-            {create.isPending ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : null}
+            {create.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
             {create.isPending ? (
               <T k="common.loading" />
             ) : guest ? (

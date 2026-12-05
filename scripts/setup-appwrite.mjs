@@ -118,10 +118,6 @@ const schema = {
 
   /* ------------------------------------------------------- business model */
 
-
-
-
-
   /* ------------------------------------------------------------ services */
 
   // Exactly one of `barber` (independent) or `business` (shared catalogue) is
@@ -272,7 +268,6 @@ const schema = {
     ],
   },
 
-
   // Service category labels. Seeded with reference data only.
   categories: {
     attributes: [
@@ -352,7 +347,6 @@ const schema = {
     ],
     indexes: [{ key: "inbox", attributes: ["user", "state"] }],
   },
-
 
   // Canonical customer records, scoped to one business or independent barber.
   // `aliases` is a JSON array of historical ids/phones for the same person.
@@ -608,8 +602,7 @@ async function waitForAttributes(collectionId, keys) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const collection = await db.getCollection({ databaseId, collectionId });
     const pending = collection.attributes.filter(
-      (attribute) =>
-        keys.includes(attribute.key) && attribute.status !== "available",
+      (attribute) => keys.includes(attribute.key) && attribute.status !== "available",
     );
     if (pending.length === 0) return;
     await sleep(500);

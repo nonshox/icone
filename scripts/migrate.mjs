@@ -100,8 +100,7 @@ async function waitForAttributes(collectionId, keys) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const collection = await db.getCollection({ databaseId, collectionId });
     const pending = collection.attributes.filter(
-      (attribute) =>
-        keys.includes(attribute.key) && attribute.status !== "available",
+      (attribute) => keys.includes(attribute.key) && attribute.status !== "available",
     );
     if (pending.length === 0) return;
     await sleep(500);
@@ -189,13 +188,9 @@ async function businessRootReport() {
     "state",
     "active",
   ]);
-  const active = memberships.filter(
-    (row) => text(row.state) === "active" && row.active !== false,
-  );
+  const active = memberships.filter((row) => text(row.state) === "active" && row.active !== false);
   const owned = new Set(
-    active
-      .filter((row) => text(row.role) === "owner")
-      .map((row) => text(row.business)),
+    active.filter((row) => text(row.role) === "owner").map((row) => text(row.business)),
   );
   const noOwner = businesses.filter((row) => !owned.has(row.$id)).length;
   log(
@@ -223,10 +218,7 @@ async function businessRootReport() {
   for (const row of barbers) {
     const business = text(row.business);
     if (!business) continue; // an independent chair has no business to compare
-    const links = [
-      ...(byBarber.get(row.$id) ?? []),
-      ...(byUser.get(text(row.user)) ?? []),
-    ];
+    const links = [...(byBarber.get(row.$id) ?? []), ...(byUser.get(text(row.user)) ?? [])];
     if (links.length === 0) {
       noMembership += 1;
       continue;
@@ -283,7 +275,9 @@ async function relationshipReport() {
     const linked = text(row.user);
     return linked !== "" && !userIds.has(linked);
   });
-  log(`  report: barbers — ${barbers.length} rows, ${orphanBarbers.length} with a user id that has no account`);
+  log(
+    `  report: barbers — ${barbers.length} rows, ${orphanBarbers.length} with a user id that has no account`,
+  );
 
   const memberships = await allDocuments("memberships", ["user", "barber"]);
   let missingBarber = 0;
@@ -336,9 +330,7 @@ const steps = [
           { key: "active", type: "boolean", default: true },
           { key: "sort", type: "integer", min: 0, max: 999, default: 0 },
         ],
-        indexes: [
-          { key: "pair", attributes: ["barber", "service"], type: "unique" },
-        ],
+        indexes: [{ key: "pair", attributes: ["barber", "service"], type: "unique" }],
       }),
   },
   {
@@ -376,9 +368,7 @@ const steps = [
           { key: "unread1", type: "integer", min: 0, default: 0 },
           { key: "unread2", type: "integer", min: 0, default: 0 },
         ],
-        indexes: [
-          { key: "pair", attributes: ["pair"], type: "unique" },
-        ],
+        indexes: [{ key: "pair", attributes: ["pair"], type: "unique" }],
       }),
   },
   {
@@ -430,14 +420,10 @@ const steps = [
       });
       await waitForAttributes("applications", ["consoleprocessed"]);
 
-      const applications = await allDocuments("applications", [
-        "state",
-        "consoleprocessed",
-      ]);
+      const applications = await allDocuments("applications", ["state", "consoleprocessed"]);
       const terminal = applications.filter(
         (row) =>
-          ["approved", "rejected"].includes(String(row.state)) &&
-          row.consoleprocessed !== true,
+          ["approved", "rejected"].includes(String(row.state)) && row.consoleprocessed !== true,
       );
       for (let offset = 0; offset < terminal.length; offset += 8) {
         await Promise.all(

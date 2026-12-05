@@ -127,11 +127,7 @@ export async function markSent(id: string): Promise<void> {
 }
 
 /** Count a failed delivery. After the cap the row is closed for good. */
-export async function markFailed(
-  id: string,
-  tries: number,
-  maxTries: number,
-): Promise<boolean> {
+export async function markFailed(id: string, tries: number, maxTries: number): Promise<boolean> {
   const next = tries + 1;
   await adminDb().updateDocument({
     databaseId: databaseId(),

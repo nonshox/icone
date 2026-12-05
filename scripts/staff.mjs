@@ -26,9 +26,7 @@ const [identifier, role, barber] = process.argv.slice(2);
 const roles = ["client", "barber", "admin"];
 
 if (!identifier || !roles.includes(role)) {
-  console.error(
-    "Usage: node scripts/staff.mjs <email-or-userId> <client|barber|admin> [barberId]",
-  );
+  console.error("Usage: node scripts/staff.mjs <email-or-userId> <client|barber|admin> [barberId]");
   process.exit(1);
 }
 

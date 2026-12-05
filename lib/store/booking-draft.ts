@@ -69,9 +69,7 @@ export const useBookingDraft = create<BookingDraft>((set) => ({
       // unless the caller supplied the new slot in the same update.
       if (
         input.start === undefined &&
-        (input.services !== undefined ||
-          input.barber !== undefined ||
-          input.date !== undefined)
+        (input.services !== undefined || input.barber !== undefined || input.date !== undefined)
       ) {
         next.start = null;
       }

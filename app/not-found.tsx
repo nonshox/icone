@@ -6,10 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export default function NotFound() {
   return (
-    <main
-      id="main"
-      className="mx-auto flex min-h-dvh w-full max-w-md items-center px-6"
-    >
+    <main id="main" className="mx-auto flex min-h-dvh w-full max-w-md items-center px-6">
       <Card className="w-full">
         <CardContent className="space-y-4 pt-6">
           <h1 className="font-heading text-lg font-semibold">
@@ -22,10 +19,7 @@ export default function NotFound() {
             <Link href="/" className={buttonVariants({ size: "sm" })}>
               <T k="error.home" />
             </Link>
-            <Link
-              href="/book"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
+            <Link href="/book" className={buttonVariants({ variant: "outline", size: "sm" })}>
               <T k="nav.book" />
             </Link>
           </div>

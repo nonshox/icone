@@ -27,9 +27,7 @@ export type TransitionFailure = {
   message: string;
 };
 
-export type TransitionResult =
-  | { ok: true; booking: Booking }
-  | TransitionFailure;
+export type TransitionResult = { ok: true; booking: Booking } | TransitionFailure;
 
 const fail = (status: number, code: string, message: string): TransitionFailure => ({
   ok: false,
@@ -85,11 +83,7 @@ export async function transition(input: {
   }
 
   if (!FROM[current.status].includes(to)) {
-    return fail(
-      409,
-      "bad_transition",
-      `A ${current.status} appointment cannot become ${to}.`,
-    );
+    return fail(409, "bad_transition", `A ${current.status} appointment cannot become ${to}.`);
   }
 
   const before = await logLength(current.id);
@@ -135,10 +129,8 @@ export async function transition(input: {
 
   const row = await update(TABLES.bookings, current.id, { status: to });
 
-
   return { ok: true, booking: toBooking(row) };
 }
-
 
 /* ------------------------------------------------------------ customer side */
 
@@ -247,10 +239,7 @@ export async function toBookingRow(booking: Booking): Promise<BookingRow> {
   const [barbers, customers] = await Promise.all([
     getBarbers([booking.barber]),
     booking.user || booking.client
-      ? getMany(
-          booking.user ? TABLES.users : TABLES.customers,
-          [booking.user || booking.client],
-        )
+      ? getMany(booking.user ? TABLES.users : TABLES.customers, [booking.user || booking.client])
       : Promise.resolve([]),
   ]);
 
@@ -284,10 +273,7 @@ export async function toBookingRows(bookings: Booking[]): Promise<BookingRow[]> 
       TABLES.customers,
       bookings.filter((row) => !row.user && row.client).map((row) => row.client),
     ),
-    getMany(
-      TABLES.services,
-      bookings.map((row) => row.service).filter(Boolean),
-    ),
+    getMany(TABLES.services, bookings.map((row) => row.service).filter(Boolean)),
   ]);
 
   const usersById = new Map(userRows.map((row) => [row.$id, row]));
@@ -295,9 +281,7 @@ export async function toBookingRows(bookings: Booking[]): Promise<BookingRow[]> 
   const servicesById = new Map(serviceRows.map((row) => [row.$id, row]));
 
   return bookings.map((booking) => {
-    const customer = booking.user
-      ? usersById.get(booking.user)
-      : clientsById.get(booking.client);
+    const customer = booking.user ? usersById.get(booking.user) : clientsById.get(booking.client);
     const service = servicesById.get(booking.service);
 
     return {

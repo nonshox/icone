@@ -6,12 +6,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
 import { can } from "@/lib/domain/access";
-import {
-  createClient,
-  findClient,
-  toBookingRows,
-  toClient,
-} from "@/lib/domain/appointment";
+import { createClient, findClient, toBookingRows, toClient } from "@/lib/domain/appointment";
 import { bookWalkin } from "@/lib/domain/booking";
 import { get, str } from "@/lib/domain/crud";
 import { getBarber } from "@/lib/domain/professional";
@@ -83,11 +78,7 @@ export async function POST(request: NextRequest) {
       phone: parsed.data.phone,
       user:
         parsed.data.user ||
-        (parsed.data.client
-          ? identity
-          : actor.barber?.id === barber.id
-            ? actor.userId
-            : undefined),
+        (parsed.data.client ? identity : actor.barber?.id === barber.id ? actor.userId : undefined),
     });
 
     let client = found;
@@ -101,9 +92,7 @@ export async function POST(request: NextRequest) {
 
     // A member id may arrive without a CRM row yet; `createClient` links it.
     const bookingUser =
-      client?.user ||
-      parsed.data.user ||
-      (!found && parsed.data.client ? parsed.data.client : "");
+      client?.user || parsed.data.user || (!found && parsed.data.client ? parsed.data.client : "");
     client ??= await createClient({
       business,
       barber: barber.id,

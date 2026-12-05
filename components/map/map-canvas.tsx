@@ -1,6 +1,18 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Locate, MapPin, Minus, Navigation, Plus, RotateCcw, Search, Star, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Locate,
+  MapPin,
+  Minus,
+  Navigation,
+  Plus,
+  RotateCcw,
+  Search,
+  Star,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import {
   useCallback,
@@ -54,7 +66,11 @@ function toTile(lat: number, lng: number, zoom: number) {
   const n = 2 ** zoom;
   return {
     x: ((lng + 180) / 360) * n,
-    y: ((1 - Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) / 2) * n,
+    y:
+      ((1 -
+        Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) /
+        2) *
+      n,
   };
 }
 
@@ -131,119 +147,120 @@ function MarkerCard({
       style={{ left, top, transform: "translateX(-50%)" }}
     >
       <div className="relative overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-lg">
-      <Button
-        type="button"
-        size="icon-xs"
-        variant="ghost"
-        aria-label={t("common.close")}
-        onClick={onClose}
-        className="absolute top-1.5 right-1.5 z-10 size-6 rounded-full bg-card/90 text-muted-foreground shadow-sm"
-      >
-        <X aria-hidden />
-      </Button>
+        <Button
+          type="button"
+          size="icon-xs"
+          variant="ghost"
+          aria-label={t("common.close")}
+          onClick={onClose}
+          className="absolute top-1.5 right-1.5 z-10 size-6 rounded-full bg-card/90 text-muted-foreground shadow-sm"
+        >
+          <X aria-hidden />
+        </Button>
 
-      {photos.length > 0 ? (
-        <div className="relative h-20 bg-muted">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={photos[Math.min(index, photos.length - 1)]}
-            onError={(e) => { e.currentTarget.style.display = "none"; }}
-            alt=""
-            draggable={false}
-            className="size-full object-cover"
-          />
-          {photos.length > 1 ? (
-            <>
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={t("common.previousPhoto")}
-                onClick={() => setIndex((current) => (current - 1 + photos.length) % photos.length)}
-                className="absolute top-1/2 left-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 shadow-sm"
-              >
-                <ChevronLeft aria-hidden />
-              </Button>
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={t("common.nextPhoto")}
-                onClick={() => setIndex((current) => (current + 1) % photos.length)}
-                className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 shadow-sm"
-              >
-                <ChevronRight aria-hidden />
-              </Button>
-              <div className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 gap-1">
-                {photos.map((_, dot) => (
-                  <span
-                    key={dot}
-                    className={cn(
-                      "size-1.5 rounded-full bg-card/60",
-                      dot === index && "bg-card ring-1 ring-foreground/20",
-                    )}
-                  />
-                ))}
-              </div>
-            </>
-          ) : null}
-        </div>
-      ) : null}
-
-      <div className="space-y-1.5 p-2.5">
-        <div className="flex items-start justify-between gap-2">
-          <p className="min-w-0 truncate text-sm font-semibold">{point.label}</p>
-          {point.price ? (
-            <span className="shrink-0 text-xs font-medium tabular-nums">
-              {formatPrice(point.price)}
-            </span>
-          ) : null}
-        </div>
-        {point.rating && point.rating > 0 ? (
-          <p className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Star className="size-3 fill-brand text-brand" aria-hidden />
-            <span className="font-medium tabular-nums text-foreground">
-              {point.rating.toFixed(1)}
-            </span>
-            {typeof point.reviews === "number" ? (
-              <span className="tabular-nums">· {point.reviews} {t("map.reviews")}</span>
+        {photos.length > 0 ? (
+          <div className="relative h-20 bg-muted">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photos[Math.min(index, photos.length - 1)]}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              alt=""
+              draggable={false}
+              className="size-full object-cover"
+            />
+            {photos.length > 1 ? (
+              <>
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  aria-label={t("common.previousPhoto")}
+                  onClick={() =>
+                    setIndex((current) => (current - 1 + photos.length) % photos.length)
+                  }
+                  className="absolute top-1/2 left-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 shadow-sm"
+                >
+                  <ChevronLeft aria-hidden />
+                </Button>
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  aria-label={t("common.nextPhoto")}
+                  onClick={() => setIndex((current) => (current + 1) % photos.length)}
+                  className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 shadow-sm"
+                >
+                  <ChevronRight aria-hidden />
+                </Button>
+                <div className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 gap-1">
+                  {photos.map((_, dot) => (
+                    <span
+                      key={dot}
+                      className={cn(
+                        "size-1.5 rounded-full bg-card/60",
+                        dot === index && "bg-card ring-1 ring-foreground/20",
+                      )}
+                    />
+                  ))}
+                </div>
+              </>
             ) : null}
-          </p>
+          </div>
         ) : null}
-        {point.subtitle ? (
-          <p className="truncate text-xs text-muted-foreground">{point.subtitle}</p>
-        ) : null}
-        {point.entrance ? (
-          <p className="truncate text-xs text-muted-foreground">{point.entrance}</p>
-        ) : null}
-        <div className="flex items-center justify-center gap-3">
-          <Link
-            href={publicProfileHref(point.id)}
-            className="text-xs font-medium text-brand-strong hover:underline"
-          >
-            <T k="nav.profile" />
-          </Link>
-          <a
-            href={`https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-medium text-brand-strong hover:underline"
-          >
-            <Navigation className="size-3" aria-hidden />
-            <T k="map.directions" />
-          </a>
+
+        <div className="space-y-1.5 p-2.5">
+          <div className="flex items-start justify-between gap-2">
+            <p className="min-w-0 truncate text-sm font-semibold">{point.label}</p>
+            {point.price ? (
+              <span className="shrink-0 text-xs font-medium tabular-nums">
+                {formatPrice(point.price)}
+              </span>
+            ) : null}
+          </div>
+          {point.rating && point.rating > 0 ? (
+            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Star className="size-3 fill-brand text-brand" aria-hidden />
+              <span className="font-medium tabular-nums text-foreground">
+                {point.rating.toFixed(1)}
+              </span>
+              {typeof point.reviews === "number" ? (
+                <span className="tabular-nums">
+                  · {point.reviews} {t("map.reviews")}
+                </span>
+              ) : null}
+            </p>
+          ) : null}
+          {point.subtitle ? (
+            <p className="truncate text-xs text-muted-foreground">{point.subtitle}</p>
+          ) : null}
+          {point.entrance ? (
+            <p className="truncate text-xs text-muted-foreground">{point.entrance}</p>
+          ) : null}
+          <div className="flex items-center justify-center gap-3">
+            <Link
+              href={publicProfileHref(point.id)}
+              className="text-xs font-medium text-brand-strong hover:underline"
+            >
+              <T k="nav.profile" />
+            </Link>
+            <a
+              href={`https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand-strong hover:underline"
+            >
+              <Navigation className="size-3" aria-hidden />
+              <T k="map.directions" />
+            </a>
+          </div>
+          {onBook ? (
+            <Button type="button" size="sm" className="w-full" onClick={() => onBook(point)}>
+              <T k="common.book" />
+            </Button>
+          ) : null}
         </div>
-        {onBook ? (
-          <Button
-            type="button"
-            size="sm"
-            className="w-full"
-            onClick={() => onBook(point)}
-          >
-            <T k="common.book" />
-          </Button>
-        ) : null}
-      </div>
       </div>
       <span
         aria-hidden
@@ -642,7 +659,10 @@ export function MapCanvas({
         </div>
 
         {radiusStyle ? (
-          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl"
+          >
             <div
               className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand/60 bg-brand/10"
               style={radiusStyle}
@@ -695,7 +715,8 @@ export function MapCanvas({
           );
         })}
 
-        {activePoint && activeAt &&
+        {activePoint &&
+        activeAt &&
         activeAt.x > -40 &&
         activeAt.y > -40 &&
         activeAt.x < size.width + 40 &&

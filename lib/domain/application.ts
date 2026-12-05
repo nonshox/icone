@@ -87,9 +87,12 @@ export function toApplication(row: Row): Application {
   };
 }
 
-function applicationFields(
-  value: unknown,
-): { photo: string; portfolio: string[]; lat: number; lng: number } {
+function applicationFields(value: unknown): {
+  photo: string;
+  portfolio: string[];
+  lat: number;
+  lng: number;
+} {
   const empty = { photo: "", portfolio: [], lat: 0, lng: 0 };
   if (typeof value !== "string" || !value) return empty;
   try {
@@ -178,9 +181,7 @@ export type ApplicationFilter = {
   limit?: number;
 };
 
-export async function listApplications(
-  filter: ApplicationFilter = {},
-): Promise<Application[]> {
+export async function listApplications(filter: ApplicationFilter = {}): Promise<Application[]> {
   const queries: string[] = [];
   if (filter.state) queries.push(Query.equal("state", filter.state));
   const rows = await list(TABLES.applications, [
@@ -202,10 +203,7 @@ export async function listApplications(
 }
 
 export async function countApplications(state: AppState): Promise<number> {
-  const rows = await list(TABLES.applications, [
-    Query.equal("state", state),
-    Query.limit(100),
-  ]);
+  const rows = await list(TABLES.applications, [Query.equal("state", state), Query.limit(100)]);
   return rows.length;
 }
 
@@ -312,12 +310,7 @@ async function notifyApplicationAdmin(application: Application): Promise<void> {
       "Type: Solo barber",
       `Location: ${[application.district, application.city].filter(Boolean).join(", ") || "Not provided"}`,
     ].join("\n");
-    const sent = await telegram(
-      chatId,
-      details,
-      "/admin/applications",
-      "Review application",
-    );
+    const sent = await telegram(chatId, details, "/admin/applications", "Review application");
     if (!sent) {
       console.error("[applications] admin Telegram alert was not delivered", {
         applicationId: application.id,
@@ -366,16 +359,18 @@ export async function decideApplication(input: {
 }): Promise<DecisionResult> {
   const raw = await first(TABLES.applications, [Query.equal("$id", input.id)]);
   if (!raw) {
-    return { ok: false, status: 404, code: "not_found", message: "That application no longer exists." };
+    return {
+      ok: false,
+      status: 404,
+      code: "not_found",
+      message: "That application no longer exists.",
+    };
   }
 
   const application = toApplication(raw);
   const payload = payloadOf(application, raw);
 
-  if (
-    ["approve", "reject"].includes(input.decision) &&
-    application.consoleProcessed
-  ) {
+  if (["approve", "reject"].includes(input.decision) && application.consoleProcessed) {
     return {
       ok: false,
       status: 409,
@@ -612,7 +607,9 @@ async function publish(
 }
 
 async function seedPortfolio(barberId: string, payload: ApplicationPayload): Promise<void> {
-  const images = [...new Set((payload.portfolio ?? []).map((url) => clean(url, 512)).filter(Boolean))].slice(0, 8);
+  const images = [
+    ...new Set((payload.portfolio ?? []).map((url) => clean(url, 512)).filter(Boolean)),
+  ].slice(0, 8);
   if (images.length === 0) return;
 
   const existing = new Set((await allPortfolio(barberId)).map((item) => item.url));
@@ -634,10 +631,7 @@ async function seedSchedule(
   await setHours(owner, scope, hours);
 }
 
-async function seedServices(
-  barberId: string,
-  payload: ApplicationPayload,
-): Promise<void> {
+async function seedServices(barberId: string, payload: ApplicationPayload): Promise<void> {
   if ((payload.services?.length ?? 0) === 0) return;
 
   const { createService } = await import("./catalog");

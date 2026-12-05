@@ -25,10 +25,9 @@ export async function GET(request: NextRequest) {
     const barber = request.nextUrl.searchParams.get("barber") ?? undefined;
     const items = barber
       ? await allPortfolio(barber)
-      : (await list(TABLES.portfolio, [
-          Query.orderDesc("$createdAt"),
-          Query.limit(200),
-        ])).map(toPortfolioItem);
+      : (await list(TABLES.portfolio, [Query.orderDesc("$createdAt"), Query.limit(200)])).map(
+          toPortfolioItem,
+        );
     return apiOk({ items });
   } catch (error) {
     console.error("[admin] portfolio list failed", error);
@@ -52,11 +51,7 @@ export async function DELETE(request: NextRequest) {
     id: request.nextUrl.searchParams.get("id"),
   });
   if (!parsed.success) {
-    return apiError(
-      parsed.error.issues[0]?.message ?? "Pick an image.",
-      400,
-      "invalid_id",
-    );
+    return apiError(parsed.error.issues[0]?.message ?? "Pick an image.", 400, "invalid_id");
   }
 
   try {

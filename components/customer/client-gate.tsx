@@ -10,13 +10,7 @@ import type { Role } from "@/lib/domain/types";
  * forced role gate. Customer surfaces never render workspace controls; the
  * optional `role` is kept only so existing callers stay source-compatible.
  */
-export function ClientGate({
-  role: _role,
-  children,
-}: {
-  role?: Role;
-  children: ReactNode;
-}) {
+export function ClientGate({ role: _role, children }: { role?: Role; children: ReactNode }) {
   void _role;
   return <>{children}</>;
 }

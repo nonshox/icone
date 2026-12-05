@@ -17,18 +17,17 @@ const ownerSchema = {
   barber: z.string().trim().min(1).max(36),
 };
 
-const createSchema = z
-  .object({
-    ...ownerSchema,
-    name: z.string().trim().min(1, "Give the service a name.").max(64),
-    note: z.string().trim().max(256).default(""),
-    price: z.number().int("Price must be a whole number of UZS.").min(0),
-    time: z
-      .number()
-      .int("Duration must be a whole number of minutes.")
-      .min(5, "Duration must be at least 5 minutes.")
-      .max(480, "Duration cannot exceed 8 hours."),
-  });
+const createSchema = z.object({
+  ...ownerSchema,
+  name: z.string().trim().min(1, "Give the service a name.").max(64),
+  note: z.string().trim().max(256).default(""),
+  price: z.number().int("Price must be a whole number of UZS.").min(0),
+  time: z
+    .number()
+    .int("Duration must be a whole number of minutes.")
+    .min(5, "Duration must be at least 5 minutes.")
+    .max(480, "Duration cannot exceed 8 hours."),
+});
 
 const serviceId = z.string().trim().min(1, "Pick a service.").max(36);
 
@@ -42,20 +41,14 @@ const patchSchema = z.preprocess(
     };
   },
   z.discriminatedUnion("op", [
-    z
-      .object({ op: z.literal("active"), id: serviceId, active: z.boolean() })
-      .strict(),
+    z.object({ op: z.literal("active"), id: serviceId, active: z.boolean() }).strict(),
     z
       .object({
         op: z.literal("edit"),
         id: serviceId,
         name: z.string().trim().min(1).max(64).optional(),
         note: z.string().trim().max(256).optional(),
-        price: z
-          .number()
-          .int("Price must be a whole number of UZS.")
-          .min(0)
-          .optional(),
+        price: z.number().int("Price must be a whole number of UZS.").min(0).optional(),
         time: z
           .number()
           .int("Duration must be a whole number of minutes.")
@@ -77,16 +70,9 @@ export async function GET() {
   if (!guard.ok) return guard.response;
 
   try {
-    const rows = await list(TABLES.services, [
-      Query.orderAsc("sort"),
-      Query.limit(200),
-    ]);
-    const services = rows
-      .map(toService)
-      .filter((service) => Boolean(service.barber));
-    const barbers = await getBarbers([
-      ...new Set(services.map((service) => service.barber)),
-    ]);
+    const rows = await list(TABLES.services, [Query.orderAsc("sort"), Query.limit(200)]);
+    const services = rows.map(toService).filter((service) => Boolean(service.barber));
+    const barbers = await getBarbers([...new Set(services.map((service) => service.barber))]);
     return apiOk({
       services: services.filter((service) => {
         const barber = barbers.get(service.barber);
@@ -178,12 +164,7 @@ export async function PATCH(request: NextRequest) {
     const data = parsed.data;
     const existing = await getService(data.id);
     const barber = existing?.barber ? await getBarber(existing.barber) : null;
-    if (
-      !existing ||
-      "" ||
-      !barber ||
-      ""
-    ) {
+    if (!existing || "" || !barber || "") {
       return apiError("Service not found.", 404, "not_found");
     }
 

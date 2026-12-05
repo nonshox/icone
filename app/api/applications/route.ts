@@ -20,10 +20,23 @@ const schema = z.object({
   name: z.string().trim().min(1, "Add your name.").max(64),
   city: z.string().trim().max(64).default(""),
   district: z.string().trim().max(64).default(""),
-  lat: z.number().min(-90).max(90).refine((value) => value !== 0, "Choose a map location."),
-  lng: z.number().min(-180).max(180).refine((value) => value !== 0, "Choose a map location."),
+  lat: z
+    .number()
+    .min(-90)
+    .max(90)
+    .refine((value) => value !== 0, "Choose a map location."),
+  lng: z
+    .number()
+    .min(-180)
+    .max(180)
+    .refine((value) => value !== 0, "Choose a map location."),
   address: z.string().trim().max(128).default(""),
-  phone: z.string().trim().max(32).regex(/^[+\d\s()-]*$/, "Use digits and + ( ) - only.").default(""),
+  phone: z
+    .string()
+    .trim()
+    .max(32)
+    .regex(/^[+\d\s()-]*$/, "Use digits and + ( ) - only.")
+    .default(""),
   bio: z.string().trim().max(512).default(""),
   photo: z.string().trim().max(512).default(""),
   portfolio: z.array(z.string().trim().min(1).max(512)).max(8).default([]),
@@ -41,7 +54,12 @@ const draftSchema = z.object({
   lat: z.number().min(-90).max(90).optional(),
   lng: z.number().min(-180).max(180).optional(),
   address: z.string().trim().max(128).optional(),
-  phone: z.string().trim().max(32).regex(/^[+\d\s()-]*$/, "Use digits and + ( ) - only.").optional(),
+  phone: z
+    .string()
+    .trim()
+    .max(32)
+    .regex(/^[+\d\s()-]*$/, "Use digits and + ( ) - only.")
+    .optional(),
   bio: z.string().trim().max(512).optional(),
   photo: z.string().trim().max(512).optional(),
   portfolio: z.array(z.string().trim().min(1).max(512)).max(8).optional(),
@@ -76,7 +94,10 @@ export async function GET() {
     const application = await applicationFor(guarded.actor.userId);
     return apiOk({ application: application ? visibleApplication(application) : null });
   } catch (error) {
-    console.error("[applications] read failed — check the applications collection in db:setup", error);
+    console.error(
+      "[applications] read failed — check the applications collection in db:setup",
+      error,
+    );
     return apiError(
       "Applications are unavailable right now. Please try again shortly.",
       502,
@@ -125,7 +146,10 @@ export async function PATCH(request: NextRequest) {
     const application = await saveDraft(guarded.actor.userId, parsed.data);
     return apiOk({ application: visibleApplication(application) });
   } catch (error) {
-    console.error("[applications] draft save failed — check the applications collection in db:setup", error);
+    console.error(
+      "[applications] draft save failed — check the applications collection in db:setup",
+      error,
+    );
     return apiError(
       "Could not save your draft. Please try again shortly.",
       502,
@@ -189,7 +213,10 @@ export async function POST(request: NextRequest) {
     }
     return apiOk({ application: visibleApplication(application) });
   } catch (error) {
-    console.error("[applications] submit failed — check the applications collection in db:setup", error);
+    console.error(
+      "[applications] submit failed — check the applications collection in db:setup",
+      error,
+    );
     return apiError(
       "Could not send your application. Please try again shortly.",
       502,

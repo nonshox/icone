@@ -31,9 +31,7 @@ export function Logo({
         className="size-8 rounded-xl object-cover ring-1 ring-border/60"
       />
       {showName ? (
-        <span className="text-[15px] font-semibold tracking-[-0.02em] text-foreground">
-          icone
-        </span>
+        <span className="text-[15px] font-semibold tracking-[-0.02em] text-foreground">icone</span>
       ) : null}
     </Link>
   );

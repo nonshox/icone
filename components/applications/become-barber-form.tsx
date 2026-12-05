@@ -10,13 +10,7 @@ import { LocationPicker } from "@/components/location/location-picker";
 import { ImageUpload } from "@/components/upload/image-upload";
 import { message } from "@/components/ui/app-state";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -147,7 +141,7 @@ function ApplicationForm({
                 onChange={(event) => setName(event.target.value)}
               />
             </div>
-            
+
             <div className="sm:col-span-2">
               <LocationPicker
                 value={{ city, district, lat, lng }}
@@ -203,7 +197,9 @@ function ApplicationForm({
             />
             <div className="space-y-2">
               <div>
-                <Label><T k="apply.portfolio" /></Label>
+                <Label>
+                  <T k="apply.portfolio" />
+                </Label>
                 <p className="mt-1 text-xs text-muted-foreground">
                   <T k="apply.portfolioHint" />
                 </p>
@@ -260,9 +256,7 @@ function ApplicationForm({
           ) : null}
           <div className="grid gap-2 sm:grid-cols-2">
             <Button type="submit" disabled={busy} className="h-11 w-full">
-              {submit.isPending ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-              ) : null}
+              {submit.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               <T k={submit.isPending ? "apply.sending" : "apply.submit"} />
             </Button>
             <Button
@@ -272,9 +266,7 @@ function ApplicationForm({
               disabled={busy}
               className="h-11 w-full"
             >
-              {draft.isPending ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-              ) : null}
+              {draft.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               <T k={draft.isPending ? "common.loading" : "apply.saveDraft"} />
             </Button>
           </div>
@@ -303,8 +295,7 @@ export function BecomeBarberForm() {
 
   const application = current.data;
   const role = me.data?.profile?.role;
-  const approved =
-    application?.appState === "approved" || application?.state === "approved";
+  const approved = application?.appState === "approved" || application?.state === "approved";
   const promoted = isStaff(role) || me.data?.professional === true || approved;
   const dashboard = role === "admin" ? "/admin" : "/barber";
 
@@ -354,10 +345,5 @@ export function BecomeBarberForm() {
     );
   }
 
-  return (
-    <ApplicationForm
-      application={application ?? null}
-      loadError={current.isError}
-    />
-  );
+  return <ApplicationForm application={application ?? null} loadError={current.isError} />;
 }

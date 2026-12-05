@@ -69,7 +69,11 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
       break;
     }
     // Barber workspace subpages redirect to /barber-account tabs
-    if (segments[0] === "barber" && i === 1 && ["services", "portfolio", "clients", "bookings", "account"].includes(seg)) {
+    if (
+      segments[0] === "barber" &&
+      i === 1 &&
+      ["services", "portfolio", "clients", "bookings", "account"].includes(seg)
+    ) {
       crumbs.push({ label: t("nav.account"), href: isLast ? undefined : "/barber-account" });
       if (!isLast) continue;
       break;
@@ -94,8 +98,7 @@ export function SiteBreadcrumbs() {
   const segments = clean.split("/").filter(Boolean);
   // Hide on home and top-level pages to reduce chrome; keep on detail/nested pages.
   if (segments.length <= 1) return null;
-  const backHref =
-    crumbs.length > 1 ? crumbs[crumbs.length - 2].href ?? "/" : "/";
+  const backHref = crumbs.length > 1 ? (crumbs[crumbs.length - 2].href ?? "/") : "/";
 
   return (
     <div className="border-b border-border/60 bg-background/95">
@@ -114,13 +117,20 @@ export function SiteBreadcrumbs() {
               const last = i === crumbs.length - 1;
               return (
                 <li key={`${crumb.label}-${i}`} className="flex min-w-0 items-center gap-1.5">
-                  {i > 0 ? <span aria-hidden className="text-muted-foreground/40">/</span> : null}
+                  {i > 0 ? (
+                    <span aria-hidden className="text-muted-foreground/40">
+                      /
+                    </span>
+                  ) : null}
                   {crumb.href && !last ? (
                     <Link href={crumb.href} className="truncate hover:text-foreground">
                       {crumb.label}
                     </Link>
                   ) : (
-                    <span className={cn("truncate", last && "text-foreground font-medium")} aria-current={last ? "page" : undefined}>
+                    <span
+                      className={cn("truncate", last && "text-foreground font-medium")}
+                      aria-current={last ? "page" : undefined}
+                    >
                       {crumb.label}
                     </span>
                   )}

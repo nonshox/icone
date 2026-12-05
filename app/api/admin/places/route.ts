@@ -33,10 +33,7 @@ export async function GET() {
   if (!guard.ok) return guard.response;
 
   try {
-    const rows = await list(TABLES.places, [
-      Query.orderAsc("sort"),
-      Query.limit(300),
-    ]);
+    const rows = await list(TABLES.places, [Query.orderAsc("sort"), Query.limit(300)]);
     return apiOk({ places: rows.map(toPlace) });
   } catch (error) {
     console.error("[admin] places list failed", error);

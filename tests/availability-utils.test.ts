@@ -4,7 +4,9 @@ import { intersect, overlaps, subtract } from "@/lib/domain/availability";
 
 describe("availability utils", () => {
   it("intersects windows", () => {
-    expect(intersect([{ start: 540, end: 720 }], [{ start: 600, end: 780 }])).toEqual([{ start: 600, end: 720 }]);
+    expect(intersect([{ start: 540, end: 720 }], [{ start: 600, end: 780 }])).toEqual([
+      { start: 600, end: 720 },
+    ]);
     expect(intersect([{ start: 540, end: 600 }], [{ start: 600, end: 700 }])).toEqual([]);
   });
 

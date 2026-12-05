@@ -71,18 +71,23 @@ export function ReportsView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="report-range"><T k="admin.range" /></Label>
-          <Select
-            value={String(days)}
-            onValueChange={(value) => setDays(Number(value))}
-          >
+          <Label htmlFor="report-range">
+            <T k="admin.range" />
+          </Label>
+          <Select value={String(days)} onValueChange={(value) => setDays(Number(value))}>
             <SelectTrigger id="report-range" className="h-9 w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="30"><T k="admin.last30Days" /></SelectItem>
-              <SelectItem value="90"><T k="admin.last90Days" /></SelectItem>
-              <SelectItem value="365"><T k="admin.last12Months" /></SelectItem>
+              <SelectItem value="30">
+                <T k="admin.last30Days" />
+              </SelectItem>
+              <SelectItem value="90">
+                <T k="admin.last90Days" />
+              </SelectItem>
+              <SelectItem value="365">
+                <T k="admin.last12Months" />
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -96,7 +101,10 @@ export function ReportsView() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={<T k="admin.bookingsInRange" />} value={String(report.total ?? 0)} />
         <StatCard label={<T k="admin.done" />} value={String(report.completed ?? 0)} />
-        <StatCard label={<T k="admin.cancelledNoShow" />} value={`${report.cancelled ?? 0} / ${report.noShow ?? 0}`} />
+        <StatCard
+          label={<T k="admin.cancelledNoShow" />}
+          value={`${report.cancelled ?? 0} / ${report.noShow ?? 0}`}
+        />
         <StatCard label={<T k="admin.retention" />} value={`${report.retention ?? 0}%`} />
         <StatCard
           label={<T k="admin.cancellationRate" />}
@@ -106,26 +114,50 @@ export function ReportsView() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title={<T k="admin.bookingsByDay" />}>
-          {bookings.length === 0 ? <Empty><T k="admin.noDataInRange" /></Empty> : <Bars points={bookings} />}
+          {bookings.length === 0 ? (
+            <Empty>
+              <T k="admin.noDataInRange" />
+            </Empty>
+          ) : (
+            <Bars points={bookings} />
+          )}
         </Section>
         <Section title={<T k="admin.byStatus" />}>
-          {statuses.length === 0 ? <Empty><T k="admin.noDataInRange" /></Empty> : <Bars points={statuses} />}
+          {statuses.length === 0 ? (
+            <Empty>
+              <T k="admin.noDataInRange" />
+            </Empty>
+          ) : (
+            <Bars points={statuses} />
+          )}
         </Section>
         <Section title={<T k="admin.byBarber" />}>
-          {barbers.length === 0 ? <Empty><T k="admin.noDataInRange" /></Empty> : <Bars points={barbers} />}
+          {barbers.length === 0 ? (
+            <Empty>
+              <T k="admin.noDataInRange" />
+            </Empty>
+          ) : (
+            <Bars points={barbers} />
+          )}
         </Section>
       </div>
 
       <Section title={<T k="admin.popularServices" />}>
         {services.length === 0 ? (
-          <Empty><T k="admin.noDataInRange" /></Empty>
+          <Empty>
+            <T k="admin.noDataInRange" />
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead><T k="admin.service" /></TableHead>
-                  <TableHead className="text-right"><T k="admin.count" /></TableHead>
+                  <TableHead>
+                    <T k="admin.service" />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <T k="admin.count" />
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -5,12 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
-import {
-  EmptyState,
-  ErrorState,
-  LoadingRows,
-  message,
-} from "@/components/ui/app-state";
+import { EmptyState, ErrorState, LoadingRows, message } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -122,7 +117,9 @@ export function NotificationsView() {
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-medium">{title}</p>
                         {item.state === "new" ? (
-                          <Badge variant="secondary"><T k="inbox.new" /></Badge>
+                          <Badge variant="secondary">
+                            <T k="inbox.new" />
+                          </Badge>
                         ) : null}
                       </div>
                       {item.body ? (

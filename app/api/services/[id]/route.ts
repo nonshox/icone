@@ -15,13 +15,7 @@ export async function GET(_request: NextRequest, context: Context) {
   try {
     const service = await getService(id);
     const barber = service?.barber ? await getBarber(service.barber) : null;
-    if (
-      !service ||
-      !service.active ||
-      "" ||
-      !barber ||
-      !isBookable(barber)
-    ) {
+    if (!service || !service.active || "" || !barber || !isBookable(barber)) {
       return apiError("Service not found.", 404, "not_found");
     }
 

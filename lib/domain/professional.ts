@@ -102,12 +102,10 @@ export async function getBarbers(ids: string[]): Promise<Map<string, BarberRow>>
   return new Map(rows.map((row) => [row.$id, toBarber(row)]));
 }
 
-export const barberForUser = cache(
-  async (userId: string): Promise<BarberRow | null> => {
-    const row = await first(TABLES.barbers, [Query.equal("user", userId)]);
-    return row ? toBarber(row) : null;
-  },
-);
+export const barberForUser = cache(async (userId: string): Promise<BarberRow | null> => {
+  const row = await first(TABLES.barbers, [Query.equal("user", userId)]);
+  return row ? toBarber(row) : null;
+});
 
 /** Every professional row belonging to one account (rare, but legal). */
 export async function barbersForUser(userId: string): Promise<BarberRow[]> {
@@ -124,10 +122,7 @@ export async function getCanonicalBarber(): Promise<BarberRow | null> {
   return rows[0] ?? null;
 }
 
-export async function listBarbers(
-  queries: string[] = [],
-  limit = 100,
-): Promise<BarberRow[]> {
+export async function listBarbers(queries: string[] = [], limit = 100): Promise<BarberRow[]> {
   // Legacy rows were written before `state` existed and have a null value.
   // `toBarber` treats those as active, so filter after mapping instead of
   // excluding them with a database-level equality query.
@@ -139,7 +134,6 @@ export async function listBarbers(
   return rows.map(toBarber).filter((row) => row.state === "active");
 }
 
-
 /* ------------------------------------------------------------------ writes */
 
 export type BarberSeed = Partial<Barber> & { user: string };
@@ -149,10 +143,7 @@ export type BarberSeed = Partial<Barber> & { user: string };
  * atomic, so a promoted barber can be missing their row: every workspace
  * entry point calls this to repair the link instead of showing a dead shell.
  */
-export async function ensureBarber(
-  userId: string,
-  seed: Partial<Barber> = {},
-): Promise<BarberRow> {
+export async function ensureBarber(userId: string, seed: Partial<Barber> = {}): Promise<BarberRow> {
   const existing = await barberForUser(userId);
   if (existing) return existing;
 
@@ -203,10 +194,7 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
 }
 
 /** Patch a professional row. Unknown keys are ignored on purpose. */
-export async function updateBarber(
-  id: string,
-  patch: Partial<Barber>,
-): Promise<BarberRow> {
+export async function updateBarber(id: string, patch: Partial<Barber>): Promise<BarberRow> {
   const data: Record<string, unknown> = {};
 
   const setText = (key: keyof Barber, size: number) => {
@@ -225,7 +213,8 @@ export async function updateBarber(
   setText("district", SIZES.district);
   setText("skills", SIZES.skills);
   setText("phone", SIZES.phone);
-  if (typeof patch.telegram === "string") data.telegram = clean(patch.telegram, 64).replace(/^@/, "");
+  if (typeof patch.telegram === "string")
+    data.telegram = clean(patch.telegram, 64).replace(/^@/, "");
   if (typeof patch.showPhone === "boolean") data.showPhone = patch.showPhone;
   if (typeof patch.showTelegram === "boolean") data.showTelegram = patch.showTelegram;
   setText("social", SIZES.social);

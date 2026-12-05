@@ -4,17 +4,7 @@ import { LEGACY_TASHKENT_DISTRICT_IDS, PLACE_ROWS } from "./uzbekistan-places.mj
 
 const PAGE_SIZE = 100;
 const WRITE_BATCH_SIZE = 8;
-const PLACE_KEYS = [
-  "name",
-  "ru",
-  "en",
-  "kind",
-  "parent",
-  "lat",
-  "lng",
-  "sort",
-  "active",
-];
+const PLACE_KEYS = ["name", "ru", "en", "kind", "parent", "lat", "lng", "sort", "active"];
 
 export async function syncPlaces({ db, databaseId, log }) {
   const counts = { created: 0, updated: 0, disabled: 0 };

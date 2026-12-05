@@ -68,11 +68,7 @@ export async function PATCH(request: NextRequest) {
 
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) {
-    return apiError(
-      parsed.error.issues[0]?.message ?? "Check the request.",
-      400,
-      "invalid_ticket",
-    );
+    return apiError(parsed.error.issues[0]?.message ?? "Check the request.", 400, "invalid_ticket");
   }
 
   try {

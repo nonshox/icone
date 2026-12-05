@@ -28,10 +28,7 @@ export async function GET() {
   if (!guard.ok) return guard.response;
 
   try {
-    const rows = await list(TABLES.reviews, [
-      Query.orderDesc("$createdAt"),
-      Query.limit(200),
-    ]);
+    const rows = await list(TABLES.reviews, [Query.orderDesc("$createdAt"), Query.limit(200)]);
     const reviews = rows.map(toReview);
     const authors = await getProfiles(reviews.map((row) => row.user));
 

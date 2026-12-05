@@ -63,10 +63,7 @@ export async function GET() {
   if (!guard.ok) return guard.response;
 
   try {
-    const rows = await list(TABLES.days, [
-      Query.orderAsc("date"),
-      Query.limit(200),
-    ]);
+    const rows = await list(TABLES.days, [Query.orderAsc("date"), Query.limit(200)]);
     const allDays = rows.map(dayOf).filter((day) => day.scope === "barber");
     const barbers = await getBarbers([...new Set(allDays.map((day) => day.barber))]);
     return apiOk({

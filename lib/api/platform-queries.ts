@@ -3,13 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { PlatformSettings } from "@/lib/domain/admin";
-import type {
-  AuditEntry,
-  Place,
-  Report,
-  Review,
-  Ticket,
-} from "@/lib/domain/types";
+import type { AuditEntry, Place, Report, Review, Ticket } from "@/lib/domain/types";
 
 import { api } from "./client";
 
@@ -37,8 +31,7 @@ export type ReportResolution = {
 };
 
 export type TicketUpdate =
-  | { id: string; action: "reply"; reply: string }
-  | { id: string; action: "close" };
+  { id: string; action: "reply"; reply: string } | { id: string; action: "close" };
 
 export type AuditFilter = {
   action?: string;
@@ -92,8 +85,7 @@ export type { AuditEntry, Place, PlatformSettings, Report, Review, Ticket };
 /* ------------------------------------------------------------------ keys */
 
 export const platformKeys = {
-  moderationReports: (state?: ReportState) =>
-    ["platform", "reports", state ?? ""] as const,
+  moderationReports: (state?: ReportState) => ["platform", "reports", state ?? ""] as const,
   tickets: (state?: TicketState) => ["platform", "tickets", state ?? ""] as const,
   audit: (filter: AuditFilter) =>
     [
@@ -153,9 +145,7 @@ export function useModerationReports(state?: ReportState) {
   return useQuery({
     queryKey: platformKeys.moderationReports(state),
     queryFn: () =>
-      api<{ reports: Report[] }>(`/api/admin/reports${suffix}`).then(
-        (result) => result.reports,
-      ),
+      api<{ reports: Report[] }>(`/api/admin/reports${suffix}`).then((result) => result.reports),
     staleTime: 10_000,
     refetchInterval: 20_000,
     refetchOnWindowFocus: true,
@@ -171,9 +161,7 @@ export function useAdminTickets(state?: TicketState) {
   return useQuery({
     queryKey: platformKeys.tickets(state),
     queryFn: () =>
-      api<{ tickets: Ticket[] }>(`/api/admin/tickets${suffix}`).then(
-        (result) => result.tickets,
-      ),
+      api<{ tickets: Ticket[] }>(`/api/admin/tickets${suffix}`).then((result) => result.tickets),
     staleTime: 10_000,
     refetchInterval: 20_000,
     refetchOnWindowFocus: true,
@@ -185,8 +173,7 @@ export function useAdminAudit(filter: AuditFilter = {}) {
 
   return useQuery({
     queryKey: platformKeys.audit(filter),
-    queryFn: () =>
-      api<{ entries: AuditEntry[]; actions: string[] }>(`/api/admin/audit${suffix}`),
+    queryFn: () => api<{ entries: AuditEntry[]; actions: string[] }>(`/api/admin/audit${suffix}`),
   });
 }
 
@@ -194,9 +181,7 @@ export function useAdminSettings() {
   return useQuery({
     queryKey: platformKeys.settings,
     queryFn: () =>
-      api<{ settings: PlatformSettings }>("/api/admin/settings").then(
-        (result) => result.settings,
-      ),
+      api<{ settings: PlatformSettings }>("/api/admin/settings").then((result) => result.settings),
   });
 }
 
@@ -218,8 +203,7 @@ export function useAdminProfessionals(verified?: boolean, q?: string) {
 export function useAdminPlaces() {
   return useQuery({
     queryKey: platformKeys.places,
-    queryFn: () =>
-      api<{ places: Place[] }>("/api/admin/places").then((result) => result.places),
+    queryFn: () => api<{ places: Place[] }>("/api/admin/places").then((result) => result.places),
   });
 }
 

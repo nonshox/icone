@@ -55,9 +55,11 @@ export function readOtpCookie(
   }
 
   try {
-    const data = JSON.parse(
-      Buffer.from(payload, "base64url").toString("utf8"),
-    ) as { nonce?: string; phone?: string; exp?: number };
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      nonce?: string;
+      phone?: string;
+      exp?: number;
+    };
     if (!data.nonce || !data.exp || data.exp <= Date.now()) return null;
     return { nonce: data.nonce, phone: data.phone ?? "", exp: data.exp };
   } catch {
@@ -150,11 +152,7 @@ export async function sendCode(nonce: string, chatId: number): Promise<boolean> 
   const code = String(prefs.otpCode ?? "");
   if (!code || !prefs.otpExp || Number(prefs.otpExp) <= Date.now()) return false;
 
-  await sendMessage(
-    serverEnv().TELEGRAM_BOT_TOKEN,
-    chatId,
-    `Code: ${code}\nExpires in 5 minutes.`,
-  );
+  await sendMessage(serverEnv().TELEGRAM_BOT_TOKEN, chatId, `Code: ${code}\nExpires in 5 minutes.`);
   await users.updatePrefs({
     userId,
     prefs: { ...prefs, telegramChat: chatId },
@@ -205,12 +203,7 @@ export async function verifyPhoneLogin(
 
   const prefs = (pending.prefs ?? {}) as Prefs;
   const tries = Number(prefs.otpTries ?? 0);
-  if (
-    !prefs.otpCode ||
-    !prefs.otpExp ||
-    Number(prefs.otpExp) <= Date.now() ||
-    tries >= MAX_TRIES
-  ) {
+  if (!prefs.otpCode || !prefs.otpExp || Number(prefs.otpExp) <= Date.now() || tries >= MAX_TRIES) {
     return { session: null, userId: "", phone: "", triesLeft: Math.max(0, MAX_TRIES - tries) };
   }
 

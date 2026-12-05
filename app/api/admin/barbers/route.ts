@@ -27,21 +27,12 @@ const patchSchema = z.preprocess(
     if (!value || typeof value !== "object") return value;
     return {
       ...(value as Record<string, unknown>),
-      op:
-        "active" in value
-          ? "active"
-          : "featured" in value
-            ? "featured"
-            : "edit",
+      op: "active" in value ? "active" : "featured" in value ? "featured" : "edit",
     };
   },
   z.discriminatedUnion("op", [
-    z
-      .object({ op: z.literal("active"), id: barberId, active: z.boolean() })
-      .strict(),
-    z
-      .object({ op: z.literal("featured"), id: barberId, featured: z.boolean() })
-      .strict(),
+    z.object({ op: z.literal("active"), id: barberId, active: z.boolean() }).strict(),
+    z.object({ op: z.literal("featured"), id: barberId, featured: z.boolean() }).strict(),
     z
       .object({
         op: z.literal("edit"),
@@ -51,10 +42,10 @@ const patchSchema = z.preprocess(
         bio: z.string().trim().max(1024).optional(),
         photo: z.string().trim().max(512).optional(),
         cover: z.string().trim().max(512).optional(),
-              address: z.string().trim().max(160).optional(),
+        address: z.string().trim().max(160).optional(),
         city: z.string().trim().max(64).optional(),
         years: z.number().int().min(0).max(80).optional(),
-  started: z.string().trim().max(7).optional(),
+        started: z.string().trim().max(7).optional(),
         skills: z.string().trim().max(256).optional(),
         phone: z.string().trim().max(32).optional(),
         social: z.string().trim().max(256).optional(),
@@ -83,10 +74,7 @@ export async function GET() {
   if (!guard.ok) return guard.response;
 
   try {
-    const rows = await list(TABLES.barbers, [
-      Query.orderDesc("$createdAt"),
-      Query.limit(200),
-    ]);
+    const rows = await list(TABLES.barbers, [Query.orderDesc("$createdAt"), Query.limit(200)]);
     return apiOk({
       barbers: rows.map(toBarber),
     });

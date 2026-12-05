@@ -11,13 +11,7 @@ import { formatDate, formatPrice, label as timeLabel } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
-export function ResultCard({
-  result,
-  onBook,
-}: {
-  result: SearchResult;
-  onBook?: () => void;
-}) {
+export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: () => void }) {
   const t = useT();
   const photo = imageUrl(result.photo || result.cover);
   const address = [result.district, result.city, result.address].filter(Boolean).join(" ? ");
@@ -53,7 +47,9 @@ export function ResultCard({
             </div>
             {result.price > 0 ? (
               <span className="shrink-0 text-right text-sm font-semibold tabular-nums">
-                <span className="block text-[10px] font-medium text-muted-foreground">{t("common.startingAt")}</span>
+                <span className="block text-[10px] font-medium text-muted-foreground">
+                  {t("common.startingAt")}
+                </span>
                 {formatPrice(result.price)}
               </span>
             ) : null}
@@ -82,15 +78,28 @@ export function ResultCard({
           </div>
 
           <div className="mt-2 flex items-center justify-end gap-2">
-            <Link href={publicProfileHref(result.id)} className="mr-auto text-xs text-muted-foreground hover:text-foreground">
+            <Link
+              href={publicProfileHref(result.id)}
+              className="mr-auto text-xs text-muted-foreground hover:text-foreground"
+            >
               {t("map.profile")}
             </Link>
             {onBook ? (
-              <Button type="button" size="sm" onClick={onBook} aria-label={`${t("common.book")} ? ${result.name}`} className="h-8 rounded-full px-3">
+              <Button
+                type="button"
+                size="sm"
+                onClick={onBook}
+                aria-label={`${t("common.book")} ? ${result.name}`}
+                className="h-8 rounded-full px-3"
+              >
                 {t("common.book")}
               </Button>
             ) : (
-              <Link href={bookingHref(result.slug)} className={cn(buttonVariants({ size: "sm" }), "h-8 rounded-full px-3")} aria-label={`${t("common.book")} ? ${result.name}`}>
+              <Link
+                href={bookingHref(result.slug)}
+                className={cn(buttonVariants({ size: "sm" }), "h-8 rounded-full px-3")}
+                aria-label={`${t("common.book")} ? ${result.name}`}
+              >
                 {t("common.book")}
               </Link>
             )}

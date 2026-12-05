@@ -6,13 +6,7 @@ import { toast } from "sonner";
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
   Table,
@@ -32,14 +26,7 @@ import {
 } from "@/lib/api/barber-queries";
 import { formatDate, formatPrice, label } from "@/lib/domain/time";
 
-import {
-  Empty,
-  FormError,
-  LoadingRows,
-  message,
-  panelClass,
-  StatusBadge,
-} from "./barber-ui";
+import { Empty, FormError, LoadingRows, message, panelClass, StatusBadge } from "./barber-ui";
 
 function NoteForm({ detail }: { detail: CustomerDetail }) {
   const save = useSaveBarberNote();
@@ -80,11 +67,7 @@ function NoteForm({ detail }: { detail: CustomerDetail }) {
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" size="sm" disabled={save.isPending}>
-          {save.isPending ? (
-            <T k="common.loading" />
-          ) : (
-            <T k="work.customers.saveNote" />
-          )}
+          {save.isPending ? <T k="common.loading" /> : <T k="work.customers.saveNote" />}
         </Button>
         <FormError text={formError} />
       </div>
@@ -140,9 +123,7 @@ function Detail({ detail }: { detail: CustomerDetail }) {
           <p className="text-xs text-muted-foreground">
             <T k="work.customers.last" />
           </p>
-          <p className="text-lg font-semibold">
-            {detail.last ? formatDate(detail.last) : "—"}
-          </p>
+          <p className="text-lg font-semibold">{detail.last ? formatDate(detail.last) : "—"}</p>
         </div>
       </div>
 
@@ -173,12 +154,8 @@ function Detail({ detail }: { detail: CustomerDetail }) {
             <TableBody>
               {rows.map((booking) => (
                 <TableRow key={booking.id}>
-                  <TableCell className="font-medium">
-                    {formatDate(booking.date)}
-                  </TableCell>
-                  <TableCell className="tabular-nums">
-                    {booking.time}
-                  </TableCell>
+                  <TableCell className="font-medium">{formatDate(booking.date)}</TableCell>
+                  <TableCell className="tabular-nums">{booking.time}</TableCell>
                   <TableCell>{booking.service}</TableCell>
                   <TableCell>
                     <StatusBadge status={booking.status} />
@@ -197,8 +174,6 @@ function Detail({ detail }: { detail: CustomerDetail }) {
     </div>
   );
 }
-
-
 
 export function BarberCustomers() {
   const customers = useBarberCustomers();
@@ -244,15 +219,9 @@ export function BarberCustomers() {
                 {customers.data.map((customer) => (
                   <TableRow key={customer.id}>
                     <TableCell className="font-medium">{customer.name}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {customer.phone || "—"}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {customer.visits}
-                    </TableCell>
-                    <TableCell>
-                      {customer.last ? formatDate(customer.last) : "—"}
-                    </TableCell>
+                    <TableCell className="text-muted-foreground">{customer.phone || "—"}</TableCell>
+                    <TableCell className="text-right tabular-nums">{customer.visits}</TableCell>
+                    <TableCell>{customer.last ? formatDate(customer.last) : "—"}</TableCell>
                     <TableCell className="max-w-52 truncate text-muted-foreground">
                       {customer.note || "—"}
                     </TableCell>
@@ -260,21 +229,11 @@ export function BarberCustomers() {
                       <Button
                         type="button"
                         size="sm"
-                        variant={
-                          selected === customer.id ? "default" : "outline"
-                        }
-                        onClick={() =>
-                          setSelected(
-                            selected === customer.id ? "" : customer.id,
-                          )
-                        }
+                        variant={selected === customer.id ? "default" : "outline"}
+                        onClick={() => setSelected(selected === customer.id ? "" : customer.id)}
                       >
                         <T
-                          k={
-                            selected === customer.id
-                              ? "common.close"
-                              : "work.customers.history"
-                          }
+                          k={selected === customer.id ? "common.close" : "work.customers.history"}
                         />
                       </Button>
                     </TableCell>
@@ -289,9 +248,7 @@ export function BarberCustomers() {
       {selected ? (
         <Card className={panelClass}>
           <CardHeader>
-            <CardTitle>
-              {detail.data?.name ?? t("common.member")}
-            </CardTitle>
+            <CardTitle>{detail.data?.name ?? t("common.member")}</CardTitle>
             <CardDescription>
               <T k="work.customers.detailHint" />
             </CardDescription>

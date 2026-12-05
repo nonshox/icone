@@ -17,9 +17,7 @@ function cookieSuffix(): string {
 export function readLocationPreference(): LocationPreference | null {
   if (typeof document === "undefined") return null;
 
-  const entry = document.cookie
-    .split("; ")
-    .find((cookie) => cookie.startsWith(`${COOKIE_NAME}=`));
+  const entry = document.cookie.split("; ").find((cookie) => cookie.startsWith(`${COOKIE_NAME}=`));
   const encoded = entry ? entry.slice(COOKIE_NAME.length + 1) : null;
   if (encoded === cachedCookie) return cachedValue;
   cachedCookie = encoded;

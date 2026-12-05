@@ -6,13 +6,7 @@ import { toast } from "sonner";
 import { T } from "@/components/i18n/t";
 import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -108,13 +102,19 @@ export function SupportTicketForm() {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle><T k="support.ticket.title" /></CardTitle>
-          <CardDescription><T k="support.ticket.desc" /></CardDescription>
+          <CardTitle>
+            <T k="support.ticket.title" />
+          </CardTitle>
+          <CardDescription>
+            <T k="support.ticket.desc" />
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submitTicket} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="support-topic"><T k="support.ticket.topic" /></Label>
+              <Label htmlFor="support-topic">
+                <T k="support.ticket.topic" />
+              </Label>
               <Input
                 id="support-topic"
                 value={topic}
@@ -124,7 +124,9 @@ export function SupportTicketForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="support-body"><T k="support.ticket.body" /></Label>
+              <Label htmlFor="support-body">
+                <T k="support.ticket.body" />
+              </Label>
               <Textarea
                 id="support-body"
                 value={body}
@@ -134,7 +136,9 @@ export function SupportTicketForm() {
               />
             </div>
             {ticketError ? (
-              <p role="alert" className="text-sm text-destructive">{ticketError}</p>
+              <p role="alert" className="text-sm text-destructive">
+                {ticketError}
+              </p>
             ) : null}
             {ticketDone ? (
               <p role="status" className="text-sm text-brand-strong">
@@ -142,7 +146,11 @@ export function SupportTicketForm() {
               </p>
             ) : null}
             <Button type="submit" disabled={ticket.isPending}>
-              {ticket.isPending ? <T k="support.ticket.sending" /> : <T k="support.ticket.submit" />}
+              {ticket.isPending ? (
+                <T k="support.ticket.sending" />
+              ) : (
+                <T k="support.ticket.submit" />
+              )}
             </Button>
           </form>
         </CardContent>
@@ -159,7 +167,9 @@ export function SupportTicketForm() {
           </p>
           <form onSubmit={submitReport} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="report-kind"><T k="support.report.kind" /></Label>
+              <Label htmlFor="report-kind">
+                <T k="support.report.kind" />
+              </Label>
               <Select value={kind} onValueChange={(value) => setKind(value as ReportKind)}>
                 <SelectTrigger id="report-kind" className="h-9 w-full">
                   <SelectValue />
@@ -174,7 +184,9 @@ export function SupportTicketForm() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="report-target"><T k="support.report.target" /></Label>
+              <Label htmlFor="report-target">
+                <T k="support.report.target" />
+              </Label>
               <Input
                 id="report-target"
                 value={target}
@@ -183,7 +195,9 @@ export function SupportTicketForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="report-note"><T k="support.report.note" /></Label>
+              <Label htmlFor="report-note">
+                <T k="support.report.note" />
+              </Label>
               <Textarea
                 id="report-note"
                 value={note}
@@ -192,7 +206,9 @@ export function SupportTicketForm() {
               />
             </div>
             {reportError ? (
-              <p role="alert" className="text-sm text-destructive">{reportError}</p>
+              <p role="alert" className="text-sm text-destructive">
+                {reportError}
+              </p>
             ) : null}
             {reportDone ? (
               <p role="status" className="text-sm text-brand-strong">
@@ -200,7 +216,11 @@ export function SupportTicketForm() {
               </p>
             ) : null}
             <Button type="submit" disabled={report.isPending}>
-              {report.isPending ? <T k="support.report.sending" /> : <T k="support.report.submit" />}
+              {report.isPending ? (
+                <T k="support.report.sending" />
+              ) : (
+                <T k="support.report.submit" />
+              )}
             </Button>
           </form>
         </div>

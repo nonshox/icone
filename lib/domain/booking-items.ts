@@ -38,20 +38,23 @@ export function describeItems(value: unknown): BookingItemSnapshot[] {
   }
 
   if (!Array.isArray(parsed)) return [];
-  return parsed.map((entry) => {
-    const row = (entry && typeof entry === "object"
-      ? entry
-      : { service: entry }) as Record<string, unknown>;
-    const service = typeof row.service === "string" ? row.service.trim() : "";
-    const name = typeof row.name === "string" && row.name.trim() ? row.name : service;
-    const price =
-      typeof row.price === "number" && Number.isFinite(row.price)
-        ? Math.max(0, Math.round(row.price))
-        : 0;
-    const time =
-      typeof row.time === "number" && Number.isFinite(row.time)
-        ? Math.max(0, Math.round(row.time))
-        : 0;
-    return { service, name, price, time };
-  }).filter((item) => Boolean(item.service));
+  return parsed
+    .map((entry) => {
+      const row = (entry && typeof entry === "object" ? entry : { service: entry }) as Record<
+        string,
+        unknown
+      >;
+      const service = typeof row.service === "string" ? row.service.trim() : "";
+      const name = typeof row.name === "string" && row.name.trim() ? row.name : service;
+      const price =
+        typeof row.price === "number" && Number.isFinite(row.price)
+          ? Math.max(0, Math.round(row.price))
+          : 0;
+      const time =
+        typeof row.time === "number" && Number.isFinite(row.time)
+          ? Math.max(0, Math.round(row.time))
+          : 0;
+      return { service, name, price, time };
+    })
+    .filter((item) => Boolean(item.service));
 }

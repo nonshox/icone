@@ -20,20 +20,15 @@ export async function sendTelegramMessage(
 
   if (webAppUrl && /^https:\/\//i.test(webAppUrl)) {
     payload.reply_markup = {
-      inline_keyboard: [
-        [{ text: buttonLabel, web_app: { url: webAppUrl } }],
-      ],
+      inline_keyboard: [[{ text: buttonLabel, web_app: { url: webAppUrl } }]],
     };
   }
 
-  const response = await fetch(
-    `https://api.telegram.org/bot${token}/sendMessage`,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
-    },
-  );
+  const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 
   if (!response.ok) {
     const body = await response.text().catch(() => "");

@@ -4,13 +4,7 @@ import { type NextRequest } from "next/server";
 
 import { requireUser } from "@/lib/api/guard";
 import { can } from "@/lib/domain/access";
-import {
-  RANGES,
-  computeStats,
-  lastDays,
-  popularServices,
-  type RangeKey,
-} from "@/lib/domain/stats";
+import { RANGES, computeStats, lastDays, popularServices, type RangeKey } from "@/lib/domain/stats";
 import { apiError, apiOk } from "@/lib/http";
 
 /** GET /api/barber/analytics — operational counts for one barber. */
@@ -36,10 +30,7 @@ export async function GET(request: NextRequest) {
   };
 
   try {
-    const [stats, popular] = await Promise.all([
-      computeStats(filter),
-      popularServices(filter, 8),
-    ]);
+    const [stats, popular] = await Promise.all([computeStats(filter), popularServices(filter, 8)]);
     return apiOk({ range: filter.range, stats, popular });
   } catch (error) {
     console.error("[api] analytics failed", error);

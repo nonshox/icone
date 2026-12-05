@@ -37,8 +37,12 @@ async function ContactSupport() {
     return (
       <Card size="sm">
         <CardHeader>
-          <CardTitle><T k="support.signIn.title" /></CardTitle>
-          <CardDescription><T k="support.signIn.body" /></CardDescription>
+          <CardTitle>
+            <T k="support.signIn.title" />
+          </CardTitle>
+          <CardDescription>
+            <T k="support.signIn.body" />
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Link
@@ -57,9 +61,7 @@ async function ContactSupport() {
 export default function SupportPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain
-        width="default"
-      >
+      <PageMain width="default">
         <div className="space-y-2">
           <p className="eyebrow-brand">
             <T k="support.eyebrow" />
@@ -70,9 +72,7 @@ export default function SupportPage() {
         </div>
 
         <section id="contact-support" className="mt-8">
-          <Suspense
-            fallback={<Skeleton className="h-64 w-full rounded-xl" />}
-          >
+          <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
             <ContactSupport />
           </Suspense>
         </section>
@@ -81,8 +81,12 @@ export default function SupportPage() {
           {channels.map((channel) => (
             <Card key={channel.id} size="sm" className="h-full">
               <CardHeader>
-                <CardTitle><T k={`support.channel.${channel.id}.title`} /></CardTitle>
-                <CardDescription><T k={`support.channel.${channel.id}.body`} /></CardDescription>
+                <CardTitle>
+                  <T k={`support.channel.${channel.id}.title`} />
+                </CardTitle>
+                <CardDescription>
+                  <T k={`support.channel.${channel.id}.body`} />
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <a
@@ -99,7 +103,9 @@ export default function SupportPage() {
         </section>
 
         <section className="mt-12 space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight"><T k="support.fixes" /></h2>
+          <h2 className="text-xl font-semibold tracking-tight">
+            <T k="support.fixes" />
+          </h2>
           <Card>
             <CardContent className="divide-y divide-border/60">
               {fixes.map((index) => (
@@ -107,7 +113,9 @@ export default function SupportPage() {
                   key={index}
                   className="grid gap-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[1fr_1.4fr] sm:gap-6"
                 >
-                  <p className="font-medium"><T k={`support.fix.${index}.title`} /></p>
+                  <p className="font-medium">
+                    <T k={`support.fix.${index}.title`} />
+                  </p>
                   <p className="text-sm leading-relaxed text-muted-foreground">
                     <T k={`support.fix.${index}.body`} />
                   </p>
@@ -120,8 +128,12 @@ export default function SupportPage() {
         <section className="mt-12 grid gap-4 sm:grid-cols-2">
           <Card size="sm">
             <CardHeader>
-              <CardTitle><T k="support.related" /></CardTitle>
-              <CardDescription><T k="support.relatedBody" /></CardDescription>
+              <CardTitle>
+                <T k="support.related" />
+              </CardTitle>
+              <CardDescription>
+                <T k="support.relatedBody" />
+              </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-3">
               <Link
@@ -140,8 +152,12 @@ export default function SupportPage() {
           </Card>
           <Card size="sm">
             <CardHeader>
-              <CardTitle><T k="support.response.title" /></CardTitle>
-              <CardDescription><T k="support.response.body" /></CardDescription>
+              <CardTitle>
+                <T k="support.response.title" />
+              </CardTitle>
+              <CardDescription>
+                <T k="support.response.body" />
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-muted-foreground">

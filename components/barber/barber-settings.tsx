@@ -20,14 +20,7 @@ import {
   type NotificationPrefs,
 } from "@/lib/api/barber-queries";
 
-import {
-  Empty,
-  FormError,
-  LoadingRows,
-  message,
-  panelClass,
-  ToggleRow,
-} from "./barber-ui";
+import { Empty, FormError, LoadingRows, message, panelClass, ToggleRow } from "./barber-ui";
 
 type FormState = {
   name: string;
@@ -81,19 +74,12 @@ function stateFrom(chair: Barber): FormState {
   };
 }
 
-function SettingsForm({
-  chair,
-  prefs,
-}: {
-  chair: Barber;
-  prefs: NotificationPrefs;
-}) {
+function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPrefs }) {
   const save = useUpdateBarberSettings();
   const t = useT();
   const [form, setForm] = useState<FormState>(() => stateFrom(chair));
   const [notificationPrefs, setNotificationPrefs] = useState(prefs);
   const [formError, setFormError] = useState<string | null>(null);
-
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -112,9 +98,10 @@ function SettingsForm({
     if (started) {
       const m = started.match(/^(\d{4})-(\d{2})$/);
       if (m) {
-        const y = Number(m[1]); const mo = Number(m[2]) - 1;
+        const y = Number(m[1]);
+        const mo = Number(m[2]) - 1;
         const now = new Date();
-        years = Math.max(0, (now.getFullYear() - y) + ((now.getMonth() - mo) >= 0 ? 0 : -1));
+        years = Math.max(0, now.getFullYear() - y + (now.getMonth() - mo >= 0 ? 0 : -1));
       }
     }
     const lat = Number(form.lat);
@@ -128,8 +115,12 @@ function SettingsForm({
       return;
     }
     if (
-      !Number.isFinite(lat) || lat < -90 || lat > 90 ||
-      !Number.isFinite(lng) || lng < -180 || lng > 180
+      !Number.isFinite(lat) ||
+      lat < -90 ||
+      lat > 90 ||
+      !Number.isFinite(lng) ||
+      lng < -180 ||
+      lng > 180
     ) {
       setFormError(t("work.settings.coordsInvalid"));
       return;
@@ -152,7 +143,7 @@ function SettingsForm({
           showPhone: form.showPhone,
           showTelegram: form.showTelegram,
           social: form.social.trim(),
-                policy: form.policy.trim(),
+          policy: form.policy.trim(),
           lat,
           lng,
           active: form.active,
@@ -175,134 +166,149 @@ function SettingsForm({
   return (
     <div className="space-y-6">
       <form onSubmit={submit} className="space-y-6">
-<div className="space-y-6 border-t border-border/70 pt-6">
-        <div className="mb-2">
-          <h2 className="text-base font-semibold"><T k="work.settings.location" /></h2>
-          <p className="text-sm text-muted-foreground"><T k="work.settings.locationHint" /></p>
-        </div>
-      <Card className={panelClass}>
-        <CardHeader>
-          <CardTitle>
-            <T k="work.settings.location" />
-          </CardTitle>
-          <CardDescription>
-            <T k="work.settings.locationHint" />
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <LocationPicker
-            value={{
-              city: form.city,
-              district: form.district,
-              lat: Number(form.lat) || 0,
-              lng: Number(form.lng) || 0,
-            }}
-            onChange={(patch) => {
-              if (patch.city !== undefined) set("city", patch.city);
-              if (patch.district !== undefined) set("district", patch.district);
-              if (patch.lat !== undefined) set("lat", patch.lat.toFixed(6));
-              if (patch.lng !== undefined) set("lng", patch.lng.toFixed(6));
-            }}
-          />
-
-          <div className="space-y-2">
-            <Label htmlFor="biz-entrance"><T k="work.settings.entrance" /></Label>
-            <Input
-              id="biz-entrance"
-              value={form.entrance}
-              placeholder={t("work.settings.entrancePlaceholder")}
-              onChange={(event) => set("entrance", event.target.value)}
-            />
-            <p className="text-xs text-muted-foreground"><T k="work.settings.entranceHint" /></p>
+        <div className="space-y-6 border-t border-border/70 pt-6">
+          <div className="mb-2">
+            <h2 className="text-base font-semibold">
+              <T k="work.settings.location" />
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              <T k="work.settings.locationHint" />
+            </p>
           </div>
-        </CardContent>
-      </Card>
-      </div>
+          <Card className={panelClass}>
+            <CardHeader>
+              <CardTitle>
+                <T k="work.settings.location" />
+              </CardTitle>
+              <CardDescription>
+                <T k="work.settings.locationHint" />
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <LocationPicker
+                value={{
+                  city: form.city,
+                  district: form.district,
+                  lat: Number(form.lat) || 0,
+                  lng: Number(form.lng) || 0,
+                }}
+                onChange={(patch) => {
+                  if (patch.city !== undefined) set("city", patch.city);
+                  if (patch.district !== undefined) set("district", patch.district);
+                  if (patch.lat !== undefined) set("lat", patch.lat.toFixed(6));
+                  if (patch.lng !== undefined) set("lng", patch.lng.toFixed(6));
+                }}
+              />
 
-      <div className="space-y-6 border-t border-border/70 pt-6">
-        <div className="mb-2">
-          <h2 className="text-base font-semibold"><T k="work.settings.policies" /></h2>
-          <p className="text-sm text-muted-foreground"><T k="work.settings.policiesHint" /></p>
+              <div className="space-y-2">
+                <Label htmlFor="biz-entrance">
+                  <T k="work.settings.entrance" />
+                </Label>
+                <Input
+                  id="biz-entrance"
+                  value={form.entrance}
+                  placeholder={t("work.settings.entrancePlaceholder")}
+                  onChange={(event) => set("entrance", event.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  <T k="work.settings.entranceHint" />
+                </p>
+              </div>
+            </CardContent>
+          </Card>
         </div>
-      <Card className={panelClass}>
-        <CardHeader>
-          <CardTitle>
-            <T k="work.settings.policies" />
-          </CardTitle>
-          <CardDescription>
-            <T k="work.settings.policiesHint" />
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <ToggleRow
-            id="biz-confirm"
-            label={t("work.settings.confirm")}
-            hint={t("work.settings.confirmHint")}
-            checked={form.confirm}
-            onChange={(value) => set("confirm", value)}
-          />
-          <div className="space-y-1.5">
-            <Label htmlFor="biz-policy">
-              <T k="work.settings.policy" />
-            </Label>
-            <Textarea
-              id="biz-policy"
-              value={form.policy}
-              maxLength={512}
-              onChange={(event) => set("policy", event.target.value)}
-            />
+
+        <div className="space-y-6 border-t border-border/70 pt-6">
+          <div className="mb-2">
+            <h2 className="text-base font-semibold">
+              <T k="work.settings.policies" />
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              <T k="work.settings.policiesHint" />
+            </p>
           </div>
-        </CardContent>
-      </Card>
-      </div>
-
-      <div className="space-y-6 border-t border-border/70 pt-6">
-        <div className="mb-2">
-          <h2 className="text-base font-semibold"><T k="work.settings.notifications" /></h2>
-          <p className="text-sm text-muted-foreground"><T k="work.settings.notificationsHint" /></p>
+          <Card className={panelClass}>
+            <CardHeader>
+              <CardTitle>
+                <T k="work.settings.policies" />
+              </CardTitle>
+              <CardDescription>
+                <T k="work.settings.policiesHint" />
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <ToggleRow
+                id="biz-confirm"
+                label={t("work.settings.confirm")}
+                hint={t("work.settings.confirmHint")}
+                checked={form.confirm}
+                onChange={(value) => set("confirm", value)}
+              />
+              <div className="space-y-1.5">
+                <Label htmlFor="biz-policy">
+                  <T k="work.settings.policy" />
+                </Label>
+                <Textarea
+                  id="biz-policy"
+                  value={form.policy}
+                  maxLength={512}
+                  onChange={(event) => set("policy", event.target.value)}
+                />
+              </div>
+            </CardContent>
+          </Card>
         </div>
-      <Card className={panelClass}>
-        <CardHeader>
-          <CardTitle>
-            <T k="work.settings.notifications" />
-          </CardTitle>
-          <CardDescription>
-            <T k="work.settings.notificationsHint" />
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ToggleRow
-            id="pref-booking"
-            label={t("work.settings.prefBooking")}
-            checked={notificationPrefs.booking}
-            onChange={(value) => setPref("booking", value)}
-          />
-          <ToggleRow
-            id="pref-reminder"
-            label={t("work.settings.prefReminder")}
-            checked={notificationPrefs.reminder}
-            onChange={(value) => setPref("reminder", value)}
-          />
-          <ToggleRow
-            id="pref-business"
-            label={t("work.settings.prefBusiness")}
-            checked={notificationPrefs.business}
-            onChange={(value) => setPref("business", value)}
-          />
-        </CardContent>
-      </Card>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-        <Button type="submit" className="h-11" disabled={save.isPending}>
-          <T k={save.isPending ? "common.loading" : "common.save"} />
-        </Button>
-        <Separator orientation="vertical" className="hidden h-8 sm:block" />
-        <SignOutButton />
-        <FormError text={formError} />
-      </div>
-        </form>
+        <div className="space-y-6 border-t border-border/70 pt-6">
+          <div className="mb-2">
+            <h2 className="text-base font-semibold">
+              <T k="work.settings.notifications" />
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              <T k="work.settings.notificationsHint" />
+            </p>
+          </div>
+          <Card className={panelClass}>
+            <CardHeader>
+              <CardTitle>
+                <T k="work.settings.notifications" />
+              </CardTitle>
+              <CardDescription>
+                <T k="work.settings.notificationsHint" />
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ToggleRow
+                id="pref-booking"
+                label={t("work.settings.prefBooking")}
+                checked={notificationPrefs.booking}
+                onChange={(value) => setPref("booking", value)}
+              />
+              <ToggleRow
+                id="pref-reminder"
+                label={t("work.settings.prefReminder")}
+                checked={notificationPrefs.reminder}
+                onChange={(value) => setPref("reminder", value)}
+              />
+              <ToggleRow
+                id="pref-business"
+                label={t("work.settings.prefBusiness")}
+                checked={notificationPrefs.business}
+                onChange={(value) => setPref("business", value)}
+              />
+            </CardContent>
+          </Card>
+        </div>
 
+        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+          <Button type="submit" className="h-11" disabled={save.isPending}>
+            <T k={save.isPending ? "common.loading" : "common.save"} />
+          </Button>
+          <Separator orientation="vertical" className="hidden h-8 sm:block" />
+          <SignOutButton />
+          <FormError text={formError} />
+        </div>
+      </form>
     </div>
   );
 }

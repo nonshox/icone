@@ -110,10 +110,7 @@ export async function deletePortfolioItem(id: string): Promise<void> {
  * Apply a new ordering in one call. The whole list is rewritten so the
  * positions shown in the editor are exactly the positions stored.
  */
-export async function reorderPortfolio(
-  barberId: string,
-  orderedIds: string[],
-): Promise<void> {
+export async function reorderPortfolio(barberId: string, orderedIds: string[]): Promise<void> {
   const current = await allPortfolio(barberId);
   const known = new Set(current.map((row) => row.id));
 
@@ -128,9 +125,7 @@ export async function reorderPortfolio(
 export async function setFeatured(barberId: string, id: string): Promise<void> {
   const current = await allPortfolio(barberId);
   await Promise.all(
-    current.map((row) =>
-      update(TABLES.portfolio, row.id, { featured: row.id === id }),
-    ),
+    current.map((row) => update(TABLES.portfolio, row.id, { featured: row.id === id })),
   );
 }
 

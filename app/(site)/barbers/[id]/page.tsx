@@ -22,13 +22,7 @@ import { ShareProfile } from "@/components/share/share-profile";
 import { ErrorState } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { imageUrl } from "@/lib/client/files";
 import { metaText } from "@/lib/metadata";
@@ -66,8 +60,6 @@ export async function generateMetadata({
       : undefined,
   };
 }
-
-
 
 function Stars({ rate }: { rate: number }) {
   const rounded = Math.round(rate);
@@ -141,7 +133,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
-        <div className="space-y-4">
+      <div className="space-y-4">
         <Card className="overflow-hidden">
           <CardContent className="p-4 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -162,7 +154,11 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                     <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
                       {barber.name}
                     </h1>
-                    {barber.featured ? <Badge variant="secondary"><T k="barber.featured" /></Badge> : null}
+                    {barber.featured ? (
+                      <Badge variant="secondary">
+                        <T k="barber.featured" />
+                      </Badge>
+                    ) : null}
                   </div>
                   {barber.title ? (
                     <p className="text-sm text-brand-strong">{barber.title}</p>
@@ -195,7 +191,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                   <CalendarDays className="size-3.5" aria-hidden />
                   <T k="barber.bookChair" />
                 </Link>
-                                                <ShareProfile
+                <ShareProfile
                   path={`/barbers/${bookingSlug}`}
                   title={barber.name}
                   bookingSlug={bookingSlug}
@@ -207,39 +203,51 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               <div className="mt-4 space-y-2">
                 <p className="flex items-start gap-2 text-sm text-muted-foreground">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
-                  {["", barber.address, barber.city]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  {["", barber.address, barber.city].filter(Boolean).join(" · ")}
                   {barber.entrance ? (
                     <span className="mt-1 block text-muted-foreground">
-                      <span className="font-medium text-foreground/80"><T k="barber.entrance" />:</span> {barber.entrance}
+                      <span className="font-medium text-foreground/80">
+                        <T k="barber.entrance" />:
+                      </span>{" "}
+                      {barber.entrance}
                     </span>
                   ) : null}
                 </p>
                 <div className="flex flex-wrap items-center gap-4 pl-6 text-xs">
-
                   {(() => {
                     const q = [barber.address, barber.city].filter(Boolean).join(", ");
-                    const google = barber.lat && barber.lng
-                      ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`
-                      : q
-                        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
-                        : "";
-                    const yandex = barber.lat && barber.lng
-                      ? `https://yandex.com/maps/?rtext=~${barber.lat},${barber.lng}&rtt=auto`
-                      : q
-                        ? `https://yandex.com/maps/?text=${encodeURIComponent(q)}`
-                        : "";
+                    const google =
+                      barber.lat && barber.lng
+                        ? `https://www.google.com/maps/dir/?api=1&destination=${barber.lat},${barber.lng}`
+                        : q
+                          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+                          : "";
+                    const yandex =
+                      barber.lat && barber.lng
+                        ? `https://yandex.com/maps/?rtext=~${barber.lat},${barber.lng}&rtt=auto`
+                        : q
+                          ? `https://yandex.com/maps/?text=${encodeURIComponent(q)}`
+                          : "";
                     return (
                       <>
                         {google ? (
-                          <a href={google} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline">
+                          <a
+                            href={google}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
+                          >
                             <Navigation className="size-3" aria-hidden />
                             <T k="map.directions" />
                           </a>
                         ) : null}
                         {yandex ? (
-                          <a href={yandex} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline">
+                          <a
+                            href={yandex}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
+                          >
                             <Navigation className="size-3" aria-hidden />
                             Yandex Maps
                           </a>
@@ -251,46 +259,69 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               </div>
             ) : null}
 
-            {(barber.phone && barber.showPhone !== false) || (barber.telegram && barber.showTelegram !== false) || barber.social ? (
+            {(barber.phone && barber.showPhone !== false) ||
+            (barber.telegram && barber.showTelegram !== false) ||
+            barber.social ? (
               <div className="mt-4 flex flex-wrap gap-2">
                 {barber.phone && barber.showPhone !== false ? (
-                  <a href={`tel:${barber.phone.replace(/[^\d+]/g, "")}`} className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
+                  <a
+                    href={`tel:${barber.phone.replace(/[^\d+]/g, "")}`}
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+                  >
                     <Phone className="size-4 text-brand-strong" aria-hidden />
                     {barber.phone}
                   </a>
                 ) : null}
                 {barber.telegram && barber.showTelegram !== false ? (
-                  <a href={`https://t.me/${barber.telegram.replace(/^@/, "")}`} target="_blank" rel="noreferrer noopener" className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
-                    <ExternalLink className="size-4 text-brand-strong" aria-hidden />
-                    @{barber.telegram.replace(/^@/, "")}
+                  <a
+                    href={`https://t.me/${barber.telegram.replace(/^@/, "")}`}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+                  >
+                    <ExternalLink className="size-4 text-brand-strong" aria-hidden />@
+                    {barber.telegram.replace(/^@/, "")}
                   </a>
                 ) : null}
-                {barber.social ? (() => {
-                  const raw = barber.social.trim();
-                  const handle = raw.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/\/$/, "").split(/[/?#]/)[0];
-                  const href = /^https?:\/\//.test(raw) ? raw : `https://instagram.com/${handle}`;
-                  const label = handle ? `@${handle}` : "Instagram";
-                  return (
-                    <a href={href} target="_blank" rel="noreferrer noopener" className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
-                      <ExternalLink className="size-4 text-brand-strong" aria-hidden />
-                      {label}
-                    </a>
-                  );
-                })() : null}
+                {barber.social
+                  ? (() => {
+                      const raw = barber.social.trim();
+                      const handle = raw
+                        .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+                        .replace(/^@/, "")
+                        .replace(/\/$/, "")
+                        .split(/[/?#]/)[0];
+                      const href = /^https?:\/\//.test(raw)
+                        ? raw
+                        : `https://instagram.com/${handle}`;
+                      const label = handle ? `@${handle}` : "Instagram";
+                      return (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+                        >
+                          <ExternalLink className="size-4 text-brand-strong" aria-hidden />
+                          {label}
+                        </a>
+                      );
+                    })()
+                  : null}
               </div>
             ) : null}
 
             {barber.bio ? (
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{barber.bio}</p>
             ) : null}
-
-
           </CardContent>
         </Card>
 
         <Section title={<T k="barber.services" />}>
           {menu.length === 0 ? (
-            <Empty><T k="barber.menuUpdating" /></Empty>
+            <Empty>
+              <T k="barber.menuUpdating" />
+            </Empty>
           ) : (
             <ul className="divide-y divide-border/60">
               {menu.map((service) => (
@@ -301,7 +332,11 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-medium">{service.name}</p>
-                      {service.featured ? <Badge variant="secondary"><T k="barber.popular" /></Badge> : null}
+                      {service.featured ? (
+                        <Badge variant="secondary">
+                          <T k="barber.popular" />
+                        </Badge>
+                      ) : null}
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {service.category || <T k="barber.hair" />} · {service.time}{" "}
@@ -338,11 +373,17 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               {reviews.map((review) => (
                 <li key={review.id} className="space-y-1 py-4 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-medium">{review.userName || <T k="common.member" />}</span>
+                    <span className="text-sm font-medium">
+                      {review.userName || <T k="common.member" />}
+                    </span>
                     <Stars rate={review.rate} />
                   </div>
-                  {review.note ? <p className="text-sm leading-relaxed text-muted-foreground">{review.note}</p> : null}
-                  <p className="text-xs text-muted-foreground">{formatDate(review.created.slice(0, 10))}</p>
+                  {review.note ? (
+                    <p className="text-sm leading-relaxed text-muted-foreground">{review.note}</p>
+                  ) : null}
+                  <p className="text-xs text-muted-foreground">
+                    {formatDate(review.created.slice(0, 10))}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -355,7 +396,9 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
 
         <Section title={<T k="barber.hours" />}>
           {hours.length === 0 ? (
-            <Empty><T k="barber.hoursUpdating" /></Empty>
+            <Empty>
+              <T k="barber.hoursUpdating" />
+            </Empty>
           ) : (
             <ul className="divide-y divide-border/60">
               {hours
@@ -366,7 +409,9 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                     key={row.day}
                     className="flex items-center justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0"
                   >
-                    <span className="text-muted-foreground"><T k={`day.${row.day}`} /></span>
+                    <span className="text-muted-foreground">
+                      <T k={`day.${row.day}`} />
+                    </span>
                     <span className="font-medium tabular-nums">
                       {label(row.start)}–{label(row.end)}
                     </span>
@@ -391,7 +436,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
           </Section>
         ) : null}
       </div>
-    </div> 
+    </div>
   );
 }
 
@@ -410,11 +455,7 @@ function DetailSkeleton() {
   );
 }
 
-export default function BarberPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function BarberPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="default">

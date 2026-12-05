@@ -27,10 +27,7 @@ function ownerQueries(owner: string, scope: Scope): string[] {
 
 /** Weekly windows for one owner. Empty array = closed every day. */
 export async function getHours(owner: string, scope: Scope): Promise<HourRow[]> {
-  const rows = await list(TABLES.hours, [
-    ...ownerQueries(owner, scope),
-    Query.limit(MAX_ROWS),
-  ]);
+  const rows = await list(TABLES.hours, [...ownerQueries(owner, scope), Query.limit(MAX_ROWS)]);
   return rows
     .map((row) => ({
       day: num(row.day),
@@ -44,10 +41,7 @@ export async function getHours(owner: string, scope: Scope): Promise<HourRow[]> 
 
 /** Recurring breaks (lunch, prayers) for one owner. */
 export async function getBreaks(owner: string, scope: Scope): Promise<BreakRow[]> {
-  const rows = await list(TABLES.breaks, [
-    ...ownerQueries(owner, scope),
-    Query.limit(MAX_ROWS),
-  ]);
+  const rows = await list(TABLES.breaks, [...ownerQueries(owner, scope), Query.limit(MAX_ROWS)]);
   return rows
     .map((row) => ({
       day: num(row.day),
@@ -61,11 +55,7 @@ export async function getBreaks(owner: string, scope: Scope): Promise<BreakRow[]
 }
 
 /** The override stored for one date, or null when the week applies. */
-export async function getDay(
-  owner: string,
-  date: string,
-  scope: Scope,
-): Promise<DayRow | null> {
+export async function getDay(owner: string, date: string, scope: Scope): Promise<DayRow | null> {
   if (!isDate(date)) return null;
   const rows = await list(TABLES.days, [
     ...ownerQueries(owner, scope),
@@ -115,10 +105,7 @@ export async function setHours(
   scope: Scope,
   windows: Array<{ day: number; start: number; end: number }>,
 ): Promise<void> {
-  const current = await list(TABLES.hours, [
-    ...ownerQueries(owner, scope),
-    Query.limit(MAX_ROWS),
-  ]);
+  const current = await list(TABLES.hours, [...ownerQueries(owner, scope), Query.limit(MAX_ROWS)]);
 
   const kept = windows
     .filter((row) => row.day >= 0 && row.day <= 6 && row.end > row.start)
@@ -138,12 +125,17 @@ export async function setHours(
   // points at them breaks.
   await Promise.all(
     current
-      .filter((row) => !wanted.has(signature({ day: num(row.day), start: num(row.start), end: num(row.end) })))
+      .filter(
+        (row) =>
+          !wanted.has(signature({ day: num(row.day), start: num(row.start), end: num(row.end) })),
+      )
       .map((row) => remove(TABLES.hours, row.$id)),
   );
 
   const present = new Set(
-    current.map((row) => signature({ day: num(row.day), start: num(row.start), end: num(row.end) })),
+    current.map((row) =>
+      signature({ day: num(row.day), start: num(row.start), end: num(row.end) }),
+    ),
   );
 
   await Promise.all(
@@ -173,10 +165,7 @@ export async function addBreak(input: {
   if (input.end <= input.start) return;
   const existing = await getBreaks(input.owner, input.scope);
   const clash = existing.some(
-    (row) =>
-      row.day === input.day &&
-      input.start < row.end &&
-      row.start < input.end,
+    (row) => row.day === input.day && input.start < row.end && row.start < input.end,
   );
   if (clash) return;
 

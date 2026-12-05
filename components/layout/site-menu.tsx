@@ -79,7 +79,9 @@ function LanguageSelector() {
 
   return (
     <div className="flex items-center justify-between gap-3 px-2 py-2">
-      <span className="text-sm text-muted-foreground"><T k="nav.language" /></span>
+      <span className="text-sm text-muted-foreground">
+        <T k="nav.language" />
+      </span>
       <div role="group" aria-label={t("nav.language")} className="flex gap-1">
         {languages.map((option) => (
           <button
@@ -89,7 +91,9 @@ function LanguageSelector() {
             onClick={() => setLocale(option.value)}
             className={cn(
               "rounded-md px-2 py-1 text-xs font-medium transition-colors",
-              locale === option.value ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+              locale === option.value
+                ? "bg-foreground text-background"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {option.short}
@@ -127,14 +131,30 @@ export function MenuSections({
               const active = !link.external && !link.href.includes("?") && pathname === path;
               const className = cn(
                 "block rounded-lg px-2 py-2 text-sm transition-colors",
-                active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                active
+                  ? "bg-muted font-medium text-foreground"
+                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
               );
               return (
                 <li key={link.href}>
                   {link.external ? (
-                    <a href={link.href} target="_blank" rel="noopener noreferrer" className={className}>{t(link.label)}</a>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={className}
+                    >
+                      {t(link.label)}
+                    </a>
                   ) : (
-                    <Link href={link.href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={className}>{t(link.label)}</Link>
+                    <Link
+                      href={link.href}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
+                      className={className}
+                    >
+                      {t(link.label)}
+                    </Link>
                   )}
                 </li>
               );

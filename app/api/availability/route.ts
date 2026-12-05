@@ -21,10 +21,7 @@ import type { OfferedService } from "@/lib/domain/types";
  *
  */
 
-async function offersFor(
-  barberId: string,
-  services: string[],
-): Promise<OfferedService[] | null> {
+async function offersFor(barberId: string, services: string[]): Promise<OfferedService[] | null> {
   const offers: OfferedService[] = [];
   for (const service of services) {
     const offer = await resolveOffer(barberId, service);
@@ -64,11 +61,7 @@ export async function GET(request: NextRequest) {
   const listed = params.getAll("services").flatMap((value) => value.split(","));
   const single = params.get("service");
   const services = [
-    ...new Set(
-      [...listed, ...(single ? [single] : [])]
-        .map((id) => id.trim())
-        .filter(Boolean),
-    ),
+    ...new Set([...listed, ...(single ? [single] : [])].map((id) => id.trim()).filter(Boolean)),
   ].slice(0, 10);
 
   if (!requested || requested === "any") {
@@ -90,7 +83,11 @@ export async function GET(request: NextRequest) {
     if (!offers) {
       return apiError("That service belongs to another chair.", 400, "wrong_chair");
     }
-    const slots = await getSlots({ barber: requested, date, time: visitDuration(offers, chair.buffer) });
+    const slots = await getSlots({
+      barber: requested,
+      date,
+      time: visitDuration(offers, chair.buffer),
+    });
     return apiOk(envelope(chair, offers, slots));
   } catch (error) {
     console.error("[api] availability failed", error);

@@ -89,7 +89,9 @@ export function TelegramAutoSignIn() {
 
   return (
     <div className="glass fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl p-4 text-center sm:inset-x-5">
-      <p className="text-sm text-muted-foreground"><T k="auth.phonePrompt" /></p>
+      <p className="text-sm text-muted-foreground">
+        <T k="auth.phonePrompt" />
+      </p>
       <Button
         type="button"
         size="sm"

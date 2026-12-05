@@ -71,11 +71,7 @@ async function write(request: NextRequest) {
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
 
-  const limit = await rateLimit(
-    `admin:announcements:${guard.actor.userId}`,
-    20,
-    10 * 60_000,
-  );
+  const limit = await rateLimit(`admin:announcements:${guard.actor.userId}`, 20, 10 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   let body: unknown;
@@ -94,22 +90,12 @@ async function write(request: NextRequest) {
     );
   }
 
-  if (
-    "audience" in parsed.data &&
-    parsed.data.audience &&
-    parsed.data.audience !== "all"
-  ) {
-    return apiError(
-      "The platform notice is shown to everyone.",
-      400,
-      "unsupported_audience",
-    );
+  if ("audience" in parsed.data && parsed.data.audience && parsed.data.audience !== "all") {
+    return apiError("The platform notice is shown to everyone.", 400, "unsupported_audience");
   }
 
   const notice =
-    "notice" in parsed.data
-      ? parsed.data.notice
-      : `${parsed.data.title}: ${parsed.data.body}`;
+    "notice" in parsed.data ? parsed.data.notice : `${parsed.data.title}: ${parsed.data.body}`;
 
   try {
     const settings = await updateSettings({ notice }, guard.actor.userId);

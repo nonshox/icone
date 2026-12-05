@@ -44,8 +44,8 @@ const patchSchema = createSchema.partial().extend({ id: idSchema });
 function owns(service: Service, workspace: Workspace, actor: Actor): boolean {
   return Boolean(
     workspace.barber &&
-      service.barber === workspace.barber &&
-      can(actor, "service.write", { barber: workspace.barber }),
+    service.barber === workspace.barber &&
+    can(actor, "service.write", { barber: workspace.barber }),
   );
 }
 
@@ -101,11 +101,7 @@ export async function POST(request: NextRequest) {
   if (!json.ok) return json.response;
   const parsed = createSchema.safeParse(json.value);
   if (!parsed.success) {
-    return apiError(
-      firstIssue(parsed.error, "Check the service details."),
-      400,
-      "invalid_service",
-    );
+    return apiError(firstIssue(parsed.error, "Check the service details."), 400, "invalid_service");
   }
 
   const target = managed(guarded.workspace);
@@ -149,11 +145,7 @@ export async function PATCH(request: NextRequest) {
   if (!json.ok) return json.response;
   const parsed = patchSchema.safeParse(json.value);
   if (!parsed.success) {
-    return apiError(
-      firstIssue(parsed.error, "Check the service details."),
-      400,
-      "invalid_service",
-    );
+    return apiError(firstIssue(parsed.error, "Check the service details."), 400, "invalid_service");
   }
   const { id, ...patch } = parsed.data;
   if (Object.keys(patch).length === 0) {
@@ -199,4 +191,3 @@ export async function DELETE(request: NextRequest) {
     return businessFailure(error, "Could not remove the service.", "service_failed");
   }
 }
-

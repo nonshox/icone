@@ -15,7 +15,9 @@ export default function BookPage() {
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="wide" className="pt-3 sm:pt-4">
-        <h1 className="sr-only"><T k="booking.title" /></h1>
+        <h1 className="sr-only">
+          <T k="booking.title" />
+        </h1>
         <Suspense
           fallback={
             <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border/70 bg-card/40 text-sm text-muted-foreground">

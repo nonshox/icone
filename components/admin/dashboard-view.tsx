@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  EmptyState,
-  ErrorState,
-} from "@/components/ui/app-state";
+import { EmptyState, ErrorState } from "@/components/ui/app-state";
 import { StatCard } from "@/components/ui/stat-card";
 import {
   Table,
@@ -130,14 +127,20 @@ export function DashboardView() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title={<T k="admin.byStatus" />}>
           {statusRows.length === 0 ? (
-            <EmptyState><T k="common.noData" /></EmptyState>
+            <EmptyState>
+              <T k="common.noData" />
+            </EmptyState>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead><T k="common.status" /></TableHead>
-                    <TableHead className="text-right"><T k="admin.count" /></TableHead>
+                    <TableHead>
+                      <T k="common.status" />
+                    </TableHead>
+                    <TableHead className="text-right">
+                      <T k="admin.count" />
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -155,7 +158,9 @@ export function DashboardView() {
 
         <Section title={<T k="admin.recentActivity" />}>
           {recent.length === 0 ? (
-            <EmptyState><T k="admin.noActivity" /></EmptyState>
+            <EmptyState>
+              <T k="admin.noActivity" />
+            </EmptyState>
           ) : (
             <ul className="divide-y">
               {recent.map((item) => (
@@ -177,14 +182,18 @@ export function DashboardView() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title={<T k="admin.popularServices" />}>
           {services.length === 0 ? (
-            <EmptyState><T k="common.noData" /></EmptyState>
+            <EmptyState>
+              <T k="common.noData" />
+            </EmptyState>
           ) : (
             <Bars points={services} />
           )}
         </Section>
         <Section title={<T k="admin.bookingsByDay" />}>
           {days.length === 0 ? (
-            <EmptyState><T k="common.noData" /></EmptyState>
+            <EmptyState>
+              <T k="common.noData" />
+            </EmptyState>
           ) : (
             <Bars points={days} />
           )}

@@ -41,9 +41,15 @@ function BookingCard({ booking }: { booking: BookingRow }) {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Clock className="size-3.5" aria-hidden />
-          <span className="tabular-nums">{booking.end - booking.start} {t("common.minutes")}</span>
+          <span className="tabular-nums">
+            {booking.end - booking.start} {t("common.minutes")}
+          </span>
         </span>
-        {booking.price > 0 ? <span className="font-medium tabular-nums text-foreground">{formatPrice(booking.price)}</span> : null}
+        {booking.price > 0 ? (
+          <span className="font-medium tabular-nums text-foreground">
+            {formatPrice(booking.price)}
+          </span>
+        ) : null}
       </div>
 
       {booking.note ? (
@@ -75,7 +81,9 @@ export function BookingsView() {
               onClick={() => setTab(value)}
               className={cn(
                 "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-                tab === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                tab === value
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {value === "upcoming" ? t("visits.upcoming") : t("visits.history")}

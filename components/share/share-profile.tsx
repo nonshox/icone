@@ -21,8 +21,7 @@ const isServer = () => false;
 const nativeShareAvailable = () =>
   typeof navigator !== "undefined" && typeof navigator.share === "function";
 const noNativeShare = () => false;
-const clientOrigin = () =>
-  typeof window === "undefined" ? "" : window.location.origin;
+const clientOrigin = () => (typeof window === "undefined" ? "" : window.location.origin);
 const serverOrigin = () => "";
 
 /**
@@ -92,7 +91,7 @@ export function ShareProfile({
       }
       if (event.key !== "Tab" || !dialogRef.current) return;
       const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled])',
+        "a[href], button:not([disabled]), input:not([disabled])",
       );
       if (focusable.length === 0) return;
       const first = focusable[0];
@@ -207,7 +206,10 @@ export function ShareProfile({
                 className="relative w-full max-w-xs rounded-2xl border border-border/70 bg-popover p-4 text-popover-foreground shadow-lg"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h2 id="share-profile-title" className="flex items-center gap-2 text-sm font-semibold">
+                  <h2
+                    id="share-profile-title"
+                    className="flex items-center gap-2 text-sm font-semibold"
+                  >
                     <Share2 className="size-4 text-brand-strong" aria-hidden />
                     <T k="share.title" />
                   </h2>
@@ -223,12 +225,20 @@ export function ShareProfile({
 
                 <div className="mt-3 flex justify-center">
                   {qrState === "loading" ? (
-                    <div className="flex size-44 items-center justify-center rounded-xl bg-muted text-muted-foreground" role="status">
+                    <div
+                      className="flex size-44 items-center justify-center rounded-xl bg-muted text-muted-foreground"
+                      role="status"
+                    >
                       <Loader2 className="size-5 animate-spin" aria-hidden />
-                      <span className="sr-only"><T k="share.qrLoading" /></span>
+                      <span className="sr-only">
+                        <T k="share.qrLoading" />
+                      </span>
                     </div>
                   ) : qrState === "error" ? (
-                    <p className="flex size-44 items-center justify-center rounded-xl bg-muted px-4 text-center text-xs text-muted-foreground" role="alert">
+                    <p
+                      className="flex size-44 items-center justify-center rounded-xl bg-muted px-4 text-center text-xs text-muted-foreground"
+                      role="alert"
+                    >
                       <T k="share.qrError" />
                     </p>
                   ) : (
@@ -242,7 +252,10 @@ export function ShareProfile({
                 </div>
 
                 <div role="group" aria-label={t("share.link")}>
-                  <p className="mt-3 truncate text-center text-xs text-muted-foreground" title={url}>
+                  <p
+                    className="mt-3 truncate text-center text-xs text-muted-foreground"
+                    title={url}
+                  >
                     {url}
                   </p>
                 </div>
@@ -297,9 +310,13 @@ export function ShareProfile({
 
                 <p className="mt-2 min-h-4 text-center text-xs" aria-live="polite">
                   {copyState === "error" ? (
-                    <span className="text-destructive"><T k="share.copyError" /></span>
+                    <span className="text-destructive">
+                      <T k="share.copyError" />
+                    </span>
                   ) : shareError ? (
-                    <span className="text-destructive"><T k="share.shareError" /></span>
+                    <span className="text-destructive">
+                      <T k="share.shareError" />
+                    </span>
                   ) : null}
                 </p>
               </div>

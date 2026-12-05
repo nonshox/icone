@@ -21,7 +21,8 @@ export function PortfolioGallery({ items }: Props) {
     if (open === null) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(null);
-      if (e.key === "ArrowRight") setOpen((i) => (i === null ? i : Math.min(items.length - 1, i + 1)));
+      if (e.key === "ArrowRight")
+        setOpen((i) => (i === null ? i : Math.min(items.length - 1, i + 1)));
       if (e.key === "ArrowLeft") setOpen((i) => (i === null ? i : Math.max(0, i - 1)));
     }
     document.addEventListener("keydown", onKey);
@@ -51,7 +52,10 @@ export function PortfolioGallery({ items }: Props) {
                 loading="lazy"
                 className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
               />
-              <span className="pointer-events-none absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" aria-hidden />
+              <span
+                className="pointer-events-none absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10"
+                aria-hidden
+              />
             </button>
           </li>
         ))}
@@ -63,15 +67,17 @@ export function PortfolioGallery({ items }: Props) {
           role="dialog"
           aria-modal="true"
           aria-label={t("barber.recentWork")}
-          onClick={(e) => { if (e.target === e.currentTarget) setOpen(null); }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(null);
+          }}
         >
           <div className="relative flex w-full max-w-4xl flex-col items-center">
             <div className="mb-3 flex w-full items-center justify-between gap-3 text-white">
-              <p className="min-w-0 truncate text-sm text-white/75">
-                {active.note || ""}
-              </p>
+              <p className="min-w-0 truncate text-sm text-white/75">{active.note || ""}</p>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-white/60 tabular-nums">{open + 1} / {items.length}</span>
+                <span className="text-xs text-white/60 tabular-nums">
+                  {open + 1} / {items.length}
+                </span>
                 <Button
                   type="button"
                   size="icon-sm"

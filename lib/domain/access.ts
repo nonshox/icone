@@ -52,10 +52,7 @@ export const getActor = cache(async (): Promise<Actor | null> => {
 
   const [profile, rows] = await Promise.all([
     getProfile(user.id),
-    list(TABLES.barbers, [
-      Query.equal("user", user.id),
-      Query.limit(100),
-    ]),
+    list(TABLES.barbers, [Query.equal("user", user.id), Query.limit(100)]),
   ]);
   if (!profile || profile.state === "suspended") return null;
 
@@ -82,17 +79,11 @@ export type Scope = {
   barber?: string;
 };
 
-export function can(
-  actor: Actor | null,
-  capability: Capability,
-  scope: Scope = {},
-): boolean {
+export function can(actor: Actor | null, capability: Capability, scope: Scope = {}): boolean {
   if (!actor) return false;
   if (actor.profile.role === "admin") return true;
   return Boolean(
-    scope.barber &&
-      actor.barber?.id === scope.barber &&
-      BARBER_CAPABILITIES.includes(capability),
+    scope.barber && actor.barber?.id === scope.barber && BARBER_CAPABILITIES.includes(capability),
   );
 }
 
@@ -105,13 +96,10 @@ export function onBarber(actor: Actor | null, barberId: string): boolean {
 /** Professionals this actor may open in the calendar. */
 export async function readableBarbers(actor: Actor): Promise<string[]> {
   if (actor.profile.role === "admin") {
-    const rows = await list(TABLES.barbers, [
-      Query.equal("active", true),
-      Query.limit(100),
-    ]);
+    const rows = await list(TABLES.barbers, [Query.equal("active", true), Query.limit(100)]);
     return rows
       .map(toBarber)
-      .filter((barber) =>  barber.state === "active")
+      .filter((barber) => barber.state === "active")
       .map((barber) => barber.id);
   }
   return actor.barber ? [actor.barber.id] : [];

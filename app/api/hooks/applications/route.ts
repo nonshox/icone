@@ -5,9 +5,11 @@ import { processConsoleApplicationDecision } from "@/lib/domain/application";
 import { serverEnv } from "@/lib/env";
 import { apiError, apiOk } from "@/lib/http";
 
-const bodySchema = z.object({
-  applicationId: z.string().trim().min(1).max(36),
-}).strict();
+const bodySchema = z
+  .object({
+    applicationId: z.string().trim().min(1).max(36),
+  })
+  .strict();
 
 function isAuthorized(request: Request, secret: string): boolean {
   const authorization = request.headers.get("authorization") ?? "";
@@ -44,10 +46,6 @@ export async function POST(request: Request) {
     return apiOk(result);
   } catch (error) {
     console.error("[applications] Appwrite decision hook failed", error);
-    return apiError(
-      "Could not process the application decision.",
-      502,
-      "decision_hook_failed",
-    );
+    return apiError("Could not process the application decision.", 502, "decision_hook_failed");
   }
 }

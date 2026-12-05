@@ -1,10 +1,7 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 
-import {
-  bookingRedirectHref,
-  resolveBookingTarget,
-} from "@/lib/domain/booking-link";
+import { bookingRedirectHref, resolveBookingTarget } from "@/lib/domain/booking-link";
 import { routeMetadata } from "@/lib/metadata";
 
 export const metadata = routeMetadata({

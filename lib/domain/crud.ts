@@ -77,10 +77,7 @@ export async function list(table: string, queries: string[]): Promise<Row[]> {
 }
 
 /** First row matching the queries, or null. */
-export async function first(
-  table: string,
-  queries: string[],
-): Promise<Row | null> {
+export async function first(table: string, queries: string[]): Promise<Row | null> {
   const rows = await list(table, [...queries, Query.limit(1)]);
   return rows[0] ?? null;
 }
@@ -165,12 +162,7 @@ export async function createOrGet(
 }
 
 /** Bump a counter column and return the new value. */
-export async function bump(
-  table: string,
-  id: string,
-  key: string,
-  delta: number,
-): Promise<number> {
+export async function bump(table: string, id: string, key: string, delta: number): Promise<number> {
   const row = await get(table, id);
   if (!row) return 0;
   const next = Math.max(0, num(row[key]) + delta);

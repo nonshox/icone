@@ -35,14 +35,7 @@ import {
 import { formatDate, formatPrice, label } from "@/lib/domain/time";
 import { STATUSES, type BookingRow, type Status } from "@/lib/domain/types";
 
-import {
-  Empty,
-  FormError,
-  LoadingRows,
-  Section,
-  StatusBadge,
-  message,
-} from "./admin-ui";
+import { Empty, FormError, LoadingRows, Section, StatusBadge, message } from "./admin-ui";
 
 type Investigation = {
   booking: BookingRow;
@@ -87,7 +80,9 @@ export function AppointmentsView() {
       <Section title={<T k="admin.appointments.title" />} description={<T k="admin.filterHint" />}>
         <div className="mb-4 grid gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <Label htmlFor="appt-status"><T k="common.status" /></Label>
+            <Label htmlFor="appt-status">
+              <T k="common.status" />
+            </Label>
             <Select
               value={filter.status || "all"}
               onValueChange={(value) =>
@@ -101,19 +96,21 @@ export function AppointmentsView() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all"><T k="admin.allStatuses" /></SelectItem>
+                <SelectItem value="all">
+                  <T k="admin.allStatuses" />
+                </SelectItem>
                 {STATUSES.map((status) => (
                   <SelectItem key={status} value={status}>
-                    {t(`status.${status}`).startsWith("status.")
-                      ? status
-                      : t(`status.${status}`)}
+                    {t(`status.${status}`).startsWith("status.") ? status : t(`status.${status}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="appt-date"><T k="common.date" /></Label>
+            <Label htmlFor="appt-date">
+              <T k="common.date" />
+            </Label>
             <Input
               id="appt-date"
               type="date"
@@ -127,7 +124,9 @@ export function AppointmentsView() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="appt-barber"><T k="admin.chair" /></Label>
+            <Label htmlFor="appt-barber">
+              <T k="admin.chair" />
+            </Label>
             <Select
               value={filter.barber || "all"}
               onValueChange={(value) =>
@@ -141,7 +140,9 @@ export function AppointmentsView() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all"><T k="admin.allChairs" /></SelectItem>
+                <SelectItem value="all">
+                  <T k="admin.allChairs" />
+                </SelectItem>
                 {(barbers.data ?? []).map((barber) => (
                   <SelectItem key={barber.id} value={barber.id}>
                     {barber.name}
@@ -157,19 +158,35 @@ export function AppointmentsView() {
         {list.isPending ? (
           <LoadingRows />
         ) : rows.length === 0 ? (
-          <Empty><T k="admin.emptyFilter" /></Empty>
+          <Empty>
+            <T k="admin.emptyFilter" />
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead><T k="common.date" /></TableHead>
-                  <TableHead><T k="common.member" /></TableHead>
-                  <TableHead><T k="admin.chair" /></TableHead>
-                  <TableHead><T k="admin.service" /></TableHead>
-                  <TableHead><T k="common.price" /></TableHead>
-                  <TableHead><T k="common.status" /></TableHead>
-                  <TableHead className="text-right"><T k="admin.actions" /></TableHead>
+                  <TableHead>
+                    <T k="common.date" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="common.member" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="admin.chair" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="admin.service" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="common.price" />
+                  </TableHead>
+                  <TableHead>
+                    <T k="common.status" />
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <T k="admin.actions" />
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -188,7 +205,9 @@ export function AppointmentsView() {
                     <TableCell>{booking.barberName || "—"}</TableCell>
                     <TableCell>{booking.serviceName || "—"}</TableCell>
                     <TableCell className="tabular-nums">{formatPrice(booking.price)}</TableCell>
-                    <TableCell><StatusBadge status={booking.status} /></TableCell>
+                    <TableCell>
+                      <StatusBadge status={booking.status} />
+                    </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap items-center justify-end gap-2">
                         <Select
@@ -222,7 +241,11 @@ export function AppointmentsView() {
                             setSelectedId(selectedId === booking.id ? null : booking.id)
                           }
                         >
-                          {selectedId === booking.id ? <T k="common.close" /> : <T k="admin.investigate" />}
+                          {selectedId === booking.id ? (
+                            <T k="common.close" />
+                          ) : (
+                            <T k="admin.investigate" />
+                          )}
                         </Button>
                       </div>
                     </TableCell>
@@ -271,9 +294,7 @@ function InvestigationDetail({ detail }: { detail: BookingDetail }) {
       <Detail
         label={<T k="admin.review" />}
         value={
-          data.review
-            ? `${data.review.rate}/5 — ${data.review.note || "—"}`
-            : t("admin.noReview")
+          data.review ? `${data.review.rate}/5 — ${data.review.note || "—"}` : t("admin.noReview")
         }
       />
       <div className="sm:col-span-2">
@@ -281,7 +302,9 @@ function InvestigationDetail({ detail }: { detail: BookingDetail }) {
           <T k="common.history" /> ({history.length})
         </p>
         {history.length === 0 ? (
-          <Empty><T k="common.noData" /></Empty>
+          <Empty>
+            <T k="common.noData" />
+          </Empty>
         ) : (
           <ul className="mt-2 space-y-1 text-sm">
             {history.map((row) => (

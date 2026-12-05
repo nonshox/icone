@@ -41,22 +41,14 @@ export async function PATCH(request: NextRequest) {
   const guarded = await requireWorkspace("settings.profile");
   if (!guarded.ok) return guarded.response;
 
-  const denied = await writeDenied(
-    request,
-    `barber:notifications:${guarded.actor.userId}`,
-    60,
-  );
+  const denied = await writeDenied(request, `barber:notifications:${guarded.actor.userId}`, 60);
   if (denied) return denied;
 
   const json = await readJson(request);
   if (!json.ok) return json.response;
   const parsed = patchSchema.safeParse(json.value);
   if (!parsed.success) {
-    return apiError(
-      firstIssue(parsed.error, "Pick a notification."),
-      400,
-      "invalid_notification",
-    );
+    return apiError(firstIssue(parsed.error, "Pick a notification."), 400, "invalid_notification");
   }
 
   try {

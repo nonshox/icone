@@ -26,8 +26,7 @@ function readEnv(file) {
 }
 
 const env = readEnv(".env");
-const siteUrl =
-  process.env.NEXT_PUBLIC_APP_URL ?? "https://icone-uz.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone-uz.vercel.app";
 
 const action = process.argv[2] ?? "info";
 const api = (method) => `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`;
@@ -41,9 +40,7 @@ async function call(method, body) {
 
   const data = await response.json().catch(() => null);
   if (!response.ok || !data?.ok) {
-    throw new Error(
-      `${method} failed (${response.status}): ${data?.description ?? "no response"}`,
-    );
+    throw new Error(`${method} failed (${response.status}): ${data?.description ?? "no response"}`);
   }
   return data.result;
 }
@@ -63,10 +60,14 @@ if (action === "info") {
     text: "icone",
     web_app: { url },
   };
-  console.log(`setChatMenuButton: ${(await call("setChatMenuButton", { menu_button: button })) ? "ok" : "failed"}`);
+  console.log(
+    `setChatMenuButton: ${(await call("setChatMenuButton", { menu_button: button })) ? "ok" : "failed"}`,
+  );
   printButton(await call("getChatMenuButton"));
 } else if (action === "reset") {
-  console.log(`reset: ${(await call("setChatMenuButton", { menu_button: { type: "default" } })) ? "ok" : "failed"}`);
+  console.log(
+    `reset: ${(await call("setChatMenuButton", { menu_button: { type: "default" } })) ? "ok" : "failed"}`,
+  );
   printButton(await call("getChatMenuButton"));
 } else {
   console.error("Usage: node scripts/telegram-miniapp.mjs [info|set|reset]");

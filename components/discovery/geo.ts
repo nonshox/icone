@@ -12,9 +12,7 @@ export function distanceKm(a: Coords, b: Coords): number {
   const dLng = radians(b.lng - a.lng);
   const lat1 = radians(a.lat);
   const lat2 = radians(b.lat);
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
   return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(Math.max(0, h))));
 }
 
@@ -24,8 +22,14 @@ export function distanceKm(a: Coords, b: Coords): number {
  */
 export function nearestPlace(origin: Coords, places: Place[]): { city: string; district: string } {
   const regions = places.filter((place) => place.kind === "region");
-  const withCoords = (regions.length ? regions : places.filter((place) => place.kind === "city")).filter(
-    (place) => place.lat !== 0 && place.lng !== 0 && Number.isFinite(place.lat) && Number.isFinite(place.lng),
+  const withCoords = (
+    regions.length ? regions : places.filter((place) => place.kind === "city")
+  ).filter(
+    (place) =>
+      place.lat !== 0 &&
+      place.lng !== 0 &&
+      Number.isFinite(place.lat) &&
+      Number.isFinite(place.lng),
   );
   if (withCoords.length === 0) return { city: "", district: "" };
 
@@ -43,12 +47,7 @@ export function placeLabel(place: Place, locale: Locale): string {
 }
 
 /** One human-readable location label, never a pair of raw coordinates. */
-export function placeName(
-  city: string,
-  district: string,
-  places: Place[],
-  locale: Locale,
-): string {
+export function placeName(city: string, district: string, places: Place[], locale: Locale): string {
   const cityPlace = places.find((place) => place.name === city);
   const districtPlace = places.find((place) => place.name === district);
   return [
