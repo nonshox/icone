@@ -100,30 +100,27 @@ export function DiscoveryExperience() {
 
       </section>
 
-      <section aria-labelledby="discovery-featured" className="border-t border-border/80 py-8 sm:py-10">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <section aria-labelledby="discovery-featured" className="border-t border-border/80 pt-6 pb-8 sm:pt-8 sm:pb-10">
+        <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="eyebrow"><T k="discovery.localDirectory" /></p>
             <h2
               id="discovery-featured"
-              className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-balance sm:text-3xl"
+              className="mt-1 text-xl font-semibold tracking-[-0.03em] text-balance sm:text-2xl"
             >
               <T k="discovery.featuredTitle" />
             </h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              <T k="discovery.featuredSubtitle" />
-            </p>
           </div>
           <Link
             href="/book"
-            className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-border px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             <T k="discovery.viewAll" />
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
         </div>
 
-        <div className="mt-5 sm:mt-6">
+        <div className="mt-4">
           {featured.isPending ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <LoadingRows count={3} rowClassName="h-72 rounded-2xl" />
