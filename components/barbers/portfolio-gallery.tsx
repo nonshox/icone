@@ -35,26 +35,23 @@ export function PortfolioGallery({ items }: Props) {
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-3 gap-2 sm:gap-3">
         {items.map((item, index) => (
           <li key={item.id}>
             <button
               type="button"
               onClick={() => setOpen(index)}
-              className="group w-full overflow-hidden rounded-2xl border border-border bg-muted text-left focus-visible:ring-2 focus-visible:ring-ring"
+              className="group relative block aspect-square w-full overflow-hidden rounded-xl bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              aria-label={item.note || t("work.portfolio.untitled")}
             >
-              <div className="aspect-[4/5] w-full overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={imageUrl(item.url)}
-                  alt={item.note || t("work.portfolio.untitled")}
-                  loading="lazy"
-                  className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-              </div>
-              {item.note ? (
-                <p className="truncate px-3 py-2 text-xs text-muted-foreground">{item.note}</p>
-              ) : null}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl(item.url)}
+                alt={item.note || t("work.portfolio.untitled")}
+                loading="lazy"
+                className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
+              />
+              <span className="pointer-events-none absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" aria-hidden />
             </button>
           </li>
         ))}
@@ -62,53 +59,59 @@ export function PortfolioGallery({ items }: Props) {
 
       {active && open !== null ? (
         <div
-          className="fixed inset-0 z-50 bg-black/90 p-4 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={t("barber.recentWork")}
+          onClick={(e) => { if (e.target === e.currentTarget) setOpen(null); }}
         >
-          <div className="mx-auto flex h-full max-w-5xl flex-col">
-            <div className="flex items-center justify-between gap-3 text-white">
-              <p className="min-w-0 truncate text-sm text-white/80">
-                {active.note || t("work.portfolio.untitled")}
+          <div className="relative flex w-full max-w-4xl flex-col items-center">
+            <div className="mb-3 flex w-full items-center justify-between gap-3 text-white">
+              <p className="min-w-0 truncate text-sm text-white/75">
+                {active.note || ""}
               </p>
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                className="text-white hover:bg-white/10 hover:text-white"
-                aria-label={t("common.close")}
-                onClick={() => setOpen(null)}
-              >
-                <X aria-hidden />
-              </Button>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-white/60 tabular-nums">{open + 1} / {items.length}</span>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  className="text-white hover:bg-white/10 hover:text-white"
+                  aria-label={t("common.close")}
+                  onClick={() => setOpen(null)}
+                >
+                  <X aria-hidden />
+                </Button>
+              </div>
             </div>
 
-            <div className="relative grid min-h-0 flex-1 place-items-center py-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={imageUrl(active.url)}
-                alt={active.note || t("work.portfolio.untitled")}
-                className="max-h-full w-auto max-w-full rounded-xl object-contain"
-              />
+            <div className="relative flex w-full items-center justify-center">
               {open > 0 ? (
                 <Button
                   type="button"
                   size="icon"
                   variant="ghost"
-                  className="absolute left-0 text-white hover:bg-white/10 hover:text-white"
+                  className="absolute left-0 z-10 text-white hover:bg-white/10 hover:text-white sm:-left-12"
                   aria-label={t("common.back")}
                   onClick={() => setOpen((i) => (i === null ? i : i - 1))}
                 >
                   <ChevronLeft aria-hidden />
                 </Button>
               ) : null}
+
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl(active.url)}
+                alt={active.note || t("work.portfolio.untitled")}
+                className="max-h-[78dvh] w-auto max-w-full rounded-2xl object-contain"
+              />
+
               {open < items.length - 1 ? (
                 <Button
                   type="button"
                   size="icon"
                   variant="ghost"
-                  className="absolute right-0 text-white hover:bg-white/10 hover:text-white"
+                  className="absolute right-0 z-10 text-white hover:bg-white/10 hover:text-white sm:-right-12"
                   aria-label={t("common.next")}
                   onClick={() => setOpen((i) => (i === null ? i : i + 1))}
                 >
@@ -116,10 +119,6 @@ export function PortfolioGallery({ items }: Props) {
                 </Button>
               ) : null}
             </div>
-
-            <p className="text-center text-xs text-white/60 tabular-nums">
-              {open + 1} / {items.length}
-            </p>
           </div>
         </div>
       ) : null}
