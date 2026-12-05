@@ -43,12 +43,7 @@ function MobileNavInner() {
   const professional = Boolean(me.data?.professional);
   const admin = me.data?.profile?.role === "admin";
 
-  const inWorkspace = pathname === "/barber" || pathname.startsWith("/barber/");
-  const bottomTabs = admin
-    ? adminTabs
-    : inWorkspace && professional
-      ? professionalTabs
-      : tabs;
+  const bottomTabs = admin ? adminTabs : professional ? professionalTabs : tabs;
 
   return (
     <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-40 md:hidden">
