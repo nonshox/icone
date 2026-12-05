@@ -15,8 +15,8 @@ import {
   Star,
 } from "lucide-react";
 
-import { NextSlots } from "@/components/barbers/next-slots";
-import { PortfolioGallery } from "@/components/barbers/portfolio-gallery";
+import { NextSlots } from "@/components/barber-profile/next-slots";
+import { PortfolioGallery } from "@/components/barber-profile/portfolio-gallery";
 import { T } from "@/components/i18n/t";
 import { ShareProfile } from "@/components/share/share-profile";
 import { ErrorState } from "@/components/ui/app-state";

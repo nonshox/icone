@@ -13,7 +13,7 @@ import { useBookingSearch } from "@/lib/api/queries";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { ResultCard } from "@/components/booking/result-card";
+import { ResultCard } from "@/components/book/result-card";
 
 import { bookPath } from "./query";
 

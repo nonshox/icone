@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { BookExperience } from "@/components/booking/book-experience";
+import { BookExperience } from "@/components/book/book-experience";
 import { PageMain } from "@/components/layout/page-main";
 import { T } from "@/components/i18n/t";
 import { routeMetadata } from "@/lib/metadata";

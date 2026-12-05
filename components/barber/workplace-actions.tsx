@@ -4,7 +4,7 @@ import { Plus, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { AppointmentEditor } from "@/components/agenda/appointment-editor";
+import { AppointmentEditor } from "@/components/barber/appointment-editor";
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import {

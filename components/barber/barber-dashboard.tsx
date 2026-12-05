@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Loader2, Phone, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { AppointmentEditor } from "@/components/agenda/appointment-editor";
+import { AppointmentEditor } from "@/components/barber/appointment-editor";
 import { T } from "@/components/i18n/t";
 import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
