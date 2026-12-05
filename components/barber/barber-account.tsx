@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Camera, ExternalLink, Loader2, MapPin, Pencil, Phone, X } from "lucide-react";
 import { toast } from "sonner";
@@ -52,10 +53,12 @@ type TabId = (typeof tabs)[number]["id"];
 export function BarberAccount() {
   const t = useT();
   const settings = useBarberSettings();
+  const search = useSearchParams();
   const save = useUpdateBarberSettings();
   const upload = useUploadImage();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [tab, setTab] = useState<TabId>("profile");
+  const initial = (search.get("tab") as TabId | null);
+  const [tab, setTab] = useState<TabId>(tabs.some((x) => x.id === initial) ? (initial as TabId) : "profile");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<Form>({ name: "", title: "", bio: "", phone: "", telegram: "", social: "", address: "", city: "", district: "", started: "", showPhone: true, showTelegram: false });
 
