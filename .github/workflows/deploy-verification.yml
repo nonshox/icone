@@ -1,0 +1,48 @@
+name: Deploy Verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Base URL to verify (staging or production)"
+        required: true
+        default: "https://icone-uz.vercel.app"
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Smoke verify deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    env:
+      TARGET_URL: ${{ inputs.target_url || vars.APP_URL || 'https://icone-uz.vercel.app' }}
+    steps:
+      - name: Verify public pages
+        run: |
+          set -euo pipefail
+          echo "Verifying $TARGET_URL"
+          for path in / /book /sign-in /help /legal/privacy /legal/terms /robots.txt /sitemap.xml; do
+            echo "GET $path"
+            curl --fail --silent --show-error --location --max-time 20 "$TARGET_URL$path" > /dev/null
+          done
+
+      - name: Verify health endpoint
+        run: |
+          set -euo pipefail
+          body=$(curl --fail --silent --show-error --max-time 20 "$TARGET_URL/api/health")
+          echo "$body"
+          echo "$body" | grep -q '"ok":true'
+
+      - name: Verify protected routes redirect
+        run: |
+          set -euo pipefail
+          code=$(curl --silent --output /dev/null --write-out "%{http_code}" --max-time 20 "$TARGET_URL/account")
+          echo "/account returned $code"
+          test "$code" = "307" -o "$code" = "200" -o "$code" = "308"
