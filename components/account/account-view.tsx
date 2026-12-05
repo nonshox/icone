@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, CalendarClock, Images, LayoutDashboard, Loader2, Pencil, Phone, Scissors, Settings2, Users, X } from "lucide-react";
+import { ArrowUpRight, Loader2, Pencil, Phone, X } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -20,7 +20,6 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useSettings, useUpdateSettings } from "@/lib/api/customer-queries";
-import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import type { NotificationPrefs, Profile } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
@@ -69,8 +68,6 @@ export function AccountView({ profile }: { profile: Profile }) {
   const t = useT();
   const settings = useSettings();
   const update = useUpdateSettings();
-  const me = useMe();
-  const isBarber = Boolean(me.data?.professional);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(profile.name);
 
@@ -155,42 +152,15 @@ export function AccountView({ profile }: { profile: Profile }) {
         ) : null}
       </section>
 
-      {isBarber ? (
-        <section className="rounded-2xl border border-border bg-card p-4">
-          <p className="mb-3 text-sm font-medium"><T k="nav.workspace" /></p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {[
-              { href: "/barber", label: t("nav.today"), Icon: LayoutDashboard },
-              { href: "/barber/bookings", label: t("nav.bookings"), Icon: CalendarClock },
-              { href: "/barber/services", label: t("nav.services"), Icon: Scissors },
-              { href: "/barber/clients", label: t("work.customers.title"), Icon: Users },
-              { href: "/barber/portfolio", label: t("work.portfolio.title"), Icon: Images },
-              { href: "/barber/settings", label: t("nav.settings"), Icon: Settings2 },
-            ].map(({ href, label, Icon }) => (
-              <Link key={href} href={href} className="flex items-center gap-3 rounded-xl border border-border/70 px-3 py-3 text-sm font-medium hover:bg-muted/40">
-                <Icon className="size-4 text-muted-foreground" aria-hidden />
-                <span className="min-w-0 truncate">{label}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          <Link href="/become-barber" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
-            <T k="nav.becomeBarber" />
-            <ArrowUpRight className="size-3.5" aria-hidden />
-          </Link>
-          <div className="ml-auto">
-            <SignOutButton />
-          </div>
-        </div>
-      )}
-
-      {isBarber ? (
-        <div className="flex justify-end">
+      <div className="flex flex-wrap items-center gap-3">
+        <Link href="/become-barber" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+          <T k="nav.becomeBarber" />
+          <ArrowUpRight className="size-3.5" aria-hidden />
+        </Link>
+        <div className="ml-auto">
           <SignOutButton />
         </div>
-      ) : null}
+      </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="max-w-[400px]">
