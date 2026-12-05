@@ -19,13 +19,14 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
   const map: Record<string, string> = {
     account: "account.title",
     barber: "nav.workspace",
+    "barber-account": "nav.account",
     bookings: "visits.title",
     clients: "work.customers.title",
     favorites: "favorites.title",
     help: "help.title",
     legal: "legal.eyebrow",
     manage: "nav.manage",
-      notifications: "nav.inbox",
+    notifications: "nav.inbox",
     portfolio: "work.portfolio.work",
     privacy: "legal.privacy.title",
     services: "nav.services",
@@ -66,6 +67,12 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
     }
     if (segments[0] === "b" && i === 1) {
       crumbs.push({ label: t("nav.book") });
+      break;
+    }
+    // Barber workspace subpages redirect to /barber-account tabs
+    if (segments[0] === "barber" && i === 1 && ["services", "portfolio", "clients", "bookings", "account"].includes(seg)) {
+      crumbs.push({ label: t("nav.account"), href: isLast ? undefined : "/barber-account" });
+      if (!isLast) continue;
       break;
     }
 
