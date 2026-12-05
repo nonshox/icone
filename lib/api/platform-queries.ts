@@ -144,22 +144,6 @@ export function useCreateTicket() {
   });
 }
 
-export function useReplyReview() {
-  const client = useQueryClient();
-
-  return useMutation({
-    mutationFn: (input: { id: string; reply: string }) =>
-      api<{ review: Review }>("/api/barber/reviews", {
-        method: "PATCH",
-        body: JSON.stringify(input),
-      }).then((result) => result.review),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ["reviews"] });
-      void client.invalidateQueries({ queryKey: ["barbers"] });
-    },
-  });
-}
-
 /* ------------------------------------------------------------- admin reads */
 
 /** Moderation queue reports — distinct from the analytics `useAdminReportAnalytics`. */

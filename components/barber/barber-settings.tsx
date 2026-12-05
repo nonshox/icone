@@ -45,6 +45,9 @@ type FormState = {
   years: string;
   skills: string;
   phone: string;
+  telegram: string;
+  showPhone: boolean;
+  showTelegram: boolean;
   social: string;
   facilities: string;
   policy: string;
@@ -70,6 +73,9 @@ function stateFrom(chair: Barber): FormState {
     years: String("years" in chair ? chair.years : 0),
     skills: "skills" in chair ? chair.skills : "",
     phone: chair.phone,
+    telegram: "telegram" in chair ? (chair.telegram ?? "") : "",
+    showPhone: "showPhone" in chair ? chair.showPhone !== false : true,
+    showTelegram: "showTelegram" in chair ? chair.showTelegram !== false : true,
     social: "social" in chair ? chair.social : "",
     facilities: chair.facilities,
     policy: chair.policy,
@@ -149,6 +155,9 @@ function SettingsForm({
           years,
           skills: form.skills.trim(),
           phone: form.phone.trim(),
+          telegram: form.telegram.trim().replace(/^@/, ""),
+          showPhone: form.showPhone,
+          showTelegram: form.showTelegram,
           social: form.social.trim(),
           facilities: form.facilities.trim(),
           policy: form.policy.trim(),
@@ -292,6 +301,29 @@ function SettingsForm({
               maxLength={32}
               onChange={(event) => set("phone", event.target.value)}
             />
+          
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="biz-telegram">Telegram</Label>
+            <Input id="biz-telegram" value={form.telegram} placeholder="@username" onChange={(event) => set("telegram", event.target.value)} />
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2">
+            <div>
+              <p className="text-sm font-medium"><T k="common.phone" /></p>
+              <p className="text-xs text-muted-foreground">{t("work.settings.showPhoneHint")}</p>
+            </div>
+            <Button type="button" variant={form.showPhone ? "secondary" : "outline"} size="sm" onClick={() => set("showPhone", !form.showPhone)}>
+              {form.showPhone ? t("common.visible") : t("common.hidden")}
+            </Button>
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2">
+            <div>
+              <p className="text-sm font-medium">Telegram</p>
+              <p className="text-xs text-muted-foreground">{t("work.settings.showTelegramHint")}</p>
+            </div>
+            <Button type="button" variant={form.showTelegram ? "secondary" : "outline"} size="sm" onClick={() => set("showTelegram", !form.showTelegram)}>
+              {form.showTelegram ? t("common.visible") : t("common.hidden")}
+            </Button>
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="biz-skills">

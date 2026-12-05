@@ -9,6 +9,7 @@ import {
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { createAdminClient } from "@/lib/appwrite/server";
+import { ensureProfile, updateProfile } from "@/lib/domain/account";
 
 export type TelegramUser = {
   id: string;
@@ -145,6 +146,16 @@ export async function signInWithTelegram(tg: TelegramUser): Promise<{
   }
 
   const token = await users.createToken({ userId, length: 64, expire: 120 });
+  // Keep the product profile in sync (username for contact links).
+  try {
+    const profile = await ensureProfile({ $id: userId, name: displayName, username: tg.username ?? "" });
+    if ((tg.username ?? "") && profile.username !== (tg.username ?? "")) {
+      await updateProfile(userId, { username: tg.username ?? "" });
+    }
+  } catch (error) {
+    console.error("[auth] failed to sync telegram profile", error);
+  }
+
   const session = await account.createSession({
     userId,
     secret: token.secret,

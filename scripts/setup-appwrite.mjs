@@ -47,6 +47,7 @@ const schema = {
     attributes: [
       { key: "name", type: "string", size: 64, required: true },
       { key: "phone", type: "string", size: 32, default: "" },
+      { key: "username", type: "string", size: 64, default: "" },
       { key: "role", type: "string", size: 16, default: "client" },
       // Preferred UI language: uz (default), ru, en.
       { key: "locale", type: "string", size: 8, default: "uz" },
@@ -82,6 +83,9 @@ const schema = {
       { key: "years", type: "integer", min: 0, max: 80, default: 0 },
       { key: "skills", type: "string", size: 256, default: "" },
       { key: "phone", type: "string", size: 32, default: "" },
+      { key: "telegram", type: "string", size: 64, default: "" },
+      { key: "showPhone", type: "boolean", default: true },
+      { key: "showTelegram", type: "boolean", default: true },
       { key: "social", type: "string", size: 256, default: "" },
       { key: "facilities", type: "string", size: 256, default: "" },
       { key: "policy", type: "string", size: 512, default: "" },

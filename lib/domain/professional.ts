@@ -71,6 +71,9 @@ export function toBarber(row: Row): BarberRow {
     skills: str(row.skills),
     langs: str(row.langs),
     phone: str(row.phone),
+    telegram: str(row.telegram),
+    showPhone: row.showPhone !== false,
+    showTelegram: row.showTelegram !== false,
     social: str(row.social),
     facilities: str(row.facilities),
     policy: str(row.policy),
@@ -225,6 +228,9 @@ export async function updateBarber(
   setText("district", SIZES.district);
   setText("skills", SIZES.skills);
   setText("phone", SIZES.phone);
+  if (typeof patch.telegram === "string") data.telegram = clean(patch.telegram, 64).replace(/^@/, "");
+  if (typeof patch.showPhone === "boolean") data.showPhone = patch.showPhone;
+  if (typeof patch.showTelegram === "boolean") data.showTelegram = patch.showTelegram;
   setText("social", SIZES.social);
   setText("facilities", SIZES.facilities);
   setText("policy", SIZES.policy);

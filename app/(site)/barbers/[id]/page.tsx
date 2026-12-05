@@ -400,7 +400,8 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
         <Section title={<T k="barber.goodToKnow" />} description={<T k="barber.chairDetails" />}>
           {splitList(barber.facilities).length === 0 &&
           !barber.policy &&
-          !barber.phone &&
+          !(barber.phone && barber.showPhone !== false) &&
+          !(barber.telegram && barber.showTelegram !== false) &&
           !barber.social ? (
             <Empty><T k="barber.noDetails" /></Empty>
           ) : (

@@ -1,6 +1,10 @@
 /** EN copy — loaded on demand by lib/i18n/translate. */
 
 export const en: Record<string, string> = {
+  "common.hidden": "Hidden",
+  "common.visible": "Visible",
+  "work.settings.showTelegramHint": "Show Telegram button on your profile",
+  "work.settings.showPhoneHint": "Show phone number on your profile",
   "map.anyLocality": "Any locality",
   "map.locality": "Town / village / mahalla",
   "map.filtersTitle": "Filters",

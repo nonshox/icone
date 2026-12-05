@@ -24,6 +24,7 @@ export function toProfile(row: Row): Profile {
     id: row.$id,
     name: str(row.name, "Member"),
     phone: str(row.phone),
+    username: str(row.username),
     role: str(row.role, "client") as Profile["role"],
     locale: (locale === "ru" || locale === "en" ? locale : "uz") as Locale,
     plan: str(row.plan, "free"),
@@ -50,8 +51,10 @@ export async function getProfiles(ids: string[]): Promise<Map<string, Profile>> 
 export async function ensureProfile(user: {
   $id: string;
   name: string;
+  username?: string;
 }): Promise<Profile> {
   const name = clean(user.name, SIZES.name) || "Member";
+  const username = clean(user.username ?? "", 64);
 
   try {
     const row = await createOrGet(
@@ -60,14 +63,20 @@ export async function ensureProfile(user: {
       {
         name,
         phone: "",
+        username,
         role: "client",
-            locale: "uz",
+        locale: "uz",
         prefs: "",
         plan: "free",
         state: "active",
       },
     );
-    return toProfile(row);
+    const profile = toProfile(row);
+    if (username && !profile.username) {
+      const updated = await update(TABLES.users, user.$id, { username });
+      return toProfile(updated);
+    }
+    return profile;
   } catch (error) {
     const existing = await getProfile(user.$id);
     if (existing) return existing;
@@ -80,11 +89,13 @@ export async function updateProfile(
   patch: {
     name?: string;
     phone?: string;
-    },
+    username?: string;
+  },
 ): Promise<Profile> {
   const data: Record<string, unknown> = {};
   if (typeof patch.name === "string") data.name = clean(patch.name, SIZES.name);
   if (typeof patch.phone === "string") data.phone = clean(patch.phone, SIZES.phone);
+  if (typeof patch.username === "string") data.username = clean(patch.username, 64);
 
   const row = await update(TABLES.users, userId, data);
   return toProfile(row);

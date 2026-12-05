@@ -100,6 +100,7 @@ export type Profile = {
   id: string;
   name: string;
   phone: string;
+  username: string;
   role: Role;
   locale: Locale;
   plan: string;
@@ -161,6 +162,9 @@ export type Barber = {
   skills: string;
   langs: string;
   phone: string;
+  telegram: string;
+  showPhone: boolean;
+  showTelegram: boolean;
   social: string;
   facilities: string;
   policy: string;
