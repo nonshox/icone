@@ -131,9 +131,6 @@ export async function POST(request: NextRequest) {
         ...(!parsed.data.active ? { active: false } : {}),
       });
     }
-    // Materialise the solo barber's offer so price and duration stay explicit.
-    if (service.barber) {
-          }
     return apiOk({ service });
   } catch (error) {
     return businessFailure(error, "Could not add the service.", "service_failed");
@@ -169,14 +166,6 @@ export async function PATCH(request: NextRequest) {
       return apiError("That service is not yours.", 404, "not_found");
     }
     const updated = await updateService(id, patch);
-    if (
-      updated.barber &&
-      (typeof patch.price === "number" ||
-        typeof patch.time === "number" ||
-        typeof patch.active === "boolean")
-    ) {
-      // Keep the authoritative offer in step with an own-menu price change.
-          }
     return apiOk({ service: updated });
   } catch (error) {
     return businessFailure(error, "Could not update the service.", "service_failed");
@@ -205,8 +194,6 @@ export async function DELETE(request: NextRequest) {
       return apiError("That service is not yours.", 404, "not_found");
     }
     await retireService(parsed.data);
-    if (existing.barber) {
-          }
     return apiOk();
   } catch (error) {
     return businessFailure(error, "Could not remove the service.", "service_failed");
