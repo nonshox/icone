@@ -19,7 +19,7 @@ import { useServiceNames } from "./use-service-names";
 function BookingCard({ booking }: { booking: BookingRow }) {
   const t = useT();
   const serviceNames = useServiceNames();
-  const when = `${formatDate(booking.date)} ? ${label(booking.start)}`;
+  const when = `${formatDate(booking.date)} · ${label(booking.start)}`;
 
   return (
     <Link

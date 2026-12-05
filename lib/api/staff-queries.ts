@@ -120,16 +120,6 @@ export function useDeleteMyDay() {
   });
 }
 
-/** Copy the current weekly template onto next week. The owner is server-side. */
-export function useCloneWeek() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: () =>
-      api<{ ok: true }>("/api/staff/clone", { method: "POST" }),
-    onSuccess: () => refresh(client),
-  });
-}
-
 /** Add a recurring break on the actor's own chair or branch. */
 export function useCreateMyBreak() {
   const client = useQueryClient();

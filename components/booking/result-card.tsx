@@ -76,7 +76,7 @@ export function ResultCard({
             {result.next ? (
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-                {formatDate(result.next.date)} ? {timeLabel(result.next.start)}
+                {formatDate(result.next.date)} · {timeLabel(result.next.start)}
               </span>
             ) : null}
           </div>

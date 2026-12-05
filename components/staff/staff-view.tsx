@@ -10,9 +10,7 @@ import { FormError, LoadingRows, message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ApiError } from "@/lib/api/client";
 import {
-  useCloneWeek,
   useCreateMyBreak,
   useCreateMyHour,
   useDeleteMyBreak,
@@ -28,14 +26,6 @@ import { formatDate, label, parseTime } from "@/lib/domain/time";
 import { cn } from "@/lib/utils";
 
 const DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
-
-function cloneMessage(error: unknown, t: (key: string) => string): string {
-  if (error instanceof ApiError) {
-    if (error.code === "no_workspace") return t("work.staff.noChair");
-    if (error.code === "rate_limited") return t("work.staff.cloneRateLimited");
-  }
-  return message(error, t("work.staff.cloneFailed"));
-}
 
 function Section({ title, hint, children }: { title: React.ReactNode; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -54,7 +44,6 @@ export function StaffView() {
   const chair = useMyChair();
   const createHour = useCreateMyHour();
   const removeHour = useDeleteMyHour();
-  const clone = useCloneWeek();
   const createBreak = useCreateMyBreak();
   const removeBreak = useDeleteMyBreak();
   const saveDay = useSaveMyDay();
@@ -127,14 +116,6 @@ export function StaffView() {
     });
   }
 
-  function doClone() {
-    if (typeof window !== "undefined" && !window.confirm(t("work.staff.cloneHint"))) return;
-    clone.mutate(undefined, {
-      onSuccess: () => toast.success(t("work.staff.cloneSuccess")),
-      onError: (err) => toast.error(cloneMessage(err, t)),
-    });
-  }
-
   return (
     <div className="space-y-4 max-w-3xl">
       <Section title={<T k="work.staff.weekly" />} hint={<T k="work.staff.weeklyHint" />}>
@@ -177,10 +158,6 @@ export function StaffView() {
           <Button type="submit" size="sm" className="h-9" disabled={createHour.isPending}>
             {createHour.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
             <T k="work.staff.addHour" />
-          </Button>
-          <Button type="button" variant="ghost" size="sm" className="h-9 text-muted-foreground" disabled={clone.isPending} onClick={doClone}>
-            {clone.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-            <T k="work.staff.cloneWeek" />
           </Button>
         </form>
         {hourError ? <div className="mt-2"><FormError text={hourError} /></div> : null}
