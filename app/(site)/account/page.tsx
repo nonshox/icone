@@ -24,6 +24,9 @@ async function AccountPanel() {
   }
 
   const actor = await getActor();
+  if (actor?.summary.professional) {
+    redirect("/barber-account");
+  }
   const profile = actor?.profile ?? (await getProfile(user.id));
   if (!profile) {
     redirect(`/sign-in?next=${encodeURIComponent("/account")}`);
