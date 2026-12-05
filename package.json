@@ -14,7 +14,13 @@
     "db:backfill": "node scripts/backfill-offers.mjs && node scripts/backfill-customers.mjs && node scripts/backfill-conversations.mjs",
     "db:staff": "node scripts/staff.mjs",
     "tg:webhook": "node scripts/telegram-webhook.mjs",
-    "tg:miniapp": "node scripts/telegram-miniapp.mjs"
+    "tg:miniapp": "node scripts/telegram-miniapp.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -42,13 +48,17 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }
