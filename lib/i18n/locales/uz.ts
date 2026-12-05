@@ -16,7 +16,7 @@ export const uz: Record<string, string> = {
   "nav.services": "Xizmatlar",
   "nav.more": "Boshqa",
   "nav.home": "Bosh sahifa",
-  "nav.today": "Bugun",
+  "nav.today": "Jadval",
   "nav.back": "Orqaga",
   "common.previousPhoto": "Oldingi rasm",
   "common.nextPhoto": "Keyingi rasm",
@@ -1456,4 +1456,8 @@ export const uz: Record<string, string> = {
   "work.portfolio.title": "Portfolio",
   "work.settings.district": "Tuman",
   "work.view": "Profilni ko?rish",
+  "booking.call": "Qo'ng'iroq",
+  "booking.reschedule": "Ko'chirish",
+  "booking.rescheduleHint": "Yangi sana va vaqtni tanlang. Saqlashdan oldin vaqt bo'shligi tekshiriladi.",
+  "common.previous": "Oldingi",
 };

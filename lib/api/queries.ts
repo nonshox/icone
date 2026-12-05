@@ -251,6 +251,24 @@ export function useSetStatus() {
   });
 }
 
+export function useRescheduleBooking() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: { id: string; date: string; start: number }) =>
+      api<{ booking: BookingRow }>(`/api/bookings/${input.id}`, {
+        method: "POST",
+        body: JSON.stringify({ date: input.date, start: input.start }),
+      }).then((r) => r.booking),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
+      void queryClient.invalidateQueries({ queryKey: ["agenda"] });
+      void queryClient.invalidateQueries({ queryKey: ["availability"] });
+      void queryClient.invalidateQueries({ queryKey: ["availability-quote"] });
+    },
+  });
+}
+
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
 

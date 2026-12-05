@@ -16,7 +16,7 @@ export const en: Record<string, string> = {
   "nav.services": "Services",
   "nav.more": "More",
   "nav.home": "Home",
-  "nav.today": "Today",
+  "nav.today": "Agenda",
   "nav.back": "Back",
   "common.previousPhoto": "Previous photo",
   "common.nextPhoto": "Next photo",
@@ -1456,4 +1456,8 @@ export const en: Record<string, string> = {
   "work.portfolio.title": "Portfolio",
   "work.settings.district": "District",
   "work.view": "View profile",
+  "booking.call": "Call",
+  "booking.reschedule": "Move",
+  "booking.rescheduleHint": "Pick a new date and time. The slot will be checked before saving.",
+  "common.previous": "Previous",
 };

@@ -44,18 +44,16 @@ export function BarberShell({
   children,
   signInNext = "/barber",
 }: {
-  title: ReactNode;
+  title?: ReactNode;
   children: ReactNode;
   signInNext?: string;
 }) {
   return (
     <PageMain>
-      <h1 className="page-title">{title}</h1>
-      <div className="mt-5">
-        <Suspense fallback={<BarberSkeleton />}>
-          <BarberGate signInNext={signInNext}>{children}</BarberGate>
-        </Suspense>
-      </div>
+      {title ? <h1 className="page-title mb-4">{title}</h1> : null}
+      <Suspense fallback={<BarberSkeleton />}>
+        <BarberGate signInNext={signInNext}>{children}</BarberGate>
+      </Suspense>
     </PageMain>
   );
 }
