@@ -39,11 +39,9 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
     "sign-in": "auth.welcome",
     start: "app.loading",
     admin: "nav.admin",
-    applications: "admin.applications.title",
     appointments: "admin.appointments.title",
     barbers: "admin.barbers.title",
     moderation: "admin.moderation.title",
-    reports: "admin.reports.title",
     users: "admin.users.title",
     b: "nav.book",
   };

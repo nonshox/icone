@@ -74,7 +74,7 @@ async function loadBookings(filter: StatsFilter): Promise<Booking[]> {
     Query.greaterThanEqual("date", range.from),
     Query.lessThanEqual("date", range.to),
   ];
-  if (filter.barber) base.push(Query.equal("barber", filter.barber));
+  if (filter.barber) base.push(Query.equal("barber_id", filter.barber));
   if (filter.business) base.push(Query.equal("business", filter.business));
   if (filter.branch) base.push(Query.equal("branch", filter.branch));
 
@@ -129,15 +129,15 @@ export async function computeStats(filter: StatsFilter = {}): Promise<Stats> {
 
   const byStatus = histogram(bookings, (row) => row.status);
 
-  const completed = byStatus.get("done") ?? 0;
-  const noShow = byStatus.get("noshow") ?? 0;
-  const cancelled = (byStatus.get("cancelled") ?? 0) + (byStatus.get("rejected") ?? 0);
+  const completed = byStatus.get("completed") ?? 0;
+  const noShow = byStatus.get("no_show") ?? 0;
+  const cancelled = byStatus.get("cancelled") ?? 0;
   const held = completed + noShow;
   const total = bookings.length;
 
   // Customers are counted once per window: people who came at least twice
   // are the returning ones.
-  const visits = histogram(bookings, (row) => row.user || row.client || row.id);
+  const visits = histogram(bookings, (row) => row.user || row.contact || row.id);
   const repeatCustomers = [...visits.values()].filter((count) => count > 1).length;
   const distinctCustomers = visits.size;
 
@@ -171,7 +171,7 @@ export async function computeStats(filter: StatsFilter = {}): Promise<Stats> {
     total,
     completed,
     cancelled,
-    rejected: byStatus.get("rejected") ?? 0,
+    rejected: 0,
     noShow,
     pending: byStatus.get("pending") ?? 0,
     confirmed: byStatus.get("confirmed") ?? 0,

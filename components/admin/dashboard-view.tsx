@@ -35,8 +35,6 @@ type DashboardSnapshot = {
   todayBookings?: number;
   reviews?: number;
   flaggedReviews?: number;
-  openReports?: number;
-  openTickets?: number;
   bookingsInRange?: number;
   cancellationRate?: number;
   retention?: number;
@@ -92,39 +90,14 @@ export function DashboardView() {
   const days = stats.byDay ?? [];
 
   return (
-    <div className="space-y-6">
-      {/* Four primary KPIs. The rest live in their own admin sections. */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="space-y-4">
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
         <StatCard label={<T k="admin.usersTotal" />} value={count(stats.users)} />
         <StatCard label={<T k="admin.barbersTotal" />} value={count(stats.barbers)} />
-        <StatCard label={<T k="admin.bookingsTotal" />} value={count(stats.bookings)} />
+        <StatCard label={<T k="admin.bookingsTotal" />} value={count(stats.bookings)} />        <StatCard label={<T k="admin.flaggedReviews" />} value={count(stats.flaggedReviews)} href="/admin/support" />
       </div>
 
-      {/* The queues the admin actually works in, linked straight to their view. */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label={<T k="admin.pendingApplications" />}
-          value={count(stats.pendingApplications)}
-          href="/admin/applications"
-        />
-        <StatCard
-          label={<T k="admin.openReports" />}
-          value={count(stats.openReports)}
-          href="/admin/moderation"
-        />
-        <StatCard
-          label={<T k="admin.openTickets" />}
-          value={count(stats.openTickets)}
-          href="/admin/moderation"
-        />
-        <StatCard
-          label={<T k="admin.flaggedReviews" />}
-          value={count(stats.flaggedReviews)}
-          href="/admin/moderation"
-        />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Section title={<T k="admin.byStatus" />}>
           {statusRows.length === 0 ? (
             <EmptyState>
@@ -179,7 +152,7 @@ export function DashboardView() {
         </Section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Section title={<T k="admin.popularServices" />}>
           {services.length === 0 ? (
             <EmptyState>

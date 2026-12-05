@@ -90,12 +90,16 @@ export async function PATCH(request: NextRequest) {
   try {
     const actor = guard.actor.userId;
     const barber = await getBarber(data.id);
-    if (!barber || "") {
+    if (!barber) {
       return apiError("Professional not found.", 404, "not_found");
     }
 
     if (data.verified !== undefined) {
       await verifyProfessional(data.id, data.verified, actor);
+      // Approving verification should also make the barber visible.
+      if (data.verified && barber.state === "pending") {
+        await updateBarber(data.id, { state: "active" });
+      }
     }
     if (data.state !== undefined) {
       await updateBarber(data.id, { state: data.state as ProState });

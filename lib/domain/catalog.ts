@@ -10,16 +10,16 @@ export function toService(row: Row): Service {
   return {
     id: row.$id,
     name: str(row.name),
-    note: str(row.note),
+    note: str(row.description) || str(row.note),
     price: num(row.price),
-    time: num(row.time),
+    time: num(row.duration_min ?? row.time),
     active: row.active !== false,
-    image: str(row.image),
+    image: str(row.image_id) || str(row.image),
     category: str(row.category, "Hair"),
     featured: row.featured === true,
-    barber: str(row.barber),
-    sort: num(row.sort),
-    buffer: num(row.buffer),
+    barber: str(row.barber_id) || str(row.barber),
+    sort: num(row.sort_order ?? row.sort),
+    buffer: num(row.buffer_min ?? row.buffer),
   };
 }
 
@@ -42,13 +42,19 @@ export async function getService(id: string): Promise<Service | null> {
 }
 
 export async function listBarberServices(barberId: string): Promise<Service[]> {
-  const rows = await list(TABLES.services, [
-    Query.equal("barber", barberId),
-    Query.orderAsc("sort"),
+  let rows = await list(TABLES.services, [
+    Query.equal("barber_id", barberId),
     Query.orderAsc("$createdAt"),
     Query.limit(200),
   ]);
-  return rows.map(toService);
+  if (rows.length === 0) {
+    rows = await list(TABLES.services, [
+      Query.equal("barber", barberId),
+      Query.orderAsc("$createdAt"),
+      Query.limit(200),
+    ]);
+  }
+  return rows.map(toService).sort((a,b)=>a.sort-b.sort);
 }
 
 export async function listBusinessServices(..._args: unknown[]): Promise<Service[]> {
@@ -139,16 +145,22 @@ export async function createService(input: {
 }): Promise<Service> {
   const row = await create(TABLES.services, {
     barber: input.barber,
+    barber_id: input.barber,
     name: input.name.trim(),
     note: (input.note ?? "").trim(),
-    price: input.price,
-    time: input.time,
+    description: (input.note ?? "").trim(),
+    price: Math.max(0, Math.round(input.price)),
+    time: Math.max(1, Math.round(input.time)),
+    duration_min: Math.max(1, Math.round(input.time)),
     active: true,
     image: (input.image ?? "").trim(),
+    image_id: (input.image ?? "").trim() || "",
     category: (input.category ?? "Hair").trim(),
     featured: input.featured ?? false,
     sort: input.sort ?? 0,
-    buffer: input.buffer ?? 0,
+    sort_order: input.sort ?? 0,
+    buffer: Math.max(0, Math.round(input.buffer ?? 0)),
+    buffer_min: Math.max(0, Math.round(input.buffer ?? 0)),
   });
   return toService(row);
 }
@@ -170,15 +182,15 @@ export async function updateService(
 ): Promise<Service> {
   const data: Record<string, unknown> = {};
   if (typeof patch.name === "string") data.name = patch.name.trim();
-  if (typeof patch.note === "string") data.note = patch.note.trim();
-  if (typeof patch.price === "number") data.price = patch.price;
-  if (typeof patch.time === "number") data.time = patch.time;
+  if (typeof patch.note === "string") { data.description = patch.note.trim(); data.note = patch.note.trim(); }
+  if (typeof patch.price === "number") data.price = Math.max(0, Math.round(patch.price));
+  if (typeof patch.time === "number") { const v=Math.max(1, Math.round(patch.time)); data.duration_min = v; data.time = v; }
   if (typeof patch.active === "boolean") data.active = patch.active;
-  if (typeof patch.image === "string") data.image = patch.image.trim();
+  if (typeof patch.image === "string") { data.image_id = patch.image.trim(); data.image = patch.image.trim(); }
   if (typeof patch.category === "string") data.category = patch.category.trim();
   if (typeof patch.featured === "boolean") data.featured = patch.featured;
-  if (typeof patch.sort === "number") data.sort = patch.sort;
-  if (typeof patch.buffer === "number") data.buffer = patch.buffer;
+  if (typeof patch.sort === "number") { data.sort_order = patch.sort; data.sort = patch.sort; }
+  if (typeof patch.buffer === "number") { const v=Math.max(0, Math.round(patch.buffer)); data.buffer_min = v; data.buffer = v; }
   const row = await update(TABLES.services, id, data);
   return toService(row);
 }
@@ -204,8 +216,8 @@ export async function assignAllServices(..._args: unknown[]) {
   return;
 }
 
+export const CATEGORY_KEYS = ["hair", "beard", "combo", "kids", "style"] as const;
+
 export async function categories(): Promise<string[]> {
-  const rows = await list(TABLES.categories, [Query.equal("active", true), Query.limit(100)]);
-  const names = rows.map((r) => str(r.name)).filter(Boolean);
-  return names.length > 0 ? names : ["Hair", "Beard", "Kids"];
+  return [...CATEGORY_KEYS];
 }

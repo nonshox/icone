@@ -3,7 +3,6 @@
 import {
   CalendarClock,
   CalendarPlus,
-  ClipboardList,
   Images,
   LayoutDashboard,
   UserRound,
@@ -33,7 +32,6 @@ const adminTabs = [
   { href: "/admin", key: "admin.nav.dashboard", Icon: LayoutDashboard },
   { href: "/admin/appointments", key: "admin.nav.appointments", Icon: CalendarClock },
   { href: "/admin/users", key: "admin.nav.users", Icon: Users },
-  { href: "/admin/applications", key: "admin.nav.applications", Icon: ClipboardList },
 ] as const;
 
 /** Mobile-only quick tabs. */

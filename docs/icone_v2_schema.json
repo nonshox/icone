@@ -1,0 +1,1296 @@
+{
+  "project_id": "icone",
+  "database_id": "database",
+  "database_name": "Database",
+  "schema_version": "v2",
+  "table_count": 17,
+  "index_count": 25,
+  "deployment_note": "A second Appwrite database was rejected by the current plan. The 17 replacement tables were created in the existing database under v2_ IDs. All 17 legacy tables remain untouched.",
+  "rowSecurity": true,
+  "$permissions": [],
+  "tables": [
+    {
+      "$id": "v2_users",
+      "databaseId": "database",
+      "name": "users",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "role",
+          "type": "enum",
+          "elements": [
+            "client",
+            "barber",
+            "admin"
+          ],
+          "default": "client"
+        },
+        {
+          "key": "username",
+          "type": "varchar",
+          "size": 48
+        },
+        {
+          "key": "locale",
+          "type": "varchar",
+          "size": 5,
+          "default": "uz"
+        },
+        {
+          "key": "preferences",
+          "type": "text",
+          "default": "{}"
+        },
+        {
+          "key": "name",
+          "type": "varchar",
+          "size": 80,
+          "required": true
+        },
+        {
+          "key": "phone",
+          "type": "varchar",
+          "size": 24,
+          "default": ""
+        },
+        {
+          "key": "telegram_username",
+          "type": "varchar",
+          "size": 64,
+          "default": ""
+        },
+        {
+          "key": "avatar_url",
+          "type": "varchar",
+          "size": 512,
+          "default": ""
+        }
+      ],
+      "indexes": [
+        {
+          "key": "username",
+          "type": "unique",
+          "attributes": [
+            "username"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_barbers",
+      "databaseId": "database",
+      "name": "barbers",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "name",
+          "type": "varchar",
+          "size": 80,
+          "required": true
+        },
+        {
+          "key": "slug",
+          "type": "varchar",
+          "size": 80,
+          "required": true
+        },
+        {
+          "key": "title",
+          "type": "varchar",
+          "size": 80,
+          "default": ""
+        },
+        {
+          "key": "bio",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "photo_id",
+          "type": "varchar",
+          "size": 36
+        },
+        {
+          "key": "phone",
+          "type": "varchar",
+          "size": 24,
+          "default": ""
+        },
+        {
+          "key": "telegram",
+          "type": "varchar",
+          "size": 64,
+          "default": ""
+        },
+        {
+          "key": "social_url",
+          "type": "varchar",
+          "size": 255,
+          "default": ""
+        },
+        {
+          "key": "address",
+          "type": "varchar",
+          "size": 160,
+          "default": ""
+        },
+        {
+          "key": "city",
+          "type": "varchar",
+          "size": 64,
+          "default": "Tashkent"
+        },
+        {
+          "key": "district",
+          "type": "varchar",
+          "size": 64,
+          "default": ""
+        },
+        {
+          "key": "location",
+          "type": "point"
+        },
+        {
+          "key": "skills",
+          "type": "varchar",
+          "size": 48,
+          "array": true
+        },
+        {
+          "key": "policy",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "entrance",
+          "type": "varchar",
+          "size": 160,
+          "default": ""
+        },
+        {
+          "key": "timezone",
+          "type": "varchar",
+          "size": 40,
+          "default": "Asia/Tashkent"
+        },
+        {
+          "key": "status",
+          "type": "enum",
+          "elements": [
+            "pending",
+            "active",
+            "suspended"
+          ],
+          "default": "pending"
+        },
+        {
+          "key": "featured",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "auto_confirm",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "slot_step_min",
+          "type": "integer",
+          "default": 15,
+          "min": 5,
+          "max": 60
+        },
+        {
+          "key": "buffer_min",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 120
+        },
+        {
+          "key": "booking_cutoff_min",
+          "type": "integer",
+          "default": 120,
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "key": "show_phone",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_telegram",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "verified",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "indexes": [
+        {
+          "key": "slug",
+          "type": "unique",
+          "attributes": [
+            "slug"
+          ]
+        },
+        {
+          "key": "browse",
+          "type": "key",
+          "attributes": [
+            "status",
+            "city",
+            "district",
+            "featured"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_services",
+      "databaseId": "database",
+      "name": "services",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "barber_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "name",
+          "type": "varchar",
+          "size": 64,
+          "required": true
+        },
+        {
+          "key": "description",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "category",
+          "type": "varchar",
+          "size": 32,
+          "default": "Hair"
+        },
+        {
+          "key": "price",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "duration_min",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 1440
+        },
+        {
+          "key": "buffer_min",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 240
+        },
+        {
+          "key": "image_id",
+          "type": "varchar",
+          "size": 36
+        },
+        {
+          "key": "active",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "featured",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "sort_order",
+          "type": "integer",
+          "default": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "barber_active_sort",
+          "type": "key",
+          "attributes": [
+            "barber_id",
+            "active",
+            "sort_order"
+          ]
+        },
+        {
+          "key": "barber_category_active",
+          "type": "key",
+          "attributes": [
+            "barber_id",
+            "category",
+            "active"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_working_hours",
+      "databaseId": "database",
+      "name": "working_hours",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "barber_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "weekday",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 7
+        },
+        {
+          "key": "is_open",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "start_minute",
+          "type": "integer",
+          "default": 600,
+          "min": 0,
+          "max": 1439
+        },
+        {
+          "key": "end_minute",
+          "type": "integer",
+          "default": 1260,
+          "min": 1,
+          "max": 1440
+        },
+        {
+          "key": "breaks",
+          "type": "text",
+          "default": "[]"
+        }
+      ],
+      "indexes": [
+        {
+          "key": "barber_weekday",
+          "type": "unique",
+          "attributes": [
+            "barber_id",
+            "weekday"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_day_overrides",
+      "databaseId": "database",
+      "name": "day_overrides",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "barber_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "date",
+          "type": "varchar",
+          "size": 10,
+          "required": true
+        },
+        {
+          "key": "is_open",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "start_minute",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 1439
+        },
+        {
+          "key": "end_minute",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "key": "breaks",
+          "type": "text",
+          "default": "[]"
+        },
+        {
+          "key": "note",
+          "type": "varchar",
+          "size": 128,
+          "default": ""
+        }
+      ],
+      "indexes": [
+        {
+          "key": "barber_date",
+          "type": "unique",
+          "attributes": [
+            "barber_id",
+            "date"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_bookings",
+      "databaseId": "database",
+      "name": "bookings",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "customer_id",
+          "type": "varchar",
+          "size": 36
+        },
+        {
+          "key": "barber_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "contact_id",
+          "type": "varchar",
+          "size": 36
+        },
+        {
+          "key": "customer_name",
+          "type": "varchar",
+          "size": 80,
+          "required": true
+        },
+        {
+          "key": "customer_phone",
+          "type": "varchar",
+          "size": 24,
+          "required": true
+        },
+        {
+          "key": "date",
+          "type": "varchar",
+          "size": 10,
+          "required": true
+        },
+        {
+          "key": "start_minute",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 1439
+        },
+        {
+          "key": "end_minute",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 1440
+        },
+        {
+          "key": "total_price",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "status",
+          "type": "enum",
+          "elements": [
+            "pending",
+            "confirmed",
+            "completed",
+            "cancelled",
+            "no_show"
+          ],
+          "default": "pending"
+        },
+        {
+          "key": "source",
+          "type": "enum",
+          "elements": [
+            "online",
+            "staff",
+            "admin"
+          ],
+          "default": "online"
+        },
+        {
+          "key": "created_by",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "note",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "private_note",
+          "type": "text",
+          "default": ""
+        }
+      ],
+      "indexes": [
+        {
+          "key": "barber_date_status_start",
+          "type": "key",
+          "attributes": [
+            "barber_id",
+            "date",
+            "status",
+            "start_minute"
+          ]
+        },
+        {
+          "key": "customer_date",
+          "type": "key",
+          "attributes": [
+            "customer_id",
+            "date"
+          ]
+        },
+        {
+          "key": "date_status",
+          "type": "key",
+          "attributes": [
+            "date",
+            "status"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_booking_items",
+      "databaseId": "database",
+      "name": "booking_items",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "booking_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "service_id",
+          "type": "varchar",
+          "size": 36
+        },
+        {
+          "key": "name_snapshot",
+          "type": "varchar",
+          "size": 64,
+          "required": true
+        },
+        {
+          "key": "price_snapshot",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "duration_min_snapshot",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 1440
+        },
+        {
+          "key": "buffer_min_snapshot",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 240
+        },
+        {
+          "key": "sort_order",
+          "type": "integer",
+          "default": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "booking_sort",
+          "type": "key",
+          "attributes": [
+            "booking_id",
+            "sort_order"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_reviews",
+      "databaseId": "database",
+      "name": "reviews",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "booking_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "customer_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "barber_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "rating",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "key": "comment",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "status",
+          "type": "enum",
+          "elements": [
+            "pending",
+            "published",
+            "hidden"
+          ],
+          "default": "pending"
+        },
+        {
+          "key": "reply",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "replied_at",
+          "type": "bigint",
+          "default": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "booking_once",
+          "type": "unique",
+          "attributes": [
+            "booking_id"
+          ]
+        },
+        {
+          "key": "barber_status",
+          "type": "key",
+          "attributes": [
+            "barber_id",
+            "status"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_reminders",
+      "databaseId": "database",
+      "name": "reminders",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "booking_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "user_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "kind",
+          "type": "varchar",
+          "size": 24,
+          "required": true
+        },
+        {
+          "key": "due_at",
+          "type": "bigint",
+          "required": true
+        },
+        {
+          "key": "status",
+          "type": "enum",
+          "elements": [
+            "pending",
+            "sent",
+            "failed",
+            "cancelled"
+          ],
+          "default": "pending"
+        },
+        {
+          "key": "attempts",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "sent_at",
+          "type": "bigint",
+          "default": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "booking_kind_once",
+          "type": "unique",
+          "attributes": [
+            "booking_id",
+            "kind"
+          ]
+        },
+        {
+          "key": "status_due",
+          "type": "key",
+          "attributes": [
+            "status",
+            "due_at"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_notifications",
+      "databaseId": "database",
+      "name": "notifications",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "user_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "title",
+          "type": "varchar",
+          "size": 96,
+          "required": true
+        },
+        {
+          "key": "body",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "kind",
+          "type": "varchar",
+          "size": 24,
+          "required": false,
+          "default": "info"
+        },
+        {
+          "key": "route",
+          "type": "varchar",
+          "size": 256,
+          "default": ""
+        },
+        {
+          "key": "target_id",
+          "type": "varchar",
+          "size": 36,
+          "default": ""
+        },
+        {
+          "key": "read_at",
+          "type": "bigint",
+          "default": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "user_read",
+          "type": "key",
+          "attributes": [
+            "user_id",
+            "read_at"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_portfolio",
+      "databaseId": "database",
+      "name": "portfolio",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "barber_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "file_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "caption",
+          "type": "varchar",
+          "size": 128,
+          "default": ""
+        },
+        {
+          "key": "category",
+          "type": "varchar",
+          "size": 32,
+          "default": ""
+        },
+        {
+          "key": "sort_order",
+          "type": "integer",
+          "default": 0
+        },
+        {
+          "key": "featured",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "visible",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "indexes": [
+        {
+          "key": "barber_visible_sort",
+          "type": "key",
+          "attributes": [
+            "barber_id",
+            "visible",
+            "sort_order"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_contacts",
+      "databaseId": "database",
+      "name": "contacts",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "barber_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "user_id",
+          "type": "varchar",
+          "size": 36
+        },
+        {
+          "key": "name",
+          "type": "varchar",
+          "size": 80,
+          "required": true
+        },
+        {
+          "key": "phone",
+          "type": "varchar",
+          "size": 24,
+          "required": false,
+          "default": ""
+        },
+        {
+          "key": "note",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "status",
+          "type": "enum",
+          "elements": [
+            "active",
+            "archived"
+          ],
+          "default": "active"
+        }
+      ],
+      "indexes": [
+        {
+          "key": "barber_phone",
+          "type": "unique",
+          "attributes": [
+            "barber_id",
+            "phone"
+          ]
+        },
+        {
+          "key": "barber_user",
+          "type": "key",
+          "attributes": [
+            "barber_id",
+            "user_id"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_support",
+      "databaseId": "database",
+      "name": "support",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "sender_id",
+          "type": "varchar",
+          "size": 36
+        },
+        {
+          "key": "sender_name",
+          "type": "varchar",
+          "size": 80,
+          "required": false,
+          "default": ""
+        },
+        {
+          "key": "sender_phone",
+          "type": "varchar",
+          "size": 24,
+          "default": ""
+        },
+        {
+          "key": "kind",
+          "type": "varchar",
+          "size": 24,
+          "default": "support"
+        },
+        {
+          "key": "target_id",
+          "type": "varchar",
+          "size": 36,
+          "default": ""
+        },
+        {
+          "key": "topic",
+          "type": "varchar",
+          "size": 64,
+          "default": ""
+        },
+        {
+          "key": "message",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "status",
+          "type": "enum",
+          "elements": [
+            "open",
+            "in_progress",
+            "closed"
+          ],
+          "default": "open"
+        },
+        {
+          "key": "assigned_to",
+          "type": "varchar",
+          "size": 36
+        },
+        {
+          "key": "reply",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "internal_note",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "replied_at",
+          "type": "bigint",
+          "default": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "status",
+          "type": "key",
+          "attributes": [
+            "status"
+          ]
+        },
+        {
+          "key": "sender",
+          "type": "key",
+          "attributes": [
+            "sender_id"
+          ]
+        },
+        {
+          "key": "target_kind_status",
+          "type": "key",
+          "attributes": [
+            "target_id",
+            "kind",
+            "status"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_booking_events",
+      "databaseId": "database",
+      "name": "booking_events",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "booking_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "actor_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "event_type",
+          "type": "enum",
+          "elements": [
+            "created",
+            "status_changed",
+            "updated",
+            "note_added"
+          ],
+          "required": true
+        },
+        {
+          "key": "from_status",
+          "type": "varchar",
+          "size": 16,
+          "default": ""
+        },
+        {
+          "key": "to_status",
+          "type": "varchar",
+          "size": 16,
+          "default": ""
+        },
+        {
+          "key": "note",
+          "type": "varchar",
+          "size": 256,
+          "default": ""
+        },
+        {
+          "key": "occurred_at",
+          "type": "bigint",
+          "required": true
+        }
+      ],
+      "indexes": [
+        {
+          "key": "booking_time",
+          "type": "key",
+          "attributes": [
+            "booking_id",
+            "occurred_at"
+          ]
+        }
+      ]
+    },
+    {
+      "$id": "v2_app_settings",
+      "databaseId": "database",
+      "name": "app_settings",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "config",
+          "type": "text",
+          "default": "{}"
+        },
+        {
+          "key": "updated_by",
+          "type": "varchar",
+          "size": 36,
+          "default": ""
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "$id": "v2_rate_limits",
+      "databaseId": "database",
+      "name": "rate_limits",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "count",
+          "type": "integer",
+          "default": 0,
+          "min": 0
+        },
+        {
+          "key": "window_start",
+          "type": "bigint",
+          "default": 0
+        },
+        {
+          "key": "expires_at",
+          "type": "bigint",
+          "default": 0
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "$id": "v2_auth_challenges",
+      "databaseId": "database",
+      "name": "auth_challenges",
+      "enabled": true,
+      "rowSecurity": true,
+      "$permissions": [],
+      "columns": [
+        {
+          "key": "user_id",
+          "type": "varchar",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "channel",
+          "type": "enum",
+          "elements": [
+            "phone",
+            "telegram"
+          ],
+          "required": true
+        },
+        {
+          "key": "code_hash",
+          "type": "varchar",
+          "size": 128,
+          "required": true
+        },
+        {
+          "key": "expires_at",
+          "type": "bigint",
+          "required": true
+        },
+        {
+          "key": "attempts",
+          "type": "integer",
+          "default": 0,
+          "min": 0,
+          "max": 20
+        },
+        {
+          "key": "used_at",
+          "type": "bigint",
+          "default": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "user_channel_once",
+          "type": "unique",
+          "attributes": [
+            "user_id",
+            "channel"
+          ]
+        },
+        {
+          "key": "expires",
+          "type": "key",
+          "attributes": [
+            "expires_at"
+          ]
+        }
+      ]
+    }
+  ],
+  "initial_rows": [
+    {
+      "table_id": "v2_app_settings",
+      "row_id": "global",
+      "data": {
+        "config": "{}",
+        "updated_by": ""
+      }
+    }
+  ]
+}

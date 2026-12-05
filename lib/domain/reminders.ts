@@ -2,10 +2,7 @@ import "server-only";
 
 import { AppwriteException, ID, Query, type Models } from "node-appwrite";
 
-import { adminDb, databaseId } from "@/lib/appwrite/db";
-
-/** Matches the collection created by `scripts/setup-appwrite.mjs`. */
-const REMINDERS = "reminders";
+import { adminDb, databaseId, TABLES } from "@/lib/appwrite/db";
 
 type Row = Models.Document & Record<string, unknown>;
 
@@ -17,123 +14,137 @@ export type Reminder = {
   at: number;
   state: string;
   tries: number;
+  dueAt: number;
+  kind: string;
 };
 
 function str(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
 }
-
 function num(value: unknown, fallback = 0): number {
-  return typeof value === "number" ? value : fallback;
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
 function toReminder(row: Row): Reminder {
+  const dueAt = num(row.due_at);
+  const d = dueAt > 0 ? new Date(dueAt) : null;
+  // Derive Tashkent-ish date/minute for legacy callers (UTC+5 approximation not perfect, but caller should prefer dueAt).
+  const uz = d ? new Date(d.getTime() + 5 * 60 * 60 * 1000) : null;
+  const date = str(row.date) || (uz ? uz.toISOString().slice(0, 10) : "");
+  const at = num(row.at) || (uz ? uz.getUTCHours() * 60 + uz.getUTCMinutes() : 0);
+  const status = str(row.status, "pending");
   return {
     id: row.$id,
-    user: str(row.user),
-    booking: str(row.booking),
-    date: str(row.date),
-    at: num(row.at),
-    state: str(row.state, "pending"),
-    tries: num(row.tries),
+    user: str(row.user_id) || str(row.user),
+    booking: str(row.booking_id) || str(row.booking),
+    date,
+    at,
+    state: status,
+    tries: num(row.attempts ?? row.tries),
+    dueAt,
+    kind: str(row.kind, "reminder"),
   };
 }
 
-/**
- * Queue a reminder. A 409 means the unique `once` index already has a row for
- * this booking — that is the normal repeat-run case. A reschedule refreshes
- * that row instead of creating a second one.
- *
- * Returns true only when a new row was created.
- */
+function dueAtFrom(date: string, atMinute: number): number {
+  // Interpret date+minute as Asia/Tashkent (UTC+5), store as UTC epoch ms.
+  const [y, m, d] = date.split("-").map((v) => Number(v));
+  const hour = Math.floor(atMinute / 60);
+  const minute = atMinute % 60;
+  const utcMs = Date.UTC(y, (m || 1) - 1, d || 1, hour - 5, minute, 0, 0);
+  return utcMs;
+}
+
 export async function ensureReminder(data: {
   user: string;
   booking: string;
   date: string;
   at: number;
+  kind?: string;
 }): Promise<boolean> {
+  const kind = data.kind ?? "reminder";
+  const due_at = dueAtFrom(data.date, data.at);
   try {
     await adminDb().createDocument({
       databaseId: databaseId(),
-      collectionId: REMINDERS,
+      collectionId: TABLES.reminders,
       documentId: ID.unique(),
-      data: { ...data, state: "pending", tries: 0 },
+      data: { user_id: data.user, booking_id: data.booking, kind, due_at, status: "pending", attempts: 0, sent_at: 0 },
     });
     return true;
   } catch (error) {
     if (!(error instanceof AppwriteException && error.code === 409)) throw error;
     const existing = await adminDb().listDocuments({
       databaseId: databaseId(),
-      collectionId: REMINDERS,
-      queries: [Query.equal("booking", data.booking), Query.limit(1)],
+      collectionId: TABLES.reminders,
+      queries: [Query.equal("booking_id", data.booking), Query.equal("kind", kind), Query.limit(1)],
     });
-    const row = existing.documents[0];
-    if (row && str(row.state) !== "sent") {
+    const row = existing.documents[0] as Row | undefined;
+    if (row && str(row.status) !== "sent") {
       await adminDb().updateDocument({
         databaseId: databaseId(),
-        collectionId: REMINDERS,
+        collectionId: TABLES.reminders,
         documentId: row.$id,
-        data: { date: data.date, at: data.at, user: data.user, state: "pending", tries: 0 },
+        data: { due_at, user_id: data.user, status: "pending", attempts: 0, sent_at: 0 },
       });
     }
     return false;
   }
 }
 
-/** Every still-pending reminder due on or before `date`. */
 export async function listPending(date: string): Promise<Reminder[]> {
+  // Legacy signature: list pending up to end of date in Tashkent.
+  const end = dueAtFrom(date, 23 * 60 + 59);
   const result = await adminDb().listDocuments({
     databaseId: databaseId(),
-    collectionId: REMINDERS,
+    collectionId: TABLES.reminders,
     queries: [
-      Query.lessThanEqual("date", date),
-      Query.equal("state", "pending"),
-      Query.orderAsc("date"),
+      Query.equal("status", "pending"),
+      Query.lessThanEqual("due_at", end),
+      Query.orderAsc("due_at"),
       Query.limit(100),
     ],
   });
   return (result.documents as Row[]).map(toReminder);
 }
 
-/** Pending reminders due on `nowDate` inside [fromMinute, toMinute]. */
 export async function listDue(
   nowDate: string,
   fromMinute: number,
   toMinute: number,
 ): Promise<Reminder[]> {
+  const from = dueAtFrom(nowDate, fromMinute);
+  const to = dueAtFrom(nowDate, toMinute);
   const result = await adminDb().listDocuments({
     databaseId: databaseId(),
-    collectionId: REMINDERS,
+    collectionId: TABLES.reminders,
     queries: [
-      Query.equal("date", nowDate),
-      Query.equal("state", "pending"),
-      Query.greaterThanEqual("at", fromMinute),
-      Query.lessThanEqual("at", toMinute),
+      Query.equal("status", "pending"),
+      Query.greaterThanEqual("due_at", from),
+      Query.lessThanEqual("due_at", to),
+      Query.orderAsc("due_at"),
       Query.limit(100),
     ],
   });
-
   return (result.documents as Row[]).map(toReminder);
 }
 
-/** Close a reminder so no later run can deliver it twice. */
 export async function markSent(id: string): Promise<void> {
   await adminDb().updateDocument({
     databaseId: databaseId(),
-    collectionId: REMINDERS,
+    collectionId: TABLES.reminders,
     documentId: id,
-    data: { state: "sent" },
+    data: { status: "sent", sent_at: Date.now() },
   });
 }
 
-/** Count a failed delivery. After the cap the row is closed for good. */
 export async function markFailed(id: string, tries: number, maxTries: number): Promise<boolean> {
   const next = tries + 1;
   await adminDb().updateDocument({
     databaseId: databaseId(),
-    collectionId: REMINDERS,
+    collectionId: TABLES.reminders,
     documentId: id,
-    data: next >= maxTries ? { tries: next, state: "sent" } : { tries: next },
+    data: next >= maxTries ? { attempts: next, status: "failed" } : { attempts: next },
   });
   return next >= maxTries;
 }

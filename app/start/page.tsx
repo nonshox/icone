@@ -5,7 +5,7 @@ import { Suspense } from "react";
 
 import { getCurrentUser } from "@/lib/auth/session";
 import { homeForRole } from "@/lib/auth/home";
-import { getProfile } from "@/lib/domain/account";
+import { ensureProfile, getProfile } from "@/lib/domain/account";
 
 export const metadata = routeMetadata({
   path: "/start",
@@ -20,10 +20,11 @@ async function RoleHome() {
     redirect(`/sign-in?next=${encodeURIComponent("/start")}`);
   }
 
-  const profile = await getProfile(user.id);
-  if (!profile) {
-    redirect(`/sign-in?next=${encodeURIComponent("/start")}`);
-  }
+  const profile = (await getProfile(user.id)) ?? (await ensureProfile({
+    $id: user.id,
+    name: String(user.name ?? "Member"),
+    phone: String(user.phone ?? ""),
+  }));
 
   redirect(homeForRole(profile.role));
   return null;

@@ -115,7 +115,9 @@ function ProfessionalVerification() {
             onValueChange={(value) => setVerified(value as "all" | "true" | "false")}
           >
             <SelectTrigger id="verify-filter" className="h-9 w-full">
-              <SelectValue />
+              <SelectValue>
+                {verified === "all" ? t("padmin.verify.all") : verified === "true" ? t("padmin.verify.verified") : t("padmin.verify.unverified")}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">
@@ -144,7 +146,12 @@ function ProfessionalVerification() {
       </div>
 
       {professionals.error ? (
-        <FormError text={message(professionals.error, t("admin.loadError"))} />
+        <div className="space-y-2">
+          <FormError text={message(professionals.error, t("admin.loadError"))} />
+          <Button type="button" size="sm" variant="outline" onClick={() => professionals.refetch()}>
+            <T k="admin.retry" />
+          </Button>
+        </div>
       ) : null}
 
       {professionals.isPending ? (

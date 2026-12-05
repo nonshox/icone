@@ -113,11 +113,10 @@ export function BookingDetail({ id }: { id: string }) {
   const insideCustomerWindow = canCustomerCancelAt(row.date, row.start, clock, cutoff);
   const canCancel = CANCELLABLE.includes(row.status) && (isStaff || insideCustomerWindow);
   const canRebook =
-    row.status === "done" ||
-    row.status === "noshow" ||
-    row.status === "cancelled" ||
-    row.status === "rejected";
-  const canReview = row.status === "done" && !row.reviewed;
+    row.status === "completed" ||
+    row.status === "no_show" ||
+    row.status === "cancelled";
+  const canReview = row.status === "completed" && !row.reviewed;
 
   return (
     <div className="space-y-4">

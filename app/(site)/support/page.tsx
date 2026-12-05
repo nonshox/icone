@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { routeMetadata } from "@/lib/metadata";
 import { T } from "@/components/i18n/t";
-import { SupportTicketForm } from "@/components/support/support-ticket-form";
+import { SupportForm } from "@/components/support/support-form";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -55,7 +55,7 @@ async function ContactSupport() {
       </Card>
     );
   }
-  return <SupportTicketForm />;
+  return <SupportForm />;
 }
 
 export default function SupportPage() {

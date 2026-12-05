@@ -116,7 +116,7 @@ function ErrorPanel() {
 async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const barber = await getBarber(id).catch(() => null);
-  if (!barber || "" || !barber.active || barber.state !== "active") notFound();
+  if (!barber || barber.state === "suspended") notFound();
 
   const loaded = await Promise.all([
     getBarberHours(id).catch(() => []),
@@ -173,10 +173,10 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                         <span>({reviews.length})</span>
                       </span>
                     ) : null}
-                    {barber.years > 0 ? (
+                    {(barber.years ?? 0) > 0 ? (
                       <span className="flex items-center gap-1.5">
                         <Award className="size-3.5" aria-hidden />
-                        {barber.years} <T k="barber.years" />
+                        {barber.years ?? 0} <T k="barber.years" />
                       </span>
                     ) : null}
                   </div>

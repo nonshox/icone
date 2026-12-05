@@ -7,7 +7,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/appwrite/server";
 import { normalizePhone } from "@/lib/auth/phone";
 import { verifyWebAppInitData } from "@/lib/auth/telegram";
-import { ensureProfile, updateProfile } from "@/lib/domain/account";
+import { ensureProfile, markPhoneVerified, updateProfile } from "@/lib/domain/account";
 import { serverEnv } from "@/lib/env";
 import { apiError, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -55,7 +55,8 @@ export async function POST(request: NextRequest) {
     }
 
     await ensureProfile({ $id: userId, name: telegram.firstName });
-    await updateProfile(userId, { phone });
+    await updateProfile(userId, { phone, telegramUsername: telegram.username ?? "" });
+    await markPhoneVerified(userId, phone);
     await users.updatePrefs({
       userId,
       prefs: {

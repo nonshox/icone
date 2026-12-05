@@ -19,7 +19,7 @@ const idSchema = z.object({
 
 const stateSchema = z.object({
   id: z.string().trim().min(1, "Pick a review to moderate.").max(36),
-  state: z.enum(["open", "hidden"]),
+  state: z.enum(["published", "hidden"]),
 });
 
 /** GET /api/admin/reviews — all reviews, newest first, for moderation. */

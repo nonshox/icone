@@ -9,7 +9,6 @@ import {
   bool,
   clean,
   create,
-  first,
   get,
   getMany,
   json,
@@ -21,72 +20,83 @@ import {
 } from "./crud";
 import type { Barber, Locale, ProState } from "./types";
 
-/** A barber document, mapped. The row itself is only used inside this file. */
 export type BarberRow = Barber;
 
 const SIZES = {
-  name: 64,
-  title: 64,
-  slug: 64,
+  name: 80,
+  title: 80,
+  slug: 80,
   bio: 1024,
   photo: 512,
-  cover: 512,
   address: 160,
   entrance: 160,
   city: 64,
   district: 64,
-  skills: 256,
-  langs: 64,
-  phone: 32,
-  social: 256,
-  facilities: 256,
-  policy: 512,
+  skills: 48,
+  phone: 24,
+  social: 255,
+  policy: 2000,
 };
 
+function toPoint(row: Row): { lat: number; lng: number } {
+  const loc = row.location;
+  if (Array.isArray(loc) && loc.length === 2) {
+    const lng = Number(loc[0]);
+    const lat = Number(loc[1]);
+    if (Number.isFinite(lat) && Number.isFinite(lng)) return { lat, lng };
+  }
+  return { lat: num(row.lat), lng: num(row.lng) };
+}
+
+function toSkills(value: unknown): string {
+  if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean).join(", ");
+  return str(value);
+}
+
 export function toBarber(row: Row): BarberRow {
-  const state = str(row.state, "active");
+  const status = str(row.status, "pending");
+  const state = (status === "active" || status === "suspended" ? status : "pending") as ProState;
+  const { lat, lng } = toPoint(row);
+  const photoId = str(row.photo_id) || str(row.photo);
   return {
     id: row.$id,
-    user: str(row.user),
+    user: row.$id,
     name: str(row.name),
     title: str(row.title),
     slug: str(row.slug),
     bio: str(row.bio),
-    photo: str(row.photo),
-    cover: str(row.cover),
-    rating: num(row.rating),
-    active: bool(row.active, true),
-    state: (state === "draft" || state === "suspended" ? state : "active") as ProState,
+    photo: photoId,
+    photoId,
+    rating: 0,
+    state,
     verified: bool(row.verified),
+    approved: state === "active",
     featured: bool(row.featured),
     address: str(row.address),
     entrance: str(row.entrance),
     city: str(row.city, "Tashkent"),
     district: str(row.district),
-    lat: num(row.lat),
-    lng: num(row.lng),
-    years: num(row.years),
-    started: str(row.started),
-    skills: str(row.skills),
-    langs: str(row.langs),
+    lat,
+    lng,
+    started: "",
+    skills: toSkills(row.skills),
     phone: str(row.phone),
     telegram: str(row.telegram),
-    showPhone: row.showPhone !== false,
-    showTelegram: row.showTelegram !== false,
-    social: str(row.social),
-    facilities: str(row.facilities),
+    showPhone: row.show_phone !== false && row.showPhone !== false,
+    showTelegram: row.show_telegram !== false && row.showTelegram !== false,
+    social: str(row.social_url) || str(row.social),
     policy: str(row.policy),
-    confirm: bool(row.confirm),
-    buffer: num(row.buffer),
-    step: num(row.step, 15) || 15,
-    cutoff: num(row.cutoff, 120),
-    views: num(row.views),
+    confirm: !bool(row.auto_confirm, false),
+    buffer: num(row.buffer_min ?? row.buffer, 0),
+    step: num(row.slot_step_min ?? row.step, 15) || 15,
+    cutoff: num(row.booking_cutoff_min ?? row.cutoff, 120),
+    views: 0,
   };
 }
 
-/** Publicly bookable: approved, switched on and not suspended. */
+/** Publicly bookable: active (or verified) and not suspended. */
 export function isBookable(barber: BarberRow): boolean {
-  return barber.active && barber.state === "active";
+  return barber.state === "active" || (barber.verified && barber.state !== "suspended");
 }
 
 /* ------------------------------------------------------------------- reads */
@@ -96,181 +106,196 @@ export const getBarber = cache(async (id: string): Promise<BarberRow | null> => 
   return row ? toBarber(row) : null;
 });
 
-/** Resolve several professionals in one request, keyed by id. */
 export async function getBarbers(ids: string[]): Promise<Map<string, BarberRow>> {
   const rows = await getMany(TABLES.barbers, ids);
   return new Map(rows.map((row) => [row.$id, toBarber(row)]));
 }
 
 export const barberForUser = cache(async (userId: string): Promise<BarberRow | null> => {
-  const row = await first(TABLES.barbers, [Query.equal("user", userId)]);
+  const row = await get(TABLES.barbers, userId);
   return row ? toBarber(row) : null;
 });
 
-/** Every professional row belonging to one account (rare, but legal). */
 export async function barbersForUser(userId: string): Promise<BarberRow[]> {
-  const rows = await list(TABLES.barbers, [Query.equal("user", userId)]);
-  return rows.map(toBarber);
+  const row = await get(TABLES.barbers, userId);
+  return row ? [toBarber(row)] : [];
 }
 
-/**
- * The one canonical solo barber for the public product.
- * Prefers active independent barbers; deterministic when data is messy.
- */
 export async function getCanonicalBarber(): Promise<BarberRow | null> {
   const rows = await listBarbers();
   return rows[0] ?? null;
 }
 
 export async function listBarbers(queries: string[] = [], limit = 100): Promise<BarberRow[]> {
-  // Legacy rows were written before `state` existed and have a null value.
-  // `toBarber` treats those as active, so filter after mapping instead of
-  // excluding them with a database-level equality query.
   const rows = await list(TABLES.barbers, [
-    Query.equal("active", true),
     ...queries,
-    Query.limit(limit),
+    Query.limit(Math.max(limit, 100)),
   ]);
-  return rows.map(toBarber).filter((row) => row.state === "active");
+  return rows.map(toBarber).filter(isBookable).slice(0, limit);
 }
 
 /* ------------------------------------------------------------------ writes */
 
 export type BarberSeed = Partial<Barber> & { user: string };
 
-/**
- * Create the professional row for an approved account. Approval is not
- * atomic, so a promoted barber can be missing their row: every workspace
- * entry point calls this to repair the link instead of showing a dead shell.
- */
 export async function ensureBarber(userId: string, seed: Partial<Barber> = {}): Promise<BarberRow> {
   const existing = await barberForUser(userId);
   if (existing) return existing;
 
   const name = clean(seed.name, SIZES.name) || "Barber";
-
-  const row = await createBarber({
+  return createBarber({
     ...seed,
     user: userId,
     name,
     city: seed.city || "Tashkent",
     phone: seed.phone || "",
   });
-  return row;
+}
+
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9s-]/g, "")
+    .replace(/s+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 64) || "barber";
+}
+
+async function uniqueSlug(base: string, selfId?: string): Promise<string> {
+  const root = slugify(base);
+  for (let i = 0; i < 50; i += 1) {
+    const candidate = i === 0 ? root : `${root}-${i + 1}`;
+    const rows = await list(TABLES.barbers, [Query.equal("slug", candidate), Query.limit(1)]);
+    const hit = rows[0];
+    if (!hit || hit.$id === selfId) return candidate;
+  }
+  return `${root}-${Date.now().toString(36)}`;
+}
+
+function skillsArray(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean).slice(0, 20);
+  if (typeof value !== "string") return [];
+  return value.split(",").map((v) => v.trim()).filter(Boolean).slice(0, 20);
 }
 
 export async function createBarber(data: BarberSeed): Promise<BarberRow> {
+  const name = clean(data.name, SIZES.name) || "Barber";
+  const slug = await uniqueSlug(clean(data.slug, SIZES.slug) || name);
+  const lat = typeof data.lat === "number" ? data.lat : 0;
+  const lng = typeof data.lng === "number" ? data.lng : 0;
   const row = await create(TABLES.barbers, {
     user: data.user,
-    name: clean(data.name, SIZES.name) || "Barber",
+    name,
+    slug,
     title: clean(data.title, SIZES.title),
-    slug: clean(data.slug, SIZES.slug),
     bio: clean(data.bio, SIZES.bio),
-    photo: clean(data.photo, SIZES.photo),
-    cover: clean(data.cover, SIZES.cover),
+    photo: clean(data.photo ?? data.photoId, SIZES.photo) || "",
+    photo_id: clean(data.photo ?? data.photoId, SIZES.photo) || "",
+    phone: clean(data.phone, SIZES.phone),
+    telegram: clean(data.telegram, 64).replace(/^@/, ""),
+    social: clean(data.social, SIZES.social),
+    social_url: clean(data.social, SIZES.social),
     address: clean(data.address, SIZES.address),
     city: clean(data.city, SIZES.city) || "Tashkent",
     district: clean(data.district, SIZES.district),
-    lat: data.lat ?? 0,
-    lng: data.lng ?? 0,
-    years: Math.min(80, Math.max(0, data.years ?? 0)),
-    skills: clean(data.skills, SIZES.skills),
-    langs: clean(data.langs, SIZES.langs),
-    phone: clean(data.phone, SIZES.phone),
-    social: clean(data.social, SIZES.social),
-    facilities: clean(data.facilities, SIZES.facilities),
+    lat,
+    lng,
+    location: lat !== 0 || lng !== 0 ? [lng, lat] : null,
+    skills: typeof data.skills === "string" ? data.skills : skillsArray(data.skills).join(", "),
     policy: clean(data.policy, SIZES.policy),
-    confirm: data.confirm ?? false,
-    buffer: Math.min(120, Math.max(0, data.buffer ?? 0)),
-    step: data.step ?? 15,
-    rating: 0,
-    active: true,
-    state: data.state ?? "active",
-    verified: false,
-    featured: false,
-    views: 0,
-  });
+    entrance: clean(data.entrance, SIZES.entrance),
+    timezone: "Asia/Tashkent",
+    state: data.state === "active" ? "active" : "pending",
+    status: data.state === "active" ? "active" : "pending",
+    featured: !!data.featured,
+    confirm: !!(data.confirm ?? false),
+    auto_confirm: !(data.confirm ?? false),
+    step: Math.min(60, Math.max(5, Math.round(data.step ?? 15))),
+    slot_step_min: Math.min(60, Math.max(5, Math.round(data.step ?? 15))),
+    buffer: Math.min(120, Math.max(0, Math.round(data.buffer ?? 0))),
+    buffer_min: Math.min(120, Math.max(0, Math.round(data.buffer ?? 0))),
+    cutoff: Math.min(1440, Math.max(0, Math.round(data.cutoff ?? 120))),
+    booking_cutoff_min: Math.min(1440, Math.max(0, Math.round(data.cutoff ?? 120))),
+    showPhone: data.showPhone !== false,
+    showTelegram: data.showTelegram !== false,
+    show_phone: data.showPhone !== false,
+    show_telegram: data.showTelegram !== false,
+    verified: !!data.verified,
+    approved: data.state === "active",
+  }, data.user);
   return toBarber(row);
 }
 
-/** Patch a professional row. Unknown keys are ignored on purpose. */
 export async function updateBarber(id: string, patch: Partial<Barber>): Promise<BarberRow> {
   const data: Record<string, unknown> = {};
 
-  const setText = (key: keyof Barber, size: number) => {
-    if (typeof patch[key] === "string") data[key] = clean(patch[key], size);
+  const setText = (key: keyof Barber, target: string, size: number) => {
+    if (typeof patch[key] === "string") data[target] = clean(patch[key], size);
   };
 
-  setText("name", SIZES.name);
-  setText("title", SIZES.title);
-  setText("slug", SIZES.slug);
-  setText("bio", SIZES.bio);
-  setText("photo", SIZES.photo);
-  setText("cover", SIZES.cover);
-  setText("address", SIZES.address);
-  setText("entrance", SIZES.entrance);
-  setText("city", SIZES.city);
-  setText("district", SIZES.district);
-  setText("skills", SIZES.skills);
-  setText("phone", SIZES.phone);
-  if (typeof patch.telegram === "string")
-    data.telegram = clean(patch.telegram, 64).replace(/^@/, "");
-  if (typeof patch.showPhone === "boolean") data.showPhone = patch.showPhone;
-  if (typeof patch.showTelegram === "boolean") data.showTelegram = patch.showTelegram;
-  setText("social", SIZES.social);
-  setText("facilities", SIZES.facilities);
-  setText("policy", SIZES.policy);
+  setText("name", "name", SIZES.name);
+  setText("title", "title", SIZES.title);
+  setText("bio", "bio", SIZES.bio);
+  if (typeof patch.photo === "string") { const p = clean(patch.photo, SIZES.photo); data.photo_id = p; data.photo = p; }
+  setText("address", "address", SIZES.address);
+  setText("entrance", "entrance", SIZES.entrance);
+  setText("city", "city", SIZES.city);
+  setText("district", "district", SIZES.district);
+  setText("phone", "phone", SIZES.phone);
+  if (typeof patch.social === "string") { const v = clean(patch.social, SIZES.social); data.social_url = v; data.social = v; }
+  setText("policy", "policy", SIZES.policy);
 
-  if (typeof patch.langs === "string") data.langs = clean(patch.langs, SIZES.langs);
-  if (typeof patch.lat === "number") data.lat = patch.lat;
-  if (typeof patch.lng === "number") data.lng = patch.lng;
-  if (typeof patch.years === "number") {
-    data.years = Math.min(80, Math.max(0, Math.round(patch.years)));
+  if (typeof patch.slug === "string") {
+    data.slug = await uniqueSlug(clean(patch.slug, SIZES.slug) || "barber", id);
   }
-  if (typeof patch.confirm === "boolean") data.confirm = patch.confirm;
-  if (typeof patch.active === "boolean") data.active = patch.active;
+  if (typeof patch.telegram === "string") {
+    const v = clean(patch.telegram, 64).replace(/^@/, "");
+    data.telegram = v;
+  }
+  if (typeof patch.showPhone === "boolean") { data.show_phone = patch.showPhone; data.showPhone = patch.showPhone; }
+  if (typeof patch.showTelegram === "boolean") { data.show_telegram = patch.showTelegram; data.showTelegram = patch.showTelegram; }
+  if (typeof patch.skills === "string") { data.skills = patch.skills; }
+  if (typeof patch.lat === "number" && typeof patch.lng === "number") { data.location = [patch.lng, patch.lat]; data.lat = patch.lat; data.lng = patch.lng; }
+  else if (typeof patch.lat === "number" || typeof patch.lng === "number") {
+    const current = await getBarber(id);
+    const lat = typeof patch.lat === "number" ? patch.lat : (current?.lat ?? 0);
+    const lng = typeof patch.lng === "number" ? patch.lng : (current?.lng ?? 0);
+    data.location = lat !== 0 || lng !== 0 ? [lng, lat] : null;
+    data.lat = lat; data.lng = lng;
+  }
+  if (typeof patch.confirm === "boolean") { data.auto_confirm = !patch.confirm; data.confirm = patch.confirm; }
   if (typeof patch.verified === "boolean") data.verified = patch.verified;
   if (typeof patch.featured === "boolean") data.featured = patch.featured;
   if (typeof patch.buffer === "number") {
-    data.buffer = Math.min(120, Math.max(0, Math.round(patch.buffer)));
+    const v = Math.min(120, Math.max(0, Math.round(patch.buffer)));
+    data.buffer_min = v; data.buffer = v;
   }
   if (typeof patch.step === "number") {
-    data.step = Math.min(60, Math.max(5, Math.round(patch.step)));
+    const v = Math.min(60, Math.max(5, Math.round(patch.step)));
+    data.slot_step_min = v; data.step = v;
   }
-  if (typeof patch.state === "string") data.state = patch.state;
+  if (typeof patch.cutoff === "number") {
+    const v = Math.min(1440, Math.max(0, Math.round(patch.cutoff)));
+    data.booking_cutoff_min = v; data.cutoff = v;
+  }
+  if (typeof patch.state === "string") { data.status = patch.state; data.state = patch.state; data.approved = patch.state === "active"; }
 
-  try {
-    const row = await update(TABLES.barbers, id, data);
-    return toBarber(row);
-  } catch (error) {
-    // Graceful fallback when the "entrance" attribute is not yet in the DB schema.
-    if ("entrance" in data) {
-      const { entrance: _ignored, ...rest } = data as Record<string, unknown>;
-      void _ignored;
-      const row = await update(TABLES.barbers, id, rest);
-      return toBarber(row);
-    }
-    throw error;
-  }
+  const row = await update(TABLES.barbers, id, data);
+  return toBarber(row);
 }
 
-/** Record one profile view. Best effort — a failed count never breaks a page. */
 export async function countView(id: string): Promise<void> {
-  try {
-    const row = await get(TABLES.barbers, id);
-    if (!row) return;
-    await update(TABLES.barbers, id, { views: num(row.views) + 1 });
-  } catch (error) {
-    console.error("[domain] view count failed", error);
-  }
+  void id;
+  // v2 schema does not store view counters.
 }
 
-/** Recompute the cached average from a professional's visible reviews. */
 export async function setRating(id: string, rating: number): Promise<void> {
-  await update(TABLES.barbers, id, { rating: Math.round(rating * 10) / 10 });
+  void id;
+  void rating;
+  // v2 schema derives rating from published reviews.
 }
 
-/** Skills are stored as a comma-separated string; read them as a list. */
 export function parsedSkills(barber: BarberRow): string[] {
   const fromJson = json<string[] | string>(barber.skills, []);
   if (Array.isArray(fromJson)) return fromJson.map((item) => String(item).trim()).filter(Boolean);
@@ -280,13 +305,9 @@ export function parsedSkills(barber: BarberRow): string[] {
     .filter(Boolean);
 }
 
-/** Languages the professional can serve a client in, as a list. */
 export function parsedLangs(barber: BarberRow): Locale[] {
-  const allowed: Locale[] = ["uz", "ru", "en"];
-  return barber.langs
-    .split(",")
-    .map((item) => item.trim().toLowerCase())
-    .filter((item): item is Locale => (allowed as string[]).includes(item));
+  void barber;
+  return [];
 }
 
 export async function getBarberByUser(userId: string): Promise<Barber | null> {

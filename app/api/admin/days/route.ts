@@ -7,176 +7,81 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
 import { audit } from "@/lib/domain/audit";
-import { bool, first, get, list, num, str, type Row } from "@/lib/domain/crud";
-import { getBarber, getBarbers } from "@/lib/domain/professional";
-import { clearDay, setDay } from "@/lib/domain/schedule";
-import { isDate } from "@/lib/domain/time";
+import { get, list, num, str } from "@/lib/domain/crud";
+import { getBarber } from "@/lib/domain/professional";
+import { setDay, clearDay } from "@/lib/domain/schedule";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
-const createSchema = z
-  .object({
-    barber: z.string().trim().min(1, "Pick a barber.").max(36),
-    scope: z.literal("barber").optional(),
-    date: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date as YYYY-MM-DD.")
-      .refine(isDate, "Pick a real date."),
-    open: z.boolean(),
-    start: z.number().int().min(0).max(1440),
-    end: z.number().int().min(0).max(1440),
-    note: z.string().trim().max(64),
-  })
-  .refine((value) => !value.open || value.end > value.start, {
-    message: "Closing time must be after opening time.",
-    path: ["end"],
-  });
-
-const deleteSchema = z.object({
-  id: z.string().trim().min(1, "Pick an override to remove.").max(36),
+const createSchema = z.object({
+  barber: z.string().trim().min(1).max(36),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date."),
+  open: z.boolean(),
+  start: z.number().int().min(0).max(1439).optional(),
+  end: z.number().int().min(0).max(1440).optional(),
+  note: z.string().trim().max(128).default(""),
 });
 
-function firstIssue(error: z.ZodError, fallback: string): string {
-  return error.issues[0]?.message ?? fallback;
-}
+function firstIssue(error: z.ZodError, fallback: string): string { return error.issues[0]?.message ?? fallback; }
 
-function scopeOf(row: Row): "barber" | "branch" {
-  return str(row.kind, "barber") === "branch" ? "branch" : "barber";
-}
-
-function dayOf(row: Row) {
-  return {
-    id: row.$id,
-    barber: str(row.barber),
-    scope: scopeOf(row),
-    date: str(row.date),
-    open: bool(row.open),
-    start: num(row.start),
-    end: num(row.end),
-    note: str(row.note),
-  };
-}
-
-/** GET /api/admin/days — date overrides for independent barbers. */
 export async function GET() {
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
-
   try {
-    const rows = await list(TABLES.days, [Query.orderAsc("date"), Query.limit(200)]);
-    const allDays = rows.map(dayOf).filter((day) => day.scope === "barber");
-    const barbers = await getBarbers([...new Set(allDays.map((day) => day.barber))]);
-    return apiOk({
-      days: allDays.filter((day) => {
-        const barber = barbers.get(day.barber);
-        return Boolean(barber);
-      }),
-    });
+    const rows = await list(TABLES.days, [Query.orderDesc("date"), Query.limit(200)]);
+    const days = rows.map((row) => ({
+      id: row.$id,
+      barber: str(row.barber_id),
+      date: str(row.date),
+      open: row.is_open === true,
+      start: num(row.start_minute),
+      end: num(row.end_minute),
+      note: str(row.note),
+    }));
+    return apiOk({ days });
   } catch (error) {
     console.error("[admin] days list failed", error);
-    return apiError("Could not load date overrides.", 502, "days_failed");
+    return apiError("Could not load day overrides.", 502, "days_failed");
   }
 }
 
-/** POST /api/admin/days — add, replace or clear an owner's override for a date. */
 export async function POST(request: NextRequest) {
-  if (!isSameOrigin(request)) {
-    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
-  }
-
+  if (!isSameOrigin(request)) return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
-
   const limit = await rateLimit(`admin:days:${guard.actor.userId}`, 60, 10 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
-
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return apiError("Invalid request body.", 400, "invalid_body");
-  }
-
+  let body: unknown; try { body = await request.json(); } catch { return apiError("Invalid request body.", 400, "invalid_body"); }
   const parsed = createSchema.safeParse(body);
-  if (!parsed.success) {
-    return apiError(firstIssue(parsed.error, "Check the date override."), 400, "invalid_day");
-  }
-
+  if (!parsed.success) return apiError(firstIssue(parsed.error, "Check the day override."), 400, "invalid_day");
   try {
-    const data = parsed.data;
-    const barber = await getBarber(data.barber);
-    if (!barber || "") {
-      return apiError("That solo barber does not exist.", 404, "no_barber");
-    }
-
-    await setDay({
-      owner: data.barber,
-      scope: "barber",
-      date: data.date,
-      open: data.open,
-      start: data.start,
-      end: data.end,
-      note: data.note,
-    });
-
-    const row = await first(TABLES.days, [
-      Query.equal("barber", data.barber),
-      Query.equal("kind", "barber"),
-      Query.equal("date", data.date),
-    ]);
-    await audit({
-      actor: guard.actor.userId,
-      action: "schedule.day",
-      kind: "barber",
-      target: data.barber,
-      detail: `${data.date} ${data.open ? "open" : "closed"}`,
-    });
-    return NextResponse.json({ ok: true as const, day: row ? dayOf(row) : null }, { status: 201 });
+    const barber = await getBarber(parsed.data.barber);
+    if (!barber) return apiError("That barber does not exist.", 404, "no_barber");
+    await setDay({ owner: parsed.data.barber, date: parsed.data.date, open: parsed.data.open, start: parsed.data.start, end: parsed.data.end, note: parsed.data.note });
+    await audit({ actor: guard.actor.userId, action: "schedule.change", kind: "day", target: parsed.data.barber, detail: parsed.data.date });
+    return NextResponse.json({ ok: true as const }, { status: 201 });
   } catch (error) {
-    console.error("[admin] day save failed", error);
-    return apiError("Could not save the date override.", 502, "days_failed");
+    console.error("[admin] days create failed", error);
+    return apiError("Could not save day override.", 502, "days_failed");
   }
 }
 
-/** DELETE /api/admin/days?id=… — remove one override. */
 export async function DELETE(request: NextRequest) {
-  if (!isSameOrigin(request)) {
-    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
-  }
-
+  if (!isSameOrigin(request)) return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
-
-  const limit = await rateLimit(`admin:days:${guard.actor.userId}`, 60, 10 * 60_000);
-  if (!limit.ok) return tooManyRequests(limit.retryAfter);
-
-  const parsed = deleteSchema.safeParse({
-    id: request.nextUrl.searchParams.get("id"),
-  });
-  if (!parsed.success) {
-    return apiError(firstIssue(parsed.error, "Pick an override to remove."), 400, "invalid_id");
-  }
-
+  let body: unknown; try { body = await request.json(); } catch { return apiError("Invalid request body.", 400, "invalid_body"); }
+  const rec = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  const id = typeof rec.id === "string" ? rec.id : "";
+  if (!id) return apiError("Pick a day to remove.", 400, "invalid_id");
   try {
-    const row = await get(TABLES.days, parsed.data.id);
-    if (!row) return apiError("Override not found.", 404, "not_found");
-    const owner = str(row.barber);
-    const scope = scopeOf(row);
-    const barber = await getBarber(owner);
-    if (scope !== "barber" || !barber || "") {
-      return apiError("Override not found.", 404, "not_found");
-    }
-    await clearDay(owner, "barber", str(row.date));
-    await audit({
-      actor: guard.actor.userId,
-      action: "schedule.day",
-      kind: "barber",
-      target: owner,
-      detail: `${str(row.date)} cleared`,
-    });
+    const row = await get(TABLES.days, id);
+    if (!row) return apiError("That day no longer exists.", 404, "not_found");
+    await clearDay(str(row.barber_id), str(row.date));
+    await audit({ actor: guard.actor.userId, action: "schedule.change", kind: "day", target: str(row.barber_id), detail: str(row.date) });
     return apiOk();
   } catch (error) {
-    console.error("[admin] day delete failed", error);
-    return apiError("Could not remove the date override.", 502, "days_failed");
+    console.error("[admin] days delete failed", error);
+    return apiError("Could not remove day override.", 502, "days_failed");
   }
 }

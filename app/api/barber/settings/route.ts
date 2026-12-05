@@ -154,7 +154,7 @@ export async function PATCH(request: NextRequest) {
       await deleteImage(previous.photo).catch(() => undefined);
     }
     if (parsed.data.profile?.cover && parsed.data.profile.cover !== previous.cover) {
-      await deleteImage(previous.cover).catch(() => undefined);
+      if (previous.cover) await deleteImage(previous.cover).catch(() => undefined);
     }
 
     await audit({

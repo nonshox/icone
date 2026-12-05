@@ -1,0 +1,132 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { useT } from "@/lib/i18n/use-t";
+
+type SupportMessage = {
+  id: string; user: string; name: string; phone: string; message: string; status: "open" | "closed"; note: string; created: string;
+};
+
+export function SupportView() {
+  const t = useT();
+  const qc = useQueryClient();
+  const [filter, setFilter] = useState<"all" | "open" | "closed">("open");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  const q = useQuery({
+    queryKey: ["admin", "support"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/support", { credentials: "same-origin" });
+      const body = await res.json();
+      if (!res.ok || !body?.ok) throw new Error(body?.error?.message || "Failed");
+      return (body.messages ?? []) as SupportMessage[];
+    },
+  });
+
+  const m = useMutation({
+    mutationFn: async (input: { id: string; status?: "open" | "closed"; reply?: string; userId?: string; note?: string }) => {
+      const res = await fetch("/api/admin/support", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.ok) throw new Error(body?.error?.message || "Failed");
+    },
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["admin", "support"] }); },
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("common.error")),
+  });
+
+  const rows = (q.data ?? []).filter((r) => (filter === "all" ? true : r.status === filter));
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        {(["open", "closed", "all"] as const).map((v) => (
+          <Button key={v} type="button" size="sm" variant={filter === v ? "default" : "outline"} onClick={() => setFilter(v)}>
+            {v === "open" ? t("admin.filter.open") : v === "closed" ? t("admin.filter.closed") : t("admin.filter.all")}
+          </Button>
+        ))}
+      </div>
+
+      {q.isPending ? <p className="text-sm text-muted-foreground">{t("common.loading")}</p> : null}
+      {q.isError ? <p className="text-sm text-destructive">{(q.error as Error).message}</p> : null}
+
+      <div className="grid gap-3">
+        {rows.map((row) => {
+          const reply = drafts[row.id] ?? "";
+          const canReply = row.user.startsWith("tg_");
+          return (
+            <Card key={row.id} className="border-border/70 shadow-none">
+              <CardHeader className="space-y-2 pb-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <CardTitle className="text-sm font-medium">{row.name || t("common.user")}</CardTitle>
+                    <p className="text-xs text-muted-foreground">{row.phone || row.user}</p>
+                  </div>
+                  <Badge variant={row.status === "open" ? "default" : "secondary"}>{row.status}</Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-sm whitespace-pre-wrap break-words">{row.message}</p>
+                {row.note ? <p className="text-xs text-muted-foreground">Note: {row.note}</p> : null}
+                <p className="text-xs text-muted-foreground">{new Date(row.created).toLocaleString()}</p>
+
+                {row.status === "open" ? (
+                  <div className="space-y-2">
+                    <Textarea
+                      value={reply}
+                      onChange={(e) => setDrafts((d) => ({ ...d, [row.id]: e.target.value }))}
+                      placeholder={canReply ? "Reply to user in Telegram..." : "User has no Telegram chat id"}
+                      rows={3}
+                      maxLength={1000}
+                      disabled={!canReply}
+                    />
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={m.isPending || !canReply || !reply.trim()}
+                        onClick={() =>
+                          m.mutate(
+                            { id: row.id, reply: reply.trim(), userId: row.user, status: "closed" },
+                            { onSuccess: () => { setDrafts((d) => ({ ...d, [row.id]: "" })); toast.success("Reply sent"); } },
+                          )
+                        }
+                      >
+                        Send reply
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={m.isPending}
+                        onClick={() => m.mutate({ id: row.id, status: "closed" })}
+                      >
+                        {t("admin.action.close")}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={m.isPending}
+                    onClick={() => m.mutate({ id: row.id, status: "open" })}
+                  >
+                    {t("admin.action.reopen")}
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
+        {!q.isPending && rows.length === 0 ? <p className="text-sm text-muted-foreground">{t("admin.support.empty")}</p> : null}
+      </div>
+    </div>
+  );
+}

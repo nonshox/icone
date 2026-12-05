@@ -2,12 +2,11 @@ import "server-only";
 
 import { Query } from "node-appwrite";
 import { cache } from "react";
-
 import { TABLES } from "@/lib/appwrite/db";
 import { getCurrentUser } from "@/lib/auth/session";
 
-import { list } from "./crud";
-import { getProfile } from "./account";
+import { get, list } from "./crud";
+import { ensureProfile, getProfile } from "./account";
 import { toBarber, type BarberRow } from "./professional";
 import type { Profile } from "./types";
 
@@ -50,19 +49,25 @@ export const getActor = cache(async (): Promise<Actor | null> => {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const [profile, rows] = await Promise.all([
-    getProfile(user.id),
-    list(TABLES.barbers, [Query.equal("user", user.id), Query.limit(100)]),
-  ]);
-  if (!profile || profile.state === "suspended") return null;
-
-  const barbers = rows.map(toBarber);
-  if (barbers.length > 1) {
-    console.error("[access] ambiguous solo barber identity", {
-      barberRows: barbers.length,
-    });
+  let profile = await getProfile(user.id);
+  const row = await get(TABLES.barbers, user.id);
+  if (!profile) {
+    profile = await ensureProfile({ $id: user.id, name: String(user.name ?? "Member"), phone: String(user.phone ?? "") });
+  } else if (profile.role !== "admin") {
+    // Repair: if v2 profile was auto-created as client before migration, preserve legacy admin role.
+    try {
+      const legacy = await get("users", user.id);
+      const legacyRole = typeof legacy?.role === "string" ? legacy.role : "";
+      if (legacyRole === "admin") {
+        const { update } = await import("./crud");
+        await update(TABLES.users, user.id, { role: "admin" });
+        profile = { ...profile, role: "admin" };
+      }
+    } catch {}
   }
-  const barber = barbers[0] ?? null;
+  if (profile.state === "suspended") return null;
+
+  const barber = row ? toBarber(row) : null;
 
   return {
     userId: user.id,
@@ -96,11 +101,8 @@ export function onBarber(actor: Actor | null, barberId: string): boolean {
 /** Professionals this actor may open in the calendar. */
 export async function readableBarbers(actor: Actor): Promise<string[]> {
   if (actor.profile.role === "admin") {
-    const rows = await list(TABLES.barbers, [Query.equal("active", true), Query.limit(100)]);
-    return rows
-      .map(toBarber)
-      .filter((barber) => barber.state === "active")
-      .map((barber) => barber.id);
+    const rows = await list(TABLES.barbers, [Query.equal("status", "active"), Query.limit(100)]);
+    return rows.map(toBarber).map((barber) => barber.id);
   }
   return actor.barber ? [actor.barber.id] : [];
 }

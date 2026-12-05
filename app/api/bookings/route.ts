@@ -37,7 +37,7 @@ async function withReviewed(bookings: Awaited<ReturnType<typeof toBookingRows>>)
   if (bookings.length === 0) return bookings;
   const ids = new Set(bookings.map((booking) => booking.id));
   const rows = await list(TABLES.reviews, [Query.equal("booking", [...ids]), Query.limit(100)]);
-  const reviewed = new Set(rows.map((row) => String(row.booking)));
+  const reviewed = new Set(rows.map((row) => String(row.booking_id ?? row.booking)));
   return bookings.map((booking) => ({
     ...booking,
     reviewed: reviewed.has(booking.id),
@@ -97,14 +97,14 @@ export async function GET(request: NextRequest) {
 
       const queries = [Query.equal("date", date)];
       if (actor.profile.role !== "admin") {
-        queries.push(Query.equal("barber", allowed));
+        queries.push(Query.equal("barber_id", allowed));
       } else if (barberId) {
-        queries.push(Query.equal("barber", barberId));
+        queries.push(Query.equal("barber_id", barberId));
       }
 
       const rows = await list(TABLES.bookings, [
         ...queries,
-        Query.orderAsc("start"),
+        Query.orderAsc("start_minute"),
         Query.limit(200),
       ]);
       return apiOk({ bookings: await toBookingRows(rows.map(toBooking)) });
@@ -117,11 +117,11 @@ export async function GET(request: NextRequest) {
         return apiError("Pick a valid date.", 400, "bad_date");
       }
       const rows = await list(TABLES.bookings, [
-        Query.equal("user", actor.userId),
+        Query.equal("customer_id", actor.userId),
         Query.equal("status", ["pending", "confirmed"]),
         Query.greaterThanEqual("date", from),
         Query.orderAsc("date"),
-        Query.orderAsc("start"),
+        Query.orderAsc("start_minute"),
         Query.limit(100),
       ]);
       const bookings = await toBookingRows(rows.map(toBooking));
@@ -134,9 +134,9 @@ export async function GET(request: NextRequest) {
         return apiError("Pick a valid date.", 400, "bad_date");
       }
       const rows = await list(TABLES.bookings, [
-        Query.equal("user", actor.userId),
+        Query.equal("customer_id", actor.userId),
         Query.orderDesc("date"),
-        Query.orderDesc("start"),
+        Query.orderDesc("start_minute"),
         Query.limit(100),
       ]);
       const past = rows
@@ -147,7 +147,7 @@ export async function GET(request: NextRequest) {
     }
 
     const rows = await list(TABLES.bookings, [
-      Query.equal("user", actor.userId),
+      Query.equal("customer_id", actor.userId),
       Query.orderDesc("$createdAt"),
       Query.limit(100),
     ]);
@@ -196,6 +196,8 @@ export async function POST(request: NextRequest) {
   try {
     const result = await book({
       user: actor.userId,
+      customerName: actor.profile.name,
+      customerPhone: actor.profile.phone,
       barber: parsed.data.barber,
       services,
       date: parsed.data.date,

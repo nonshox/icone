@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Pencil, Phone, X } from "lucide-react";
+import { Loader2, Pencil, Phone, Send, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
@@ -72,6 +72,7 @@ export function AccountView({ profile }: { profile: Profile }) {
 
   const currentName = settings.data?.profile.name ?? profile.name;
   const phone = settings.data?.profile.phone ?? profile.phone;
+  const telegram = settings.data?.profile.telegramUsername ?? profile.telegramUsername ?? "";
   const prefs = settings.data?.prefs;
 
   function saveName() {
@@ -108,10 +109,25 @@ export function AccountView({ profile }: { profile: Profile }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold tracking-tight">{currentName}</p>
-            <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-muted-foreground">
-              <Phone className="size-3.5 shrink-0" aria-hidden />
-              <span className="truncate">{phone || "?"}</span>
-            </p>
+            <div className="mt-2 space-y-1.5">
+              {phone ? (
+                <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1.5 truncate text-sm text-muted-foreground hover:text-foreground">
+                  <Phone className="size-3.5 shrink-0" aria-hidden />
+                  <span className="truncate">{phone}</span>
+                </a>
+              ) : (
+                <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
+                  <Phone className="size-3.5 shrink-0" aria-hidden />
+                  <span className="truncate">—</span>
+                </p>
+              )}
+              {telegram ? (
+                <a href={`https://t.me/${telegram.replace(/^@/, "")}`} target="_blank" rel="noreferrer noopener" className="flex items-center gap-1.5 truncate text-sm text-muted-foreground hover:text-foreground">
+                  <Send className="size-3.5 shrink-0" aria-hidden />
+                  <span className="truncate">@{telegram.replace(/^@/, "")}</span>
+                </a>
+              ) : null}
+            </div>
           </div>
           <Button
             type="button"
@@ -214,6 +230,15 @@ export function AccountView({ profile }: { profile: Profile }) {
                 <T k="settings.phoneHint" />
               </p>
             </div>
+
+            {telegram ? (
+              <div className="space-y-2">
+                <Label>Telegram</Label>
+                <a href={`https://t.me/${telegram.replace(/^@/, "")}`} target="_blank" rel="noreferrer noopener" className="flex h-10 items-center rounded-xl border border-input bg-muted/40 px-3 text-sm text-muted-foreground hover:text-foreground">
+                  @{telegram.replace(/^@/, "")}
+                </a>
+              </div>
+            ) : null}
           </div>
 
           <SheetFooter>

@@ -28,8 +28,8 @@ export async function GET(_request: NextRequest, context: Context) {
     if (!detail) return apiError("Appointment not found.", 404, "not_found");
 
     const booking = detail.booking;
-    const customer = booking.user || booking.client;
-    const customerKey = booking.user ? "user" : "client";
+    const customer = booking.user || booking.contact;
+    const customerKey = booking.user ? "customer_id" : "contact_id";
 
     const [review, historyRows] = await Promise.all([
       reviewForBooking(id),

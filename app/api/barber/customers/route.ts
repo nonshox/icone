@@ -50,20 +50,20 @@ type CustomerData = {
  */
 async function loadData(workspace: Workspace): Promise<CustomerData> {
   const rows = await list(TABLES.bookings, [
-    Query.equal("barber", workspace.barber),
+    Query.equal("barber_id", workspace.barber),
     Query.orderDesc("date"),
     Query.limit(500),
   ]);
   const bookings = rows.map(toBooking);
-  const customerIds = [...new Set(bookings.map((row) => row.user || row.client).filter(Boolean))];
-  const serviceIds = [...new Set(bookings.map((row) => row.service).filter(Boolean))];
+  const customerIds = [...new Set(bookings.map((row) => row.user || row.contact).filter((v): v is string => Boolean(v)))];
+  const serviceIds = [...new Set(bookings.map((row) => row.service).filter((v): v is string => Boolean(v)))];
 
   const [profiles, clientRows, serviceRows] = await Promise.all([
     getProfiles(customerIds),
-    list(TABLES.customers, [Query.equal("business", workspace.barber), Query.limit(200)]),
+    list(TABLES.contacts, [Query.equal("barber_id", workspace.barber), Query.limit(200)]),
     serviceIds.length > 0
       ? list(TABLES.services, [Query.equal("$id", serviceIds), Query.limit(100)])
-      : [],
+      : Promise.resolve([]),
   ]);
 
   const clientNames = new Map<string, string>();
@@ -96,7 +96,7 @@ async function loadData(workspace: Workspace): Promise<CustomerData> {
 }
 
 function toCustomer(id: string, data: CustomerData) {
-  const mine = data.bookings.filter((row) => (row.user || row.client) === id);
+  const mine = data.bookings.filter((row) => (row.user || row.contact) === id);
   const profile = data.profiles.get(id);
   const client = data.clientRows.find((row) => str(row.user) === id || row.$id === id);
   return {
@@ -122,7 +122,7 @@ function toCustomer(id: string, data: CustomerData) {
 
 function bookingsOf(id: string, data: CustomerData) {
   return data.bookings
-    .filter((row) => (row.user || row.client) === id)
+    .filter((row) => (row.user || row.contact) === id)
     .map((row) => ({
       id: row.id,
       date: row.date,
@@ -146,7 +146,7 @@ export async function GET(request: NextRequest) {
   try {
     const data = await loadData(guarded.workspace);
     if (id) {
-      if (!data.bookings.some((row) => (row.user || row.client) === id)) {
+      if (!data.bookings.some((row) => (row.user || row.contact) === id)) {
         return apiError("That member is not a customer here.", 404, "not_found");
       }
       const customer = toCustomer(id, data);
@@ -155,7 +155,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const ids = [...new Set(data.bookings.map((row) => row.user || row.client).filter(Boolean))];
+    const ids = [...new Set(data.bookings.map((row) => row.user || row.contact).filter(Boolean))];
     const customers = ids
       .map((customerId) => toCustomer(customerId, data))
       .sort((a, b) => (a.last === b.last ? b.visits - a.visits : a.last < b.last ? 1 : -1));
@@ -187,7 +187,7 @@ export async function PATCH(request: NextRequest) {
   const customerId = (parsed.data.userId ?? parsed.data.client)!;
   try {
     const data = await loadData(workspace);
-    if (!data.bookings.some((row) => (row.user || row.client) === customerId)) {
+    if (!data.bookings.some((row) => (row.user || row.contact) === customerId)) {
       return apiError("That member is not a customer here.", 404, "not_found");
     }
 

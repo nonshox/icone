@@ -26,7 +26,9 @@
     "db:verify": "node scripts/db-verify.mjs",
     "db:backup": "node scripts/db-backup.mjs",
     "db:restore": "node scripts/db-restore.mjs",
-    "db:cleanup-uploads": "node scripts/cleanup-uploads.mjs"
+    "db:cleanup-uploads": "node scripts/cleanup-uploads.mjs",
+    "db:migrate:v2": "node scripts/migrate-v2.mjs",
+    "db:migrate:v2:dry": "node scripts/migrate-v2.mjs --dry-run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

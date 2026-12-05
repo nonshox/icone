@@ -116,7 +116,7 @@ export function MenuSections({
 }) {
   const t = useT();
   const { professional, admin } = useMenuRole();
-  const sections = visibleNavSections({ professional, admin });
+  const sections = visibleNavSections({ professional, admin }).filter((s) => !s.adminOnly);
 
   return (
     <div className="space-y-5">

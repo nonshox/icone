@@ -6,8 +6,7 @@ import { createAdminClient } from "./server";
 import { serverEnv } from "@/lib/env";
 
 /**
- * Table ids. One word each, matching the Appwrite collections created by
- * `scripts/setup-appwrite.mjs`.
+ * Table ids (original Appwrite collections).
  */
 export const TABLES = {
   users: "users",
@@ -17,21 +16,18 @@ export const TABLES = {
   breaks: "breaks",
   days: "days",
   bookings: "bookings",
-  apptlog: "apptlog",
-  customers: "customers",
+  bookingItems: "bookings", // v1 stored items in booking row
+  events: "events",
+  contacts: "contacts",
+  /** Compat alias. */
+  customers: "contacts",
   ratelimit: "ratelimit",
-  migrations: "migrations",
   reviews: "reviews",
-  categories: "categories",
-  places: "places",
   portfolio: "portfolio",
   reminders: "reminders",
   notifications: "notifications",
-  applications: "applications",
-  reports: "reports",
-  tickets: "tickets",
-  audit: "audit",
   settings: "settings",
+  support: "support",
 } as const;
 
 export type Table = (typeof TABLES)[keyof typeof TABLES];

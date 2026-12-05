@@ -2,7 +2,9 @@
  * Domain types. Every entity the product knows about lives here so route
  * handlers, views and queries all speak the same language.
  *
- * Field names match the Appwrite keys one-for-one; see docs/DATA.md.
+ * Internal names stay stable where practical; converters in lib/domain map
+ * them to the deployed v2 Appwrite schema (see docs/DATA.md and
+ * icone_v2_schema.json).
  */
 
 /* ------------------------------------------------------------- primitives */
@@ -15,27 +17,17 @@ export type Locale = "uz" | "ru" | "en";
 export const TEAM_ROLES = ["owner", "manager", "reception", "barber"] as const;
 export type TeamRole = (typeof TEAM_ROLES)[number];
 
-/** The four booking states, plus the two terminal ones. */
+/** Canonical booking states (v2). Legacy values are normalized on read. */
 export const STATUSES = [
   "pending",
   "confirmed",
-  "rejected",
+  "completed",
   "cancelled",
-  "done",
-  "noshow",
+  "no_show",
 ] as const;
 export type Status = (typeof STATUSES)[number];
 
-/**
- * Statuses that hold a slot open on the calendar. This is the one authority
- * for "does this appointment occupy a future chair?" — compare with
- * `isHolding()` rather than spelling out statuses at call sites.
- *
- * `done` is deliberately absent: a finished visit is history, the client has
- * left, and the chair must be bookable again. It still counts as a visit in
- * the CRM (`isVisit`) and as completed revenue, but it never blocks a slot.
- * `BUSY_STATUSES` is retained as an alias for any older callers.
- */
+/** Statuses that hold a slot open on the calendar. */
 export const HOLDING_STATUSES: readonly Status[] = ["pending", "confirmed"];
 export const BUSY_STATUSES: readonly Status[] = HOLDING_STATUSES;
 
@@ -43,33 +35,29 @@ export function isHolding(status: Status): boolean {
   return HOLDING_STATUSES.includes(status);
 }
 
-/** Statuses a customer can still walk away from without a record of blame. */
+/** Statuses a customer can still walk away from. */
 export const CANCELLABLE: readonly Status[] = HOLDING_STATUSES;
 
 export function isCancellable(status: Status): boolean {
   return CANCELLABLE.includes(status);
 }
 
-/**
- * Statuses that count as a visit in the CRM — the person was seen or is still
- * expected. Wider than `HOLDING_STATUSES` because completed visits belong in
- * a customer's history even though they no longer hold a future slot.
- */
-export const VISIT_STATUSES: readonly Status[] = ["pending", "confirmed", "done"];
+/** Statuses that count as a visit in CRM/history. */
+export const VISIT_STATUSES: readonly Status[] = ["pending", "confirmed", "completed"];
 
 export function isVisit(status: Status): boolean {
   return VISIT_STATUSES.includes(status);
 }
 
-/** A visit that actually finished; historical, but real revenue and history. */
-export const COMPLETED_STATUSES: readonly Status[] = ["done"];
+/** A visit that actually finished. */
+export const COMPLETED_STATUSES: readonly Status[] = ["completed"];
 
 export function isCompleted(status: Status): boolean {
   return COMPLETED_STATUSES.includes(status);
 }
 
 /** Terminal states where the appointment will not take place. */
-export const DISMISSED_STATUSES: readonly Status[] = ["cancelled", "rejected", "noshow"];
+export const DISMISSED_STATUSES: readonly Status[] = ["cancelled", "no_show"];
 
 export function isDismissed(status: Status): boolean {
   return DISMISSED_STATUSES.includes(status);
@@ -77,18 +65,16 @@ export function isDismissed(status: Status): boolean {
 
 export type StatusLabel = Record<Status, string>;
 
-/** Neutral labels used where no dictionary key is available yet. */
 export const STATUS_LABEL: StatusLabel = {
   pending: "Pending",
   confirmed: "Confirmed",
-  rejected: "Rejected",
+  completed: "Completed",
   cancelled: "Cancelled",
-  done: "Completed",
-  noshow: "No-show",
+  no_show: "No-show",
 };
 
-/** Where an appointment came from. */
-export type Source = "online" | "walkin" | "phone" | "manual";
+/** Where an appointment came from (v2). */
+export type Source = "online" | "staff" | "admin";
 
 /* --------------------------------------------------------------- accounts */
 
@@ -97,11 +83,12 @@ export type Profile = {
   name: string;
   phone: string;
   username: string;
+  telegramUsername: string;
+  avatarUrl: string;
   role: Role;
   locale: Locale;
-  plan: string;
   state: "active" | "suspended";
-  /** Notification toggles, parsed from `users.prefs`. */
+  /** Notification toggles (stored in v2_users.preferences JSON). */
   prefs: NotificationPrefs;
 };
 
@@ -116,33 +103,40 @@ export type NotificationPrefs = {
   booking: boolean;
   reminder: boolean;
   business: boolean;
+  phoneVerified: boolean;
 };
 
 export type SessionUser = {
   id: string;
   name: string;
-  phone: string;
+  phone: string | null;
+  telegramId: string | null;
+  telegramUsername: string | null;
 };
 
 /* ------------------------------------------------------ professional side */
 
 /** Lifecycle of a professional or business account. */
-export const PRO_STATES = ["draft", "active", "suspended"] as const;
+export const PRO_STATES = ["pending", "active", "suspended", "draft"] as const;
 export type ProState = (typeof PRO_STATES)[number];
 
 export type Barber = {
   id: string;
+  /** Owner auth user id; same as id in v2. */
   user: string;
   name: string;
   title: string;
   slug: string;
   bio: string;
+  /** Storage file id (v2 photo_id). */
   photo: string;
-  cover: string;
+  photoId: string;
+  cover?: string;
   rating: number;
-  active: boolean;
+  active?: boolean;
   state: ProState;
   verified: boolean;
+  approved: boolean;
   featured: boolean;
   address: string;
   entrance: string;
@@ -150,18 +144,17 @@ export type Barber = {
   district: string;
   lat: number;
   lng: number;
-  years: number;
   started: string;
+  years?: number;
   skills: string;
-  langs: string;
+  langs?: string;
   phone: string;
   telegram: string;
   showPhone: boolean;
   showTelegram: boolean;
   social: string;
-  facilities: string;
   policy: string;
-  /** true = the barber approves each request, false = instant confirmation. */
+  /** true = barber approves each request (v2 auto_confirm=false). */
   confirm: boolean;
   buffer: number;
   step: number;
@@ -250,9 +243,11 @@ export type Service = {
   name: string;
   note: string;
   price: number;
+  /** Duration in minutes (v2 duration_min). */
   time: number;
   buffer: number;
   active: boolean;
+  /** Storage file id (v2 image_id). */
   image: string;
   category: string;
   featured: boolean;
@@ -298,24 +293,26 @@ export type Scope = "barber" | "branch";
 
 export type Window = { start: number; end: number };
 
-export type HourRow = Window & { day: number; scope: Scope };
+export type HourRow = Window & { day: number; scope?: string };
 
-export type BreakRow = Window & { day: number; scope: Scope; note: string };
+export type BreakRow = Window & { day: number; note: string; scope?: string; id?: string };
 
 export type DayRow = Window & {
   date: string;
   open: boolean;
   note: string;
-  scope: Scope;
+  scope?: string;
 };
 
 /* ---------------------------------------------------------- appointments */
 
 export type Booking = {
   id: string;
+  /** Customer auth id (v2 customer_id). */
   user: string;
-  client: string;
+  contact: string;
   barber: string;
+  /** Primary service id (denormalized). */
   service: string;
   /** Every service booked in this visit, primary first. */
   items: string[];
@@ -326,9 +323,13 @@ export type Booking = {
   status: Status;
   source: Source;
   note: string;
-  innote: string;
+  private: string;
   createdby: string;
   created: string;
+  customerName: string;
+  customerPhone: string;
+  /** @deprecated compat */
+  client?: string;
 };
 
 /** A booking with the names the UI needs, resolved server-side. */
@@ -346,10 +347,10 @@ export type AppointmentLogEntry = {
   booking: string;
   from: Status | "";
   to: Status;
-  by: string;
+  actor: string;
   note: string;
   kind: string;
-  at: string;
+  at: number | string;
 };
 
 /**
@@ -407,11 +408,14 @@ export type Review = {
   user: string;
   barber: string;
   booking: string;
+  /** 1-5 */
   rate: number;
   note: string;
-  state: "open" | "hidden" | "reported";
+  reply: string;
+  state: "pending" | "published" | "hidden";
   created: string;
   userName: string;
+  repliedAt: number;
 };
 
 export type Slot = {
@@ -423,7 +427,9 @@ export type Slot = {
 export type PortfolioItem = {
   id: string;
   barber: string;
+  /** Storage file id (v2 file_id). */
   url: string;
+  fileId: string;
   note: string;
   group: string;
   sort: number;
@@ -490,29 +496,6 @@ export type ApplicationStep = {
 
 /* --------------------------------------------------------------- platform */
 
-export type Report = {
-  id: string;
-  reporter: string;
-  kind: "user" | "barber" | "review" | "booking" | "business" | "other";
-  target: string;
-  note: string;
-  detail: string;
-  state: "open" | "review" | "resolved" | "rejected";
-  actor: string;
-  created: string;
-};
-
-export type Ticket = {
-  id: string;
-  user: string;
-  topic: string;
-  body: string;
-  reply: string;
-  state: "open" | "answered" | "closed";
-  actor: string;
-  created: string;
-};
-
 export type AuditEntry = {
   id: string;
   actor: string;
@@ -530,6 +513,20 @@ export type Notification = {
   body: string;
   kind: string;
   state: "new" | "read";
+  /** Route path (v2 route). */
   link: string;
+  source: string;
+  target: string;
+  readat: number;
   created: string;
+};
+
+
+export type Report = {
+  id: string; reporter: string; kind: string; target: string; note: string; detail: string;
+  state: "open" | "review" | "resolved" | "rejected"; actor: string; created: string;
+};
+export type Ticket = {
+  id: string; user: string; topic: string; body: string; reply: string;
+  state: "open" | "answered" | "closed"; actor: string; created: string;
 };

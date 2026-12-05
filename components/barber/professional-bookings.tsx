@@ -12,12 +12,11 @@ import { toast } from "sonner";
 
 /** Only the transitions the domain accepts (mirrors the calendar actions). */
 const NEXT: Record<Status, Status[]> = {
-  pending: ["confirmed", "rejected", "cancelled"],
-  confirmed: ["done", "noshow", "cancelled"],
-  rejected: [],
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["completed", "no_show", "cancelled"],
   cancelled: [],
-  done: [],
-  noshow: [],
+  completed: [],
+  no_show: [],
 };
 
 function group(rows: BookingRow[]): Array<[string, BookingRow[]]> {

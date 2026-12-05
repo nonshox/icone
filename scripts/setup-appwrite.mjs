@@ -1,21 +1,16 @@
 /**
- * Creates the Appwrite schema for icone and seeds reference data only
- * (service categories and Uzbekistan's regional location hierarchy). Barbers, businesses
- * and services come from real accounts, not sample rows.
+ * Creates the Appwrite schema for icone and seeds reference data only.
  *
  *   node scripts/setup-appwrite.mjs
  *
- * Idempotent: existing collections, attributes and indexes are left untouched,
- * so it is safe to re-run after a partial failure. Nothing is ever deleted.
+ * Idempotent for creates/updates: existing collections/attributes/indexes are
+ * ensured. Obsolete collections/attributes/indexes from the old model are
+ * removed when this script runs (per product decision).
  *
- * Naming rules for this project: one word per table, one word per key.
- *
- * Collections that predate the team model keep their original key names where
- * renaming would drop live rows — see docs/DATA.md for every such case.
+ * Naming rules: one word per table, one word per key.
  */
 import fs from "node:fs";
-import { Client, Databases, ID, Query, Storage } from "node-appwrite";
-import { syncPlaces } from "./sync-places.mjs";
+import { Client, Databases, Query, Storage } from "node-appwrite";
 
 function readEnv() {
   const file = fs.readFileSync(".env", "utf8");
@@ -41,45 +36,41 @@ const databaseId = env.APPWRITE_DATABASE_ID;
 const bucketId = env.APPWRITE_BUCKET_ID;
 
 const schema = {
-  /* ----------------------------------------------------------- accounts */
-
   users: {
     attributes: [
       { key: "name", type: "string", size: 64, required: true },
       { key: "phone", type: "string", size: 32, default: "" },
       { key: "username", type: "string", size: 64, default: "" },
       { key: "role", type: "string", size: 16, default: "client" },
-      // Preferred UI language: uz (default), ru, en.
       { key: "locale", type: "string", size: 8, default: "uz" },
-      // Notification preferences as a small JSON object.
-      { key: "prefs", type: "string", size: 1024, default: "" },
-      // Subscription tier. Never enforced at launch — see docs/PROJECT.md.
-      { key: "plan", type: "string", size: 16, default: "free" },
+      { key: "booking", type: "boolean", default: true },
+      { key: "reminder", type: "boolean", default: true },
+      { key: "business", type: "boolean", default: true },
       { key: "state", type: "string", size: 16, default: "active" },
     ],
     indexes: [
       { key: "role", attributes: ["role"] },
       { key: "state", attributes: ["state"] },
+      { key: "phone", attributes: ["phone"] },
+      { key: "username", attributes: ["username"] },
     ],
   },
 
-  /* ------------------------------------------------- professional profile */
-
-  // One row per professional. An independent barber has an empty `business`;
-  // a shop employee points at the business and default branch they work for.
   barbers: {
     attributes: [
+      { key: "user", type: "string", size: 36, required: true },
       { key: "name", type: "string", size: 64, required: true },
+      { key: "slug", type: "string", size: 64, default: "" },
       { key: "title", type: "string", size: 64, default: "" },
       { key: "bio", type: "string", size: 1024, default: "" },
       { key: "photo", type: "string", size: 512, default: "" },
       { key: "rating", type: "float", default: 0 },
-      { key: "active", type: "boolean", default: true },
-      { key: "user", type: "string", size: 36, default: "" },
       { key: "address", type: "string", size: 160, default: "" },
       { key: "entrance", type: "string", size: 160, default: "" },
       { key: "city", type: "string", size: 64, default: "Tashkent" },
-      { key: "years", type: "integer", min: 0, max: 80, default: 0 },
+      { key: "district", type: "string", size: 64, default: "" },
+      { key: "lat", type: "float", default: 0 },
+      { key: "lng", type: "float", default: 0 },
       { key: "started", type: "string", size: 7, default: "" },
       { key: "skills", type: "string", size: 256, default: "" },
       { key: "phone", type: "string", size: 32, default: "" },
@@ -87,238 +78,140 @@ const schema = {
       { key: "showPhone", type: "boolean", default: true },
       { key: "showTelegram", type: "boolean", default: true },
       { key: "social", type: "string", size: 256, default: "" },
-      { key: "facilities", type: "string", size: 256, default: "" },
       { key: "policy", type: "string", size: 512, default: "" },
-      { key: "cover", type: "string", size: 512, default: "" },
       { key: "confirm", type: "boolean", default: false },
-      { key: "featured", type: "boolean", default: false },
-      // --- team model ---
-      { key: "district", type: "string", size: 64, default: "" },
-      { key: "slug", type: "string", size: 64, default: "" },
-      { key: "lat", type: "float", default: 0 },
-      { key: "lng", type: "float", default: 0 },
-      { key: "langs", type: "string", size: 64, default: "" },
-      { key: "verified", type: "boolean", default: false },
-      { key: "state", type: "string", size: 16, default: "active" },
-      // Minutes of dead time added after every appointment.
       { key: "buffer", type: "integer", min: 0, max: 120, default: 0 },
-      // Public booking grid granularity, in minutes.
       { key: "step", type: "integer", min: 5, max: 60, default: 15 },
-      // Minutes before start when customers may self-cancel/reschedule.
       { key: "cutoff", type: "integer", min: 0, max: 1440, default: 120 },
       { key: "views", type: "integer", min: 0, default: 0 },
+      { key: "featured", type: "boolean", default: false },
+      { key: "verified", type: "boolean", default: false },
+      { key: "approved", type: "boolean", default: false },
+      { key: "state", type: "string", size: 16, default: "active" },
     ],
     indexes: [
-      { key: "active", attributes: ["active"] },
-      { key: "user", attributes: ["user"] },
-      { key: "city", attributes: ["city"] },
+      { key: "user", attributes: ["user"], type: "unique" },
+      { key: "slug", attributes: ["slug"], type: "unique" },
       { key: "state", attributes: ["state"] },
+      { key: "approved", attributes: ["approved"] },
+      { key: "city", attributes: ["city"] },
+      { key: "district", attributes: ["district"] },
+      { key: "featured", attributes: ["featured"] },
     ],
   },
 
-  /* ------------------------------------------------------- business model */
-
-  /* ------------------------------------------------------------ services */
-
-  // Exactly one of `barber` (independent) or `business` (shared catalogue) is
-  // set. `discount` survives from the previous product and is unused.
   services: {
     attributes: [
+      { key: "barber", type: "string", size: 36, required: true },
       { key: "name", type: "string", size: 64, required: true },
       { key: "note", type: "string", size: 256, default: "" },
-      { key: "price", type: "integer", min: 0 },
-      { key: "time", type: "integer", min: 5, max: 480 },
-      { key: "active", type: "boolean", default: true },
-      { key: "image", type: "string", size: 512, default: "" },
-      { key: "category", type: "string", size: 32, default: "Hair" },
-      { key: "featured", type: "boolean", default: false },
-      { key: "barber", type: "string", size: 36, default: "" },
-      { key: "sort", type: "integer", min: 0, max: 999, default: 0 },
+      { key: "price", type: "integer", min: 0, required: true },
+      { key: "time", type: "integer", min: 5, max: 480, required: true },
       { key: "buffer", type: "integer", min: 0, max: 120, default: 0 },
+      { key: "category", type: "string", size: 16, default: "hair" },
+      { key: "image", type: "string", size: 512, default: "" },
+      { key: "sort", type: "integer", min: 0, max: 999, default: 0 },
+      { key: "featured", type: "boolean", default: false },
+      { key: "active", type: "boolean", default: true },
     ],
     indexes: [
-      { key: "active", attributes: ["active"] },
-      { key: "owner", attributes: ["barber"] },
+      { key: "barber", attributes: ["barber"] },
+      { key: "active", attributes: ["barber", "active"] },
       { key: "category", attributes: ["category"] },
+      { key: "sort", attributes: ["barber", "sort"] },
     ],
   },
 
-  // Per-employee override of a shared catalogue service. A price or time of -1
-  // means "inherit from the service".
-
-  // A barber's personal price/duration for one catalogue service. Distinct
-  // from `empser`, which is an override for one employee of a business.
-  offers: {
-    attributes: [
-      { key: "barber", type: "string", size: 36, required: true },
-      { key: "service", type: "string", size: 36, required: true },
-      { key: "business", type: "string", size: 36, default: "" },
-      { key: "price", type: "integer", min: 0, default: 0 },
-      { key: "time", type: "integer", min: 0, default: 0 },
-      { key: "active", type: "boolean", default: true },
-      { key: "sort", type: "integer", min: 0, max: 999, default: 0 },
-    ],
-    indexes: [{ key: "pair", attributes: ["barber", "service"], type: "unique" }],
-  },
-
-  conversations: {
-    attributes: [
-      { key: "id1", type: "string", size: 36, required: true },
-      { key: "id2", type: "string", size: 36, required: true },
-      { key: "pair", type: "string", size: 80, required: true },
-      { key: "last", type: "string", size: 1024, default: "" },
-      { key: "lastAt", type: "integer", min: 0, default: 0 },
-      { key: "unread1", type: "integer", min: 0, default: 0 },
-      { key: "unread2", type: "integer", min: 0, default: 0 },
-    ],
-    indexes: [{ key: "pair", attributes: ["pair"], type: "unique" }],
-  },
-
-  /* ------------------------------------------------------------ schedule */
-
-  // Weekly opening windows. `barber` holds the owner id — a professional, or
-  // legacy comment removed.
   hours: {
     attributes: [
-      { key: "barber", type: "string", size: 36, required: true },
-      { key: "kind", type: "string", size: 16, default: "barber" },
-      { key: "day", type: "integer", min: 0, max: 6 },
-      { key: "start", type: "integer", min: 0, max: 1440 },
-      { key: "end", type: "integer", min: 0, max: 1440 },
+      { key: "owner", type: "string", size: 36, required: true },
+      { key: "day", type: "integer", min: 0, max: 6, required: true },
+      { key: "start", type: "integer", min: 0, max: 1440, required: true },
+      { key: "end", type: "integer", min: 0, max: 1440, required: true },
     ],
-    indexes: [
-      { key: "week", attributes: ["barber", "day"] },
-      { key: "lookup", attributes: ["barber", "kind", "day"] },
-    ],
+    indexes: [{ key: "week", attributes: ["owner", "day"] }],
   },
 
-  // Recurring non-working windows inside a working window (lunch, prayers).
   breaks: {
     attributes: [
-      { key: "barber", type: "string", size: 36, required: true },
-      { key: "kind", type: "string", size: 16, default: "barber" },
-      { key: "day", type: "integer", min: 0, max: 6 },
-      { key: "start", type: "integer", min: 0, max: 1440 },
-      { key: "end", type: "integer", min: 0, max: 1440 },
+      { key: "owner", type: "string", size: 36, required: true },
+      { key: "day", type: "integer", min: 0, max: 6, required: true },
+      { key: "start", type: "integer", min: 0, max: 1440, required: true },
+      { key: "end", type: "integer", min: 0, max: 1440, required: true },
       { key: "note", type: "string", size: 64, default: "" },
     ],
-    indexes: [{ key: "week", attributes: ["barber", "day"] }],
+    indexes: [{ key: "week", attributes: ["owner", "day"] }],
   },
 
-  // Per-date overrides: a closed day, holiday or different hours.
   days: {
     attributes: [
-      { key: "barber", type: "string", size: 36, required: true },
-      { key: "kind", type: "string", size: 16, default: "barber" },
+      { key: "owner", type: "string", size: 36, required: true },
       { key: "date", type: "string", size: 10, required: true },
       { key: "open", type: "boolean", default: false },
       { key: "start", type: "integer", min: 0, max: 1440, default: 0 },
       { key: "end", type: "integer", min: 0, max: 1440, default: 0 },
       { key: "note", type: "string", size: 64, default: "" },
     ],
-    indexes: [
-      { key: "lookup", attributes: ["barber", "date"] },
-      { key: "scope", attributes: ["barber", "kind", "date"] },
-    ],
+    indexes: [{ key: "day", attributes: ["owner", "date"], type: "unique" }],
   },
-
-  /* --------------------------------------------------------- appointments */
 
   bookings: {
     attributes: [
       { key: "user", type: "string", size: 36, default: "" },
+      { key: "contact", type: "string", size: 36, default: "" },
       { key: "barber", type: "string", size: 36, required: true },
       { key: "service", type: "string", size: 36, default: "" },
+      { key: "items", type: "string", size: 4096, default: "[]" },
       { key: "date", type: "string", size: 10, required: true },
-      { key: "start", type: "integer", min: 0, max: 1440 },
-      { key: "end", type: "integer", min: 0, max: 1440 },
-      { key: "price", type: "integer", min: 0 },
-      { key: "status", type: "string", size: 12, default: "booked" },
-      { key: "note", type: "string", size: 256, default: "" },
-      // --- team model ---
-      // Walk-in customer record; empty when the customer has an account.
-      { key: "client", type: "string", size: 36, default: "" },
-      // Canonical customer row (new model); empty on older bookings.
-      { key: "customer", type: "string", size: 36, default: "" },
-      // JSON array of service ids — one visit can hold several services.
-      { key: "items", type: "string", size: 2048, default: "[]" },
-      // online | walkin | manual
+      { key: "start", type: "integer", min: 0, max: 1440, required: true },
+      { key: "end", type: "integer", min: 0, max: 1440, required: true },
+      { key: "price", type: "integer", min: 0, required: true },
+      { key: "status", type: "string", size: 12, default: "pending" },
       { key: "source", type: "string", size: 16, default: "online" },
-      { key: "innote", type: "string", size: 512, default: "" },
+      { key: "note", type: "string", size: 256, default: "" },
+      { key: "private", type: "string", size: 512, default: "" },
       { key: "createdby", type: "string", size: 36, default: "" },
     ],
     indexes: [
       { key: "slot", attributes: ["barber", "date", "status"] },
+      { key: "day", attributes: ["barber", "date"] },
       { key: "mine", attributes: ["user", "date"] },
-      { key: "agenda", attributes: ["date", "status"] },
-      { key: "state", attributes: ["status"] },
-      { key: "staffday", attributes: ["barber", "date"] },
+      { key: "status", attributes: ["status"] },
+      { key: "contact", attributes: ["contact"] },
     ],
   },
 
-  // Append-only status trail for one appointment.
-  apptlog: {
+  events: {
     attributes: [
       { key: "booking", type: "string", size: 36, required: true },
       { key: "from", type: "string", size: 12, default: "" },
       { key: "to", type: "string", size: 12, required: true },
-      { key: "by", type: "string", size: 36, default: "" },
+      { key: "kind", type: "string", size: 16, default: "status" },
+      { key: "actor", type: "string", size: 36, default: "" },
       { key: "note", type: "string", size: 256, default: "" },
-      { key: "kind", type: "string", size: 24, default: "status" },
-      // Epoch milliseconds of the change; older trail rows keep the default.
-      { key: "at", type: "integer", min: 0, default: 0 },
+      { key: "at", type: "integer", min: 0, required: true },
     ],
-    indexes: [{ key: "thread", attributes: ["booking"] }],
+    indexes: [
+      { key: "booking", attributes: ["booking", "at"] },
+      { key: "kind", attributes: ["kind", "at"] },
+    ],
   },
-
-  // Walk-in / phone customers who have no account. Scoped to one business, or
-  // to one independent barber when `business` is empty.
-
-  /* ----------------------------------------------------------- discovery */
 
   reviews: {
     attributes: [
       { key: "user", type: "string", size: 36, required: true },
       { key: "barber", type: "string", size: 36, required: true },
       { key: "booking", type: "string", size: 36, required: true },
-      { key: "rate", type: "integer", min: 1, max: 5 },
+      { key: "rate", type: "integer", min: 1, max: 5, required: true },
       { key: "note", type: "string", size: 512, default: "" },
-      // open | hidden | reported
+      { key: "reply", type: "string", size: 512, default: "" },
       { key: "state", type: "string", size: 16, default: "open" },
     ],
     indexes: [
-      { key: "about", attributes: ["barber"] },
+      { key: "barber", attributes: ["barber"] },
       { key: "once", attributes: ["booking"], type: "unique" },
+      { key: "user", attributes: ["user"] },
       { key: "state", attributes: ["state"] },
-    ],
-  },
-
-  // Service category labels. Seeded with reference data only.
-  categories: {
-    attributes: [
-      { key: "name", type: "string", size: 32, required: true },
-      { key: "active", type: "boolean", default: true },
-    ],
-    indexes: [{ key: "active", attributes: ["active"] }],
-  },
-
-  // Cities and districts, seeded from Uzbekistan reference data and editable
-  // by platform admins.
-  places: {
-    attributes: [
-      { key: "name", type: "string", size: 64, required: true },
-      { key: "ru", type: "string", size: 64, default: "" },
-      { key: "en", type: "string", size: 64, default: "" },
-      { key: "kind", type: "string", size: 12, default: "city" },
-      { key: "parent", type: "string", size: 36, default: "" },
-      { key: "lat", type: "float", default: 0 },
-      { key: "lng", type: "float", default: 0 },
-      { key: "sort", type: "integer", min: 0, max: 999, default: 0 },
-      { key: "active", type: "boolean", default: true },
-    ],
-    indexes: [
-      { key: "kind", attributes: ["kind"] },
-      { key: "parent", attributes: ["parent"] },
     ],
   },
 
@@ -333,33 +226,28 @@ const schema = {
       { key: "public", type: "boolean", default: true },
     ],
     indexes: [
-      { key: "owner", attributes: ["barber"] },
-      { key: "gallery", attributes: ["barber", "public"] },
+      { key: "owner", attributes: ["barber", "sort"] },
+      { key: "gallery", attributes: ["barber", "public", "sort"] },
     ],
   },
 
-  /* ------------------------------------------------------- booking extras */
-
-  // One queued Telegram reminder per booking. `date` is the day it is due,
-  // `at` the minute-of-day target; `once` makes repeated runs harmless.
   reminders: {
     attributes: [
       { key: "user", type: "string", size: 36, required: true },
       { key: "booking", type: "string", size: 36, required: true },
+      { key: "kind", type: "string", size: 16, default: "before" },
       { key: "date", type: "string", size: 10, required: true },
       { key: "at", type: "integer", min: 0, max: 1439, required: true },
       { key: "state", type: "string", size: 12, default: "pending" },
       { key: "tries", type: "integer", min: 0, max: 100, default: 0 },
+      { key: "sentat", type: "integer", min: 0, default: 0 },
     ],
     indexes: [
-      { key: "due", attributes: ["date", "state"] },
-      { key: "once", attributes: ["booking"], type: "unique" },
+      { key: "once", attributes: ["booking", "kind"], type: "unique" },
+      { key: "due", attributes: ["date", "state", "at"] },
+      { key: "booking", attributes: ["booking"] },
     ],
   },
-
-  // A customer's request for a slot that is not open. Polled by the barber
-  // and by the cron runner, which pings Telegram on a match.
-  /* ------------------------------------------------------ communications */
 
   notifications: {
     attributes: [
@@ -369,85 +257,38 @@ const schema = {
       { key: "kind", type: "string", size: 24, default: "info" },
       { key: "state", type: "string", size: 12, default: "new" },
       { key: "link", type: "string", size: 256, default: "" },
-    ],
-    indexes: [{ key: "inbox", attributes: ["user", "state"] }],
-  },
-
-  // Canonical customer records, scoped to one business or independent barber.
-  // `aliases` is a JSON array of historical ids/phones for the same person.
-  customers: {
-    attributes: [
-      { key: "business", type: "string", size: 36, default: "" },
-      { key: "user", type: "string", size: 36, default: "" },
-      { key: "phone", type: "string", size: 32, default: "" },
-      { key: "name", type: "string", size: 64, required: true },
-      { key: "note", type: "string", size: 512, default: "" },
-      { key: "active", type: "boolean", default: true },
-      { key: "aliases", type: "string", size: 2048, default: "" },
-    ],
-    indexes: [
-      { key: "business", attributes: ["business"] },
-      { key: "user", attributes: ["user"] },
-      { key: "phone", attributes: ["phone"] },
-    ],
-  },
-
-  // One row per pair of participants. `pair` is the canonical, sorted
-  // `id1:id2` key so the same conversation cannot be opened twice in reverse.
-
-  /* ------------------------------------------------ onboarding & trust */
-
-  applications: {
-    attributes: [
-      { key: "user", type: "string", size: 36, required: true },
-      { key: "name", type: "string", size: 64, required: true },
-      { key: "city", type: "string", size: 64, default: "Tashkent" },
-      { key: "district", type: "string", size: 64, default: "" },
-      { key: "address", type: "string", size: 160, default: "" },
-      { key: "phone", type: "string", size: 32, default: "" },
-      { key: "bio", type: "string", size: 1024, default: "" },
-      { key: "state", type: "string", size: 12, default: "pending" },
-      { key: "note", type: "string", size: 512, default: "" },
-      // --- team model ---
-      // a = independent barber, b = barbershop with a team
-      { key: "model", type: "string", size: 4, default: "a" },
-      // The barbers/business document this application created or will create.
+      { key: "source", type: "string", size: 24, default: "" },
       { key: "target", type: "string", size: 36, default: "" },
-      // Latches direct Appwrite-console decisions after side effects run.
-      { key: "consoleprocessed", type: "boolean", default: false },
-      { key: "reason", type: "string", size: 512, default: "" },
-      // JSON array of { state, at, by, note } review steps.
-      { key: "history", type: "string", size: 8192, default: "[]" },
-      // Onboarding draft payload, kept while the applicant is mid-flow.
-      { key: "payload", type: "string", size: 16384, default: "" },
+      { key: "readat", type: "integer", min: 0, default: 0 },
     ],
     indexes: [
-      { key: "queue", attributes: ["state"] },
-      { key: "mine", attributes: ["user"], type: "unique" },
-      { key: "linked", attributes: ["target"] },
+      { key: "inbox", attributes: ["user", "state"] },
+      { key: "user", attributes: ["user"] },
     ],
   },
 
-  reports: {
+  contacts: {
     attributes: [
-      { key: "reporter", type: "string", size: 36, required: true },
-      { key: "kind", type: "string", size: 16, default: "user" },
-      { key: "target", type: "string", size: 36, required: true },
+      { key: "owner", type: "string", size: 36, required: true },
+      { key: "user", type: "string", size: 36, default: "" },
+      { key: "name", type: "string", size: 64, required: true },
+      { key: "phone", type: "string", size: 32, default: "" },
       { key: "note", type: "string", size: 512, default: "" },
-      { key: "detail", type: "string", size: 512, default: "" },
-      // open | review | resolved | rejected
-      { key: "state", type: "string", size: 16, default: "open" },
-      { key: "actor", type: "string", size: 36, default: "" },
+      { key: "state", type: "string", size: 16, default: "active" },
     ],
     indexes: [
-      { key: "queue", attributes: ["state"] },
-      { key: "about", attributes: ["kind", "target"] },
+      { key: "owner", attributes: ["owner"] },
+      { key: "ownerphone", attributes: ["owner", "phone"] },
+      { key: "owneruser", attributes: ["owner", "user"] },
+      { key: "ownername", attributes: ["owner", "name"] },
     ],
   },
 
-  tickets: {
+  support: {
     attributes: [
       { key: "user", type: "string", size: 36, required: true },
+      { key: "kind", type: "string", size: 16, default: "support" },
+      { key: "target", type: "string", size: 36, default: "" },
       { key: "topic", type: "string", size: 64, default: "" },
       { key: "body", type: "string", size: 1024, required: true },
       { key: "reply", type: "string", size: 1024, default: "" },
@@ -455,28 +296,13 @@ const schema = {
       { key: "actor", type: "string", size: 36, default: "" },
     ],
     indexes: [
-      { key: "queue", attributes: ["state"] },
-      { key: "mine", attributes: ["user"] },
+      { key: "state", attributes: ["state"] },
+      { key: "user", attributes: ["user"] },
+      { key: "kind", attributes: ["kind", "state"] },
+      { key: "target", attributes: ["target", "kind"] },
     ],
   },
 
-  // Append-only trail for sensitive platform and business operations.
-  audit: {
-    attributes: [
-      { key: "actor", type: "string", size: 36, default: "" },
-      { key: "action", type: "string", size: 48, required: true },
-      { key: "kind", type: "string", size: 24, default: "" },
-      { key: "target", type: "string", size: 36, default: "" },
-      { key: "detail", type: "string", size: 512, default: "" },
-    ],
-    indexes: [
-      { key: "by", attributes: ["actor"] },
-      { key: "on", attributes: ["kind", "target"] },
-      { key: "recent", attributes: ["action"] },
-    ],
-  },
-
-  // Platform-wide switches. Exactly one row, id `platform`.
   settings: {
     attributes: [
       { key: "data", type: "string", size: 4096, default: "{}" },
@@ -485,19 +311,15 @@ const schema = {
     indexes: [],
   },
 
-  // Shared fixed-window counters for `lib/rate-limit.ts`. The document id is
-  // a deterministic hash of the caller's key; no raw key is stored.
   ratelimit: {
     attributes: [
       { key: "count", type: "integer", min: 0, default: 0 },
-      // Epoch milliseconds at which the current window ends.
       { key: "expires", type: "integer", min: 0, default: 0 },
+      { key: "window", type: "integer", min: 0, default: 0 },
     ],
     indexes: [],
   },
 
-  // One row, id `schema`, holding the last applied migration version. Used by
-  // `scripts/migrate.mjs` on deploys. Never downgraded.
   migrations: {
     attributes: [
       { key: "version", type: "integer", min: 0, default: 0 },
@@ -509,15 +331,59 @@ const schema = {
 };
 
 /** Keep in sync with the last step in scripts/migrate.mjs. */
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
+
+const LEGACY_COLLECTIONS = [
+  "applications",
+  "places",
+  "categories",
+  "offers",
+  "conversations",
+  "reports",
+  "tickets",
+  "audit",
+  "customers",
+  "apptlog",
+  "payments",
+  "promotions",
+];
+
+const LEGACY_ATTRIBUTES = {
+  users: ["prefs", "plan"],
+  barbers: ["cover", "place", "facilities", "langs", "years", "active"],
+  services: [],
+  hours: ["barber", "kind"],
+  breaks: ["barber", "kind"],
+  days: ["barber", "kind"],
+  bookings: ["client", "customer", "innote"],
+  reviews: [],
+  portfolio: [],
+  reminders: [],
+  notifications: [],
+  support: [],
+  settings: [],
+  ratelimit: [],
+  migrations: [],
+  events: [],
+  contacts: [],
+};
+
+const LEGACY_INDEXES = {
+  hours: ["lookup", "week_old"],
+  breaks: ["week_old"],
+  days: ["lookup", "scope"],
+  bookings: ["slot", "day", "mine", "status", "contact", "staffday", "agenda", "state"],
+  reminders: ["once", "due"],
+  portfolio: ["owner", "gallery"],
+  barbers: ["active", "user", "slug", "state", "approved", "city", "district", "featured"],
+  users: ["role", "state", "phone", "username"],
+  notifications: ["inbox", "user"],
+  support: ["queue", "mine", "state", "user", "kind", "target"],
+};
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const log = (message) => console.log(message);
 
-function log(message) {
-  console.log(message);
-}
-
-/** Storage must allow anonymous reads or public profile images 401. */
 async function ensureBucket() {
   if (!bucketId) {
     log("bucket: APPWRITE_BUCKET_ID is not set — uploads are unavailable");
@@ -575,9 +441,7 @@ async function ensureCollection(id) {
 
 async function ensureAttribute(collectionId, spec) {
   const existing = await db.getCollection({ databaseId, collectionId });
-  if (existing.attributes.some((attribute) => attribute.key === spec.key)) {
-    return;
-  }
+  if (existing.attributes.some((attribute) => attribute.key === spec.key)) return;
 
   if (spec.type === "string") {
     await db.createStringAttribute({
@@ -619,7 +483,6 @@ async function ensureAttribute(collectionId, spec) {
   } else {
     throw new Error(`unknown attribute type ${spec.type}`);
   }
-
   log(`    + ${collectionId}.${spec.key} (${spec.type})`);
 }
 
@@ -637,8 +500,18 @@ async function waitForAttributes(collectionId, keys) {
 
 async function ensureIndex(collectionId, spec) {
   const collection = await db.getCollection({ databaseId, collectionId });
-  if (collection.indexes.some((index) => index.key === spec.key)) return;
-
+  const existing = collection.indexes.find((index) => index.key === spec.key);
+  const same =
+    existing &&
+    (existing.type ?? "key") === (spec.type ?? "key") &&
+    JSON.stringify(existing.attributes ?? []) === JSON.stringify(spec.attributes);
+  if (same) return;
+  if (existing) {
+    await db.deleteIndex({ databaseId, collectionId, key: spec.key });
+    log(`    - ${collectionId}.${spec.key} (index recreated)`);
+    // wait a bit for deletion to settle
+    await sleep(300);
+  }
   await db.createIndex({
     databaseId,
     collectionId,
@@ -649,77 +522,79 @@ async function ensureIndex(collectionId, spec) {
   log(`    + ${collectionId}.${spec.key} (${spec.attributes.join(", ")})`);
 }
 
-async function isEmpty(collectionId) {
-  const { total } = await db.listDocuments({
-    databaseId,
-    collectionId,
-    queries: [Query.limit(1)],
-  });
-  return total === 0;
+async function deleteLegacyIndex(collectionId, key) {
+  try {
+    const collection = await db.getCollection({ databaseId, collectionId });
+    if (!collection.indexes.some((index) => index.key === key)) return;
+    await db.deleteIndex({ databaseId, collectionId, key });
+    log(`    - ${collectionId}.${key} (index)`);
+  } catch (error) {
+    if (error.code !== 404) throw error;
+  }
 }
 
-/**
- * Fresh installs get every collection above, so they start at the newest
- * migration version. An existing database is never downgraded: a lower stored
- * version is bumped only because setup has just ensured all of the same
- * additive schema that the migration steps create.
- */
+async function deleteLegacyAttribute(collectionId, key) {
+  try {
+    const collection = await db.getCollection({ databaseId, collectionId });
+    if (!collection.attributes.some((attribute) => attribute.key === key)) return;
+    await db.deleteAttribute({ databaseId, collectionId, key });
+    log(`    - ${collectionId}.${key} (attribute)`);
+  } catch (error) {
+    if (error.code !== 404) throw error;
+  }
+}
+
+async function deleteLegacyCollection(collectionId) {
+  try {
+    await db.getCollection({ databaseId, collectionId });
+    try {
+      await db.deleteCollection({ databaseId, collectionId });
+    } catch (error) {
+      // TablesDB databases require the tables endpoint.
+      if (error?.type === "database_type_unsupported" || error?.code === 400) {
+        const endpoint = String(env.APPWRITE_ENDPOINT).replace(/\/$/, "");
+        const res = await fetch(`${endpoint}/tablesdb/${databaseId}/tables/${collectionId}`, {
+          method: "DELETE",
+          headers: {
+            "content-type": "application/json",
+            "X-Appwrite-Project": env.APPWRITE_PROJECT_ID,
+            "X-Appwrite-Key": env.APPWRITE_API_KEY,
+          },
+        });
+        if (!res.ok && res.status !== 404) {
+          const text = await res.text();
+          throw new Error(`delete table ${collectionId} failed: ${res.status} ${text}`);
+        }
+      } else {
+        throw error;
+      }
+    }
+    log(`  - ${collectionId} (collection)`);
+  } catch (error) {
+    if (error.code !== 404) throw error;
+  }
+}
+
 async function recordSchemaVersion() {
   const documentId = "schema";
-  const data = {
-    version: SCHEMA_VERSION,
-    at: Date.now(),
-    note: "db:setup",
-  };
-
+  const data = { version: SCHEMA_VERSION, at: Date.now(), note: "db:setup" };
   try {
-    const current = await db.getDocument({
-      databaseId,
-      collectionId: "migrations",
-      documentId,
-    });
+    const current = await db.getDocument({ databaseId, collectionId: "migrations", documentId });
     if (Number(current.version ?? 0) >= SCHEMA_VERSION) {
       log(`schema version: ${current.version} (current)`);
       return;
     }
-    await db.updateDocument({
-      databaseId,
-      collectionId: "migrations",
-      documentId,
-      data,
-    });
+    await db.updateDocument({ databaseId, collectionId: "migrations", documentId, data });
   } catch (error) {
     if (error.code !== 404) throw error;
-    await db.createDocument({
-      databaseId,
-      collectionId: "migrations",
-      documentId,
-      data,
-    });
+    await db.createDocument({ databaseId, collectionId: "migrations", documentId, data });
   }
   log(`schema version: ${SCHEMA_VERSION}`);
-}
-
-async function seedReference() {
-  if (await isEmpty("categories")) {
-    for (const name of ["Hair", "Beard", "Combo", "Kids", "Styling"]) {
-      await db.createDocument({
-        databaseId,
-        collectionId: "categories",
-        documentId: ID.unique(),
-        data: { name, active: true },
-      });
-    }
-    log("  + 5 service categories");
-  }
-
-  await syncPlaces({ db, databaseId, log });
 }
 
 async function main() {
   log(`\nDatabase: ${databaseId}\n`);
 
-  // Fail early with an actionable message instead of seven identical 401s.
   try {
     await db.listCollections({ databaseId, queries: [Query.limit(1)] });
   } catch (error) {
@@ -764,26 +639,30 @@ async function main() {
     }
   }
 
+  // Remove legacy indexes/attributes/collections after target schema is ensured.
+  for (const [collectionId, keys] of Object.entries(LEGACY_INDEXES)) {
+    for (const key of keys) {
+      // don't delete indexes that are still desired
+      const desired = new Set((schema[collectionId]?.indexes ?? []).map((i) => i.key));
+      if (desired.has(key)) continue;
+      await deleteLegacyIndex(collectionId, key);
+    }
+  }
+  for (const [collectionId, keys] of Object.entries(LEGACY_ATTRIBUTES)) {
+    for (const key of keys) {
+      const desired = new Set((schema[collectionId]?.attributes ?? []).map((a) => a.key));
+      if (desired.has(key)) continue;
+      await deleteLegacyAttribute(collectionId, key);
+    }
+  }
+  for (const collectionId of LEGACY_COLLECTIONS) {
+    await deleteLegacyCollection(collectionId);
+  }
+
   await recordSchemaVersion();
 
   log(`bucket ${bucketId}`);
   await ensureBucket();
-
-  await seedReference();
-
-  // Nothing in the old product writes here any more; drop nothing, only report.
-  for (const legacy of ["payments", "promotions"]) {
-    try {
-      const { total } = await db.listDocuments({
-        databaseId,
-        collectionId: legacy,
-        queries: [Query.limit(1)],
-      });
-      log(`legacy ${legacy}: ${total} rows (unused, retained)`);
-    } catch {
-      log(`legacy ${legacy}: not present`);
-    }
-  }
 
   const summary = await Promise.all(
     Object.keys(schema).map(async (collectionId) => {

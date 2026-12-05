@@ -117,14 +117,18 @@ const FALLBACK: Locale = "uz";
 /* -------------------------------------------------------------- in-app */
 
 export function toNotification(row: Row): Notification {
+  const readAt = typeof row.read_at === "number" ? row.read_at : (str(row.state, "new") === "read" ? 1 : 0);
   return {
     id: row.$id,
-    user: str(row.user),
+    user: str(row.user_id) || str(row.user),
     title: str(row.title),
     body: str(row.body),
     kind: str(row.kind, "info"),
-    state: str(row.state, "new") === "read" ? "read" : "new",
-    link: str(row.link),
+    state: readAt > 0 ? "read" : "new",
+    link: str(row.route) || str(row.link),
+    source: str(row.source),
+    target: str(row.target_id) || str(row.target),
+    readat: readAt,
     created: row.$createdAt,
   };
 }
@@ -133,8 +137,8 @@ export async function listNotifications(
   userId: string,
   options: { unreadOnly?: boolean; limit?: number } = {},
 ): Promise<Notification[]> {
-  const queries = [Query.equal("user", userId)];
-  if (options.unreadOnly) queries.push(Query.equal("state", "new"));
+  const queries = [Query.equal("user_id", userId)];
+  if (options.unreadOnly) queries.push(Query.equal("read_at", 0));
 
   const rows = await list(TABLES.notifications, [
     ...queries,
@@ -146,28 +150,29 @@ export async function listNotifications(
 
 export async function unreadCount(userId: string): Promise<number> {
   return countRows(TABLES.notifications, [
-    Query.equal("user", userId),
-    Query.equal("state", "new"),
+    Query.equal("user_id", userId),
+    Query.equal("read_at", 0),
   ]);
 }
 
 export async function markRead(userId: string, id?: string): Promise<void> {
+  const now = Date.now();
   if (id) {
-    // Ownership belongs in the domain, not only in the calling route.
     const row = await first(TABLES.notifications, [
       Query.equal("$id", id),
-      Query.equal("user", userId),
-    ]);
+      Query.equal("user_id", userId),
+    ]) ?? await first(TABLES.notifications, [Query.equal("$id", id), Query.equal("user", userId)]);
     if (!row) return;
-    await update(TABLES.notifications, id, { state: "read" });
+    await update(TABLES.notifications, id, { read_at: now, readat: now, state: "read" });
     return;
   }
   const rows = await list(TABLES.notifications, [
-    Query.equal("user", userId),
-    Query.equal("state", "new"),
+    Query.equal("user_id", userId),
+    Query.equal("read_at", 0),
     Query.limit(100),
   ]);
-  await Promise.all(rows.map((row) => update(TABLES.notifications, row.$id, { state: "read" })));
+  const legacy = rows.length === 0 ? await list(TABLES.notifications, [Query.equal("user", userId), Query.equal("state", "new"), Query.limit(100)]) : [];
+  await Promise.all([...rows, ...legacy].map((row) => update(TABLES.notifications, row.$id, { read_at: now, readat: now, state: "read" })));
 }
 
 /* -------------------------------------------------------------- telegram */
@@ -230,6 +235,7 @@ export async function notify(input: NotifyInput): Promise<boolean> {
     booking: true,
     reminder: true,
     business: true,
+    phoneVerified: false,
   };
 
   const allowed = input.force || prefs[PREF_OF[input.key]];
@@ -238,11 +244,18 @@ export async function notify(input: NotifyInput): Promise<boolean> {
   try {
     await create(TABLES.notifications, {
       user: input.userId,
+      user_id: input.userId,
       title: title.slice(0, 96),
-      body: body.slice(0, 512),
+      body: body.slice(0, 2000),
       kind: PREF_OF[input.key],
       state: "new",
       link: (input.link ?? "").slice(0, 256),
+      route: (input.link ?? "").slice(0, 256),
+      source: "",
+      target: "",
+      target_id: "",
+      readat: 0,
+      read_at: 0,
     });
     stored = true;
   } catch (error) {

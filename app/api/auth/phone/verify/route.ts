@@ -10,7 +10,7 @@ import {
   sessionCookieOptions,
 } from "@/lib/auth/cookies";
 import { readOtpCookie, verifyPhoneLogin } from "@/lib/auth/phone";
-import { ensureProfile, updateProfile } from "@/lib/domain/account";
+import { ensureProfile, markPhoneVerified, updateProfile } from "@/lib/domain/account";
 import { apiError, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
     const userId = result.userId;
     await ensureProfile({ $id: userId, name: "Member" });
     await updateProfile(userId, { phone: result.phone });
+    if (result.phone) await markPhoneVerified(userId, result.phone);
 
     const response = NextResponse.json({ ok: true as const });
     response.cookies.set(

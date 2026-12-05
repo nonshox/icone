@@ -53,25 +53,40 @@ export function visitDuration(offers: OfferedService[], barberBuffer: number): n
 
 /* ------------------------------------------------------------ persistence */
 
+function normalizeSource(value: string): Source {
+  switch (value) {
+    case "admin": return "admin";
+    case "staff":
+    case "walkin":
+    case "phone":
+    case "manual":
+      return "staff";
+    default:
+      return "online";
+  }
+}
+
 function toBooking(row: Row): Booking {
   const status = normalizeStatus(str(row.status));
   return {
     id: row.$id,
-    user: str(row.user),
-    client: str(row.client),
-    barber: str(row.barber),
+    user: str(row.customer_id) || str(row.user),
+    contact: str(row.contact_id) || str(row.contact) || str(row.client) || str(row.customer),
+    barber: str(row.barber_id) || str(row.barber),
     service: str(row.service),
     items: parseItems(row.items).map((item) => item.service),
     date: str(row.date),
-    start: num(row.start),
-    end: num(row.end),
-    price: num(row.price),
+    start: num(row.start_minute ?? row.start),
+    end: num(row.end_minute ?? row.end),
+    price: num(row.total_price ?? row.price),
     status,
-    source: (str(row.source, "online") || "online") as Source,
+    source: normalizeSource(str(row.source, "online")),
     note: str(row.note),
-    innote: str(row.innote),
-    createdby: str(row.createdby),
+    private: str(row.private_note) || str(row.private) || str(row.innote),
+    createdby: str(row.created_by) || str(row.createdby),
     created: row.$createdAt,
+    customerName: str(row.customer_name),
+    customerPhone: str(row.customer_phone),
   };
 }
 
@@ -129,24 +144,22 @@ export function parseItems(value: unknown): BookingItemSnapshot[] {
 export function normalizeStatus(value: string): Status {
   switch (value) {
     case "confirmed":
-      return "confirmed";
     case "booked":
     case "accepted":
       return "confirmed";
-    case "cancelled":
-      return "cancelled";
-    case "cancel":
-      return "cancelled";
+    case "completed":
     case "done":
-      return "done";
-    case "noshow":
-      return "noshow";
+      return "completed";
+    case "cancelled":
+    case "cancel":
     case "rejected":
-      return "rejected";
+      return "cancelled";
+    case "no_show":
+    case "noshow":
+      return "no_show";
     case "pending":
       return "pending";
     default:
-      // A corrupt or unknown value must never silently hold a slot open.
       console.error("[booking] unknown status", value);
       return "cancelled";
   }
@@ -157,7 +170,7 @@ export { toBooking };
 /** Every holding appointment on one professional's day. */
 async function holding(barberId: string, date: string): Promise<Booking[]> {
   const rows = await list(TABLES.bookings, [
-    Query.equal("barber", barberId),
+    Query.equal("barber_id", barberId),
     Query.equal("date", date),
     Query.equal("status", [...HOLDING_STATUSES]),
     Query.limit(200),
@@ -185,8 +198,8 @@ function winnerOf(rows: Booking[], candidate: Booking): boolean {
 export type BookInput = {
   /** Signed-in customer. Empty only for walk-ins created by staff. */
   user: string;
-  /** Walk-in customer record, when there is no account. */
-  client?: string;
+  /** Contact record, when there is no account or for CRM link. */
+  contact?: string;
   barber: string;
   /** Every service in the visit, in the order they will be performed. */
   services: string[];
@@ -194,8 +207,10 @@ export type BookInput = {
   start: number;
   note?: string;
   /** Set by staff routes; customers can never choose this. */
-  source?: Source;
+  source?: Source | "walkin" | "phone" | "manual";
   createdby?: string;
+  customerName?: string;
+  customerPhone?: string;
   /** Staff can book straight into a confirmed state (walk-ins). */
   forceStatus?: Status;
 };
@@ -250,7 +265,7 @@ export async function book(input: BookInput): Promise<BookResult> {
   // One customer cannot hold two overlapping visits anywhere.
   if (input.user) {
     const mine = await list(TABLES.bookings, [
-      Query.equal("user", input.user),
+      Query.equal("customer_id", input.user),
       Query.equal("date", input.date),
       Query.equal("status", [...HOLDING_STATUSES]),
       Query.limit(100),
@@ -268,9 +283,9 @@ export async function book(input: BookInput): Promise<BookResult> {
     if (clash) {
       return fail(409, "already_booked", "You already have an appointment at that time.");
     }
-  } else if (input.client) {
+  } else if (input.contact) {
     const mine = await list(TABLES.bookings, [
-      Query.equal("client", input.client),
+      Query.equal("contact_id", input.contact),
       Query.equal("date", input.date),
       Query.equal("status", [...HOLDING_STATUSES]),
       Query.limit(100),
@@ -287,21 +302,35 @@ export async function book(input: BookInput): Promise<BookResult> {
 
   const status: Status = input.forceStatus ?? (barber.confirm ? "pending" : "confirmed");
 
+  const itemSnapshots = (await import("./booking-items")).snapshotOffers(offers);
+  const source = ((): Source => { const v = input.source ?? "online"; if (v === "admin") return "admin"; if (v === "staff" || v === "walkin" || v === "phone" || v === "manual") return "staff"; return "online"; })();
   const row = await create(TABLES.bookings, {
-    user: input.user,
-    client: input.client ?? "",
+    // original required fields
+    user: input.user || "",
     barber: barber.id,
-    service: offers[0].id,
-    items: JSON.stringify((await import("./booking-items")).snapshotOffers(offers)),
+    service: offers[0]?.id ?? input.services[0] ?? "",
     date: input.date,
-    start,
-    end,
+    start: start,
+    end: end,
     price: visitPrice(offers),
     status,
-    source: input.source ?? "online",
-    note: (input.note ?? "").slice(0, 256),
-    innote: "",
-    createdby: input.createdby ?? "",
+    note: (input.note ?? "").slice(0, 2000),
+    items: JSON.stringify(itemSnapshots.map((i) => ({ service: i.service, name: i.name, price: i.price, time: i.time }))),
+    source,
+    createdby: input.createdby ?? input.user ?? barber.id,
+    contact: input.contact ?? "",
+    private: "",
+    // mixed/v2 fields
+    customer_id: input.user || "",
+    contact_id: input.contact ?? "",
+    barber_id: barber.id,
+    customer_name: (input.customerName ?? "Customer").slice(0, 80) || "Customer",
+    customer_phone: (input.customerPhone ?? "").slice(0, 24) || "",
+    start_minute: start,
+    end_minute: end,
+    total_price: visitPrice(offers),
+    created_by: input.createdby ?? input.user ?? barber.id,
+    private_note: "",
   });
 
   const booking = toBooking(row);
@@ -335,7 +364,7 @@ export async function book(input: BookInput): Promise<BookResult> {
   // loses and is cancelled rather than holding two overlapping visits.
   if (input.user) {
     const mine = await list(TABLES.bookings, [
-      Query.equal("user", input.user),
+      Query.equal("customer_id", input.user),
       Query.equal("date", input.date),
       Query.equal("status", [...HOLDING_STATUSES]),
       Query.limit(100),
@@ -355,10 +384,10 @@ export async function book(input: BookInput): Promise<BookResult> {
   // Link the canonical per-business customer record. Best effort: a storage
   // hiccup must never undo a confirmed booking.
   try {
-    if (input.user || input.client) {
+    if (input.user || input.contact) {
       const scope = barber.id;
-      const legacy = input.client
-        ? await get(TABLES.customers, input.client).catch(() => null)
+      const legacy = input.contact
+        ? await get(TABLES.contacts, input.contact).catch(() => null)
         : null;
       const phone = str(legacy?.phone);
       const name = str(legacy?.name, "Walk-in");
@@ -418,13 +447,14 @@ export async function logStatus(
   note = "",
 ): Promise<string | null> {
   try {
-    const row = await create(TABLES.apptlog, {
+    const row = await create(TABLES.events, {
       booking,
-      from,
-      to,
-      by,
+      from: from || "",
+      to: to || "",
+      kind: kind || "status",
+      actor: by || "system",
       note: note.slice(0, 256),
-      kind,
+      at: Date.now(),
     });
     return row.$id;
   } catch (error) {
@@ -496,31 +526,32 @@ export async function reconcileBookings(): Promise<number> {
 export async function bookWalkin(input: {
   staff: string;
   barber: string;
+  contact?: string;
   client?: string;
   user?: string;
   services: string[];
   date: string;
   start: number;
   note?: string;
-  innote?: string;
+  privateNote?: string;
   source?: "walkin" | "phone" | "manual";
 }): Promise<BookResult> {
   const result = await book({
     user: input.user ?? "",
-    client: input.client ?? "",
+    contact: input.contact ?? input.client ?? "",
     barber: input.barber,
     services: input.services,
     date: input.date,
     start: input.start,
     note: input.note,
-    source: input.source ?? "walkin",
+    source: normalizeSource(String(input.source ?? "walkin")),
     createdby: input.staff,
     forceStatus: "confirmed",
   });
 
-  if (result.ok && input.innote) {
+  if (result.ok && input.privateNote) {
     await update(TABLES.bookings, result.booking.id, {
-      innote: input.innote.slice(0, 512),
+      private_note: input.privateNote.slice(0, 2000),
     });
   }
 
@@ -608,8 +639,8 @@ export async function reschedule(input: {
 
   const row = await update(TABLES.bookings, booking.id, {
     date: input.date,
-    start: input.start,
-    end,
+    start_minute: input.start,
+    end_minute: end,
   });
 
   await logStatus(booking.id, booking.status, booking.status, input.by, "rescheduled", previous);

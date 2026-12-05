@@ -242,9 +242,7 @@ function groupBy(rows: Row[], key: (row: Row) => string): Map<string, Row[]> {
 }
 
 async function barberCandidates(): Promise<Candidate[]> {
-  // `state` is a later addition; legacy rows have it null and `toBarber`
-  // normalizes that to active. Filter after mapping so they stay discoverable.
-  const rows = await paged(TABLES.barbers, [Query.equal("active", true)], 300, 600);
+  const rows = await paged(TABLES.barbers, [], 300, 600);
   const barbers = rows.map(toBarber).filter(isBookable);
   const out: Candidate[] = [];
 
@@ -254,7 +252,7 @@ async function barberCandidates(): Promise<Candidate[]> {
       name: barber.name,
       subtitle: barber.title || "Barber",
       photo: barber.photo,
-      cover: barber.cover,
+      cover: (barber.cover ?? ""),
       rating: barber.rating,
       city: barber.city,
       district: barber.district,
@@ -294,17 +292,15 @@ async function attachIndependentServices(candidates: Candidate[]): Promise<Candi
   const ids = candidates.map((row) => row.id);
   if (ids.length === 0) return candidates;
 
-  const rows = await pagedByField(TABLES.services, "barber", ids, [Query.equal("active", true)]);
-  const byBarber = groupBy(rows, (row) => str(row.barber));
+  const rows = await pagedByField(TABLES.services, "barber_id", ids, [Query.equal("active", true)]);
+  const byBarber = groupBy(rows, (row) => str(row.barber_id) || str(row.barber));
 
-  return candidates.filter((candidate) => {
+  return candidates.map((candidate) => {
     const offered = byBarber.get(candidate.id) ?? [];
-    if (offered.length === 0) return false;
-
     candidate.services = offered.map((row) => str(row.name)).filter(Boolean);
     const prices = offered.map((row) => num(row.price)).filter((value) => value > 0);
     candidate.price = prices.length > 0 ? Math.min(...prices) : 0;
-    return true;
+    return candidate;
   });
 }
 
@@ -558,7 +554,11 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   });
   const withServices = await attachIndependentServices(located);
   const filtered = withServices.filter((candidate) => {
-    if (needle && !matches(candidate.haystack, needle)) return false;
+    if (needle) {
+      const haystackMatch = matches(candidate.haystack, needle);
+      const serviceMatch = candidate.services.some((name) => matches(name, needle));
+      if (!haystackMatch && !serviceMatch) return false;
+    }
     if (typeof query.minPrice === "number" && candidate.price < query.minPrice) return false;
     if (typeof query.maxPrice === "number" && candidate.price > query.maxPrice) return false;
     if (query.service && !serviceMatches(candidate, query.service)) return false;

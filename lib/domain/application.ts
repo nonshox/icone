@@ -166,13 +166,13 @@ export function payloadOf(application: Application, raw: Row): ApplicationPayloa
 /* --------------------------------------------------------------- reading */
 
 export async function applicationFor(userId: string): Promise<Application | null> {
-  const row = await first(TABLES.applications, [Query.equal("user", userId)]);
+  const row = await first("applications", [Query.equal("user", userId)]);
   return row ? toApplication(row) : null;
 }
 
 /** The raw row, when a caller also needs the draft payload. */
 export async function applicationRow(userId: string): Promise<Row | null> {
-  return first(TABLES.applications, [Query.equal("user", userId)]);
+  return first("applications", [Query.equal("user", userId)]);
 }
 
 export type ApplicationFilter = {
@@ -184,7 +184,7 @@ export type ApplicationFilter = {
 export async function listApplications(filter: ApplicationFilter = {}): Promise<Application[]> {
   const queries: string[] = [];
   if (filter.state) queries.push(Query.equal("state", filter.state));
-  const rows = await list(TABLES.applications, [
+  const rows = await list("applications", [
     ...queries,
     Query.orderDesc("$createdAt"),
     Query.limit(Math.min(200, filter.limit ?? 100)),
@@ -203,7 +203,7 @@ export async function listApplications(filter: ApplicationFilter = {}): Promise<
 }
 
 export async function countApplications(state: AppState): Promise<number> {
-  const rows = await list(TABLES.applications, [Query.equal("state", state), Query.limit(100)]);
+  const rows = await list("applications", [Query.equal("state", state), Query.limit(100)]);
   return rows.length;
 }
 
@@ -214,7 +214,7 @@ export async function openApplication(userId: string): Promise<Application> {
   const existing = await applicationFor(userId);
   if (existing) return existing;
 
-  const row = await create(TABLES.applications, {
+  const row = await create("applications", {
     user: userId,
     model: "a",
     state: "draft",
@@ -261,7 +261,7 @@ export async function saveDraft(
     bio: clean(merged.bio ?? "", SIZES.bio),
   };
 
-  const row = await update(TABLES.applications, current.id, data);
+  const row = await update("applications", current.id, data);
   return toApplication(row);
 }
 
@@ -273,7 +273,7 @@ export async function submitApplication(userId: string): Promise<Application> {
     return current;
   }
 
-  const row = await update(TABLES.applications, current.id, {
+  const row = await update("applications", current.id, {
     state: "submitted",
     consoleprocessed: false,
     reason: "",
@@ -327,12 +327,12 @@ async function record(
   by: string,
   note: string,
 ): Promise<void> {
-  const raw = await first(TABLES.applications, [Query.equal("$id", application.id)]);
+  const raw = await first("applications", [Query.equal("$id", application.id)]);
   const history = raw ? parseHistory(raw.history) : application.history;
 
   history.push({ state, at: shopClock().date, by, note: clean(note, SIZES.note) });
 
-  await update(TABLES.applications, application.id, {
+  await update("applications", application.id, {
     history: JSON.stringify(history).slice(0, SIZES.history),
   });
 }
@@ -357,7 +357,7 @@ export async function decideApplication(input: {
   by: string;
   note?: string;
 }): Promise<DecisionResult> {
-  const raw = await first(TABLES.applications, [Query.equal("$id", input.id)]);
+  const raw = await first("applications", [Query.equal("$id", input.id)]);
   if (!raw) {
     return {
       ok: false,
@@ -404,7 +404,7 @@ export async function decideApplication(input: {
         ? { id: application.target }
         : await publish(application, payload);
 
-      const row = await update(TABLES.applications, application.id, {
+      const row = await update("applications", application.id, {
         model: "a",
         state: "approved",
         target: target.id,
@@ -437,7 +437,7 @@ export async function decideApplication(input: {
 
     case "reject": {
       const reason = clean(input.note, SIZES.reason) || "The application was not approved.";
-      const row = await update(TABLES.applications, application.id, {
+      const row = await update("applications", application.id, {
         state: "rejected",
         consoleprocessed: true,
         reason,
@@ -465,7 +465,7 @@ export async function decideApplication(input: {
 
     case "request": {
       const note = clean(input.note, SIZES.note) || "Please add more detail to your application.";
-      const row = await update(TABLES.applications, application.id, {
+      const row = await update("applications", application.id, {
         state: "info",
         consoleprocessed: false,
         note,
@@ -498,7 +498,7 @@ export async function decideApplication(input: {
         await updateBarber(application.target, { state: "suspended", active: false });
       }
 
-      const row = await update(TABLES.applications, application.id, {
+      const row = await update("applications", application.id, {
         state: "suspended",
         consoleprocessed: false,
         reason,
@@ -526,7 +526,7 @@ export async function decideApplication(input: {
 export async function processConsoleApplicationDecision(
   id: string,
 ): Promise<{ processed: boolean }> {
-  const raw = await first(TABLES.applications, [Query.equal("$id", id)]);
+  const raw = await first("applications", [Query.equal("$id", id)]);
   if (!raw) throw new Error("application_not_found");
 
   const application = toApplication(raw);
@@ -536,7 +536,7 @@ export async function processConsoleApplicationDecision(
   }
 
   if (application.state === "approved" && application.target) {
-    await update(TABLES.applications, application.id, { consoleprocessed: true });
+    await update("applications", application.id, { consoleprocessed: true });
     return { processed: false };
   }
 

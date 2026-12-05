@@ -1,8 +1,7 @@
 # Data
 
 Appwrite Cloud is the datastore. `scripts/setup-appwrite.mjs` creates schema
-and seeds reference data. Live user, barber and service data is never seeded
-with fake or QA records.
+and reference-safe setup. `scripts/migrate.mjs` applies forward migrations.
 
 ## Access and collections
 
@@ -11,64 +10,55 @@ through `lib/domain/*`; route handlers do not query Appwrite directly.
 
 | Collection | Purpose |
 | --- | --- |
-| `users` | `tg_<id>` accounts, temporary OTP users, roles and preferences |
-| `barbers` | Solo-barber profiles; legacy business-linked rows are retained |
-| `services`, `offers` | Catalogue and barber-specific service, price and duration |
-| `hours`, `breaks`, `days` | Barber weekly hours, breaks and date exceptions |
-| `bookings`, `apptlog`, `clients` | Visits, append-only status history and customer records |
-| `reviews`, `favorites`, `portfolio` | Ratings, saved barbers and image galleries |
-| `categories`, `places` | Service categories and location directory |
-| `reminders`, `notifications`, `messages` | Waitlist and member communications |
-| `applications`, `reports`, `tickets`, `audit`, `settings` | Onboarding, moderation, support and platform config |
+| `users` | Account identity, role, locale, notification prefs (`booking/reminder/business`), state |
+| `barbers` | Solo barber profile, contact, geo, booking settings, `verified` + `approved` flags |
+| `services` | Barber-owned services (price/time/buffer/category key/active) |
+| `hours`, `breaks`, `days` | Barber schedule: weekly windows, recurring breaks, date overrides (`owner` key) |
+| `bookings` | Visits (online/walk-in/manual), immutable item snapshots, status lifecycle |
+| `events` | Append-only booking timeline (status/reschedule/system events) |
+| `contacts` | Barber CRM contacts (`owner`, linked `user`, phone, note, state) |
+| `reviews` | Booking-verified ratings and barber reply |
+| `portfolio` | Barber gallery images |
+| `reminders` | Idempotent reminder queue (`kind`, `date`, `at`, `sentat`) |
+| `notifications` | In-app inbox (`state`, `readat`, `source`, `target`) |
+| `support` | Single inbox for support requests and reports |
+| `settings` | Platform singleton (`platform`) |
+| `ratelimit` | Fixed-window counters (deterministic id) |
+| `migrations` | Schema version singleton (`schema`) |
 
-Historic `businesses`, `branches`, `memberships`, `invites` and employee-service
-records are not deleted. The solo-barber product no longer writes or
-administers these records and excludes business-linked barber profiles from
-public discovery and new booking flows. Historical bookings and related
-records remain readable. Payment and promotion collections from the prior
-product are unused.
+Removed from the active model: `applications`, `places`, `categories`, `offers`,
+`conversations`, `reports`, `tickets`, `audit`, `customers`, `apptlog`.
 
 ## Identity and authorization
 
-One person has one `tg_<telegram_id>` account, used as both customer and
-barber. The session secret is held in the HttpOnly `icone_session` cookie.
-`lib/domain/access.ts` resolves the actor and capabilities; barber workspace
-access is scoped to the actor's independent barber profile.
-
-The `business` field on a legacy barber row identifies historical business
-association. A non-empty value means the row is not a solo barber. New
-applications publish independent barber profiles only.
+One person has one `tg_<telegram_id>` account (customer and/or barber/admin).
+Session secret is in HttpOnly `icone_session`. `lib/domain/access.ts` resolves
+actor/capabilities. Any user can create a barber profile; admin verifies contact
+and sets `barbers.verified` / `barbers.approved`. Public listing requires
+`state=active` and `approved=true`.
 
 ## Booking integrity
 
 - Dates are `YYYY-MM-DD`; times are minutes from midnight in Asia/Tashkent.
-- Prices are whole UZS. Price and duration are resolved server-side and stored
-  with the booking so later service edits do not rewrite history.
-- Canonical statuses are `pending`, `confirmed`, `rejected`, `cancelled`,
-  `done` and `noshow`; historical values are normalized on read, never
-  rewritten.
-- `pending` and `confirmed` hold slots. `done` remains historical and does not
-  block future availability.
-- Status transitions append to `apptlog`. Booking race checks select a
-  deterministic winner and record failed contenders without exposing them as
-  cancelled bookings.
-- Walk-ins are booking records and occupy the same solo-barber calendar.
-- Historical booking rows and Appwrite schema are preserved by the solo-only
-  cleanup.
+- Prices are whole UZS. Price and duration snapshots are stored on booking
+  (`items` authoritative JSON snapshot; `service` is denormalized primary).
+- Canonical statuses: `pending`, `confirmed`, `rejected`, `cancelled`, `done`,
+  `noshow` (default `pending`).
+- `pending` and `confirmed` hold slots. `done` is historical.
+- Status changes append to `events`. Booking race checks pick a deterministic
+  winner.
+- Walk-ins are booking rows (`source=walkin|phone|manual`) and block calendar.
 
 ## Setup and migrations
 
 Copy `.env.example` to `.env`, then run `cmd /c "npm run db:setup"` for a fresh
-database or `cmd /c "npm run db:migrate"` for an existing database. Existing
-business and team data is retained; no destructive migration is part of the
-solo-barber conversion.
+database or `cmd /c "npm run db:migrate"` for an existing database.
 
-- `cmd /c "npm run db:verify"` — read-only schema/config verification (no writes, no secrets printed).
-- `cmd /c "npm run db:migrate -- --dry-run"` — show pending migration steps without applying.
-- `cmd /c "npm run db:backup -- --out backups/<env>-YYYYMMDD-HHmmss.json"` — logical JSON export (may contain personal data; store securely, never commit).
+- `cmd /c "npm run db:verify"` — read-only schema/config verification.
+- `cmd /c "npm run db:migrate -- --dry-run"` — show pending steps.
+- `cmd /c "npm run db:backup -- --out backups/<env>-YYYYMMDD-HHmmss.json"` — logical backup.
 
-See [`DB-MIGRATIONS.md`](./DB-MIGRATIONS.md) for backup/restore, schema versioning, destructive-change safeguards, and rollback/recovery procedures.
+See [`DB-MIGRATIONS.md`](./DB-MIGRATIONS.md).
 
-Secrets such as `APPWRITE_API_KEY`, `TELEGRAM_BOT_TOKEN` and
-`TELEGRAM_WEBHOOK_SECRET` are server-only. See `.env.example` for the
-environment-variable inventory.
+Secrets (`APPWRITE_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`) are
+server-only.

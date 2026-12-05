@@ -50,7 +50,7 @@ export async function loadPlaces(): Promise<{
   districts: Place[];
   byId: Map<string, Place>;
 }> {
-  const rows = await list(TABLES.places, placeQueries());
+  const rows = await list("places", placeQueries());
   const all = rows.map(toPlace);
   return {
     regions: all.filter((place) => place.kind === "region"),
@@ -61,7 +61,7 @@ export async function loadPlaces(): Promise<{
 }
 
 export async function loadPlacesByParent(parent: string): Promise<Place[]> {
-  const rows = await list(TABLES.places, [
+  const rows = await list("places", [
     Query.equal("active", true),
     Query.equal("parent", parent),
     Query.orderAsc("sort"),
@@ -72,7 +72,7 @@ export async function loadPlacesByParent(parent: string): Promise<Place[]> {
 }
 
 export async function loadRegions(): Promise<Place[]> {
-  const rows = await list(TABLES.places, [
+  const rows = await list("places", [
     Query.equal("active", true),
     Query.equal("kind", "region"),
     Query.orderAsc("sort"),
@@ -83,7 +83,7 @@ export async function loadRegions(): Promise<Place[]> {
 }
 
 export async function getPlace(id: string): Promise<Place | null> {
-  const rows = await getMany(TABLES.places, [id]);
+  const rows = await getMany("places", [id]);
   return rows.length > 0 ? toPlace(rows[0]) : null;
 }
 
@@ -116,7 +116,7 @@ export async function placeCenter(id: string): Promise<{ lat: number; lng: numbe
 export type Category = { id: string; name: string };
 
 export async function loadCategories(): Promise<Category[]> {
-  const rows = await list(TABLES.categories, [
+  const rows = await list("categories", [
     Query.equal("active", true),
     Query.orderAsc("name"),
     Query.limit(50),

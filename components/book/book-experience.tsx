@@ -38,7 +38,6 @@ import { saveLocationPreference } from "@/lib/client/location-preference";
 import { useBookingSearch } from "@/lib/api/queries";
 import { useShopDate } from "@/lib/client/date";
 import type { SearchResult } from "@/lib/domain/discovery";
-import type { Place } from "@/lib/domain/types";
 import { addDays, formatPrice, weekday } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
 import { useBookingDraft } from "@/lib/store/booking-draft";
@@ -323,72 +322,9 @@ export function BookExperience() {
 
   const places = useQuery({
     queryKey: ["booking-places"],
-    queryFn: () =>
-      api<{
-        regions: Place[];
-        cities: Place[];
-        districts: Place[];
-        categories: Array<{ id: string; name: string }>;
-      }>("/api/places"),
+    queryFn: () => api<{ categories: Array<{ id: string; name: string }> }>("/api/places"),
     staleTime: 30 * 60_000,
   });
-  const placeRows = places.data;
-  const selectedCityPlace = placeRows
-    ? [...placeRows.regions, ...placeRows.cities].find((place) => place.name === params.get("city"))
-    : undefined;
-  const selectedRegion =
-    selectedCityPlace?.kind === "region"
-      ? selectedCityPlace
-      : selectedCityPlace?.parent
-        ? placeRows?.regions.find((place) => place.id === selectedCityPlace.parent)
-        : undefined;
-
-  const regionChildren = useQuery({
-    queryKey: ["places", "children", selectedRegion?.id ?? ""],
-    queryFn: () =>
-      api<{ places: Place[] }>(
-        `/api/places?parent=${encodeURIComponent(selectedRegion?.id ?? "")}&categories=0`,
-      ),
-    enabled: Boolean(selectedRegion?.id),
-    staleTime: 30 * 60_000,
-  });
-  const districtOptions = (regionChildren.data?.places ?? []).filter(
-    (p) => p.kind === "district" || p.kind === "city",
-  );
-  const selectedDistrict = districtOptions.find((p) => p.name === params.get("district"));
-
-  const districtChildren = useQuery({
-    queryKey: ["places", "children", selectedDistrict?.id ?? ""],
-    queryFn: () =>
-      api<{ places: Place[] }>(
-        `/api/places?parent=${encodeURIComponent(selectedDistrict?.id ?? "")}&categories=0`,
-      ),
-    enabled: Boolean(selectedDistrict?.id),
-    staleTime: 30 * 60_000,
-  });
-  const localityOptions = (districtChildren.data?.places ?? []).filter(
-    (p) => p.kind === "village" || p.kind === "town" || p.kind === "mahalla",
-  );
-
-  const regionOptions = placeRows?.regions ?? [];
-  const legacyCityOption =
-    selectedCityPlace?.kind === "city" &&
-    !regionOptions.some((place) => place.name === selectedCityPlace.name)
-      ? selectedCityPlace
-      : null;
-  const cityOptions = regionOptions.length
-    ? [...regionOptions, ...(legacyCityOption ? [legacyCityOption] : [])]
-    : (placeRows?.cities ?? []);
-
-  function chooseCity(value: string | null) {
-    if (!value) return;
-    if (value === ALL) {
-      patchParams({ city: null, district: null, locality: null });
-      return;
-    }
-    patchParams({ city: value, district: null, locality: null });
-  }
-
   // A `/b/<slug>` redirect, a legacy chair link or a rebook all arrive with a
   // draft target. Open the sheet once, without fighting the visitor's close.
   const draftTarget = useBookingDraft((state) => state.barber);
@@ -443,27 +379,10 @@ export function BookExperience() {
   const chips: Array<{ id: string; label: string; clear: () => void }> = [];
   const chip = (id: string, label: string, clear: () => void) => chips.push({ id, label, clear });
   if (params.get("city")) {
-    chip("city", params.get("city") ?? "", () =>
-      patchParams({ city: null, district: null, locality: null }),
-    );
   }
   if (params.get("district")) {
-    chip("district", params.get("district") ?? "", () =>
-      patchParams({ district: null, locality: null }),
-    );
   }
   if (params.get("locality")) {
-    chip("locality", params.get("locality") ?? "", () => patchParams({ locality: null }));
-  }
-  if (params.get("service")) {
-    chip("service", params.get("service") ?? "", () => patchParams({ service: null }));
-  }
-  if (timeWindow) {
-    const label =
-      TIME_WINDOWS.find((window) => window.value === timeWindow)?.key ?? "map.timeWindow";
-    chip("time", `${t("map.timeWindow")} · ${t(label)}`, () =>
-      patchParams({ from: null, to: null }),
-    );
   }
   if (params.get("maxPrice")) {
     chip("price", `${t("common.price")} ≤ ${formatPrice(Number(params.get("maxPrice")))}`, () => {
@@ -495,12 +414,13 @@ export function BookExperience() {
               />
               <Input
                 id="book-q"
-                type="search"
+                type="text"
+                inputMode="search"
+                autoComplete="off"
                 value={queryValue}
                 onChange={(event) => setQueryDraft(event.target.value)}
                 placeholder={t("discovery.searchPlaceholder")}
                 aria-label={t("discovery.searchLabel")}
-                autoComplete="off"
                 className="h-10 rounded-xl border-border/80 bg-card pr-9 pl-9 text-sm shadow-none"
               />
               {queryValue ? (
@@ -569,72 +489,6 @@ export function BookExperience() {
                 </DialogClose>
               </DialogHeader>
               <div className="max-h-[60vh] space-y-4 overflow-y-auto px-5 py-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="book-city">
-                    <T k="map.region" />
-                  </Label>
-                  <Select value={params.get("city") || ALL} onValueChange={chooseCity}>
-                    <SelectTrigger id="book-city" className="h-9 w-full">
-                      <SelectValue>{params.get("city") || t("map.allRegions")}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>{t("map.allRegions")}</SelectItem>
-                      {cityOptions.map((city) => (
-                        <SelectItem key={city.id} value={city.name}>
-                          {city.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="book-district">
-                    <T k="discovery.district" />
-                  </Label>
-                  <Select
-                    value={params.get("district") || ALL}
-                    disabled={!selectedRegion}
-                    onValueChange={(value) =>
-                      patchParams({ district: value === ALL ? null : value, locality: null })
-                    }
-                  >
-                    <SelectTrigger id="book-district" className="h-9 w-full">
-                      <SelectValue>
-                        {params.get("district") || t("discovery.anyDistrict")}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>{t("discovery.anyDistrict")}</SelectItem>
-                      {districtOptions.map((place) => (
-                        <SelectItem key={place.id} value={place.name}>
-                          {place.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="book-locality">{t("map.locality")}</Label>
-                  <Select
-                    value={params.get("locality") || ALL}
-                    disabled={!selectedDistrict || localityOptions.length === 0}
-                    onValueChange={(value) =>
-                      patchParams({ locality: value === ALL ? null : value })
-                    }
-                  >
-                    <SelectTrigger id="book-locality" className="h-9 w-full">
-                      <SelectValue>{params.get("locality") || t("map.anyLocality")}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>{t("map.anyLocality")}</SelectItem>
-                      {localityOptions.map((place) => (
-                        <SelectItem key={place.id} value={place.name}>
-                          {place.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="book-service">
                     <T k="map.allServices" />

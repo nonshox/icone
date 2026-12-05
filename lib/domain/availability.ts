@@ -154,7 +154,7 @@ export async function busyFor(
   const page = 200;
   for (let offset = 0; offset < 2000; offset += page) {
     const batch = await list(TABLES.bookings, [
-      Query.equal("barber", barberId),
+      Query.equal("barber_id", barberId),
       Query.equal("date", date),
       Query.equal("status", [...HOLDING_STATUSES]),
       Query.limit(page),
@@ -165,8 +165,8 @@ export async function busyFor(
   }
   return rows.map((row) => ({
     id: row.$id,
-    start: num(row.start),
-    end: num(row.end),
+    start: num(row.start_minute ?? row.start),
+    end: num(row.end_minute ?? row.end),
   }));
 }
 
@@ -329,9 +329,9 @@ export async function hasFreeSlot(barberId: string, date: string, time: number):
 
 /** Row helper shared by the discovery filters. */
 export function rowMinutes(row: Row): number {
-  return num(row.end) - num(row.start);
+  return num(row.end_minute ?? row.end) - num(row.start_minute ?? row.start);
 }
 
 export function rowOwner(row: Row): string {
-  return str(row.barber);
+  return str(row.barber_id) || str(row.barber);
 }

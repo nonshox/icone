@@ -32,12 +32,11 @@ import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
 const NEXT: Record<Status, Status[]> = {
-  pending: ["confirmed", "rejected"],
-  confirmed: ["done", "noshow", "cancelled"],
-  rejected: [],
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["completed", "no_show", "cancelled"],
   cancelled: [],
-  done: [],
-  noshow: [],
+  completed: [],
+  no_show: [],
 };
 
 function addDays(iso: string, days: number) {
@@ -53,13 +52,13 @@ function actionLabel(target: Status, t: (key: string) => string): string {
   switch (target) {
     case "confirmed":
       return t("work.agenda.accept");
-    case "rejected":
+    case "cancelled":
       return t("work.agenda.reject");
     case "cancelled":
       return t("work.agenda.cancel");
-    case "done":
+    case "completed":
       return t("work.agenda.done");
-    case "noshow":
+    case "no_show":
       return t("work.agenda.noshow");
     default:
       return t(`status.${target}`);
@@ -76,7 +75,7 @@ function statusTone(status: Status) {
 
 function ActionIcon({ status }: { status: Status }) {
   if (status === "confirmed") return <Check className="size-3.5" aria-hidden />;
-  if (status === "rejected" || status === "cancelled")
+  if (status === "cancelled")
     return <XCircle className="size-3.5" aria-hidden />;
   return null;
 }
@@ -295,7 +294,7 @@ export function BarberDashboard() {
                     key={status}
                     type="button"
                     size="sm"
-                    variant={status === "confirmed" || status === "done" ? "default" : "outline"}
+                    variant={status === "confirmed" || status === "completed" ? "default" : "outline"}
                     className="h-8 px-2.5 text-xs"
                     disabled={setStatus.isPending}
                     onClick={() => change(booking.id, status)}

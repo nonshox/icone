@@ -14,7 +14,7 @@ import { Client, Databases, Query } from "node-appwrite";
 import { syncPlaces } from "./sync-places.mjs";
 
 /** Must match SCHEMA_VERSION in scripts/setup-appwrite.mjs. */
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 const MIGRATIONS = "migrations";
 const VERSION_DOCUMENT = "schema";
 const PAGE_SIZE = 100;
@@ -438,6 +438,133 @@ const steps = [
         );
       }
       log(`  applications: ${terminal.length} existing decisions marked processed`);
+    },
+  },
+  {
+    version: 9,
+    name: "solo-barber schema v2 (events contacts support and key renames)",
+    apply: async () => {
+      await ensureCollectionDefinition("events", {
+        attributes: [
+          { key: "booking", type: "string", size: 36, required: true },
+          { key: "from", type: "string", size: 12, default: "" },
+          { key: "to", type: "string", size: 12, required: true },
+          { key: "kind", type: "string", size: 16, default: "status" },
+          { key: "actor", type: "string", size: 36, default: "" },
+          { key: "note", type: "string", size: 256, default: "" },
+          { key: "at", type: "integer", min: 0, required: true },
+        ],
+        indexes: [
+          { key: "booking", attributes: ["booking", "at"] },
+          { key: "kind", attributes: ["kind", "at"] },
+        ],
+      });
+      await ensureCollectionDefinition("contacts", {
+        attributes: [
+          { key: "owner", type: "string", size: 36, required: true },
+          { key: "user", type: "string", size: 36, default: "" },
+          { key: "name", type: "string", size: 64, required: true },
+          { key: "phone", type: "string", size: 32, default: "" },
+          { key: "note", type: "string", size: 512, default: "" },
+          { key: "state", type: "string", size: 16, default: "active" },
+        ],
+        indexes: [
+          { key: "owner", attributes: ["owner"] },
+          { key: "ownerphone", attributes: ["owner", "phone"] },
+          { key: "owneruser", attributes: ["owner", "user"] },
+          { key: "ownername", attributes: ["owner", "name"] },
+        ],
+      });
+      for (const attr of [
+        { key: "booking", type: "boolean", default: true },
+        { key: "reminder", type: "boolean", default: true },
+        { key: "business", type: "boolean", default: true },
+      ]) await ensureAttribute("users", attr);
+      await ensureAttribute("barbers", { key: "approved", type: "boolean", default: false });
+      for (const col of ["hours", "breaks", "days"]) await ensureAttribute(col, { key: "owner", type: "string", size: 36, default: "" });
+      await ensureAttribute("bookings", { key: "contact", type: "string", size: 36, default: "" });
+      await ensureAttribute("bookings", { key: "private", type: "string", size: 512, default: "" });
+      await ensureAttribute("reviews", { key: "reply", type: "string", size: 512, default: "" });
+      await ensureAttribute("reminders", { key: "kind", type: "string", size: 16, default: "before" });
+      await ensureAttribute("reminders", { key: "sentat", type: "integer", min: 0, default: 0 });
+      await ensureAttribute("notifications", { key: "source", type: "string", size: 24, default: "" });
+      await ensureAttribute("notifications", { key: "target", type: "string", size: 36, default: "" });
+      await ensureAttribute("notifications", { key: "readat", type: "integer", min: 0, default: 0 });
+      await ensureAttribute("ratelimit", { key: "window", type: "integer", min: 0, default: 0 });
+      await ensureCollectionDefinition("support", {
+        attributes: [
+          { key: "user", type: "string", size: 36, required: true },
+          { key: "kind", type: "string", size: 16, default: "support" },
+          { key: "target", type: "string", size: 36, default: "" },
+          { key: "topic", type: "string", size: 64, default: "" },
+          { key: "body", type: "string", size: 1024, required: true },
+          { key: "reply", type: "string", size: 1024, default: "" },
+          { key: "state", type: "string", size: 16, default: "open" },
+          { key: "actor", type: "string", size: 36, default: "" },
+        ],
+        indexes: [
+          { key: "state", attributes: ["state"] },
+          { key: "user", attributes: ["user"] },
+          { key: "kind", attributes: ["kind", "state"] },
+          { key: "target", attributes: ["target", "kind"] },
+        ],
+      });
+
+      const copyField = async (col, from, to) => {
+        let cursor = null;
+        for (;;) {
+          const queries = [Query.orderAsc("$id"), Query.limit(100)];
+          if (cursor) queries.push(Query.cursorAfter(cursor));
+          let page;
+          try { page = await db.listDocuments({ databaseId, collectionId: col, queries }); }
+          catch (e) { if (isMissing(e)) return; throw e; }
+          for (const row of page.documents) {
+            const src = row[from];
+            const dst = row[to];
+            if ((dst === undefined || dst === null || dst === "") && src !== undefined && src !== null && src !== "") {
+              try { await db.updateDocument({ databaseId, collectionId: col, documentId: row.$id, data: { [to]: src } }); } catch (e) { /* ignore */ }
+            }
+          }
+          if (page.documents.length < 100) break;
+          cursor = page.documents[page.documents.length - 1].$id;
+        }
+      };
+      for (const col of ["hours", "breaks", "days"]) await copyField(col, "barber", "owner");
+      await copyField("bookings", "innote", "private");
+      await copyField("bookings", "client", "contact");
+      await copyField("bookings", "customer", "contact");
+
+      try {
+        const existing = await db.listDocuments({ databaseId, collectionId: "events", queries: [Query.limit(1)] });
+        if (existing.total === 0) {
+          let cursor = null;
+          for (;;) {
+            const queries = [Query.orderAsc("$id"), Query.limit(100)];
+            if (cursor) queries.push(Query.cursorAfter(cursor));
+            let page;
+            try { page = await db.listDocuments({ databaseId, collectionId: "apptlog", queries }); }
+            catch (e) { if (isMissing(e)) break; throw e; }
+            for (const row of page.documents) {
+              try {
+                await db.createDocument({ databaseId, collectionId: "events", documentId: row.$id, data: {
+                  booking: row.booking ?? "",
+                  from: row.from ?? "",
+                  to: row.to ?? "",
+                  kind: row.kind ?? "status",
+                  actor: row.by ?? "",
+                  note: row.note ?? "",
+                  at: typeof row.at === "number" && row.at > 0 ? row.at : Date.parse(row.$createdAt || "") || Date.now(),
+                } });
+              } catch (e) { /* ignore duplicates */ }
+            }
+            if (page.documents.length < 100) break;
+            cursor = page.documents[page.documents.length - 1].$id;
+          }
+          log("  events: copied from apptlog");
+        }
+      } catch (e) { if (!isMissing(e)) log("  events migration skipped: " + e.message); }
+
+      log("  v9 structural migration applied (additive). Run db:setup to remove legacy collections/attributes.");
     },
   },
 ];

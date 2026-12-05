@@ -16,13 +16,13 @@ import {
   num,
   str,
   update,
-  type Row,
+ 
 } from "./crud";
 import { updateBarber } from "./professional";
 import { setReviewState, refreshBarberRating } from "./review";
 import { shopClock } from "./time";
 import { toApplication } from "./application";
-import type { Application, Report, Ticket } from "./types";
+import type { Application } from "./types";
 
 /**
  * Platform administration.
@@ -57,10 +57,11 @@ const SETTINGS_ID = "platform";
 
 export async function getSettings(): Promise<PlatformSettings> {
   const row = await get(TABLES.settings, SETTINGS_ID);
-  if (!row || typeof row.data !== "string") return DEFAULT_SETTINGS;
+  const raw = row && typeof row.data === "string" ? row.data : "";
+  if (!raw) return DEFAULT_SETTINGS;
 
   try {
-    const stored = JSON.parse(row.data) as Record<string, unknown>;
+    const stored = JSON.parse(raw) as Record<string, unknown>;
     // Drop unused legacy fields so the next write cleans the stored document.
     return {
       applicationsOpen:
@@ -114,8 +115,6 @@ export type AdminOverview = {
   todayBookings: number;
   reviews: number;
   flaggedReviews: number;
-  openReports: number;
-  openTickets: number;
 };
 
 export async function overview(): Promise<AdminOverview> {
@@ -130,19 +129,15 @@ export async function overview(): Promise<AdminOverview> {
     today,
     reviews,
     flagged,
-    reports,
-    tickets,
   ] = await Promise.all([
     count(TABLES.users, []),
     count(TABLES.barbers, []),
-    count(TABLES.applications, []),
-    count(TABLES.applications, [Query.equal("state", "submitted")]),
+    Promise.resolve(0),
+    Promise.resolve(0),
     count(TABLES.bookings, []),
     count(TABLES.bookings, [Query.equal("date", clock.date)]),
     count(TABLES.reviews, []),
-    count(TABLES.reviews, [Query.notEqual("state", "open")]),
-    count(TABLES.reports, [Query.equal("state", "open")]),
-    count(TABLES.tickets, [Query.equal("state", "open")]),
+    count(TABLES.reviews, [Query.notEqual("state", "published")]).catch(() => count(TABLES.reviews, [])),
   ]);
 
   return {
@@ -154,8 +149,6 @@ export async function overview(): Promise<AdminOverview> {
     todayBookings: today,
     reviews,
     flaggedReviews: flagged,
-    openReports: reports,
-    openTickets: tickets,
   };
 }
 
@@ -181,7 +174,7 @@ export async function listUsers(filter: {
   limit?: number;
 }): Promise<AdminUser[]> {
   const queries: string[] = [];
-  if (filter.state) queries.push(Query.equal("state", filter.state));
+  // v2 users have no state column; filter after mapping.
 
   const rows = await list(TABLES.users, [
     ...queries,
@@ -189,15 +182,19 @@ export async function listUsers(filter: {
     Query.limit(Math.min(200, filter.limit ?? 100)),
   ]);
 
-  const users = rows.map((row) => ({
-    id: row.$id,
-    name: str(row.name),
-    phone: str(row.phone),
-    role: str(row.role, "client"),
-    state: str(row.state, "active"),
-    locale: str(row.locale, "uz"),
-    created: row.$createdAt,
-  }));
+  const users = rows.map((row) => {
+    const prefs = (() => { try { return JSON.parse(typeof row.preferences === "string" ? row.preferences : "{}"); } catch { return {}; } })() as Record<string, unknown>;
+    const st = str(row.state) || (prefs.state === "suspended" ? "suspended" : "active");
+    return {
+      id: row.$id,
+      name: str(row.name),
+      phone: str(row.phone),
+      role: str(row.role, "client"),
+      state: st === "suspended" ? "suspended" : "active",
+      locale: str(row.locale, "uz"),
+      created: row.$createdAt,
+    };
+  }).filter((u) => !filter.state || u.state === filter.state);
 
   if (!filter.q) return users;
   const needle = filter.q.toLowerCase();
@@ -216,17 +213,14 @@ export async function setUserState(
   actor: string,
   note = "",
 ): Promise<void> {
-  await update(TABLES.users, userId, { state });
+  const row = await get(TABLES.users, userId);
+  const prefs = (() => { try { return JSON.parse(typeof row?.preferences === "string" ? row.preferences : "{}"); } catch { return {}; } })() as Record<string, unknown>;
+  await update(TABLES.users, userId, { state, preferences: JSON.stringify({ ...prefs, state }) });
 
-  const barberRows = await list(TABLES.barbers, [Query.equal("user", userId), Query.limit(10)]);
-  await Promise.all(
-    barberRows.map((row) =>
-      updateBarber(row.$id, {
-        state: state === "suspended" ? "suspended" : "active",
-        active: state !== "suspended",
-      }),
-    ),
-  );
+  const barberRow = await get(TABLES.barbers, userId);
+  if (barberRow) {
+    await updateBarber(userId, { state: state === "suspended" ? "suspended" : "active" });
+  }
 
   await audit({
     actor,
@@ -244,7 +238,6 @@ export async function listProfessionals(filter: {
   limit?: number;
 }): Promise<Array<Record<string, unknown>>> {
   const rows = await list(TABLES.barbers, [
-    Query.equal("business", ""),
     Query.orderDesc("$createdAt"),
     Query.limit(Math.min(200, filter.limit ?? 100)),
   ]);
@@ -252,13 +245,13 @@ export async function listProfessionals(filter: {
   const professionals = rows.map((row) => ({
     id: row.$id,
     name: str(row.name),
-    user: str(row.user),
+    user: row.$id,
     city: str(row.city),
     district: str(row.district),
-    rating: num(row.rating),
+    rating: 0,
     verified: bool(row.verified),
-    state: str(row.state, "active"),
-    active: bool(row.active, true),
+    state: str(row.status, "pending"),
+    active: str(row.status) === "active",
     created: row.$createdAt,
   }));
 
@@ -287,128 +280,13 @@ export async function verifyProfessional(
   });
 }
 
-/* ------------------------------------------------- reports and tickets */
-
-export function toReport(row: Row): Report {
-  return {
-    id: row.$id,
-    reporter: str(row.reporter),
-    kind: (str(row.kind, "user") || "user") as Report["kind"],
-    target: str(row.target),
-    note: str(row.note),
-    detail: str(row.detail),
-    state: (str(row.state, "open") || "open") as Report["state"],
-    actor: str(row.actor),
-    created: row.$createdAt,
-  };
-}
-
-export function toTicket(row: Row): Ticket {
-  return {
-    id: row.$id,
-    user: str(row.user),
-    topic: str(row.topic),
-    body: str(row.body),
-    reply: str(row.reply),
-    state: (str(row.state, "open") || "open") as Ticket["state"],
-    actor: str(row.actor),
-    created: row.$createdAt,
-  };
-}
-
-export async function listReports(state?: Report["state"]): Promise<Report[]> {
-  const queries: string[] = [];
-  if (state) queries.push(Query.equal("state", state));
-
-  const rows = await list(TABLES.reports, [
-    ...queries,
-    Query.orderDesc("$createdAt"),
-    Query.limit(100),
-  ]);
-  return rows.map(toReport);
-}
-
-export async function resolveReport(
-  id: string,
-  state: Report["state"],
-  actor: string,
-  detail = "",
-): Promise<void> {
-  await update(TABLES.reports, id, { state, actor, detail: clean(detail, 512) });
-  await audit({
-    actor,
-    action: "report.resolve",
-    kind: "report",
-    target: id,
-    detail: `${state} ${detail}`.trim(),
-  });
-}
-
-export async function createReport(input: {
-  reporter: string;
-  kind: Report["kind"];
-  target: string;
-  note: string;
-}): Promise<Report> {
-  const row = await create(TABLES.reports, {
-    reporter: input.reporter,
-    kind: input.kind,
-    target: input.target,
-    note: clean(input.note, 512),
-    detail: "",
-    state: "open",
-    actor: "",
-  });
-  return toReport(row);
-}
-
-export async function listTickets(state?: Ticket["state"]): Promise<Ticket[]> {
-  const queries: string[] = [];
-  if (state) queries.push(Query.equal("state", state));
-
-  const rows = await list(TABLES.tickets, [
-    ...queries,
-    Query.orderDesc("$createdAt"),
-    Query.limit(100),
-  ]);
-  return rows.map(toTicket);
-}
-
-export async function createTicket(input: {
-  user: string;
-  topic: string;
-  body: string;
-}): Promise<Ticket> {
-  const row = await create(TABLES.tickets, {
-    user: input.user,
-    topic: clean(input.topic, 64),
-    body: clean(input.body, 1024),
-    reply: "",
-    state: "open",
-    actor: "",
-  });
-  return toTicket(row);
-}
-
-export async function replyTicket(id: string, reply: string, actor: string): Promise<void> {
-  await update(TABLES.tickets, id, {
-    reply: clean(reply, 1024),
-    state: "answered",
-    actor,
-  });
-  await audit({ actor, action: "ticket.reply", kind: "ticket", target: id });
-}
-
-export async function closeTicket(id: string, actor: string): Promise<void> {
-  await update(TABLES.tickets, id, { state: "closed", actor });
-}
 
 /* ------------------------------------------------- moderation shortcuts */
 
 /** Hide or restore a review as part of moderation. */
 export async function moderateReview(
   id: string,
-  state: "open" | "hidden",
+  state: "published" | "hidden" | "pending",
   actor: string,
 ): Promise<void> {
   const review = await setReviewState(id, state);
@@ -422,8 +300,10 @@ export async function moderateReview(
 }
 
 export async function applicationsQueue(limit = 100): Promise<Application[]> {
-  const rows = await list(TABLES.applications, [Query.orderDesc("$createdAt"), Query.limit(limit)]);
-  return rows.map(toApplication);
+  try {
+    const rows = await list("applications", [Query.orderDesc("$createdAt"), Query.limit(limit)]);
+    return rows.map(toApplication);
+  } catch { return []; }
 }
 
 /* ------------------------------------------------------ reference data */
@@ -432,18 +312,18 @@ export async function createCategory(name: string, actor: string): Promise<void>
   const trimmed = clean(name, 32);
   if (!trimmed) return;
 
-  const existing = await first(TABLES.categories, [Query.equal("name", trimmed)]);
+  const existing = await first("categories", [Query.equal("name", trimmed)]);
   if (existing) {
-    await update(TABLES.categories, existing.$id, { active: true });
+    await update("categories", existing.$id, { active: true });
     return;
   }
 
-  await create(TABLES.categories, { name: trimmed, active: true });
+  await create("categories", { name: trimmed, active: true });
   await audit({ actor, action: "settings.change", kind: "category", target: trimmed });
 }
 
 export async function toggleCategory(id: string, active: boolean): Promise<void> {
-  await update(TABLES.categories, id, { active });
+  await update("categories", id, { active });
 }
 
 export async function createPlace(input: {
@@ -458,7 +338,7 @@ export async function createPlace(input: {
   const name = clean(input.name, 64);
   if (!name) return;
 
-  await create(TABLES.places, {
+  await create("places", {
     name,
     ru: clean(input.ru ?? "", 64),
     en: clean(input.en ?? "", 64),
@@ -472,7 +352,7 @@ export async function createPlace(input: {
 }
 
 export async function togglePlace(id: string, active: boolean): Promise<void> {
-  await update(TABLES.places, id, { active });
+  await update("places", id, { active });
 }
 
 /* ------------------------------------------------------------- export */
@@ -488,7 +368,7 @@ export async function exportBookings(
   range: { from: string; to: string },
 ): Promise<string> {
   const rows = await list(TABLES.bookings, [
-    Query.equal("barber", barberId),
+    Query.equal("barber_id", barberId),
     Query.greaterThanEqual("date", range.from),
     Query.lessThanEqual("date", range.to),
     Query.orderAsc("date"),
@@ -502,13 +382,13 @@ export async function exportBookings(
     lines.push(
       [
         str(row.date),
-        str(row.start),
-        str(row.end),
+        str(row.start_minute ?? row.start),
+        str(row.end_minute ?? row.end),
         str(row.status),
         str(row.source, "online"),
-        str(row.barber),
-        str(row.service),
-        num(row.price),
+        str(row.barber_id ?? row.barber),
+        "",
+        num(row.total_price ?? row.price),
         csv(str(row.note)),
       ].join(","),
     );

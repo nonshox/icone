@@ -12,14 +12,12 @@ const LINKS = [
   { href: "/admin/users", key: "admin.nav.users" },
   { href: "/admin/barbers", key: "admin.nav.barbers" },
   { href: "/admin/appointments", key: "admin.nav.appointments" },
-  { href: "/admin/moderation", key: "admin.nav.moderation" },
-  { href: "/admin/reports", key: "admin.nav.reports" },
+  { href: "/admin/support", key: "admin.nav.support" },
   { href: "/admin/settings", key: "admin.nav.settings" },
-  { href: "/admin/applications", key: "admin.nav.applications" },
 ] as const;
 
 const pillClass =
-  "inline-flex shrink-0 items-center rounded-full px-3.5 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring";
 
 export function AdminNav() {
   const pathname = usePathname();

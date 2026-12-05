@@ -12,12 +12,11 @@ import { isCancellable, isHolding, type Booking, type BookingRow, type Status } 
 
 /** Statuses a transition may start from. */
 const FROM: Record<Status, readonly Status[]> = {
-  pending: ["confirmed", "rejected", "cancelled"],
-  confirmed: ["done", "noshow", "cancelled"],
-  rejected: [],
+  pending: ["confirmed", "cancelled", "no_show"],
+  confirmed: ["completed", "cancelled", "no_show"],
+  completed: [],
   cancelled: [],
-  done: [],
-  noshow: [],
+  no_show: [],
 };
 
 export type TransitionFailure = {
@@ -52,7 +51,7 @@ export function customerCanCancel(booking: Booking, cutoffMinutes = 120): boolea
 
 /** Length of a booking's append-only status trail. */
 function logLength(bookingId: string): Promise<number> {
-  return count(TABLES.apptlog, [Query.equal("booking", bookingId)]);
+  return count(TABLES.events, [Query.equal("booking_id", bookingId)]);
 }
 
 /**
@@ -60,7 +59,7 @@ function logLength(bookingId: string): Promise<number> {
  *
  * Appwrite has no transactions, so safety is best-effort with two guards:
  * the booking row is re-read immediately before the write (the caller's copy
- * may be stale), and the append-only `apptlog` is used as a deterministic
+ * may be stale), and the append-only `events` is used as a deterministic
  * claim. We append our log row first, then check that (a) it is the only row
  * added since the trail we read and (b) the booking still has the status we
  * validated. Two staff tapping "complete" and "cancel" at the same moment
@@ -189,7 +188,7 @@ export async function findClient(input: {
   user?: string;
 }): Promise<ClientRow | null> {
   if (input.user) {
-    const byUser = await first(TABLES.customers, [
+    const byUser = await first(TABLES.contacts, [
       Query.equal("business", input.business),
       Query.equal("user", input.user),
     ]);
@@ -198,7 +197,7 @@ export async function findClient(input: {
 
   if (!input.phone) return null;
 
-  const rows = await list(TABLES.customers, [
+  const rows = await list(TABLES.contacts, [
     Query.equal("business", input.business),
     Query.equal("phone", input.phone),
     Query.limit(5),
@@ -221,7 +220,7 @@ export async function createClient(input: {
   });
   if (existing) return existing;
 
-  const row = await create(TABLES.customers, {
+  const row = await create(TABLES.contacts, {
     business: input.business,
     user: input.user ?? "",
     name: input.name.slice(0, 64) || "Walk-in",
@@ -238,8 +237,8 @@ export async function createClient(input: {
 export async function toBookingRow(booking: Booking): Promise<BookingRow> {
   const [barbers, customers] = await Promise.all([
     getBarbers([booking.barber]),
-    booking.user || booking.client
-      ? getMany(booking.user ? TABLES.users : TABLES.customers, [booking.user || booking.client])
+    booking.user || booking.contact
+      ? getMany(booking.user ? TABLES.users : TABLES.contacts, [booking.user || booking.contact])
       : Promise.resolve([]),
   ]);
 
@@ -251,12 +250,12 @@ export async function toBookingRow(booking: Booking): Promise<BookingRow> {
     barberName: barber?.name ?? "Barber",
     serviceName: "",
     serviceTime: 0,
-    customerName: customer
+    customerName: booking.customerName || (customer
       ? str(customer.name, booking.user ? "Customer" : "Walk-in")
       : booking.user
         ? "Customer"
-        : "Walk-in",
-    customerPhone: customer ? str(customer.phone) : "",
+        : "Walk-in"),
+    customerPhone: booking.customerPhone || (customer ? str(customer.phone) : ""),
   };
 }
 
@@ -270,8 +269,8 @@ export async function toBookingRows(bookings: Booking[]): Promise<BookingRow[]> 
       bookings.filter((row) => row.user).map((row) => row.user),
     ),
     getMany(
-      TABLES.customers,
-      bookings.filter((row) => !row.user && row.client).map((row) => row.client),
+      TABLES.contacts,
+      bookings.filter((row) => !row.user && row.contact).map((row) => row.contact),
     ),
     getMany(TABLES.services, bookings.map((row) => row.service).filter(Boolean)),
   ]);
@@ -281,20 +280,20 @@ export async function toBookingRows(bookings: Booking[]): Promise<BookingRow[]> 
   const servicesById = new Map(serviceRows.map((row) => [row.$id, row]));
 
   return bookings.map((booking) => {
-    const customer = booking.user ? usersById.get(booking.user) : clientsById.get(booking.client);
+    const customer = booking.user ? usersById.get(booking.user) : clientsById.get(booking.contact);
     const service = servicesById.get(booking.service);
 
     return {
       ...booking,
       barberName: barbers.get(booking.barber)?.name ?? "Barber",
       serviceName: service ? str(service.name) : "",
-      serviceTime: service ? num(service.time) : 0,
-      customerName: customer
+      serviceTime: service ? num(service.duration_min ?? service.time) : 0,
+      customerName: booking.customerName || (customer
         ? str(customer.name, booking.user ? "Customer" : "Walk-in")
         : booking.user
           ? "Customer"
-          : "Walk-in",
-      customerPhone: customer ? str(customer.phone) : "",
+          : "Walk-in"),
+      customerPhone: booking.customerPhone || (customer ? str(customer.phone) : ""),
     };
   });
 }
@@ -307,9 +306,9 @@ export async function appointmentDetail(
   if (!row) return null;
 
   const booking = toBooking(row);
-  const history = await list(TABLES.apptlog, [
-    Query.equal("booking", bookingId),
-    Query.orderAsc("$createdAt"),
+  const history = await list(TABLES.events, [
+    Query.equal("booking_id", bookingId),
+    Query.orderAsc("occurred_at"),
     Query.limit(100),
   ]);
 

@@ -258,9 +258,7 @@ export async function PATCH(request: NextRequest, context: Context) {
         ? "cancelled"
         : target === "confirmed"
           ? "confirmed"
-          : target === "rejected"
-            ? "rejected"
-            : null;
+          : null;
     if (customerKey) {
       await notify({
         userId: booking.user,
