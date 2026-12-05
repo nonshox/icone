@@ -40,6 +40,7 @@ export const config = {
     "/barber",
     "/barber/:path*",
     "/barber-account",
+    "/portfolio",
     "/barber-account/:path*",
     "/notifications",
     "/settings",

@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Loader2, Pencil, Plus, Trash2, UploadCloud, X } from "lucide-react";
+import { GripVertical, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -21,9 +21,7 @@ import { ImageUpload } from "@/components/upload/image-upload";
 import { T } from "@/components/i18n/t";
 import { imageUrl } from "@/lib/client/files";
 import { useT } from "@/lib/i18n/use-t";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -39,7 +37,7 @@ import {
 } from "@/lib/api/barber-queries";
 import { cn } from "@/lib/utils";
 
-import { Empty, FormError, LoadingRows, message, panelClass, ToggleRow } from "./barber-ui";
+import { Empty, FormError, LoadingRows, message, ToggleRow } from "./barber-ui";
 
 const BLANK = { url: "", note: "", group: "", featured: false, public: true };
 
@@ -49,28 +47,28 @@ function PhotoCard({
   item: PortfolioItem; t: (k: string) => string; onEdit?: () => void; onDelete?: () => void; deleting?: boolean; dragHandle?: React.ReactNode; overlay?: boolean;
 }) {
   return (
-    <div className={cn("rounded-2xl border border-border bg-card p-2 transition-shadow", overlay ? "scale-[1.02] shadow-2xl ring-1 ring-primary/20" : "shadow-sm")}>
-      <div className="relative overflow-hidden rounded-xl bg-muted">
+    <div className={cn("group rounded-xl border border-border/70 bg-card p-1.5 transition-shadow", overlay ? "scale-[1.02] shadow-2xl ring-1 ring-primary/20" : "")}>
+      <div className="relative overflow-hidden rounded-lg bg-muted">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl(item.url)} alt={item.note || t("work.portfolio.untitled")} className="aspect-[4/5] w-full object-cover" draggable={false} />
-        {dragHandle ? <div className="absolute top-2 left-2">{dragHandle}</div> : null}
-      </div>
-      <div className="mt-3 flex items-start justify-between gap-2 px-1">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{item.note || t("work.portfolio.untitled")}</p>
-          <div className="mt-1 flex flex-wrap gap-1">
-            {item.featured ? <Badge variant="secondary"><T k="work.portfolio.featured" /></Badge> : null}
-            {item.group ? <Badge variant="outline">{item.group}</Badge> : null}
-            {!item.public ? <Badge variant="secondary"><T k="work.portfolio.private" /></Badge> : null}
-          </div>
-        </div>
+        {dragHandle ? <div className="absolute top-1.5 left-1.5">{dragHandle}</div> : null}
         {!overlay ? (
-          <div className="flex shrink-0 gap-1">
-            <Button type="button" size="icon-sm" variant="ghost" aria-label={`${t("common.edit")} ${item.note || t("work.portfolio.untitled")}`} onClick={onEdit}><Pencil aria-hidden /></Button>
-            <Button type="button" size="icon-sm" variant="destructive" aria-label={`${t("common.remove")} ${item.note || t("work.portfolio.untitled")}`} disabled={deleting} onClick={onDelete}><Trash2 aria-hidden /></Button>
+          <div className="absolute right-1.5 top-1.5 flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+            <button type="button" aria-label={t("common.edit")} onClick={onEdit} className="inline-flex size-7 items-center justify-center rounded-md bg-background/90 text-foreground shadow-sm backdrop-blur hover:bg-background">
+              <Pencil className="size-3.5" aria-hidden />
+            </button>
+            <button type="button" aria-label={t("common.remove")} disabled={deleting} onClick={onDelete} className="inline-flex size-7 items-center justify-center rounded-md bg-background/90 text-destructive shadow-sm backdrop-blur hover:bg-background disabled:opacity-50">
+              <Trash2 className="size-3.5" aria-hidden />
+            </button>
           </div>
         ) : null}
       </div>
+      {(item.note || item.featured || item.group || !item.public) ? (
+        <div className="px-1 pt-1.5 pb-0.5">
+          {item.note ? <p className="truncate text-xs font-medium">{item.note}</p> : null}
+          {!item.public ? <p className="text-[10px] text-muted-foreground"><T k="work.portfolio.private" /></p> : null}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -82,8 +80,8 @@ function SortablePhoto({ item, t, onEdit, onDelete, deleting }: { item: Portfoli
       <PhotoCard
         item={item} t={t} onEdit={onEdit} onDelete={onDelete} deleting={deleting}
         dragHandle={
-          <button type="button" className="inline-flex size-8 items-center justify-center rounded-lg bg-background/85 text-foreground shadow-sm backdrop-blur touch-none hover:bg-background" aria-label={t("work.portfolio.drag")} {...attributes} {...listeners}>
-            <GripVertical className="size-4" aria-hidden />
+          <button type="button" className="inline-flex size-7 items-center justify-center rounded-md bg-background/85 text-foreground shadow-sm backdrop-blur touch-none hover:bg-background" aria-label={t("work.portfolio.drag")} {...attributes} {...listeners}>
+            <GripVertical className="size-3.5" aria-hidden />
           </button>
         }
       />
@@ -121,7 +119,6 @@ export function BarberPortfolio() {
 
   function set<K extends keyof typeof BLANK>(key: K, value: (typeof BLANK)[K]) { setForm((c) => ({ ...c, [key]: value })); }
   function reset() { setForm(BLANK); setEditing(null); setFormError(null); }
-  function openCreate() { reset(); setOpen(true); }
   function edit(item: PortfolioItem) {
     setEditing(item.id);
     setForm({ url: item.url, note: item.note, group: item.group, featured: item.featured, public: item.public });
@@ -136,16 +133,18 @@ export function BarberPortfolio() {
     setFormError(null);
     setUploadTotal(files.length);
     setUploading(0);
-    let added = 0;
+    let lastCreated: PortfolioItem | null = null;
     for (const file of files) {
       try {
         const uploaded = await upload.mutateAsync({ file, folder: "portfolio" });
-        await create.mutateAsync({ url: uploaded.id, note: "", group: "", featured: false, public: true });
-        added += 1; setUploading(added);
+        const created = await create.mutateAsync({ url: uploaded.id, note: "", group: "", featured: false, public: true });
+        lastCreated = (created as unknown as PortfolioItem) ?? null;
+        setUploading((n) => n + 1);
       } catch (error) { setFormError(message(error, t("work.toast.failed"))); break; }
     }
     setUploadTotal(0); setUploading(0);
-    if (added > 0) toast.success(t("work.toast.added"));
+    if (lastCreated?.id) edit(lastCreated);
+    else if (lastCreated) toast.success(t("work.toast.added"));
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -175,68 +174,47 @@ export function BarberPortfolio() {
   const pending = create.isPending || update.isPending || upload.isPending;
 
   return (
-    <div className="space-y-6">
-      <Card className={panelClass}>
-        <CardHeader>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1">
-              <CardTitle><T k="work.portfolio.addTitle" /></CardTitle>
-              <CardDescription><T k="work.portfolio.hint" /></CardDescription>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/*" multiple className="sr-only" onChange={addFiles} />
-              <Button type="button" disabled={pending} onClick={() => fileRef.current?.click()}>
-                {upload.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <UploadCloud className="size-4" aria-hidden />}
-                <T k="work.portfolio.addPhotos" />
-              </Button>
-              <Button type="button" variant="outline" onClick={openCreate}>
-                <Plus className="size-4" aria-hidden />
-                <T k="work.portfolio.manualAdd" />
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <p className="text-xs leading-relaxed text-muted-foreground"><T k="work.portfolio.addPhotosHint" /></p>
-          {uploadTotal > 0 ? <p role="status" className="mt-2 text-xs text-muted-foreground tabular-nums"><T k="upload.uploading" /> {uploading}/{uploadTotal}</p> : null}
-          {formError && !open ? <div className="mt-3"><FormError text={formError} /></div> : null}
-        </CardContent>
-      </Card>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm text-muted-foreground">{portfolio.data?.length ?? 0} <T k="barber.recentWork" /></p>
+          {orderedItems.length > 1 ? <p className="hidden text-xs text-muted-foreground sm:block"><T k="work.portfolio.dragHint" /></p> : null}
+        </div>
+        <div>
+          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/*" multiple className="sr-only" onChange={addFiles} />
+          <Button type="button" size="sm" className="h-9" disabled={pending} onClick={() => fileRef.current?.click()}>
+            {upload.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+            <T k="work.portfolio.addPhotos" />
+          </Button>
+        </div>
+      </div>
+      {uploadTotal > 0 ? <p role="status" className="text-xs text-muted-foreground tabular-nums"><T k="upload.uploading" /> {uploading}/{uploadTotal}</p> : null}
+      {formError && !open ? <FormError text={formError} /> : null}
 
-      <Card className={panelClass}>
-        <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardDescription>{portfolio.data?.length ?? 0} <T k="barber.recentWork" /></CardDescription>
-            {orderedItems.length > 1 ? <p className="text-xs text-muted-foreground"><T k="work.portfolio.dragHint" /></p> : null}
-          </div>
-        </CardHeader>
-        <CardContent>
-          {portfolio.isPending ? (
-            <LoadingRows />
-          ) : portfolio.isError ? (
-            <FormError text={message(portfolio.error, t("work.loadError"))} />
-          ) : orderedItems.length === 0 ? (
-            <Empty>{t("work.portfolio.empty")}</Empty>
-          ) : (
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragEnd={onDragEnd}>
-              <SortableContext items={orderedItems.map((i) => i.id)} strategy={rectSortingStrategy}>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {orderedItems.map((item) => (
-                    <SortablePhoto
-                      key={item.id} item={item} t={t} deleting={remove.isPending}
-                      onEdit={() => edit(item)}
-                      onDelete={() => remove.mutate(item.id, { onSuccess: () => toast.success(t("work.toast.removed")), onError: (error) => toast.error(message(error, t("work.toast.failed"))) })}
-                    />
-                  ))}
-                </div>
-              </SortableContext>
-              <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" }}>
-                {activeItem ? <PhotoCard item={activeItem} t={t} overlay /> : null}
-              </DragOverlay>
-            </DndContext>
-          )}
-        </CardContent>
-      </Card>
+      {portfolio.isPending ? (
+        <LoadingRows />
+      ) : portfolio.isError ? (
+        <FormError text={message(portfolio.error, t("work.loadError"))} />
+      ) : orderedItems.length === 0 ? (
+        <Empty>{t("work.portfolio.empty")}</Empty>
+      ) : (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragEnd={onDragEnd}>
+          <SortableContext items={orderedItems.map((i) => i.id)} strategy={rectSortingStrategy}>
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
+              {orderedItems.map((item) => (
+                <SortablePhoto
+                  key={item.id} item={item} t={t} deleting={remove.isPending}
+                  onEdit={() => edit(item)}
+                  onDelete={() => remove.mutate(item.id, { onSuccess: () => toast.success(t("work.toast.removed")), onError: (error) => toast.error(message(error, t("work.toast.failed"))) })}
+                />
+              ))}
+            </div>
+          </SortableContext>
+          <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" }}>
+            {activeItem ? <PhotoCard item={activeItem} t={t} overlay /> : null}
+          </DragOverlay>
+        </DndContext>
+      )}
 
       <Sheet open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
         <SheetContent className="flex w-full max-w-[560px] flex-col gap-0 p-0">
@@ -259,7 +237,6 @@ export function BarberPortfolio() {
               <div className="space-y-1.5">
                 <Label htmlFor="portfolio-group"><T k="work.portfolio.group" /></Label>
                 <Input id="portfolio-group" value={form.group} maxLength={64} onChange={(event) => set("group", event.target.value)} />
-                <p className="text-xs text-muted-foreground"><T k="work.portfolio.groupHint" /></p>
               </div>
               <div>
                 <ToggleRow id="portfolio-featured" label={t("work.portfolio.featured")} checked={form.featured} onChange={(value) => set("featured", value)} />
