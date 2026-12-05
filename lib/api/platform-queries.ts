@@ -156,6 +156,9 @@ export function useModerationReports(state?: ReportState) {
       api<{ reports: Report[] }>(`/api/admin/reports${suffix}`).then(
         (result) => result.reports,
       ),
+    staleTime: 10_000,
+    refetchInterval: 20_000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -171,6 +174,9 @@ export function useAdminTickets(state?: TicketState) {
       api<{ tickets: Ticket[] }>(`/api/admin/tickets${suffix}`).then(
         (result) => result.tickets,
       ),
+    staleTime: 10_000,
+    refetchInterval: 20_000,
+    refetchOnWindowFocus: true,
   });
 }
 

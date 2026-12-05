@@ -171,7 +171,9 @@ export function useAdminDashboard() {
       api<{ stats: DashboardData }>("/api/admin/dashboard").then(
         (result) => result.stats,
       ),
-    staleTime: 60_000,
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -202,6 +204,9 @@ export function useAdminAppointments(filter: AppointmentFilter = {}) {
       api<{ bookings: BookingRow[] }>(
         `/api/admin/appointments${suffix ? `?${suffix}` : ""}`,
       ).then((result) => result.bookings),
+    staleTime: 10_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -213,6 +218,9 @@ export function useAdminAppointmentDetail(id: string | null) {
         `/api/admin/appointments/${encodeURIComponent(id ?? "")}`,
       ).then((result) => result.detail),
     enabled: Boolean(id),
+    staleTime: 5_000,
+    refetchInterval: 10_000,
+    refetchOnWindowFocus: true,
   });
 }
 

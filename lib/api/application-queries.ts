@@ -103,6 +103,9 @@ export function useApplications() {
       api<{ applications: Application[] }>("/api/admin/applications").then(
         (result) => result.applications,
       ),
+    staleTime: 10_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 }
 

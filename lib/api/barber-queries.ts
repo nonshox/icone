@@ -134,7 +134,9 @@ export function useBarberNotifications() {
       api<{ notifications: NotificationRow[] }>("/api/barber/notifications").then(
         (r) => r.notifications,
       ),
-    refetchInterval: 60_000,
+    staleTime: 10_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 }
 

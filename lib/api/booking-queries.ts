@@ -22,6 +22,9 @@ export function useBooking(id: string) {
       return booking;
     },
     enabled: Boolean(id),
+    staleTime: 5_000,
+    refetchInterval: 10_000,
+    refetchOnWindowFocus: true,
   });
 }
 

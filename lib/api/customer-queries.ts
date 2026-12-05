@@ -32,7 +32,9 @@ export function useNotifications(initial?: NotificationInbox) {
     queryKey: customerKeys.notifications,
     queryFn: () => api<NotificationInbox>("/api/notifications?limit=50"),
     initialData: initial,
-    staleTime: 30_000,
+    staleTime: 10_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 }
 

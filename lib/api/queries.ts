@@ -151,6 +151,9 @@ export function useBookings(options?: { scope?: "upcoming" | "past"; from?: stri
       return api<{ bookings: BookingRow[] }>(`/api/bookings${qs ? `?${qs}` : ""}`).then((r) => r.bookings);
     },
     enabled: (scope !== "upcoming" && scope !== "past") || Boolean(from),
+    staleTime: 10_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -166,9 +169,9 @@ export function useAgenda(date: string, barber = "") {
         `/api/bookings?date=${date}${barber ? `&barber=${barber}` : ""}`,
       ).then((r) => r.bookings),
     enabled: Boolean(date),
-    // Day/week/month cells share cached dates; switching views reuses them.
-    staleTime: 30_000,
-    refetchInterval: 60_000,
+    staleTime: 5_000,
+    refetchInterval: 10_000,
+    refetchOnWindowFocus: true,
   });
 }
 
