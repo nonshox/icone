@@ -60,14 +60,10 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
     setFormError(null);
     const lat = Number(form.lat);
     const lng = Number(form.lng);
+    const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0);
     if (
       form.lat &&
-      (!Number.isFinite(lat) ||
-        lat < -90 ||
-        lat > 90 ||
-        !Number.isFinite(lng) ||
-        lng < -180 ||
-        lng > 180)
+      (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180)
     ) {
       setFormError(t("work.settings.coordsInvalid"));
       return;
@@ -79,8 +75,7 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
           city: form.city.trim(),
           district: form.district.trim(),
           policy: form.policy.trim(),
-          lat: lat || 0,
-          lng: lng || 0,
+          ...(hasCoords ? { lat, lng } : {}),
           confirm: form.confirm,
         },
         prefs: notificationPrefs,
