@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -75,7 +75,7 @@ export async function generateMetadata({
 
 const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/** Minutes since midnight → schema.org HH:MM. */
+/** Minutes since midnight â†’ schema.org HH:MM. */
 function hm(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
@@ -286,7 +286,7 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
               </div>
             </div>
 
-            {barber.address || displayPlaceName(barber.city) ? (
+            {barber.address || displayPlaceName(barber.city) || barber.lat || barber.lng ? (
               <div className="mt-4 space-y-2">
                 <p className="flex items-start gap-2 text-sm text-muted-foreground">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
@@ -350,21 +350,40 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                   })()}
                 </div>
                 {barber.lat && barber.lng ? (
-                  <div className="mt-3 overflow-hidden rounded-2xl border border-border">
-                    <MapCanvas
-                      center={{ lat: barber.lat, lng: barber.lng }}
-                      points={[{
-                        id: barber.id,
-                        lat: barber.lat,
-                        lng: barber.lng,
-                        label: barber.name,
-                        subtitle: [barber.address, barber.city].filter(Boolean).join(", "),
-                        photos: barber.photo ? [imageUrl(barber.photo)] : [],
-                        slug: bookingSlug,
-                      }]}
-                      selected={barber.id}
-                      className="h-[260px] min-h-[260px] border-0 shadow-none"
-                    />
+                  <div className="mt-3 space-y-1.5">
+                    <div className="overflow-hidden rounded-2xl border border-border">
+                      <MapCanvas
+                        center={{ lat: barber.lat, lng: barber.lng }}
+                        points={[{
+                          id: barber.id,
+                          lat: barber.lat,
+                          lng: barber.lng,
+                          label: barber.name,
+                          subtitle: [barber.address, barber.city].filter(Boolean).join(", "),
+                          photos: barber.photo ? [imageUrl(barber.photo)] : [],
+                          slug: bookingSlug,
+                        }]}
+                        selected={barber.id}
+                        className="h-[260px] min-h-[260px] border-0 shadow-none"
+                      />
+                    </div>
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground">
+                        {[barber.address, displayPlaceName(barber.district), displayPlaceName(barber.city)].filter(Boolean).join(", ") || barber.name}
+                      </span>
+                      <span className="font-mono tabular-nums">
+                        Lat {barber.lat.toFixed(5)} · Lng {barber.lng.toFixed(5)}
+                      </span>
+                      <a
+                        href={`https://www.openstreetmap.org/?mlat=${barber.lat}&mlon=${barber.lng}#map=16/${barber.lat}/${barber.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-brand-strong hover:underline"
+                      >
+                        <Navigation className="size-3" aria-hidden />
+                        OpenStreetMap
+                      </a>
+                    </p>
                   </div>
                 ) : null}
               </div>
@@ -590,3 +609,4 @@ export default function BarberPage({ params }: { params: Promise<{ id: string }>
     </div>
   );
 }
+

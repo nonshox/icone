@@ -73,7 +73,7 @@ export function toBarber(row: Row): BarberRow {
     featured: bool(row.featured),
     address: str(row.address),
     entrance: str(row.entrance),
-    city: str(row.city, "Tashkent"),
+    city: str(row.city) || "Tashkent",
     district: str(row.district),
     lat,
     lng,
