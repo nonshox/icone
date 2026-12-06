@@ -256,13 +256,11 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
   if (typeof patch.skills === "string") { data.skills = patch.skills; }
   if (typeof patch.lat === "number" && typeof patch.lng === "number") {
     data.location = [patch.lng, patch.lat];
-  }
-  else if (typeof patch.lat === "number" || typeof patch.lng === "number") {
+  } else if (typeof patch.lat === "number" || typeof patch.lng === "number") {
     const current = await getBarber(id);
     const lat = typeof patch.lat === "number" ? patch.lat : (current?.lat ?? 0);
     const lng = typeof patch.lng === "number" ? patch.lng : (current?.lng ?? 0);
     data.location = lat !== 0 || lng !== 0 ? [lng, lat] : null;
-    data.lat = lat; data.lng = lng;
   }
   if (typeof patch.confirm === "boolean") { data.auto_confirm = !patch.confirm; data.confirm = patch.confirm; }
   if (typeof patch.verified === "boolean") data.verified = patch.verified;

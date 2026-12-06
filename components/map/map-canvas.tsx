@@ -636,8 +636,28 @@ export function MapCanvas({
           setView({ key: centerKey, origin: moved });
           originRef.current = moved;
         }}
-        onPointerUp={() => {
+        onPointerUp={(event) => {
+          const start = drag.current;
           drag.current = null;
+          if (start) {
+            const dx = event.clientX - start.x;
+            const dy = event.clientY - start.y;
+            if (onCenterSelect && dx * dx + dy * dy < 36) {
+              const rect = frame.current?.getBoundingClientRect();
+              if (rect) {
+                const px = event.clientX - rect.left - rect.width / 2;
+                const py = event.clientY - rect.top - rect.height / 2;
+                const c = toTile(start.lat, start.lng, displayZoomRef.current);
+                const picked = fromTile(c.x + px / TILE, c.y + py / TILE, displayZoomRef.current);
+                const point = { lat: Number(picked.lat.toFixed(6)), lng: Number(picked.lng.toFixed(6)) };
+                setView({ key: centerKey, origin: point });
+                originRef.current = point;
+                publishView(point, zoomRef.current);
+                onCenterSelect(point);
+                return;
+              }
+            }
+          }
           publishView(originRef.current, zoomRef.current);
         }}
         onPointerCancel={() => {
