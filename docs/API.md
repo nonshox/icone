@@ -29,6 +29,12 @@ duration, price and slot contention are checked on the server. Booking history
 and status transitions remain intact. A walk-in is a real booking row that
 blocks the same calendar as an online booking.
 
+## SEO & AI-SEO (non-`/api`)
+- `GET /sitemap.xml`, `GET /robots.txt` (AI crawlers allowed on public content; private/admin disallowed).
+- `GET /llms.txt` — AI/LLM (GEO/LLMO) markdown index of canonical public pages + services + schema links.
+- `GET /opengraph-image`, `GET /twitter-image`, `GET /barbers/[id]/opengraph-image` — Next.js `next/og` generated 1200×630 images.
+- `GET /manifest.webmanifest`.
+
 ## Barber workspace
 
 Barber routes are capability-gated against the signed-in barber's own profile.

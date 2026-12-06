@@ -2,6 +2,26 @@ import type { MetadataRoute } from "next";
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
+/** Public AI/LLM crawlers may read indexable pages (GEO/LLMO). */
+const AI_BOTS = [
+  "GPTBot",
+  "ChatGPT-User",
+  "OAI-SearchBot",
+  "ClaudeBot",
+  "Claude-Web",
+  "anthropic-ai",
+  "Google-Extended",
+  "PerplexityBot",
+  "Applebot-Extended",
+  "CCBot",
+  "Bytespider",
+  "Amazonbot",
+  "Meta-ExternalAgent",
+  "FacebookBot",
+  "DuckAssistBot",
+  "YouBot",
+];
+
 /** Private/session/auth surfaces must never be indexed. */
 const disallow = [
   "/account",
@@ -25,6 +45,12 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow,
       },
+      // AI search/generative engines may read indexable public content.
+      ...AI_BOTS.map((userAgent) => ({
+        userAgent,
+        allow: "/",
+        disallow,
+      })),
     ],
     sitemap: `${site}/sitemap.xml`,
     host: site,
