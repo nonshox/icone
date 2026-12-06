@@ -665,16 +665,6 @@ export function BookExperience() {
             >
               <T k="map.openNow" />
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={showMap ? "secondary" : "ghost"}
-              aria-pressed={showMap}
-              onClick={() => setShowMap((v) => !v)}
-              className="h-8 shrink-0 rounded-lg px-2.5 text-xs lg:hidden"
-            >
-              {showMap ? t("search.list") : t("search.map")}
-            </Button>
           </div>
 
           {chips.length > 0 ? (
