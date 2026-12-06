@@ -288,8 +288,8 @@ export function BookingForm() {
 
   async function submit() {
     if (submittingRef.current || create.isPending) return;
-    submittingRef.current = true;
     if (!matchedBarber || !date || start === null || servicesInDraft.length === 0) return;
+    submittingRef.current = true;
     if (authUnavailable) {
       toast.error(t("booking.authUnavailable"));
       void me.refetch();
