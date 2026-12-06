@@ -217,6 +217,8 @@ export const ru: Record<string, string> = {
   "map.locating": "Определяем…",
   "map.reset": "Сбросить",
   "map.searchThisArea": "?????? ? ???? ???????",
+  "search.noMapTitle": "Локации на карте недоступны",
+  "search.noMapBody": "Барберы показаны в списке. Добавьте локацию в настройках барбера, чтобы появиться на карте.",
   "search.list": "Список",
   "search.map": "Карта",
   "map.openNow": "??????? ??????",

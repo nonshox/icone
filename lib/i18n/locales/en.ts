@@ -216,6 +216,8 @@ export const en: Record<string, string> = {
   "map.locating": "Locating…",
   "map.reset": "Reset",
   "map.searchThisArea": "Search this area",
+  "search.noMapTitle": "Map locations unavailable",
+  "search.noMapBody": "Barbers are shown in the list. Add a location in barber settings to appear on the map.",
   "search.list": "List",
   "search.map": "Map",
   "map.openNow": "Open now",

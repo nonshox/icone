@@ -752,23 +752,32 @@ export function BookExperience() {
 
         <div className="hidden lg:block">
           <div className="sticky top-20">
-            <MapCanvas
-              center={mapCenter}
-              points={mapPoints}
-              selected={selectedPoint}
-              onSelect={(id) => setSelectedPoint(id)}
-              onDeselect={() => setSelectedPoint(null)}
-              onMove={setPendingBounds}
-              onSearchArea={applySearchArea}
-              canSearchArea={canSearchArea}
-              searchAreaActive={Boolean(appliedBounds)}
-              onLocate={locateMe}
-              onBook={(point) => {
-                const row = results.find((r) => r.id === point.id);
-                if (row) openBooking(row);
-              }}
-              className="aspect-square h-auto max-h-[calc(100dvh-8rem)] min-h-[420px] w-full"
-            />
+            {mapPoints.length === 0 ? (
+              <div className="grid aspect-square max-h-[calc(100dvh-8rem)] min-h-[420px] w-full place-items-center rounded-2xl border border-border bg-muted/20 px-6 text-center">
+                <div>
+                  <p className="text-sm font-medium"><T k="search.noMapTitle" /></p>
+                  <p className="mt-1 text-sm text-muted-foreground"><T k="search.noMapBody" /></p>
+                </div>
+              </div>
+            ) : (
+              <MapCanvas
+                center={mapCenter}
+                points={mapPoints}
+                selected={selectedPoint}
+                onSelect={(id) => setSelectedPoint(id)}
+                onDeselect={() => setSelectedPoint(null)}
+                onMove={setPendingBounds}
+                onSearchArea={applySearchArea}
+                canSearchArea={canSearchArea}
+                searchAreaActive={Boolean(appliedBounds)}
+                onLocate={locateMe}
+                onBook={(point) => {
+                  const row = results.find((r) => r.id === point.id);
+                  if (row) openBooking(row);
+                }}
+                className="aspect-square h-auto max-h-[calc(100dvh-8rem)] min-h-[420px] w-full"
+              />
+            )}
           </div>
         </div>
       </div>

@@ -88,9 +88,16 @@ async function baseWindows(
   }
 
   const hours = await getHours(owner, scope);
-  if (hours.length === 0) return { windows: [], configured: false };
-
   const day = weekday(date);
+  if (hours.length === 0) {
+    // Default schedule for new barbers until they configure their own hours.
+    const defaultOpen = day >= 1 && day <= 6; // Mon-Sat
+    return {
+      windows: defaultOpen ? [{ start: 10 * 60, end: 20 * 60 }] : [],
+      configured: true,
+    };
+  }
+
   return {
     windows: hours
       .filter((row) => row.day === day)
