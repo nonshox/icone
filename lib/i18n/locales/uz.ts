@@ -216,6 +216,8 @@ export const uz: Record<string, string> = {
   "map.locating": "Aniqlanmoqda…",
   "map.reset": "Qayta tiklash",
   "map.searchThisArea": "Shu hududda qidirish",
+  "search.list": "Ro'yxat",
+  "search.map": "Xarita",
   "map.openNow": "Hozir ochiq",
   "map.hideMap": "Xaritani yashirish",
   "map.list": "Ro'yxat",

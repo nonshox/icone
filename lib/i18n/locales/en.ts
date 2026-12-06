@@ -216,6 +216,8 @@ export const en: Record<string, string> = {
   "map.locating": "Locating…",
   "map.reset": "Reset",
   "map.searchThisArea": "Search this area",
+  "search.list": "List",
+  "search.map": "Map",
   "map.openNow": "Open now",
   "map.hideMap": "Hide map",
   "map.list": "List",

@@ -217,7 +217,7 @@ export function BookExperience() {
   const resultsQuery = useBookingSearch(searchQuery);
   const results = useMemo(() => resultsQuery.data ?? [], [resultsQuery.data]);
   const [selectedPoint, setSelectedPoint] = useState<string | null>(null);
-  const [showMap, setShowMap] = useState(true);
+  const [showMap, setShowMap] = useState(false);
   const [pendingBounds, setPendingBounds] = useState<{
     north: number;
     south: number;
@@ -659,6 +659,16 @@ export function BookExperience() {
               className="h-8 shrink-0 rounded-lg px-2.5 text-xs"
             >
               <T k="map.openNow" />
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={showMap ? "secondary" : "ghost"}
+              aria-pressed={showMap}
+              onClick={() => setShowMap((v) => !v)}
+              className="h-8 shrink-0 rounded-lg px-2.5 text-xs lg:hidden"
+            >
+              {showMap ? t("search.list") : t("search.map")}
             </Button>
           </div>
 

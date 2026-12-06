@@ -217,6 +217,8 @@ export const ru: Record<string, string> = {
   "map.locating": "Определяем…",
   "map.reset": "Сбросить",
   "map.searchThisArea": "?????? ? ???? ???????",
+  "search.list": "Список",
+  "search.map": "Карта",
   "map.openNow": "??????? ??????",
   "map.hideMap": "Скрыть карту",
   "map.list": "Список",
