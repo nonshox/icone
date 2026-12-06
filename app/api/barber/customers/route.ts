@@ -38,7 +38,6 @@ type CustomerData = {
   serviceNames: Map<string, string>;
   clientRows: Row[];
   clientNames: Map<string, string>;
-  clientPhones: Map<string, string>;
   notes: Map<string, string>;
   noteIds: Map<string, string>;
 };
@@ -67,18 +66,15 @@ async function loadData(workspace: Workspace): Promise<CustomerData> {
   ]);
 
   const clientNames = new Map<string, string>();
-  const clientPhones = new Map<string, string>();
   const notes = new Map<string, string>();
   const noteIds = new Map<string, string>();
   for (const row of clientRows) {
     clientNames.set(row.$id, str(row.name, "Walk-in"));
-    clientPhones.set(row.$id, str(row.phone));
     const user = str(row.user);
     if (user) {
       notes.set(user, str(row.note));
       noteIds.set(user, row.$id);
       if (!clientNames.has(user)) clientNames.set(user, str(row.name));
-      if (!clientPhones.has(user)) clientPhones.set(user, str(row.phone));
     }
   }
 
@@ -89,7 +85,6 @@ async function loadData(workspace: Workspace): Promise<CustomerData> {
     serviceNames: new Map(serviceRows.map((row) => [row.$id, str(row.name, "Service")])),
     clientRows,
     clientNames,
-    clientPhones,
     notes,
     noteIds,
   };
@@ -99,6 +94,7 @@ function toCustomer(id: string, data: CustomerData) {
   const mine = data.bookings.filter((row) => (row.user || row.contact) === id);
   const profile = data.profiles.get(id);
   const client = data.clientRows.find((row) => str(row.user) === id || row.$id === id);
+  const telegram = profile?.telegramUsername ? `https://t.me/${profile.telegramUsername.replace(/^@/, "")}` : "";
   return {
     id,
     user: str(client?.user ?? id),
@@ -106,7 +102,8 @@ function toCustomer(id: string, data: CustomerData) {
     barber: data.workspace.barber,
     active: client ? bool(client.active, true) : true,
     name: profile?.name ?? data.clientNames.get(id) ?? "Member",
-    phone: profile?.phone ?? data.clientPhones.get(id) ?? "",
+    phone: "",
+    telegram,
     avatar: "",
     visits: mine.filter((row) => isVisit(row.status)).length,
     completed: mine.filter((row) => isCompleted(row.status)).length,

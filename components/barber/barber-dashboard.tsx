@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
-  Phone,
   Plus,
   X,
   XCircle,
@@ -223,7 +222,6 @@ export function BarberDashboard() {
 
   function Row({ booking, showDate }: { booking: BookingRow; showDate?: boolean }) {
     const actions = NEXT[booking.status];
-    const phone = booking.customerPhone?.trim();
     const note = booking.note?.trim();
     return (
       <li className="px-3 py-3">
@@ -259,18 +257,6 @@ export function BarberDashboard() {
               </div>
 
               <div className="flex shrink-0 items-center gap-1">
-                {phone ? (
-                  <a
-                    href={`tel:${phone.replace(/[^d+]/g, "")}`}
-                    aria-label={t("booking.call")}
-                    title={t("booking.call")}
-                    className={cn(
-                      "inline-flex size-8 items-center justify-center rounded-lg border border-input bg-background text-sm font-medium shadow-xs transition-all hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
-                    )}
-                  >
-                    <Phone className="size-3.5" aria-hidden />
-                  </a>
-                ) : null}
                 {booking.status === "pending" || booking.status === "confirmed" ? (
                   <Button
                     type="button"

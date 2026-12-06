@@ -325,7 +325,7 @@ export async function book(input: BookInput): Promise<BookResult> {
     contact_id: input.contact ?? "",
     barber_id: barber.id,
     customer_name: (input.customerName ?? "Customer").slice(0, 80) || "Customer",
-    customer_phone: (input.customerPhone ?? "").slice(0, 24) || "",
+    customer_phone: "",
     start_minute: start,
     end_minute: end,
     total_price: visitPrice(offers),

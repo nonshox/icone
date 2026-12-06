@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
     const identity = parsed.data.user || parsed.data.client || "";
     const found = await findClient({
       business,
-      phone: parsed.data.phone,
+      phone: "",
       user:
         parsed.data.user ||
         (parsed.data.client ? identity : actor.barber?.id === barber.id ? actor.userId : undefined),
@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
       barber: barber.id,
       user: bookingUser || undefined,
       name: parsed.data.name,
-      phone: parsed.data.phone,
+      phone: "",
     });
 
     const result = await bookWalkin({

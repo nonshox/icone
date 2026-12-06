@@ -33,18 +33,16 @@ export type AppointmentDraft = {
   source?: WalkinSource;
 };
 
-type Mode = "walkin" | "phone" | "existing" | "new";
+type Mode = "walkin" | "existing" | "new";
 
 const MAX_SERVICES = 8;
 
 function modeOf(source: WalkinSource | undefined): Mode {
-  if (source === "phone") return "phone";
   if (source === "manual") return "new";
   return "walkin";
 }
 
 function sourceOf(mode: Mode): WalkinSource {
-  if (mode === "phone") return "phone";
   if (mode === "new") return "manual";
   return "walkin";
 }
@@ -111,7 +109,7 @@ export function AppointmentEditor({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("");
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState("");
@@ -138,14 +136,11 @@ export function AppointmentEditor({
   const filteredCustomers = (customers.data ?? []).filter((row) => {
     const needle = query.trim().toLowerCase();
     if (!needle) return true;
-    return (
-      row.name.toLowerCase().includes(needle) || (row.phone ?? "").toLowerCase().includes(needle)
-    );
+    return row.name.toLowerCase().includes(needle);
   });
 
   const modeLabels: Record<Mode, string> = {
     walkin: t("walkin.title"),
-    phone: t("common.phone"),
     existing: t("work.customers.title"),
     new: t("common.add"),
   };
@@ -155,9 +150,7 @@ export function AppointmentEditor({
       ? Boolean(selected)
       : mode === "new"
         ? name.trim().length > 0
-        : mode === "phone"
-          ? phone.trim().length > 0
-          : true;
+        : true;
 
   const ready = Boolean(
     barber &&
@@ -198,11 +191,9 @@ export function AppointmentEditor({
       if (customer?.user && customer.user !== customer.id) payload.user = customer.user;
       else payload.client = selected;
     }
-    if (mode === "new" || mode === "phone") {
+    if (mode === "new") {
       if (name.trim()) payload.name = name.trim();
-      if (phone.trim()) payload.phone = phone.trim();
     }
-    if (mode === "walkin" && phone.trim()) payload.phone = phone.trim();
 
     create.mutate(payload, {
       onSuccess: (booking) => {
@@ -210,7 +201,7 @@ export function AppointmentEditor({
         setServices([]);
         setStart("");
         setNote("");
-        if (mode === "walkin") setPhone("");
+
         toast.success(t("walkin.registered"));
         onSaved?.(booking);
       },
@@ -383,7 +374,7 @@ export function AppointmentEditor({
 
       <Section step={3} title={<T k="walkin.customer" />}>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("walkin.customer")}>
-          {(["walkin", "phone", "existing", "new"] as const).map((item) => (
+          {(["walkin", "existing", "new"] as Mode[]).map((item) => (
             <button
               key={item}
               type="button"
@@ -444,9 +435,6 @@ export function AppointmentEditor({
                         )}
                       >
                         <span className="min-w-0 flex-1 truncate font-medium">{row.name}</span>
-                        <span className="shrink-0 text-xs text-muted-foreground">
-                          {row.phone || ""}
-                        </span>
                       </button>
                     </li>
                   );
@@ -456,50 +444,16 @@ export function AppointmentEditor({
           </div>
         ) : null}
 
-        {mode === "new" || mode === "phone" ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="editor-name">
-                <T k="apply.name" />
-              </Label>
-              <Input
-                id="editor-name"
-                value={name}
-                maxLength={64}
-                onChange={(e) => setName(e.target.value)}
-                className="h-10"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="editor-phone">
-                <T k="apply.phone" />
-              </Label>
-              <Input
-                id="editor-phone"
-                value={phone}
-                maxLength={32}
-                inputMode="tel"
-                placeholder="+998 90 123 45 67"
-                onChange={(e) => setPhone(e.target.value)}
-                className="h-10"
-              />
-            </div>
-          </div>
-        ) : null}
-
-        {mode === "walkin" ? (
+        {mode === "new" ? (
           <div className="space-y-1.5">
-            <Label htmlFor="editor-walkin-phone">
-              <T k="common.phone" />{" "}
-              <span className="text-muted-foreground">({t("common.optional")})</span>
+            <Label htmlFor="editor-name">
+              <T k="apply.name" />
             </Label>
             <Input
-              id="editor-walkin-phone"
-              value={phone}
-              maxLength={32}
-              inputMode="tel"
-              placeholder="+998 90 123 45 67"
-              onChange={(e) => setPhone(e.target.value)}
+              id="editor-name"
+              value={name}
+              maxLength={64}
+              onChange={(e) => setName(e.target.value)}
               className="h-10"
             />
           </div>

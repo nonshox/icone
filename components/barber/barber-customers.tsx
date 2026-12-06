@@ -199,8 +199,9 @@ export function BarberCustomers() {
                     <T k="common.member" />
                   </TableHead>
                   <TableHead>
-                    <T k="common.phone" />
+                    <T k="profile.telegram" />
                   </TableHead>
+
                   <TableHead className="text-right">
                     <T k="work.customers.visits" />
                   </TableHead>
@@ -219,7 +220,12 @@ export function BarberCustomers() {
                 {customers.data.map((customer) => (
                   <TableRow key={customer.id}>
                     <TableCell className="font-medium">{customer.name}</TableCell>
-                    <TableCell className="text-muted-foreground">{customer.phone || "—"}</TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {(customer as { telegram?: string }).telegram ? (
+                        <a href={(customer as { telegram?: string }).telegram} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">Telegram</a>
+                      ) : "—"}
+                    </TableCell>
+
                     <TableCell className="text-right tabular-nums">{customer.visits}</TableCell>
                     <TableCell>{customer.last ? formatDate(customer.last) : "—"}</TableCell>
                     <TableCell className="max-w-52 truncate text-muted-foreground">
