@@ -164,6 +164,44 @@ export const BLOG_POSTS: BlogPost[] = [
       { en: "Being on time makes the visit easier for everyone.", ru: "Пунктуальность упрощает визит для всех.", uz: "O'z vaqtida kelish hamma uchun tashrifni osonlashtiradi." },
     ],
   },
+  {
+    slug: "tashkentda-sartarosh-narxlari",
+    published: "2026-12-06",
+    title: {
+      en: "Barber prices in Tashkent: what to check before booking",
+      ru: "Цены барберов в Ташкенте: что проверить перед записью",
+      uz: "Toshkentda sartarosh narxlari: yozilishdan oldin nima tekshirish kerak",
+    },
+    description: {
+      en: "A practical guide to barber prices in Tashkent. Learn what affects price, compare services, avoid hidden fees, and book clearly online.",
+      ru: "Практическое руководство по ценам барберов в Ташкенте: что влияет на цену, как сравнивать услуги, избегать скрытых платежей и записываться онлайн.",
+      uz: "Toshkentda sartarosh narxlari bo'yicha amaliy qo'llanma: narxga nima ta'sir qiladi, xizmatlarni solishtirish, yashirin to'lovlardan qochish va onlayn yozilish.",
+    },
+    intro: {
+      en: "Barber prices vary by service, barber, and location. In Tashkent, a haircut, beard trim, or styling can have different prices. A clear profile and transparent pricing make booking simpler.",
+      ru: "Цены барберов зависят от услуги, мастера и района. В Ташкенте стрижка, оформление бороды или стайлинг могут стоить по-разному. Понятный профиль и прозрачная цена упрощают запись.",
+      uz: "Sartarosh narxlari xizmat, sartarosh va joylashuvga qarab farq qiladi. Toshkentda soch olish, soqol olish yoki styling turli narxlarda bo'lishi mumkin. Aniq profil va shaffof narx yozilishni osonlashtiradi.",
+    },
+    sections: [
+      {
+        heading: { en: "What affects the price", ru: "Что влияет на цену", uz: "Narxga nima ta'sir qiladi" },
+        paragraphs: [
+          { en: "Price depends on the service (haircut, beard trim, kids, styling), the barber's experience, and the barber's Tashkent district. The listed price on icone is what you pay; there are no hidden booking fees.", ru: "Цена зависит от услуги (стрижка, борода, детская, стайлинг), опыта мастера и района Ташкента. Указанная цена на icone — то, что вы платите; скрытых комиссий за запись нет.", uz: "Narx xizmatga (soch olish, soqol, bolalar, styling), sartarosh tajribasiga va Toshkent tumaniga bog'liq. icone'da ko'rsatilgan narx siz to'laydigan narx; yozilishda yashirin to'lovlar yo'q." },
+        ],
+      },
+      {
+        heading: { en: "Compare on icone", ru: "Сравнивайте на icone", uz: "icone'da solishtiring" },
+        paragraphs: [
+          { en: "On icone you can browse barbers, see services and prices, check schedule and location, then book a clear time. Public service pages and barber profiles help you compare before you commit.", ru: "На icone можно посмотреть барберов, увидеть услуги и цены, проверить расписание и район, затем записаться на понятное время. Публичные страницы услуг и профили помогают сравнить перед записью.", uz: "icone'da sartaroshlarni ko'rib, xizmatlar va narxlarni ko'rib, jadval va joylashuvni tekshirib, keyin aniq vaqtga yozilishingiz mumkin. Ommaviy xizmat sahifalari va profillar yozilishdan oldin solishtirishga yordam beradi." },
+        ],
+      },
+    ],
+    takeaways: [
+      { en: "Check the service, price, schedule, and location before booking.", ru: "Проверьте услугу, цену, расписание и район перед записью.", uz: "Yozilishdan oldin xizmat, narx, jadval va joylashuvni tekshiring." },
+      { en: "icone shows clear pricing; no hidden booking fees.", ru: "icone показывает понятную цену; нет скрытых комиссий.", uz: "icone aniq narxni ko'rsatadi; yashirin yozilish to'lovlari yo'q." },
+      { en: "Book a clear time online to keep the visit simple.", ru: "Записывайтесь на понятное время онлайн, чтобы визит был простым.", uz: "Tashrif oddiy bo'lishi uchun onlayn aniq vaqtga yoziling." },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {

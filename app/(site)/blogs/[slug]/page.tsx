@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { BlogPostView } from "@/components/blog/blog-post-view";
@@ -35,14 +36,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function BlogPostPage({ params }: Props) {
+export default function BlogPostPage({ params }: Props) {
+  return (
+    <div className="flex flex-1 flex-col">
+      <Suspense fallback={<PageMain width="default"><p className="text-sm text-muted-foreground">…</p></PageMain>}>
+        <BlogContent params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function BlogContent({ params }: Props) {
   const { slug } = await params;
   const post = getBlogPost(slug);
   if (!post) notFound();
   const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
   const url = `${site}/blogs/${post.slug}`;
   return (
-    <div className="flex flex-1 flex-col">
+    <>
       <JsonLd
         data={[
           {
@@ -75,6 +86,6 @@ export default async function BlogPostPage({ params }: Props) {
       <PageMain width="default">
         <BlogPostView post={post} />
       </PageMain>
-    </div>
+    </>
   );
 }

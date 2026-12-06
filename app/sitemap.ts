@@ -1,4 +1,4 @@
-import type { MetadataRoute } from "next";
+﻿import type { MetadataRoute } from "next";
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
@@ -25,9 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route("/services/styling", "weekly", 0.8),
     route("/about", "monthly", 0.7),
     route("/blogs", "weekly", 0.7),
-    route("/blogs/how-to-choose-barber-in-tashkent", "monthly", 0.7),
-    route("/blogs/how-to-book-barber-online-in-tashkent", "monthly", 0.7),
-    route("/blogs/barber-visit-tips-tashkent", "monthly", 0.7),
     route("/become-barber", "monthly", 0.7),
     route("/help", "monthly", 0.6),
     route("/support", "monthly", 0.5),
@@ -35,12 +32,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route("/legal/privacy", "yearly", 0.3),
   ];
 
+  // Blog posts come from the source list so new posts are always indexed.
+  try {
+    const { BLOG_POSTS } = await import("@/lib/seo/blog");
+    const blogRoutes = BLOG_POSTS.map((post) => ({
+      url: `${site}/blogs/${encodeURIComponent(post.slug)}`,
+      lastModified: new Date(post.published),
+      changeFrequency: "monthly" as Frequency,
+      priority: 0.7,
+    }));
+    return [...staticRoutes, ...blogRoutes, ...(await barberRoutes())];
+  } catch {
+    return [...staticRoutes, ...(await barberRoutes())];
+  }
+}
+
+async function barberRoutes(): Promise<MetadataRoute.Sitemap> {
   try {
     const { listBarbers } = await import("@/lib/domain/professional");
     const { servicesFor } = await import("@/lib/domain/catalog");
     const { publicPortfolio } = await import("@/lib/domain/portfolio");
     const barbers = await listBarbers([], 500);
-    const barberRoutes = barbers.map((barber) =>
+    const base = barbers.map((barber) =>
       route(`/barbers/${encodeURIComponent(barber.id)}`, "weekly", 0.8),
     );
     const detailRoutes = await Promise.all(
@@ -59,8 +72,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         return [...serviceRoutes, ...portfolioRoutes];
       }),
     );
-    return [...staticRoutes, ...barberRoutes, ...detailRoutes.flat()];
+    return [...base, ...detailRoutes.flat()];
   } catch {
-    return staticRoutes;
+    return [];
   }
 }
+

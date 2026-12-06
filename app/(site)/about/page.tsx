@@ -59,14 +59,20 @@ export default function AboutPage() {
           {
             "@context": "https://schema.org",
             "@type": "AboutPage",
+            "@id": `${site}/about#webpage`,
             name: t["meta.about.title"],
             description: t["meta.about.description"],
             url: `${site}/about`,
+            inLanguage: ["uz", "ru", "en"],
+            isPartOf: { "@type": "WebSite", name: "icone", url: site },
+            keywords: "icone, sartarosh bron qilish, barber booking Tashkent, Toshkent sartarosh, icone bron",
+            mainEntity: { "@type": "Organization", name: "icone", url: site, alternateName: ["icone.uz", "icone bron"] },
             about: { "@type": "Organization", name: "icone", url: site },
           },
           {
             "@context": "https://schema.org",
             "@type": "FAQPage",
+            inLanguage: ["uz", "ru", "en"],
             mainEntity: faqs.map((item) => ({
               "@type": "Question",
               name: t[item.q] ?? item.q,
