@@ -199,8 +199,6 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
     address: clean(data.address, SIZES.address),
     city: clean(data.city, SIZES.city) || "Tashkent",
     district: clean(data.district, SIZES.district),
-    lat,
-    lng,
     location: lat !== 0 || lng !== 0 ? [lng, lat] : null,
     skills: typeof data.skills === "string" ? data.skills : skillsArray(data.skills).join(", "),
     policy: clean(data.policy, SIZES.policy),
@@ -256,7 +254,9 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
   if (typeof patch.showPhone === "boolean") { data.show_phone = patch.showPhone; data.showPhone = patch.showPhone; }
   if (typeof patch.showTelegram === "boolean") { data.show_telegram = patch.showTelegram; data.showTelegram = patch.showTelegram; }
   if (typeof patch.skills === "string") { data.skills = patch.skills; }
-  if (typeof patch.lat === "number" && typeof patch.lng === "number") { data.location = [patch.lng, patch.lat]; data.lat = patch.lat; data.lng = patch.lng; }
+  if (typeof patch.lat === "number" && typeof patch.lng === "number") {
+    data.location = [patch.lng, patch.lat];
+  }
   else if (typeof patch.lat === "number" || typeof patch.lng === "number") {
     const current = await getBarber(id);
     const lat = typeof patch.lat === "number" ? patch.lat : (current?.lat ?? 0);
