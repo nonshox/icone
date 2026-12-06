@@ -108,7 +108,6 @@ export async function setPrefs(userId: string, prefs: NotificationPrefs): Promis
   const row = await update(TABLES.users, userId, {
     booking: merged.booking,
     reminder: merged.reminder,
-    business: merged.business,
     preferences: JSON.stringify(merged),
   });
   return toProfile(row);
