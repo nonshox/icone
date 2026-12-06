@@ -67,7 +67,17 @@ export default function ServicesPage() {
 
         <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Services">
           {PUBLIC_SERVICES.map((service) => (
-            <Card key={service.slug} className="h-full border-border/70 shadow-none">
+            <Card key={service.slug} className="h-full overflow-hidden border-border/70 shadow-none">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={service.image}
+                alt={service.imageAlt}
+                width={1200}
+                height={630}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[1200/630] w-full border-b border-border object-cover"
+              />
               <CardHeader>
                 <p className="text-xs font-medium text-muted-foreground"><T k="services.available" /></p>
                 <CardTitle className="text-lg"><T k={service.nameKey} /></CardTitle>

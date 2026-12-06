@@ -6,6 +6,10 @@ export type PublicService = {
   descriptionKey: string;
   introKey: string;
   detailKeys: [string, string, string];
+  /** Real public image (no fabricated assets). */
+  image: string;
+  /** Descriptive SEO alt text. */
+  imageAlt: string;
 };
 
 export const PUBLIC_SERVICES: PublicService[] = [
@@ -17,6 +21,8 @@ export const PUBLIC_SERVICES: PublicService[] = [
     descriptionKey: "service.haircut.description",
     introKey: "service.haircut.intro",
     detailKeys: ["service.haircut.detail1", "service.haircut.detail2", "service.haircut.detail3"],
+    image: "/services/erkaklar-soch-turmagi.jpg",
+    imageAlt: "Erkaklar soch turmagi — Toshkentda sartaroshda klassik va zamonaviy erkak soch turmagi",
   },
   {
     slug: "beard-trim",
@@ -26,6 +32,8 @@ export const PUBLIC_SERVICES: PublicService[] = [
     descriptionKey: "service.beard.description",
     introKey: "service.beard.intro",
     detailKeys: ["service.beard.detail1", "service.beard.detail2", "service.beard.detail3"],
+    image: "/services/soqol-olish.jpg",
+    imageAlt: "Soqol olish va shakllantirish — sartaroshda soqol olish, qirish va parvarish",
   },
   {
     slug: "hair-and-beard",
@@ -35,6 +43,8 @@ export const PUBLIC_SERVICES: PublicService[] = [
     descriptionKey: "service.combo.description",
     introKey: "service.combo.intro",
     detailKeys: ["service.combo.detail1", "service.combo.detail2", "service.combo.detail3"],
+    image: "/services/soch-soqol-kompleksi.jpg",
+    imageAlt: "Soch va soqol kompleksi — erkak soch turmagi va soqol olish kompleksi",
   },
   {
     slug: "kids-haircut",
@@ -44,6 +54,8 @@ export const PUBLIC_SERVICES: PublicService[] = [
     descriptionKey: "service.kids.description",
     introKey: "service.kids.intro",
     detailKeys: ["service.kids.detail1", "service.kids.detail2", "service.kids.detail3"],
+    image: "/services/erkaklar-soch-turmagi.jpg",
+    imageAlt: "Bolalar uchun soch turmagi — bolalar sartaroshi uchun yumshoq va qulay turmak",
   },
   {
     slug: "styling",
@@ -53,6 +65,8 @@ export const PUBLIC_SERVICES: PublicService[] = [
     descriptionKey: "service.styling.description",
     introKey: "service.styling.intro",
     detailKeys: ["service.styling.detail1", "service.styling.detail2", "service.styling.detail3"],
+    image: "/services/soch-turmaklash.jpg",
+    imageAlt: "Soch turmaklash — erkaklar uchun styling, tarozi va yakuniy namlantirish",
   },
 ];
 

@@ -21,11 +21,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const service = getPublicService(slug);
   if (!service) return routeMetadata({ path: "/services", titleKey: "meta.services.title", descriptionKey: "meta.services.description" });
-  return routeMetadata({
+  const base = routeMetadata({
     path: `/services/${service.slug}`,
     titleKey: service.titleKey,
     descriptionKey: service.descriptionKey,
   });
+  const image = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz"}${service.image}`;
+  return {
+    ...base,
+    openGraph: { ...(base.openGraph ?? {}), images: [{ url: image, alt: service.imageAlt }] },
+    twitter: { ...(base.twitter ?? {}), card: "summary_large_image", images: [image] },
+  };
 }
 
 export default async function ServicePage({ params }: Props) {
@@ -56,6 +62,8 @@ export default async function ServicePage({ params }: Props) {
             name,
             serviceType: service.category,
             url,
+            image: `${site}${service.image}`,
+            description: service.imageAlt,
             provider: { "@type": "Organization", name: "icone", url: site },
             areaServed: { "@type": "City", name: "Tashkent" },
             availableChannel: { "@type": "ServiceChannel", serviceUrl: `${site}/book` },
@@ -63,6 +71,17 @@ export default async function ServicePage({ params }: Props) {
         ]}
       />
       <PageMain width="default">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={service.image}
+          alt={service.imageAlt}
+          width={1200}
+          height={630}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          className="mb-6 aspect-[1200/630] w-full rounded-2xl border border-border object-cover"
+        />
         <div className="space-y-2">
           <p className="eyebrow-brand"><T k="services.eyebrow" /></p>
           <h1 className="page-title"><T k={service.titleKey} /></h1>
