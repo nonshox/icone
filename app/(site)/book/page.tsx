@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { BookExperience } from "@/components/book/book-experience";
@@ -6,17 +7,39 @@ import { T } from "@/components/i18n/t";
 import { routeMetadata } from "@/lib/metadata";
 import { JsonLd } from "@/components/seo/json-ld";
 
-export const metadata = routeMetadata({
-  path: "/book",
-  titleKey: "booking.title",
-  descriptionKey: "booking.subtitle",
-});
+const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
+
+/**
+ * Booking flow. Clean /book is indexable; query variants (service/barber/filters/drafts)
+ * are noindex,follow and canonicalize to /book. Sitemap only lists clean /book.
+ */
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const hasQuery = Object.entries(sp).some(([, value]) => {
+    if (value == null) return false;
+    if (Array.isArray(value)) return value.some((v) => v !== "" && v != null);
+    return value !== "";
+  });
+
+  const base = routeMetadata({ path: "/book", titleKey: "booking.title", descriptionKey: "booking.subtitle" });
+  return {
+    ...base,
+    alternates: { canonical: `${site}/book` },
+    robots: hasQuery
+      ? { index: false, follow: true }
+      : { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } },
+  };
+}
 
 export default function BookPage() {
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="wide" className="pt-3 sm:pt-4">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: "icone", item: (process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz") }, { "@type": "ListItem", position: 2, name: "Book", item: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz"}/book` } ] }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: "icone", item: site }, { "@type": "ListItem", position: 2, name: "Book", item: `${site}/book` } ] }} />
         <h1 className="sr-only">
           <T k="booking.title" />
         </h1>

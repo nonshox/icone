@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     route("/", "daily", 1),
     route("/book", "daily", 0.9),
+    route("/barbers", "daily", 0.9),
     route("/services", "weekly", 0.8),
     route("/services/haircut", "weekly", 0.8),
     route("/services/beard-trim", "weekly", 0.8),
@@ -28,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route("/become-barber", "monthly", 0.7),
     route("/help", "monthly", 0.6),
     route("/support", "monthly", 0.5),
+    route("/legal", "yearly", 0.3),
     route("/legal/terms", "yearly", 0.3),
     route("/legal/privacy", "yearly", 0.3),
   ];
@@ -77,4 +79,6 @@ async function barberRoutes(): Promise<MetadataRoute.Sitemap> {
     return [];
   }
 }
+
+
 

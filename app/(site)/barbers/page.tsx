@@ -1,0 +1,97 @@
+﻿import type { Metadata } from "next";
+import Link from "next/link";
+
+import { PageMain } from "@/components/layout/page-main";
+import { JsonLd } from "@/components/seo/json-ld";
+import { Card, CardContent } from "@/components/ui/card";
+import { routeMetadata } from "@/lib/metadata";
+import { listBarbers } from "@/lib/domain/professional";
+import { imageUrl } from "@/lib/client/files";
+
+export const metadata: Metadata = routeMetadata({
+  path: "/barbers",
+  titleKey: "nav.barbers",
+  descriptionKey: "meta.barbers.description",
+});
+
+const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
+
+/** Public, indexable barber directory. */
+export default async function BarbersIndexPage() {
+  const barbers = await listBarbers([], 500).catch(() => []);
+
+  const itemList = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Toshkent sartaroshlari",
+    url: `${site}/barbers`,
+    numberOfItems: barbers.length,
+    itemListElement: barbers.slice(0, 100).map((barber, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${site}/barbers/${encodeURIComponent(barber.id)}`,
+      name: barber.name,
+    })),
+  };
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <JsonLd
+        data={[
+          { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+            { "@type": "ListItem", position: 1, name: "icone", item: site },
+            { "@type": "ListItem", position: 2, name: "Barbers", item: `${site}/barbers` },
+          ] },
+          itemList,
+        ]}
+      />
+      <PageMain width="wide">
+        <p className="eyebrow-brand">ICONE</p>
+        <h1 className="page-title text-balance">Toshkent sartaroshlari</h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          Ommaviy sartarosh profillari, xizmatlar, narxlar va portfolio. Profilni koâ€˜rib, boâ€˜sh vaqtni tekshirib, onlayn bron qiling.
+        </p>
+        <p className="mt-4 text-sm">
+          <Link href="/book" className="font-medium text-brand-strong hover:underline">Book a barber</Link>
+          {" Â· "}
+          <Link href="/services" className="font-medium text-brand-strong hover:underline">Services</Link>
+        </p>
+
+        {barbers.length === 0 ? (
+          <p className="mt-8 text-sm text-muted-foreground">Hozircha sartaroshlar yoâ€˜q.</p>
+        ) : (
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {barbers.map((barber) => {
+              const photo = imageUrl(barber.photo);
+              return (
+                <li key={barber.id}>
+                  <Card className="h-full">
+                    <CardContent className="flex gap-3 p-4">
+                      {photo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={photo} alt={barber.name} className="size-14 shrink-0 rounded-xl object-cover" loading="lazy" decoding="async" />
+                      ) : null}
+                      <div className="min-w-0">
+                        <h2 className="truncate font-semibold">
+                          <Link href={`/barbers/${encodeURIComponent(barber.id)}`} className="hover:underline">{barber.name}</Link>
+                        </h2>
+                        <p className="truncate text-xs text-muted-foreground">{barber.title || "sartarosh"}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{[barber.district, barber.city].filter(Boolean).join(", ")}</p>
+                        <p className="mt-2 text-xs">
+                          <Link href={`/barbers/${encodeURIComponent(barber.id)}/portfolio`} className="text-brand-strong hover:underline">Portfolio</Link>
+                          {" Â· "}
+                          <Link href={`/b/${encodeURIComponent(barber.slug || barber.id)}`} className="text-brand-strong hover:underline">Bron qilish</Link>
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </PageMain>
+    </div>
+  );
+}
+
