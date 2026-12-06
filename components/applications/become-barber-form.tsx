@@ -94,7 +94,7 @@ export function BecomeBarberForm() {
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!hasPin) {
-      toast.error("Pick your location on the map.");
+      toast.error(t("apply.pickLocation"));
       return;
     }
     create.mutate({
@@ -114,7 +114,7 @@ export function BecomeBarberForm() {
     <Card>
       <CardHeader>
         <CardTitle><T k="apply.formTitle" /></CardTitle>
-        <CardDescription>Pick your work location on the map. Your account details will be used for the barber profile.</CardDescription>
+        <CardDescription><T k="apply.locationHelp" /></CardDescription>
       </CardHeader>
       <CardContent>
         <form className="space-y-4" onSubmit={onSubmit}>

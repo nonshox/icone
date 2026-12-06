@@ -20,7 +20,7 @@ export type ProfessionalUpdate = {
   id: string;
   kind: "barber";
   verified?: boolean;
-  state?: "draft" | "active" | "suspended";
+  state?: "pending" | "draft" | "active" | "suspended";
 };
 
 export const platformKeys = {

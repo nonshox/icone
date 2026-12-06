@@ -283,6 +283,8 @@ export const ru: Record<string, string> = {
   "apply.addWorkPhoto": "Добавить фото работы",
   "apply.submit": "Отправить заявку",
   "apply.sending": "Отправляем…",
+  "apply.locationHelp": "Укажите рабочую локацию на карте. Данные вашего аккаунта будут использованы в профиле барбера.",
+  "apply.pickLocation": "Выберите локацию на карте.",
   "apply.sent": "Заявка отправлена",
   "apply.live": "Ваше кресло активно.",
   "apply.loadError": "Не удалось загрузить заявку. Обновите страницу.",

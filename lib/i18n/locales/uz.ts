@@ -283,6 +283,8 @@ export const uz: Record<string, string> = {
   "apply.addWorkPhoto": "Ish rasmini qo'shish",
   "apply.submit": "Arizani yuborish",
   "apply.sending": "Yuborilmoqda…",
+  "apply.locationHelp": "Xaritadan ish joyingizni tanlang. Akkaunt ma’lumotlaringiz sartarosh profilida ishlatiladi.",
+  "apply.pickLocation": "Xaritadan joylashuvni tanlang.",
   "apply.sent": "Ariza yuborildi",
   "apply.live": "O'ringiz ishga tushdi.",
   "apply.loadError": "Arizani yuklab bo'lmadi. Sahifani yangilang.",

@@ -25,7 +25,7 @@ const querySchema = z.object({
 const patchSchema = z.object({
   id,
   verified: z.boolean().optional(),
-  state: z.enum(["draft", "active", "suspended"]).optional(),
+  state: z.enum(["pending", "draft", "active", "suspended"]).optional(),
 });
 
 /** GET /api/admin/professionals?verified=&q= — independent chairs to review. */
@@ -102,13 +102,14 @@ export async function PATCH(request: NextRequest) {
       }
     }
     if (data.state !== undefined) {
-      await updateBarber(data.id, { state: data.state as ProState });
+      const nextState = (data.state === "draft" ? "pending" : data.state) as ProState;
+      await updateBarber(data.id, { state: nextState });
       await audit({
         actor,
-        action: data.state === "active" ? "user.restore" : "business.suspend",
+        action: nextState === "active" ? "user.restore" : "business.suspend",
         kind: "barber",
         target: data.id,
-        detail: data.state,
+        detail: nextState,
       });
     }
 

@@ -76,7 +76,7 @@ function draftFor(barber: AdminBarber): Draft {
   };
 }
 
-type ProState = "draft" | "active" | "suspended";
+type ProState = "pending" | "active" | "suspended";
 
 function ProfessionalVerification() {
   const t = useT();
@@ -238,7 +238,7 @@ function ProfessionalVerification() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="draft">
+                          <SelectItem value="pending">
                             <T k="padmin.verify.draft" />
                           </SelectItem>
                           <SelectItem value="active">

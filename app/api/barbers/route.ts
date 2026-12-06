@@ -17,6 +17,8 @@ const schema = z.object({
   address: z.string().trim().max(160).optional().default(""),
   bio: z.string().trim().max(1024).optional().default(""),
   telegram: z.string().trim().max(64).optional().default(""),
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
 });
 
 /** GET /api/barbers - the active chair list. */
@@ -59,6 +61,8 @@ export async function POST(request: NextRequest) {
       address: parsed.data.address || "",
       bio: parsed.data.bio || "",
       telegram: parsed.data.telegram || guarded.actor.profile.telegramUsername || "",
+      lat: parsed.data.lat,
+      lng: parsed.data.lng,
       state: "pending",
     });
     // Mark account as barber role (does not grant admin; admin still verifies/approves).

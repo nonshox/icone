@@ -282,6 +282,8 @@ export const en: Record<string, string> = {
   "apply.addWorkPhoto": "Add work photo",
   "apply.submit": "Send application",
   "apply.sending": "Sending…",
+  "apply.locationHelp": "Pick your work location on the map. Your account details will be used for the barber profile.",
+  "apply.pickLocation": "Pick your location on the map.",
   "apply.sent": "Application sent",
   "apply.live": "Your chair is live.",
   "apply.loadError": "Could not load your application. Try refreshing.",
