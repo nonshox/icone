@@ -14,14 +14,14 @@ import { cn } from "@/lib/utils";
 export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: () => void }) {
   const t = useT();
   const photo = imageUrl(result.photo || result.cover);
-  const address = [result.district, result.city, result.address].filter(Boolean).join(" ? ");
+  const address = [result.district, result.city, result.address].filter(Boolean).join(" · ");
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:bg-muted/20">
       <div className="flex gap-3 p-2.5">
         <Link
           href={publicProfileHref(result.id)}
-          aria-label={`${result.name} ? ${t("map.profile")}`}
+          aria-label={`${result.name}: ${t("map.profile")}`}
           className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:size-24"
         >
           {photo ? (
@@ -106,7 +106,7 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
                 type="button"
                 size="sm"
                 onClick={onBook}
-                aria-label={`${t("common.book")} ? ${result.name}`}
+                aria-label={`${t("common.book")}: ${result.name}`}
                 className="h-8 rounded-full px-3"
               >
                 {t("common.book")}
@@ -115,7 +115,7 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
               <Link
                 href={bookingHref(result.slug)}
                 className={cn(buttonVariants({ size: "sm" }), "h-8 rounded-full px-3")}
-                aria-label={`${t("common.book")} ? ${result.name}`}
+                aria-label={`${t("common.book")}: ${result.name}`}
               >
                 {t("common.book")}
               </Link>
