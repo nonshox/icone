@@ -37,6 +37,7 @@ import type { HourRow, PortfolioItem, Review } from "@/lib/domain/types";
 import { cn, displayPlaceName } from "@/lib/utils";
 import { PageMain } from "@/components/layout/page-main";
 import { JsonLd } from "@/components/seo/json-ld";
+import { MapCanvas } from "@/components/map/map-canvas";
 
 export async function generateMetadata({
   params,
@@ -292,6 +293,24 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                     );
                   })()}
                 </div>
+                {barber.lat && barber.lng ? (
+                  <div className="mt-3 overflow-hidden rounded-2xl border border-border">
+                    <MapCanvas
+                      center={{ lat: barber.lat, lng: barber.lng }}
+                      points={[{
+                        id: barber.id,
+                        lat: barber.lat,
+                        lng: barber.lng,
+                        label: barber.name,
+                        subtitle: [barber.address, barber.city].filter(Boolean).join(", "),
+                        photos: barber.photo ? [imageUrl(barber.photo)] : [],
+                        slug: bookingSlug,
+                      }]}
+                      selected={barber.id}
+                      className="h-[260px] min-h-[260px] border-0 shadow-none"
+                    />
+                  </div>
+                ) : null}
               </div>
             ) : null}
 
