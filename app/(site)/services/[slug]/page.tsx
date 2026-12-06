@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { T } from "@/components/i18n/t";
 import { PageMain } from "@/components/layout/page-main";
@@ -13,6 +13,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 
 type Props = { params: Promise<{ slug: string }> };
 
+const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
+
 export function generateStaticParams() {
   return PUBLIC_SERVICES.map((service) => ({ slug: service.slug }));
 }
@@ -21,28 +23,45 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const service = getPublicService(slug);
   if (!service) return routeMetadata({ path: "/services", titleKey: "meta.services.title", descriptionKey: "meta.services.description" });
-  const base = routeMetadata({
-    path: `/services/${service.slug}`,
-    titleKey: service.titleKey,
-    descriptionKey: service.descriptionKey,
-  });
-  const image = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz"}${service.image}`;
+  const canonical = `${site}/services/${service.slug}`;
+  const image = `${site}${service.image}`;
   return {
-    ...base,
-    openGraph: { ...(base.openGraph ?? {}), images: [{ url: image, alt: service.imageAlt }] },
-    twitter: { ...(base.twitter ?? {}), card: "summary_large_image", images: [image] },
+    title: service.title,
+    description: service.description,
+    alternates: { canonical },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } },
+    openGraph: {
+      type: "website",
+      title: service.title,
+      description: service.description,
+      url: canonical,
+      siteName: "icone",
+      images: [{ url: image, width: 1200, height: 630, alt: service.imageAlt }],
+    },
+    twitter: { card: "summary_large_image", title: service.title, description: service.description, images: [image] },
   };
 }
+
+/** Old service slugs -> new Uzbek barbering slugs (keep search equity; not duplicate pages). */
+const OLD_SERVICE_REDIRECTS: Record<string, string> = {
+  haircut: "erkaklar-soch-turmagi",
+  "beard-trim": "soqol-parvarishi",
+  "hair-and-beard": "soch-soqol-kompleksi",
+  "kids-haircut": "erkaklar-soch-turmagi",
+  styling: "soch-turmaklash",
+};
 
 export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
   const service = getPublicService(slug);
-  if (!service) notFound();
+  if (!service) {
+    const destination = OLD_SERVICE_REDIRECTS[slug];
+    if (destination) redirect(`/services/${destination}`);
+    notFound();
+  }
 
-  const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
   const url = `${site}/services/${service.slug}`;
-  const names: Record<string, string> = { "haircut": "Haircut", "beard-trim": "Beard trim", "hair-and-beard": "Haircut and beard", "kids-haircut": "Kids haircut", "styling": "Hair styling" };
-  const name = names[service.slug] ?? service.slug;
+  const name = service.name;
   return (
     <div className="flex flex-1 flex-col">
       <JsonLd
@@ -63,7 +82,7 @@ export default async function ServicePage({ params }: Props) {
             serviceType: service.category,
             url,
             image: `${site}${service.image}`,
-            description: service.imageAlt,
+            description: service.intro,
             provider: { "@type": "Organization", name: "icone", url: site },
             areaServed: { "@type": "City", name: "Tashkent" },
             availableChannel: { "@type": "ServiceChannel", serviceUrl: `${site}/book` },
@@ -84,8 +103,8 @@ export default async function ServicePage({ params }: Props) {
         />
         <div className="space-y-2">
           <p className="eyebrow-brand"><T k="services.eyebrow" /></p>
-          <h1 className="page-title"><T k={service.titleKey} /></h1>
-          <p className="max-w-2xl text-sm text-muted-foreground"><T k={service.introKey} /></p>
+          <h1 className="page-title">{name}</h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">{service.intro}</p>
           <div className="pt-2">
             <Link href="/book" className={cn(buttonVariants(), "rounded-xl")}>
               <T k="services.book" />
@@ -97,10 +116,8 @@ export default async function ServicePage({ params }: Props) {
           <h2 className="text-xl font-semibold tracking-tight"><T k="services.whatToExpect" /></h2>
           <Card className="mt-4 border-border/70 shadow-none">
             <CardContent className="divide-y divide-border/60 p-0">
-              {service.detailKeys.map((key) => (
-                <div key={key} className="px-5 py-4 text-sm text-muted-foreground">
-                  <T k={key} />
-                </div>
+              {service.details.map((detail) => (
+                <div key={detail} className="px-5 py-4 text-sm text-muted-foreground">{detail}</div>
               ))}
             </CardContent>
           </Card>
@@ -116,8 +133,8 @@ export default async function ServicePage({ params }: Props) {
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {PUBLIC_SERVICES.filter((item) => item.slug !== service.slug).map((item) => (
               <Link key={item.slug} href={`/services/${item.slug}`} className="rounded-2xl border border-border bg-card px-4 py-4 transition-colors hover:bg-muted/30">
-                <p className="font-medium"><T k={item.nameKey} /></p>
-                <p className="mt-1 text-sm text-muted-foreground line-clamp-2"><T k={item.descriptionKey} /></p>
+                <p className="font-medium">{item.name}</p>
+                <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{item.description}</p>
               </Link>
             ))}
           </div>

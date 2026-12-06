@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 
 import { T } from "@/components/i18n/t";
 import { PageMain } from "@/components/layout/page-main";
@@ -39,13 +39,13 @@ export default function ServicesPage() {
           {
             "@context": "https://schema.org",
             "@type": "ItemList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Haircut", url: `${site}/services/haircut` },
-              { "@type": "ListItem", position: 2, name: "Beard trim", url: `${site}/services/beard-trim` },
-              { "@type": "ListItem", position: 3, name: "Haircut and beard", url: `${site}/services/hair-and-beard` },
-              { "@type": "ListItem", position: 4, name: "Kids haircut", url: `${site}/services/kids-haircut` },
-              { "@type": "ListItem", position: 5, name: "Hair styling", url: `${site}/services/styling` },
-            ],
+            itemListElement: PUBLIC_SERVICES.map((service, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: service.name,
+              url: `${site}/services/${service.slug}`,
+              image: `${site}${service.image}`,
+            })),
           },
           {
             "@context": "https://schema.org",
@@ -80,8 +80,8 @@ export default function ServicesPage() {
               />
               <CardHeader>
                 <p className="text-xs font-medium text-muted-foreground"><T k="services.available" /></p>
-                <CardTitle className="text-lg"><T k={service.nameKey} /></CardTitle>
-                <CardDescription><T k={service.introKey} /></CardDescription>
+                <CardTitle className="text-lg">{service.name}</CardTitle>
+                <CardDescription>{service.intro}</CardDescription>
               </CardHeader>
               <CardContent className="flex items-center justify-between gap-3">
                 <Link href={`/services/${service.slug}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "rounded-xl")}>
@@ -122,3 +122,4 @@ export default function ServicesPage() {
     </div>
   );
 }
+
