@@ -235,6 +235,7 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
   setText("phone", "phone", SIZES.phone);
   if (typeof patch.social === "string") { const v = clean(patch.social, SIZES.social); data.social = v; }
   setText("policy", "policy", SIZES.policy);
+  if (typeof patch.started === "string") { data.started = clean(patch.started, 7); }
 
   if (typeof patch.slug === "string") {
     data.slug = await uniqueSlug(clean(patch.slug, SIZES.slug) || "barber", id);
