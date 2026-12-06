@@ -671,7 +671,7 @@ export function MapCanvas({
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 origin-center overflow-hidden rounded-xl will-change-transform"
+          className="pointer-events-none absolute inset-0 origin-center overflow-hidden rounded-xl will-change-transform dark:brightness-[0.85] dark:contrast-[1.15] dark:invert-[0.92] dark:hue-rotate-180"
           style={{ transform: `scale(${tileScale})` }}
         >
           {tiles.map((tile) => (
@@ -682,6 +682,9 @@ export function MapCanvas({
               alt=""
               draggable={false}
               decoding="async"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
               className="pointer-events-none absolute max-w-none select-none"
               style={{ width: TILE, height: TILE, left: tile.px, top: tile.py }}
             />

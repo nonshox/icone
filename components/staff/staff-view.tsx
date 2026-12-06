@@ -417,7 +417,7 @@ export function StaffView() {
                   className={cn(
                     "rounded-md px-1.5 py-0.5 text-[11px] font-medium",
                     day.open
-                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                      ? "bg-foreground text-background"
                       : "bg-muted text-muted-foreground",
                   )}
                 >

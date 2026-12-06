@@ -66,10 +66,8 @@ function actionLabel(target: Status, t: (key: string) => string): string {
 }
 
 function statusTone(status: Status) {
-  if (status === "pending")
-    return "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400";
-  if (status === "confirmed")
-    return "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
+  if (status === "pending") return "border-border bg-muted text-foreground";
+  if (status === "confirmed") return "border-border bg-foreground text-background";
   return "border-border bg-muted/60 text-muted-foreground";
 }
 
@@ -360,19 +358,19 @@ export function BarberDashboard() {
       </div>
 
       {pending.length > 0 ? (
-        <section className="rounded-xl border border-amber-500/25 bg-amber-500/[0.04]">
-          <div className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-amber-500/15">
+        <section className="rounded-xl border border-border bg-card">
+          <div className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border/70">
             <h2 className="text-sm font-medium">
               <T k="work.dashboard.pendingTitle" />
             </h2>
             <Badge
               variant="outline"
-              className="border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+              className="border-border bg-muted text-foreground"
             >
               {pending.length}
             </Badge>
           </div>
-          <ul className="divide-y divide-amber-500/10">
+          <ul className="divide-y divide-border">
             {pending.map((b) => (
               <Row key={b.id} booking={b} />
             ))}

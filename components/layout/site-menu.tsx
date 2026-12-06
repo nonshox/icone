@@ -50,7 +50,7 @@ export function ThemeControl() {
       size="icon-sm"
       aria-label={t("nav.theme")}
       aria-pressed={mounted && resolvedTheme === "dark"}
-      className="size-9"
+      className="size-9 rounded-md"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       <Moon className="size-4 dark:hidden" aria-hidden />
@@ -237,7 +237,7 @@ export function SiteMenu() {
             variant="ghost"
             size="sm"
             aria-label={t("nav.openMenu")}
-            className="h-9 gap-1.5 px-2.5 font-normal"
+            className="h-9 gap-1.5 px-2.5 rounded-md font-normal"
           />
         }
       >
@@ -253,7 +253,7 @@ export function SiteMenu() {
                 variant="ghost"
                 size="icon-sm"
                 aria-label={t("nav.closeMenu")}
-                className="size-8"
+                className="size-8 rounded-md"
               />
             }
           >

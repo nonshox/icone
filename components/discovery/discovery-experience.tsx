@@ -38,7 +38,7 @@ export function DiscoveryExperience() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8">
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="py-6 sm:py-10 lg:py-12">
         <div className="mx-auto max-w-3xl text-center">
           <p className="eyebrow">
             <T k="discovery.eyebrow" />

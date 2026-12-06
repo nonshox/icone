@@ -28,7 +28,7 @@ export function Logo({
         width={192}
         height={192}
         priority
-        className="size-8 rounded-xl object-cover ring-1 ring-border/60"
+        className="size-8 rounded-md object-cover ring-1 ring-border/60"
       />
       {showName ? (
         <span className="text-[15px] font-semibold tracking-[-0.02em] text-foreground">icone</span>
