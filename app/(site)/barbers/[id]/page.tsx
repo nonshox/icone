@@ -442,7 +442,12 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium">{service.name}</p>
+                      <Link
+                        href={`/barbers/${encodeURIComponent(barber.id)}/services/${encodeURIComponent(service.id)}`}
+                        className="font-medium hover:underline"
+                      >
+                        {service.name}
+                      </Link>
                       {service.featured ? (
                         <Badge variant="secondary">
                           <T k="barber.popular" />
@@ -475,6 +480,14 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
         {portfolio.length > 0 ? (
           <Section title={<T k="barber.recentWork" />}>
             <PortfolioGallery items={portfolio} />
+            <p className="mt-3">
+              <Link
+                href={`/barbers/${encodeURIComponent(barber.id)}/portfolio`}
+                className="text-xs font-medium text-brand-strong hover:underline"
+              >
+                <T k="work.portfolio.title" />
+              </Link>
+            </p>
           </Section>
         ) : null}
 

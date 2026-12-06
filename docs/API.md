@@ -30,7 +30,8 @@ and status transitions remain intact. A walk-in is a real booking row that
 blocks the same calendar as an online booking.
 
 ## SEO & AI-SEO (non-`/api`)
-- `GET /sitemap.xml`, `GET /robots.txt` (AI crawlers allowed on public content; private/admin disallowed).
+- `GET /sitemap.xml`, `GET /robots.txt` (AI crawlers allowed on public content; private/admin disallowed). Includes public `/barbers/[id]/services/[serviceId]` + `/barbers/[id]/portfolio`.
+- **Public SEO routes**: `GET /barbers/[id]/services/[serviceId]` (`Service`+`Offer`+`BarberShop`+`BreadcrumbList`, canonical/OG/Twitter) and `GET /barbers/[id]/portfolio` (`ImageGallery`, canonical/OG/Twitter); `GET /barbers/[id]`, `GET /services/[slug]`, `GET /blogs/[slug]`.
 - `GET /llms.txt` — AI/LLM (GEO/LLMO) markdown index of canonical public pages + services + schema links.
 - `GET /opengraph-image`, `GET /twitter-image`, `GET /barbers/[id]/opengraph-image` — Next.js `next/og` generated 1200×630 images.
 - `GET /manifest.webmanifest`.

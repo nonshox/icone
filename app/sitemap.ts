@@ -37,11 +37,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const { listBarbers } = await import("@/lib/domain/professional");
+    const { servicesFor } = await import("@/lib/domain/catalog");
+    const { publicPortfolio } = await import("@/lib/domain/portfolio");
     const barbers = await listBarbers([], 500);
     const barberRoutes = barbers.map((barber) =>
       route(`/barbers/${encodeURIComponent(barber.id)}`, "weekly", 0.8),
     );
-    return [...staticRoutes, ...barberRoutes];
+    const detailRoutes = await Promise.all(
+      barbers.map(async (barber) => {
+        const id = encodeURIComponent(barber.id);
+        const [services, portfolio] = await Promise.all([
+          servicesFor(barber.id).catch(() => []),
+          publicPortfolio(barber.id).catch(() => []),
+        ]);
+        const serviceRoutes = services.map((service) =>
+          route(`/barbers/${id}/services/${encodeURIComponent(service.id)}`, "weekly", 0.7),
+        );
+        const portfolioRoutes = portfolio.length
+          ? [route(`/barbers/${id}/portfolio`, "weekly", 0.7)]
+          : [];
+        return [...serviceRoutes, ...portfolioRoutes];
+      }),
+    );
+    return [...staticRoutes, ...barberRoutes, ...detailRoutes.flat()];
   } catch {
     return staticRoutes;
   }
