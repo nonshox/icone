@@ -189,7 +189,7 @@ export function BookingDetail({ id }: { id: string }) {
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
                   <div className="min-w-0">
                     <p className="font-medium text-foreground">
-                      {[barber.address, barber.city].filter(Boolean).join(" ? ") || barber.city}
+                      {[barber.address, barber.city].filter(Boolean).join(", ") || barber.city}
                     </p>
                     {barber.entrance ? (
                       <p className="mt-1 text-muted-foreground">
@@ -259,7 +259,7 @@ export function BookingDetail({ id }: { id: string }) {
                 <p className="eyebrow">
                   <T k="visits.yourNote" />
                 </p>
-                <p className="mt-1 text-sm text-muted-foreground">“{row.note}”</p>
+                <p className="mt-1 text-sm text-muted-foreground">{row.note}</p>
               </div>
             </>
           ) : null}

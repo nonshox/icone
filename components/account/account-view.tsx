@@ -113,7 +113,7 @@ export function AccountView({ profile }: { profile: Profile }) {
               {phone ? (
                 <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1.5 truncate text-sm text-muted-foreground hover:text-foreground">
                   <Phone className="size-3.5 shrink-0" aria-hidden />
-                  <span className="truncate">{phone}</span>
+                  <span className="truncate">—</span>
                 </a>
               ) : (
                 <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
