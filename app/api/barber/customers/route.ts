@@ -102,7 +102,7 @@ function toCustomer(id: string, data: CustomerData) {
     barber: data.workspace.barber,
     active: client ? bool(client.active, true) : true,
     name: profile?.name ?? data.clientNames.get(id) ?? "Member",
-    phone: "",
+    phone: profile?.phone ?? "",
     telegram,
     avatar: "",
     visits: mine.filter((row) => isVisit(row.status)).length,

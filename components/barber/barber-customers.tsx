@@ -221,9 +221,17 @@ export function BarberCustomers() {
                   <TableRow key={customer.id}>
                     <TableCell className="font-medium">{customer.name}</TableCell>
                     <TableCell className="text-muted-foreground">
-                      {(customer as { telegram?: string }).telegram ? (
-                        <a href={(customer as { telegram?: string }).telegram} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">Telegram</a>
-                      ) : "—"}
+                      <div className="flex items-center gap-2">
+                        {(customer as { telegram?: string }).telegram ? (
+                          <a href={(customer as { telegram?: string }).telegram} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">Telegram</a>
+                        ) : null}
+                        {(customer as { phone?: string }).phone ? (
+                          <a href={`tel:${String((customer as { phone?: string }).phone).replace(/[^\d+]/g, "")}`} className="inline-flex items-center rounded-md border border-input px-2 py-1 text-xs font-medium text-foreground hover:bg-muted">
+                            {t("booking.call")}
+                          </a>
+                        ) : null}
+                        {!(customer as { telegram?: string; phone?: string }).telegram && !(customer as { phone?: string }).phone ? "—" : null}
+                      </div>
                     </TableCell>
 
                     <TableCell className="text-right tabular-nums">{customer.visits}</TableCell>
