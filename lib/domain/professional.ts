@@ -57,7 +57,6 @@ export function toBarber(row: Row): BarberRow {
   const status = str(row.status, "pending");
   const state = (status === "active" || status === "suspended" ? status : "pending") as ProState;
   const { lat, lng } = toPoint(row);
-  const photoId = str(row.photo_id) || str(row.photo);
   return {
     id: row.$id,
     user: row.$id,
@@ -65,8 +64,8 @@ export function toBarber(row: Row): BarberRow {
     title: str(row.title),
     slug: str(row.slug),
     bio: str(row.bio),
-    photo: photoId,
-    photoId,
+    photo: str(row.photo),
+    photoId: str(row.photo),
     rating: 0,
     state,
     verified: bool(row.verified),
@@ -82,14 +81,16 @@ export function toBarber(row: Row): BarberRow {
     skills: toSkills(row.skills),
     phone: str(row.phone),
     telegram: str(row.telegram),
-    showPhone: row.show_phone !== false && row.showPhone !== false,
-    showTelegram: row.show_telegram !== false && row.showTelegram !== false,
-    social: str(row.social_url) || str(row.social),
+    showPhone: row.showPhone !== false,
+    showTelegram: row.showTelegram !== false,
+    social: str(row.social),
     policy: str(row.policy),
-    confirm: !bool(row.auto_confirm, false),
-    buffer: num(row.buffer_min ?? row.buffer, 0),
-    step: num(row.slot_step_min ?? row.step, 15) || 15,
-    cutoff: num(row.booking_cutoff_min ?? row.cutoff, 120),
+    /** true = barber approves each request. */
+    confirm: bool(row.confirm, false),
+    buffer: num(row.buffer, 0),
+    step: num(row.step, 15) || 15,
+    /** Minutes before start when customers can self-cancel/reschedule. */
+    cutoff: num(row.cutoff, 120),
     views: 0,
   };
 }
@@ -191,11 +192,9 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
     title: clean(data.title, SIZES.title),
     bio: clean(data.bio, SIZES.bio),
     photo: clean(data.photo ?? data.photoId, SIZES.photo) || "",
-    photo_id: clean(data.photo ?? data.photoId, SIZES.photo) || "",
     phone: clean(data.phone, SIZES.phone),
     telegram: clean(data.telegram, 64).replace(/^@/, ""),
     social: clean(data.social, SIZES.social),
-    social_url: clean(data.social, SIZES.social),
     address: clean(data.address, SIZES.address),
     city: clean(data.city, SIZES.city) || "Tashkent",
     district: clean(data.district, SIZES.district),
@@ -208,19 +207,12 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
     status: data.state === "active" ? "active" : "pending",
     featured: !!data.featured,
     confirm: !!(data.confirm ?? false),
-    auto_confirm: !(data.confirm ?? false),
     step: Math.min(60, Math.max(5, Math.round(data.step ?? 15))),
-    slot_step_min: Math.min(60, Math.max(5, Math.round(data.step ?? 15))),
     buffer: Math.min(120, Math.max(0, Math.round(data.buffer ?? 0))),
-    buffer_min: Math.min(120, Math.max(0, Math.round(data.buffer ?? 0))),
     cutoff: Math.min(1440, Math.max(0, Math.round(data.cutoff ?? 120))),
-    booking_cutoff_min: Math.min(1440, Math.max(0, Math.round(data.cutoff ?? 120))),
     showPhone: data.showPhone !== false,
     showTelegram: data.showTelegram !== false,
-    show_phone: data.showPhone !== false,
-    show_telegram: data.showTelegram !== false,
     verified: !!data.verified,
-    approved: data.state === "active",
   }, data.user);
   return toBarber(row);
 }
@@ -235,13 +227,13 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
   setText("name", "name", SIZES.name);
   setText("title", "title", SIZES.title);
   setText("bio", "bio", SIZES.bio);
-  if (typeof patch.photo === "string") { const p = clean(patch.photo, SIZES.photo); data.photo_id = p; data.photo = p; }
+  if (typeof patch.photo === "string") { const p = clean(patch.photo, SIZES.photo); data.photo = p; }
   setText("address", "address", SIZES.address);
   setText("entrance", "entrance", SIZES.entrance);
   setText("city", "city", SIZES.city);
   setText("district", "district", SIZES.district);
   setText("phone", "phone", SIZES.phone);
-  if (typeof patch.social === "string") { const v = clean(patch.social, SIZES.social); data.social_url = v; data.social = v; }
+  if (typeof patch.social === "string") { const v = clean(patch.social, SIZES.social); data.social = v; }
   setText("policy", "policy", SIZES.policy);
 
   if (typeof patch.slug === "string") {
@@ -251,8 +243,8 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
     const v = clean(patch.telegram, 64).replace(/^@/, "");
     data.telegram = v;
   }
-  if (typeof patch.showPhone === "boolean") { data.show_phone = patch.showPhone; data.showPhone = patch.showPhone; }
-  if (typeof patch.showTelegram === "boolean") { data.show_telegram = patch.showTelegram; data.showTelegram = patch.showTelegram; }
+  if (typeof patch.showPhone === "boolean") { data.showPhone = patch.showPhone; }
+  if (typeof patch.showTelegram === "boolean") { data.showTelegram = patch.showTelegram; }
   if (typeof patch.skills === "string") { data.skills = patch.skills; }
   if (typeof patch.lat === "number" && typeof patch.lng === "number") {
     data.location = [patch.lng, patch.lat];
@@ -262,22 +254,22 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
     const lng = typeof patch.lng === "number" ? patch.lng : (current?.lng ?? 0);
     data.location = lat !== 0 || lng !== 0 ? [lng, lat] : null;
   }
-  if (typeof patch.confirm === "boolean") { data.auto_confirm = !patch.confirm; data.confirm = patch.confirm; }
+  if (typeof patch.confirm === "boolean") { data.confirm = patch.confirm; }
   if (typeof patch.verified === "boolean") data.verified = patch.verified;
   if (typeof patch.featured === "boolean") data.featured = patch.featured;
   if (typeof patch.buffer === "number") {
     const v = Math.min(120, Math.max(0, Math.round(patch.buffer)));
-    data.buffer_min = v; data.buffer = v;
+    data.buffer = v;
   }
   if (typeof patch.step === "number") {
     const v = Math.min(60, Math.max(5, Math.round(patch.step)));
-    data.slot_step_min = v; data.step = v;
+    data.step = v;
   }
   if (typeof patch.cutoff === "number") {
     const v = Math.min(1440, Math.max(0, Math.round(patch.cutoff)));
-    data.booking_cutoff_min = v; data.cutoff = v;
+    data.cutoff = v;
   }
-  if (typeof patch.state === "string") { data.status = patch.state; data.state = patch.state; data.approved = patch.state === "active"; }
+  if (typeof patch.state === "string") { data.status = patch.state; data.state = patch.state; }
 
   const row = await update(TABLES.barbers, id, data);
   return toBarber(row);
