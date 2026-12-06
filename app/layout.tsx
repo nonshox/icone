@@ -64,13 +64,11 @@ export const metadata: Metadata = {
     title: siteTitle,
     description,
     url: appUrl,
-    images: [{ url: "/logotype/android-chrome-512x512.png", width: 512, height: 512, alt: "icone" }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
     description,
-    images: ["/logotype/android-chrome-512x512.png"],
   },
   robots: {
     index: true,

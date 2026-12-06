@@ -51,8 +51,6 @@ export async function generateMetadata({
   const canonicalUrl = `${site}/barbers/${barber?.id ?? id}`;
   const barberTitle = barber ? `${barber.name} · ${metaText("meta.barber.suffix")}` : metaText("meta.barber.title");
   const barberDescription = barber?.bio || fallback;
-  const barberImage = barber ? imageUrl(barber.photo) : "";
-  const shareImage = barberImage || `${site}/logotype/android-chrome-512x512.png`;
   return {
     title: barberTitle,
     description: barberDescription,
@@ -68,13 +66,10 @@ export async function generateMetadata({
           title: barberTitle,
           description: barberDescription,
           url: canonicalUrl,
-          images: [shareImage],
           siteName: "icone",
         }
       : undefined,
-    twitter: barber
-      ? { card: "summary_large_image", title: barberTitle, description: barberDescription, images: [shareImage] }
-      : undefined,
+    twitter: barber ? { card: "summary_large_image", title: barberTitle, description: barberDescription } : undefined,
   };
 }
 

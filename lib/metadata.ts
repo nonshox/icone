@@ -10,9 +10,6 @@ import { dictionaries } from "@/lib/i18n/dictionaries";
  */
 const DEFAULT_LOCALE = "uz" as const;
 
-/** Brand OG image used when a route has no specific share image. */
-const DEFAULT_OG_IMAGE = "/logotype/android-chrome-512x512.png";
-
 /** Keep snippet/image previews maximal on indexable pages (matches root). */
 const PUBLIC_GOOGLE_BOT = {
   index: true,
@@ -70,13 +67,13 @@ export function routeMetadata({
             title,
             description,
             url: path,
-            images: [{ url: DEFAULT_OG_IMAGE, width: 512, height: 512, alt: "icone" }],
+            images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "icone" }],
           },
           twitter: {
             card: "summary_large_image" as const,
             title,
             description,
-            images: [DEFAULT_OG_IMAGE],
+            images: ["/twitter-image"],
           },
         }),
   };
