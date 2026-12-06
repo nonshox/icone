@@ -15,6 +15,9 @@ type Props = { params: Promise<{ slug: string }> };
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
+/** Next16 Cache Components: `params` (URL data) read in async page; allow blocking instead of warning. */
+export const instant = false;
+
 export function generateStaticParams() {
   return PUBLIC_SERVICES.map((service) => ({ slug: service.slug }));
 }
