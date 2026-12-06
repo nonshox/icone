@@ -114,6 +114,13 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
               if (patch.lng !== undefined) set("lng", patch.lng.toFixed(6));
             }}
           />
+          {Number(form.lat) !== 0 && Number(form.lng) !== 0 ? (
+            <p className="text-xs text-muted-foreground">
+              <T k="work.settings.location" />: {Number(form.lat).toFixed(5)}, {Number(form.lng).toFixed(5)}
+            </p>
+          ) : (
+            <p className="text-xs text-destructive">{t("location.useMapCenter")}</p>
+          )}
         </CardContent>
       </Card>
 

@@ -642,7 +642,8 @@ export function MapCanvas({
           if (start) {
             const dx = event.clientX - start.x;
             const dy = event.clientY - start.y;
-            if (onCenterSelect && dx * dx + dy * dy < 36) {
+            const moved = dx * dx + dy * dy >= 36;
+            if (onCenterSelect && !moved) {
               const rect = frame.current?.getBoundingClientRect();
               if (rect) {
                 const px = event.clientX - rect.left - rect.width / 2;
@@ -656,6 +657,10 @@ export function MapCanvas({
                 onCenterSelect(point);
                 return;
               }
+            }
+            if (onCenterSelect && moved) {
+              const centerNow = originRef.current;
+              onCenterSelect({ lat: Number(centerNow.lat.toFixed(6)), lng: Number(centerNow.lng.toFixed(6)) });
             }
           }
           publishView(originRef.current, zoomRef.current);
