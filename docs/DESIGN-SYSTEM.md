@@ -12,7 +12,8 @@ and confident neutral actions. The interface should feel calm, fast, and obvious
 - Dark mode uses true black for the canvas with elevated charcoal surfaces. Keep
   the same hierarchy and contrast discipline.
 - `primary` is the main action colour: near-black in light mode, white in dark
-  mode. Use it for one primary action per view; keep secondary actions neutral.
+  mode, with foreground-aware contrast. Use it for one primary action per view;
+  keep secondary actions neutral.
 - `glass-blur` and `glass-backdrop` are reserved for the sticky navbar, mobile
   tab bar, and dialog/sheet overlays. Prefer solid `bg-card` + `border-border`
   surfaces in product code. No decorative gradients, neon accents, or noisy
@@ -37,8 +38,8 @@ sizes, weights and tracking live in `app/globals.css`, not in individual pages.
 
 - Surfaces: `background`, `card`, `popover`, `muted` — solid.
 - Text: `foreground`, `card-foreground`, `muted-foreground`.
-- Controls: `primary` (green), `secondary`, `accent`, `destructive`, `border`,
-  `input`, `ring` (green focus ring).
+- Controls: `primary` (neutral ink), `secondary`, `accent`, `destructive`,
+  `border`, `input`, `ring` (neutral focus ring).
 - Brand: `brand`, `brand-foreground`, `brand-strong` — aliases of the primary
   action family for links, emphasis, and small accents.
 - Charts: `chart-1` … `chart-5` use neutral steps; sidebar tokens mirror the

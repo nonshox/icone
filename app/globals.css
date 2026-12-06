@@ -66,21 +66,18 @@
 :root {
   --radius: 0.875rem;
 
-  /* Apple system blue + ink; primary balances blue 50% / ink 50% and follows theme. */
-  --apple-blue: oklch(0.6 0.2 250);
-
-  /* Light: near-white canvas, readable card surface, ink + blue accents. */
+  /* Light: pure white canvas with neutral ink actions. */
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(0.985 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: color-mix(in srgb, var(--apple-blue) 50%, var(--foreground) 50%);
-  --primary-foreground: oklch(1 0 0);
-  --brand: color-mix(in srgb, var(--apple-blue) 50%, var(--foreground) 50%);
-  --brand-foreground: oklch(1 0 0);
-  --brand-strong: color-mix(in srgb, var(--apple-blue) 50%, var(--foreground) 50%);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --brand: var(--foreground);
+  --brand-foreground: var(--background);
+  --brand-strong: var(--foreground);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.145 0 0);
   --muted: oklch(0.965 0 0);
@@ -124,12 +121,11 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.19 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  /* Dark: blue + ink balance; primary reads against dark. */
-  --primary: color-mix(in srgb, var(--apple-blue) 50%, var(--foreground) 50%);
-  --primary-foreground: oklch(1 0 0);
-  --brand: color-mix(in srgb, var(--apple-blue) 50%, var(--foreground) 50%);
-  --brand-foreground: oklch(1 0 0);
-  --brand-strong: color-mix(in srgb, var(--apple-blue) 50%, var(--foreground) 50%);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --brand: var(--foreground);
+  --brand-foreground: var(--background);
+  --brand-strong: var(--foreground);
 
   --secondary: oklch(0.22 0 0);
   --secondary-foreground: oklch(0.985 0 0);

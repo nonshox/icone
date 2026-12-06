@@ -2,9 +2,9 @@
 
 import {
   CalendarClock,
-  CalendarPlus,
-  Images,
+  Home,
   LayoutDashboard,
+  Settings2,
   UserRound,
   Users,
 } from "lucide-react";
@@ -18,14 +18,15 @@ import { cn } from "@/lib/utils";
 
 // Quick destinations, icons only. The active one expands into a labelled pill.
 const tabs = [
-  { href: "/book", key: "nav.book", Icon: CalendarPlus },
+  { href: "/", key: "nav.home", Icon: Home },
   { href: "/bookings", key: "nav.myVisits", Icon: CalendarClock },
+  { href: "/account", key: "nav.account", Icon: UserRound },
 ] as const;
 
 const professionalTabs = [
   { href: "/workspace", key: "nav.today", Icon: LayoutDashboard },
-  { href: "/portfolio", key: "work.portfolio.title", Icon: Images },
-  { href: "/barber-account", key: "nav.account", Icon: UserRound },
+  { href: "/barber-account/bookings", key: "nav.bookings", Icon: CalendarClock },
+  { href: "/barber-account/manage", key: "nav.manage", Icon: Settings2 },
 ] as const;
 
 const adminTabs = [
@@ -60,7 +61,7 @@ function MobileNavInner() {
                 title={t(key)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-11 min-w-0 items-center justify-center gap-2 rounded-2xl px-3 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-3 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "flex-[1.35] bg-foreground text-background shadow-sm"
                     : "flex-1 text-muted-foreground hover:text-foreground",
