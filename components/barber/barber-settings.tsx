@@ -114,13 +114,39 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
               if (patch.lng !== undefined) set("lng", patch.lng.toFixed(6));
             }}
           />
-          {Number(form.lat) !== 0 && Number(form.lng) !== 0 ? (
-            <p className="text-xs text-muted-foreground">
-              <T k="work.settings.location" />: {Number(form.lat).toFixed(5)}, {Number(form.lng).toFixed(5)}
-            </p>
-          ) : (
-            <p className="text-xs text-destructive">{t("location.useMapCenter")}</p>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {Number(form.lat) !== 0 && Number(form.lng) !== 0 ? (
+              <p className="text-xs text-muted-foreground">
+                <T k="work.settings.location" />: {Number(form.lat).toFixed(5)}, {Number(form.lng).toFixed(5)}
+              </p>
+            ) : (
+              <p className="text-xs text-destructive">{t("location.useMapCenter")}</p>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={save.isPending || Number(form.lat) === 0 || Number(form.lng) === 0}
+              onClick={() => {
+                const lat = Number(form.lat);
+                const lng = Number(form.lng);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return;
+                save.mutate(
+                  { profile: { lat, lng, city: form.city.trim(), district: form.district.trim() } },
+                  {
+                    onSuccess: () => toast.success(t("work.toast.saved")),
+                    onError: (error) => {
+                      const text = message(error, t("work.toast.failed"));
+                      setFormError(text);
+                      toast.error(text);
+                    },
+                  },
+                );
+              }}
+            >
+              <T k={save.isPending ? "common.loading" : "common.save"} />
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
