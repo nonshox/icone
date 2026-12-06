@@ -77,7 +77,7 @@ export function toBarber(row: Row): BarberRow {
     district: str(row.district),
     lat,
     lng,
-    started: "",
+    started: str(row.started),
     skills: toSkills(row.skills),
     phone: str(row.phone),
     telegram: str(row.telegram),
