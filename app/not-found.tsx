@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { T } from "@/components/i18n/t";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { routeMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = routeMetadata({
+  path: "/",
+  titleKey: "error.notFoundTitle",
+  descriptionKey: "error.notFoundBody",
+  private: true,
+});
 
 export default function NotFound() {
   return (
