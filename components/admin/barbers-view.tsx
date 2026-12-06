@@ -367,7 +367,7 @@ export function BarbersView() {
                     <TableRow>
                       <TableCell>
                         <p className="font-medium">{barber.name}</p>
-                        <p className="text-xs text-muted-foreground">{barber.title || "?"}</p>
+                        <p className="text-xs text-muted-foreground">{barber.title || "—"}</p>
                       </TableCell>
                       <TableCell>{displayPlaceName(barber.city) || "Tashkent"}</TableCell>
                       <TableCell>

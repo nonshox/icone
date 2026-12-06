@@ -49,16 +49,16 @@ export default async function BarbersIndexPage() {
         <p className="eyebrow-brand">ICONE</p>
         <h1 className="page-title text-balance">Toshkent sartaroshlari</h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          Ommaviy sartarosh profillari, xizmatlar, narxlar va portfolio. Profilni koâ€˜rib, boâ€˜sh vaqtni tekshirib, onlayn bron qiling.
+          Ommaviy sartarosh profillari, xizmatlar, narxlar va portfolio. Profilni ko&apos;rib, bo&apos;sh vaqtni tekshirib, onlayn bron qiling.
         </p>
         <p className="mt-4 text-sm">
           <Link href="/book" className="font-medium text-brand-strong hover:underline">Book a barber</Link>
-          {" Â· "}
+          {" · "}
           <Link href="/services" className="font-medium text-brand-strong hover:underline">Services</Link>
         </p>
 
         {barbers.length === 0 ? (
-          <p className="mt-8 text-sm text-muted-foreground">Hozircha sartaroshlar yoâ€˜q.</p>
+          <p className="mt-8 text-sm text-muted-foreground">Hozircha sartaroshlar yo&apos;q.</p>
         ) : (
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {barbers.map((barber) => {
@@ -79,7 +79,7 @@ export default async function BarbersIndexPage() {
                         <p className="mt-1 text-xs text-muted-foreground">{[barber.district, barber.city].filter(Boolean).join(", ")}</p>
                         <p className="mt-2 text-xs">
                           <Link href={`/barbers/${encodeURIComponent(barber.id)}/portfolio`} className="text-brand-strong hover:underline">Portfolio</Link>
-                          {" Â· "}
+                          {" · "}
                           <Link href={`/b/${encodeURIComponent(barber.slug || barber.id)}`} className="text-brand-strong hover:underline">Bron qilish</Link>
                         </p>
                       </div>
