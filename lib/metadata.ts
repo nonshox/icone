@@ -10,6 +10,18 @@ import { dictionaries } from "@/lib/i18n/dictionaries";
  */
 const DEFAULT_LOCALE = "uz" as const;
 
+/** Brand OG image used when a route has no specific share image. */
+const DEFAULT_OG_IMAGE = "/logotype/android-chrome-512x512.png";
+
+/** Keep snippet/image previews maximal on indexable pages (matches root). */
+const PUBLIC_GOOGLE_BOT = {
+  index: true,
+  follow: true,
+  "max-snippet": -1,
+  "max-image-preview": "large" as const,
+  "max-video-preview": -1,
+};
+
 function text(key: string): string {
   return dictionaries[DEFAULT_LOCALE][key] ?? key;
 }
@@ -45,7 +57,9 @@ export function routeMetadata({
     title: absolute ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
-    robots: isPrivate ? { index: false, follow: false } : { index: true, follow: true },
+    robots: isPrivate
+      ? { index: false, follow: false }
+      : { index: true, follow: true, googleBot: PUBLIC_GOOGLE_BOT },
     ...(isPrivate
       ? {}
       : {
@@ -56,6 +70,13 @@ export function routeMetadata({
             title,
             description,
             url: path,
+            images: [{ url: DEFAULT_OG_IMAGE, width: 512, height: 512, alt: "icone" }],
+          },
+          twitter: {
+            card: "summary_large_image" as const,
+            title,
+            description,
+            images: [DEFAULT_OG_IMAGE],
           },
         }),
   };

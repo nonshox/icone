@@ -57,9 +57,6 @@ export const metadata: Metadata = {
     "beard trim",
     "sartarosh",
   ],
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     siteName: "icone",

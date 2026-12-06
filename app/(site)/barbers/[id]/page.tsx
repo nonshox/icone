@@ -47,19 +47,69 @@ export async function generateMetadata({
   const { id } = await params;
   const barber = await getBarber(id).catch(() => null);
   const fallback = metaText("barber.bioFallback");
+  const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
+  const canonicalUrl = `${site}/barbers/${barber?.id ?? id}`;
+  const barberTitle = barber ? `${barber.name} · ${metaText("meta.barber.suffix")}` : metaText("meta.barber.title");
+  const barberDescription = barber?.bio || fallback;
+  const barberImage = barber ? imageUrl(barber.photo) : "";
+  const shareImage = barberImage || `${site}/logotype/android-chrome-512x512.png`;
   return {
-    title: barber
-      ? `${barber.name} · ${metaText("meta.barber.suffix")}`
-      : metaText("meta.barber.title"),
-    description: barber?.bio || fallback,
-    robots: { index: true, follow: true },
+    title: barberTitle,
+    description: barberDescription,
+    alternates: { canonical: canonicalUrl },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 },
+    },
     openGraph: barber
       ? {
-          title: `${barber.name} · icone`,
-          description: barber.bio || fallback,
-          images: imageUrl(barber.photo) ? [imageUrl(barber.photo)] : undefined,
+          type: "profile",
+          title: barberTitle,
+          description: barberDescription,
+          url: canonicalUrl,
+          images: [shareImage],
+          siteName: "icone",
         }
       : undefined,
+    twitter: barber
+      ? { card: "summary_large_image", title: barberTitle, description: barberDescription, images: [shareImage] }
+      : undefined,
+  };
+}
+
+const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** Minutes since midnight → schema.org HH:MM. */
+function hm(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/** schema.org OpeningHoursSpecification from weekly hour rows. */
+function buildOpeningHours(hours: HourRow[]): Array<Record<string, unknown>> {
+  return hours
+    .filter((row) => row.end > row.start)
+    .map((row) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: SCHEMA_DAYS[row.day] ?? SCHEMA_DAYS[1],
+      opens: hm(row.start),
+      closes: hm(row.end),
+    }));
+}
+
+/** schema.org AggregateRating from real reviews. */
+function buildAggregateRating(reviews: Review[]): Record<string, unknown> | null {
+  const rated = reviews.filter((r) => r.rate > 0);
+  if (rated.length === 0) return null;
+  const avg = rated.reduce((sum, r) => sum + r.rate, 0) / rated.length;
+  return {
+    "@type": "AggregateRating",
+    ratingValue: Number(avg.toFixed(2)),
+    reviewCount: rated.length,
+    bestRating: 5,
+    worstRating: 1,
   };
 }
 
@@ -135,6 +185,8 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
 
   const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
   const url = `${site}/barbers/${barber.id}`;
+  const openingHours = buildOpeningHours(hours);
+  const aggregateRating = buildAggregateRating(reviews);
   const jsonLd: Record<string, unknown>[] = [
     {
       "@context": "https://schema.org",
@@ -152,6 +204,15 @@ async function BarberDetail({ params }: { params: Promise<{ id: string }> }) {
       url,
       ...(imageUrl(barber.photo) ? { image: imageUrl(barber.photo) } : {}),
       ...(barber.showPhone && barber.phone ? { telephone: barber.phone } : {}),
+      ...(barber.bio ? { description: barber.bio } : {}),
+      ...(barber.lat !== 0 || barber.lng !== 0
+        ? { geo: { "@type": "GeoCoordinates", latitude: barber.lat, longitude: barber.lng } }
+        : {}),
+      ...(menu.length > 0 && Math.min(...menu.map((s) => s.price)) > 0
+        ? { priceRange: `UZS ${Math.min(...menu.map((s) => s.price))}` }
+        : {}),
+      ...(openingHours.length > 0 ? { openingHoursSpecification: openingHours } : {}),
+      ...(aggregateRating ? { aggregateRating } : {}),
       address: {
         "@type": "PostalAddress",
         addressLocality: barber.city || "Tashkent",
