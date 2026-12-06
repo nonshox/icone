@@ -9,6 +9,9 @@ import { JsonLd } from "@/components/seo/json-ld";
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
+/** Allow blocking metadata: we read `searchParams` to noindex booking query variants. */
+export const instant = false;
+
 /**
  * Booking flow. Clean /book is indexable; query variants (service/barber/filters/drafts)
  * are noindex,follow and canonicalize to /book. Sitemap only lists clean /book.
