@@ -49,10 +49,6 @@ async function all(table, queries = []) {
   }
   return out;
 }
-async function has(table, id) {
-  try { await db.getDocument({ databaseId, collectionId: table, documentId: id }); return true; }
-  catch (e) { if (e?.code === 404) return false; throw e; }
-}
 async function put(table, id, data) {
   if (dryRun) return { $id: id, dryRun: true };
   try { return await db.createDocument({ databaseId, collectionId: table, documentId: id, data }); }

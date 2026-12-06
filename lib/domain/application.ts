@@ -2,7 +2,6 @@ import "server-only";
 
 import { Query } from "node-appwrite";
 
-import { TABLES } from "@/lib/appwrite/db";
 import { serverEnv } from "@/lib/env";
 
 import { getProfiles, setRole } from "./account";

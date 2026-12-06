@@ -2,7 +2,6 @@ import "server-only";
 
 import { Query } from "node-appwrite";
 
-import { TABLES } from "@/lib/appwrite/db";
 
 import { bool, getMany, list, num, str, type Row } from "./crud";
 import type { Place } from "./types";

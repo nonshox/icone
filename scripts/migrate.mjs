@@ -522,7 +522,7 @@ const steps = [
             const src = row[from];
             const dst = row[to];
             if ((dst === undefined || dst === null || dst === "") && src !== undefined && src !== null && src !== "") {
-              try { await db.updateDocument({ databaseId, collectionId: col, documentId: row.$id, data: { [to]: src } }); } catch (e) { /* ignore */ }
+              try { await db.updateDocument({ databaseId, collectionId: col, documentId: row.$id, data: { [to]: src } }); } catch { /* ignore */ }
             }
           }
           if (page.documents.length < 100) break;
@@ -555,7 +555,7 @@ const steps = [
                   note: row.note ?? "",
                   at: typeof row.at === "number" && row.at > 0 ? row.at : Date.parse(row.$createdAt || "") || Date.now(),
                 } });
-              } catch (e) { /* ignore duplicates */ }
+              } catch { /* ignore duplicates */ }
             }
             if (page.documents.length < 100) break;
             cursor = page.documents[page.documents.length - 1].$id;

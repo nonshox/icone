@@ -65,14 +65,12 @@ The booking API requires a session and revalidates the target, price and slot.
 
 | Route | Purpose |
 | --- | --- |
-| `POST /api/reports`, `GET/PATCH /api/admin/reports` | Member reports and moderation |
-| `POST /api/tickets`, `GET/PATCH /api/admin/tickets` | Support |
-| `GET /api/admin/audit` | Append-only audit history |
+| `POST /api/support`, `GET/PATCH /api/admin/support` | Support requests and moderation |
 | `GET/PATCH /api/admin/settings` | Platform settings |
-| `GET/POST/PATCH /api/admin/places` | Location directory |
+| `GET /api/admin/places` | Location directory |
 
 | `POST /api/walkins` | Solo-barber walk-in booking |
-| `POST /api/staff/clone`, `GET/POST/DELETE /api/staff/breaks` | Own calendar hours and breaks |
+| `GET/POST/DELETE /api/barber/schedule/hours`, `GET/POST/DELETE /api/barber/schedule/breaks`, `GET/POST/DELETE /api/barber/schedule/days` | Own calendar hours, breaks and day overrides |
 | `POST /api/uploads` | Authenticated Appwrite Storage upload |
 | `GET /api/geocode?lat=&lng=` | Reverse geocoding |
 | `GET /api/cron/reminders` | Protected, idempotent reminder job |

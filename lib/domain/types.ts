@@ -128,7 +128,7 @@ export type Barber = {
   title: string;
   slug: string;
   bio: string;
-  /** Storage file id (v2 photo_id). */
+  /** Storage file id. */
   photo: string;
   photoId: string;
   cover?: string;
@@ -154,7 +154,7 @@ export type Barber = {
   showTelegram: boolean;
   social: string;
   policy: string;
-  /** true = barber approves each request (v2 auto_confirm=false). */
+  /** true = barber approves each request. */
   confirm: boolean;
   buffer: number;
   step: number;

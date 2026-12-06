@@ -32,18 +32,14 @@ export type AdminUser = {
   created?: string;
   barber?: string;
 };
-export type Announcement = { title: string; body: string; created?: string };
-export type Audience = "all" | "clients" | "barbers";
 export type BookingDetail = {
   booking: BookingRow;
   review: Record<string, unknown> | null;
   history: Array<Record<string, unknown>>;
 };
-export type Category = { id: string; name: string; active: boolean };
 export type DashboardData = Record<string, number | string>;
 export type DayOverride = DayRow;
 export type Hour = HourRow;
-export type ReportData = { points: ReportPoint[]; total?: number };
 export type ReportPoint = { label: string; value: number };
 export type { BreakRow, PortfolioItem, Review };
 
@@ -85,13 +81,10 @@ export const adminKeys = {
   reviews: ["admin", "reviews"] as const,
   users: ["admin", "users"] as const,
   dashboard: ["admin", "dashboard"] as const,
-  reports: (days: number) => ["admin", "reports", days] as const,
   appointments: (filter: AppointmentFilter) =>
     ["admin", "appointments", filter.status ?? "", filter.date ?? "", filter.barber ?? ""] as const,
   appointmentDetail: (id: string) => ["admin", "appointment", id] as const,
   portfolio: (barber: string) => ["admin", "portfolio", barber] as const,
-  categories: ["admin", "categories"] as const,
-  announcements: ["admin", "announcements"] as const,
 };
 
 export type AppointmentFilter = {
@@ -158,20 +151,6 @@ export function useAdminDashboard() {
   });
 }
 
-/** Analytics report for the reports page (the moderation queue has its own hook). */
-export function useAdminReportAnalytics(days: number) {
-  return useQuery({
-    queryKey: adminKeys.reports(days),
-    queryFn: () =>
-      api<{ report: ReportData }>(`/api/admin/reports?days=${days}`).then(
-        (result) => result.report,
-      ),
-  });
-}
-
-/** Backwards-compatible alias until every caller uses the canonical name. */
-export const useAdminReports = useAdminReportAnalytics;
-
 export function useAdminAppointments(filter: AppointmentFilter = {}) {
   const params = new URLSearchParams();
   if (filter.status) params.set("status", filter.status);
@@ -212,24 +191,6 @@ export function useAdminPortfolio(barber = "") {
     queryFn: () =>
       api<{ items: PortfolioItem[] }>(`/api/admin/portfolio${suffix}`).then(
         (result) => result.items,
-      ),
-  });
-}
-
-export function useAdminCategories() {
-  return useQuery({
-    queryKey: adminKeys.categories,
-    queryFn: () =>
-      api<{ categories: Category[] }>("/api/admin/categories").then((result) => result.categories),
-  });
-}
-
-export function useAdminAnnouncements() {
-  return useQuery({
-    queryKey: adminKeys.announcements,
-    queryFn: () =>
-      api<{ announcements: Announcement[] }>("/api/admin/announcements").then(
-        (result) => result.announcements,
       ),
   });
 }
@@ -515,76 +476,6 @@ export function useDeletePortfolioItem() {
       }),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ["admin", "portfolio"] });
-    },
-  });
-}
-
-export function useCreateCategory() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (name: string) =>
-      api<{ category: Category }>("/api/admin/categories", {
-        method: "POST",
-        body: JSON.stringify({ name }),
-      }).then((result) => result.category),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: adminKeys.categories });
-    },
-  });
-}
-
-export function useRenameCategory() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (input: { id: string; name: string }) =>
-      api<{ category: Category }>("/api/admin/categories", {
-        method: "PATCH",
-        body: JSON.stringify(input),
-      }).then((result) => result.category),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: adminKeys.categories });
-      void client.invalidateQueries({ queryKey: keys.services });
-    },
-  });
-}
-
-export function useSetCategoryActive() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (input: { id: string; active: boolean }) =>
-      api<{ category: Category }>("/api/admin/categories", {
-        method: "PATCH",
-        body: JSON.stringify(input),
-      }).then((result) => result.category),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: adminKeys.categories });
-    },
-  });
-}
-
-export function useDeleteCategory() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) =>
-      api<{ ok: true }>(`/api/admin/categories?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      }),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: adminKeys.categories });
-    },
-  });
-}
-
-export function useSendAnnouncement() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (input: { title: string; body: string; audience: Audience }) =>
-      api<{ sent: number }>("/api/admin/announcements", {
-        method: "POST",
-        body: JSON.stringify(input),
-      }).then((result) => result.sent),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: adminKeys.announcements });
     },
   });
 }
