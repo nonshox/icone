@@ -4,7 +4,7 @@
  *
  * Internal names stay stable where practical; converters in lib/domain map
  * them to the deployed v2 Appwrite schema (see docs/DATA.md and
- * icone_v2_schema.json).
+ * docs/icone_v2_schema.json).
  */
 
 /* ------------------------------------------------------------- primitives */
@@ -88,7 +88,7 @@ export type Profile = {
   role: Role;
   locale: Locale;
   state: "active" | "suspended";
-  /** Notification toggles (stored in v2_users.preferences JSON). */
+  /** Notification toggles (stored in users.preferences JSON). */
   prefs: NotificationPrefs;
 };
 
@@ -243,11 +243,11 @@ export type Service = {
   name: string;
   note: string;
   price: number;
-  /** Duration in minutes (v2 duration_min). */
+  /** Duration in minutes. */
   time: number;
   buffer: number;
   active: boolean;
-  /** Storage file id (v2 image_id). */
+  /** Storage file id. */
   image: string;
   category: string;
   featured: boolean;
@@ -308,7 +308,7 @@ export type DayRow = Window & {
 
 export type Booking = {
   id: string;
-  /** Customer auth id (v2 customer_id). */
+  /** Customer auth id. */
   user: string;
   contact: string;
   barber: string;
