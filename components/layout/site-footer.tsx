@@ -8,7 +8,7 @@ import { footerSections, type NavLink } from "@/lib/navigation";
 
 function FooterLink({ link }: { link: NavLink }) {
   const className =
-    "rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+    "inline-flex min-h-6 items-center rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
   if (link.external) {
     return (
@@ -37,18 +37,18 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
+          <div className="grid grid-cols-2 items-stretch gap-x-4 gap-y-5 sm:grid-cols-3">
             {footerSections.map((section) => {
               const headingId = `footer-${section.title.replace(/\./g, "-")}`;
               return (
-                <section key={section.title} aria-labelledby={headingId}>
+                <section key={section.title} aria-labelledby={headingId} className="flex h-full flex-col">
                   <h2
                     id={headingId}
                     className="mb-2 text-xs font-semibold tracking-[0.04em] text-foreground"
                   >
                     <T k={section.title} />
                   </h2>
-                  <ul className="space-y-1.5">
+                  <ul className="flex-1 space-y-1.5">
                     {section.links.map((link) => (
                       <li key={link.href}>
                         <FooterLink link={link} />
