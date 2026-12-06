@@ -132,8 +132,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "icone",
+              alternateName: ["icone.uz", "icone bron", "I'cone"],
               url: appUrl,
               logo: `${appUrl}/logotype/android-chrome-512x512.png`,
+              description:
+                "Toshkentda sartarosh toping, xizmatlarni solishtiring va onlayn bron qiling. Barber booking marketplace in Tashkent.",
+              slogan: "Toshkentda sartarosh bron qilish",
+              keywords: "icone, icone bron, sartarosh bron qilish, Toshkent sartarosh, barber booking Tashkent",
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Tashkent",
+                addressCountry: "UZ",
+              },
+              areaServed: [
+                { "@type": "City", name: "Tashkent" },
+                { "@type": "AdministrativeArea", name: "Tashkent viloyati" },
+              ],
             },
             {
               "@context": "https://schema.org",
