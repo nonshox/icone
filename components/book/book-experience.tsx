@@ -615,30 +615,35 @@ export function BookExperience() {
               >
                 <T k="common.all" />
               </Button>
-              {days.map((day, index) => (
-                <div key={day} className="contents">
-                  {index === 7 ? (
-                    <span className="shrink-0 px-1 text-[11px] font-medium text-muted-foreground">
-                      {t("common.nextWeek")}
-                    </span>
-                  ) : null}
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={dateParam === day ? "secondary" : "ghost"}
-                    aria-pressed={dateParam === day}
-                    aria-label={`${t(`day.${weekday(day)}`)} ${day}`}
-                    onClick={() => chooseDate(day)}
-                    className="h-8 shrink-0 rounded-lg px-2.5 text-xs tabular-nums"
-                  >
-                    {index === 0
-                      ? t("common.today")
-                      : index === 1
-                        ? t("common.tomorrow")
-                        : `${t(`day.${weekday(day)}`).slice(0, 3)} ${Number(day.slice(8))}`}
-                  </Button>
-                </div>
-              ))}
+              {days.map((day, index) => {
+                const visible =
+                  index === 0
+                    ? t("common.today")
+                    : index === 1
+                      ? t("common.tomorrow")
+                      : `${t(`day.${weekday(day)}`).slice(0, 3)} ${Number(day.slice(8))}`;
+                const full = `${t(`day.${weekday(day)}`)} ${day}`;
+                return (
+                  <div key={day} className="contents">
+                    {index === 7 ? (
+                      <span className="shrink-0 px-1 text-[11px] font-medium text-muted-foreground">
+                        {t("common.nextWeek")}
+                      </span>
+                    ) : null}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={dateParam === day ? "secondary" : "ghost"}
+                      aria-pressed={dateParam === day}
+                      aria-label={`${visible} · ${full}`}
+                      onClick={() => chooseDate(day)}
+                      className="h-8 shrink-0 rounded-lg px-2.5 text-xs tabular-nums"
+                    >
+                      {visible}
+                    </Button>
+                  </div>
+                );
+              })}
             </div>
             <Button
               type="button"
