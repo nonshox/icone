@@ -18,20 +18,19 @@ function FrameSkeleton() {
 /** Shared shell for every admin page. The role gate stays behind Suspense. */
 export function AdminFrame({
   titleKey,
-  descriptionKey,
+  descriptionKey: _descriptionKey,
   children,
 }: {
   titleKey: string;
   descriptionKey: string;
   children: ReactNode;
 }) {
+  void _descriptionKey;
   return (
     <PageMain width="wide">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 space-y-1">
-          <p className="eyebrow"><T k="nav.admin" /></p>
           <h1 className="page-title"><T k={titleKey} /></h1>
-          <p className="max-w-2xl text-sm text-muted-foreground"><T k={descriptionKey} /></p>
         </div>
       </div>
 

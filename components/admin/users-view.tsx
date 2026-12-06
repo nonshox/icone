@@ -156,7 +156,7 @@ export function UsersView() {
   }
 
   return (
-    <Section title={<T k="admin.usersTotal" />} description={<T k="admin.users.description" />}>
+    <Section title={<T k="admin.users.title" />}>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
           <Label htmlFor="user-search">

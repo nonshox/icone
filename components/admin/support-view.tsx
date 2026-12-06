@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -20,7 +20,7 @@ type SupportMessage = {
 export function SupportView() {
   const t = useT();
   const qc = useQueryClient();
-  const [filter, setFilter] = useState<"all" | "open" | "closed">("open");
+  const [filter, setFilter] = useState<"open" | "closed">("open");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   const q = useQuery({
@@ -43,14 +43,14 @@ export function SupportView() {
     onError: (e) => toast.error(e instanceof Error ? e.message : t("admin.saveError")),
   });
 
-  const rows = (q.data ?? []).filter((r) => (filter === "all" ? true : r.status === filter));
+  const rows = (q.data ?? []).filter((r) => r.status === filter);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        {(["open", "closed", "all"] as const).map((v) => (
+        {(["open", "closed"] as const).map((v) => (
           <Button key={v} type="button" size="sm" variant={filter === v ? "default" : "outline"} onClick={() => setFilter(v)}>
-            {v === "open" ? t("admin.filter.open") : v === "closed" ? t("admin.filter.closed") : t("admin.filter.all")}
+            {v === "open" ? t("admin.filter.open") : t("admin.filter.closed")}
           </Button>
         ))}
       </div>
@@ -135,3 +135,4 @@ export function SupportView() {
     </div>
   );
 }
+
