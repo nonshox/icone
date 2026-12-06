@@ -91,10 +91,15 @@ export function DashboardView() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         <StatCard label={<T k="admin.usersTotal" />} value={count(stats.users)} />
         <StatCard label={<T k="admin.barbersTotal" />} value={count(stats.barbers)} />
-        <StatCard label={<T k="admin.bookingsTotal" />} value={count(stats.bookings)} />        <StatCard label={<T k="admin.flaggedReviews" />} value={count(stats.flaggedReviews)} href="/admin/support" />
+        <StatCard label={<T k="admin.bookingsTotal" />} value={count(stats.bookings)} />
+        <StatCard
+          label={<T k="admin.flaggedReviews" />}
+          value={count(stats.flaggedReviews)}
+          href="/admin/support"
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

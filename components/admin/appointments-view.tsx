@@ -85,12 +85,13 @@ export function AppointmentsView() {
             </Label>
             <Select
               value={filter.status || "all"}
-              onValueChange={(value) =>
+              onValueChange={(value) => {
+                setSelectedId(null);
                 setFilter((current) => ({
                   ...current,
                   status: value === "all" ? undefined : String(value),
-                }))
-              }
+                }));
+              }}
             >
               <SelectTrigger id="appt-status" className="h-9 w-full">
                 <SelectValue />
@@ -113,9 +114,10 @@ export function AppointmentsView() {
             </Label>
             <DatePicker
               value={filter.date ?? ""}
-              onChange={(value) =>
-                setFilter((current) => ({ ...current, date: value || undefined }))
-              }
+              onChange={(value) => {
+                setSelectedId(null);
+                setFilter((current) => ({ ...current, date: value || undefined }));
+              }}
               className="h-9 w-auto min-w-[180px]"
               placeholder={t("common.date")}
             />
@@ -126,12 +128,13 @@ export function AppointmentsView() {
             </Label>
             <Select
               value={filter.barber || "all"}
-              onValueChange={(value) =>
+              onValueChange={(value) => {
+                setSelectedId(null);
                 setFilter((current) => ({
                   ...current,
                   barber: value === "all" ? undefined : String(value),
-                }))
-              }
+                }));
+              }}
             >
               <SelectTrigger id="appt-barber" className="h-9 w-full">
                 <SelectValue />

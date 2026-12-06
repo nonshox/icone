@@ -646,10 +646,8 @@ function Field({
 }) {
   return (
     <div className={`space-y-1.5 ${wide ? "sm:col-span-2" : ""}`}>
-      <Label>
-        {label}
-        {children}
-      </Label>
+      <Label>{label}</Label>
+      {children}
     </div>
   );
 }

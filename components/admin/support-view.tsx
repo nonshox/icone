@@ -8,7 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
+
+import { Empty, ErrorState, LoadingRows } from "./admin-ui";
 
 type SupportMessage = {
   id: string; user: string; name: string; phone: string; message: string; status: "open" | "closed"; note: string; created: string;
@@ -37,7 +40,7 @@ export function SupportView() {
       if (!res.ok || !body?.ok) throw new Error(body?.error?.message || "Failed");
     },
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ["admin", "support"] }); },
-    onError: (e) => toast.error(e instanceof Error ? e.message : t("common.error")),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("admin.saveError")),
   });
 
   const rows = (q.data ?? []).filter((r) => (filter === "all" ? true : r.status === filter));
@@ -52,8 +55,10 @@ export function SupportView() {
         ))}
       </div>
 
-      {q.isPending ? <p className="text-sm text-muted-foreground">{t("common.loading")}</p> : null}
-      {q.isError ? <p className="text-sm text-destructive">{(q.error as Error).message}</p> : null}
+      {q.isPending ? <LoadingRows /> : null}
+      {q.isError ? (
+        <ErrorState error={q.error} fallback={t("admin.loadError")} onRetry={() => void q.refetch()} />
+      ) : null}
 
       <div className="grid gap-3">
         {rows.map((row) => {
@@ -93,11 +98,11 @@ export function SupportView() {
                         onClick={() =>
                           m.mutate(
                             { id: row.id, reply: reply.trim(), userId: row.user, status: "closed" },
-                            { onSuccess: () => { setDrafts((d) => ({ ...d, [row.id]: "" })); toast.success("Reply sent"); } },
+                            { onSuccess: () => { setDrafts((d) => ({ ...d, [row.id]: "" })); toast.success(t("padmin.tickets.replied")); } },
                           )
                         }
                       >
-                        Send reply
+                        <T k="padmin.tickets.reply" />
                       </Button>
                       <Button
                         type="button"
@@ -125,7 +130,7 @@ export function SupportView() {
             </Card>
           );
         })}
-        {!q.isPending && rows.length === 0 ? <p className="text-sm text-muted-foreground">{t("admin.support.empty")}</p> : null}
+        {!q.isPending && rows.length === 0 ? <Empty>{t("admin.support.empty")}</Empty> : null}
       </div>
     </div>
   );
