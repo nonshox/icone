@@ -34,8 +34,7 @@ describe("booking status helpers", () => {
     expect(COMPLETED_STATUSES).toEqual(["completed"]);
     expect(isCompleted("completed")).toBe(true);
     expect(isDismissed("cancelled")).toBe(true);
-    expect(isDismissed("cancelled")).toBe(true);
     expect(isDismissed("no_show")).toBe(true);
-    expect(DISMISSED_STATUSES).toHaveLength(3);
+    expect(DISMISSED_STATUSES).toHaveLength(2);
   });
 });

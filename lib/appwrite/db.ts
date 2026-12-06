@@ -19,6 +19,8 @@ export const TABLES = {
   bookingItems: "bookings", // v1 stored items in booking row
   events: "events",
   contacts: "contacts",
+  /** Solo-barber onboarding queue (legacy; become-barber no longer writes here). */
+  applications: "applications",
   /** Compat alias. */
   customers: "contacts",
   ratelimit: "ratelimit",
