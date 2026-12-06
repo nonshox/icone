@@ -10,8 +10,6 @@ const SESSION_COOKIE = "icone_session";
  * plus a streamed client redirect. The page itself still validates the session
  * against Appwrite (`requireUser`), which handles revoked and expired cookies.
  *
- * Auth-first product flow: sign in before booking/using protected actions.
- *
  * Kept dependency-free on purpose: proxy runs before the app and must not
  * import server-only modules or the Appwrite SDK.
  */
@@ -30,8 +28,6 @@ export const config = {
   matcher: [
     "/account",
     "/account/:path*",
-    "/book",
-    "/book/:path*",
     "/bookings",
     "/bookings/:path*",
     "/admin",
@@ -43,6 +39,5 @@ export const config = {
     "/portfolio",
     "/notifications",
     "/settings",
-    "/support",
   ],
 };
