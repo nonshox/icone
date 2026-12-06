@@ -1,35 +1,30 @@
-import "server-only";
+import { NextResponse } from "next/server";
 
-import type { NextRequest } from "next/server";
-
-import { loadCategories, loadPlacesByParent, loadRegions } from "@/lib/domain/directory";
+import { loadCategories } from "@/lib/domain/directory";
 import { apiOk, tooManyRequests } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
-/** GET /api/places ? Uzbekistan location hierarchy + categories. */
-export async function GET(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
-  const limited = await rateLimit(`places:${ip}`, 120, 60000);
+const FALLBACK_CATEGORIES = [
+  { id: "hair", name: "Hair", slug: "hair", active: true, order: 1 },
+  { id: "beard", name: "Beard", slug: "beard", active: true, order: 2 },
+  { id: "combo", name: "Combo", slug: "combo", active: true, order: 3 },
+  { id: "kids", name: "Kids", slug: "kids", active: true, order: 4 },
+  { id: "styling", name: "Styling", slug: "styling", active: true, order: 5 },
+];
+
+/** GET /api/places - public place + category lists for discovery filters. */
+export async function GET(request: Request) {
+  const ip = clientIp(request);
+  const limited = await rateLimit(`places:${ip}`, 30, 60000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
   try {
-    const url = new URL(request.url);
-    const parent = (url.searchParams.get("parent") ?? "").trim().slice(0, 64);
-    const withCategories = url.searchParams.get("categories") !== "0";
-
-    if (parent) {
-      const places = await loadPlacesByParent(parent);
-      return apiOk({ places });
-    }
-
-    const [regions, categories] = await Promise.all([
-      loadRegions(),
-      withCategories ? loadCategories() : Promise.resolve([]),
-    ]);
-    // Backward-compatible shape: cities/districts empty; clients load children by parent.
-    return apiOk({ regions, cities: [], districts: [], categories });
+    const categories = await loadCategories().catch((error) => {
+      console.error("[api] categories list failed", error);
+      return [] as Array<{ id: string; name: string }>;
+    });
+    return apiOk({ places: [], categories: categories.length > 0 ? categories : FALLBACK_CATEGORIES });
   } catch (error) {
     console.error("[api] places failed", error);
-    // Degrade gracefully when legacy place/category collections are missing.
-    return apiOk({ regions: [], cities: [], districts: [], categories: [], places: [] });
+    return NextResponse.json({ ok: true as const, places: [], categories: FALLBACK_CATEGORIES });
   }
 }

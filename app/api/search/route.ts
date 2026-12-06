@@ -32,6 +32,7 @@ export async function GET(request: NextRequest) {
     openNow: params.get("open") === "1",
     sort: SORT_KEYS.includes(sort as SortKey) ? (sort as SortKey) : undefined,
     limit: Number(params.get("limit")) || undefined,
+    date: params.get("date") ?? undefined,
   };
 
   if (lat !== undefined && lng !== undefined && lat !== 0 && lng !== 0) {

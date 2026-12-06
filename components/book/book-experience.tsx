@@ -54,6 +54,7 @@ const SEARCH_PARAMS = [
   "city",
   "district",
   "locality",
+  "date",
   "from",
   "to",
   "service",

@@ -21,44 +21,9 @@ import { addDays, shopClock } from "./time";
 /* ------------------------------------------------------------ text folding */
 
 const CYR_TO_LAT: Record<string, string> = {
-  а: "a",
-  б: "b",
-  в: "v",
-  г: "g",
-  д: "d",
-  е: "e",
-  ё: "e",
-  ж: "zh",
-  з: "z",
-  и: "i",
-  й: "y",
-  к: "k",
-  л: "l",
-  м: "m",
-  н: "n",
-  о: "o",
-  п: "p",
-  р: "r",
-  с: "s",
-  т: "t",
-  у: "u",
-  ф: "f",
-  х: "h",
-  ц: "ts",
-  ч: "ch",
-  ш: "sh",
-  щ: "sch",
-  ъ: "",
-  ы: "y",
-  э: "e",
-  ю: "yu",
-  я: "ya",
-  ь: "",
+  "а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"ts","ч":"ch","ш":"sh","щ":"sch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya",
   // Uzbek Cyrillic
-  ў: "o",
-  ғ: "g",
-  қ: "q",
-  ҳ: "h",
+  "ў":"o","қ":"q","ғ":"g","ҳ":"h",
 };
 
 /**
@@ -129,10 +94,12 @@ export type SearchQuery = {
   south?: number;
   east?: number;
   west?: number;
-  /** Earliest minute of day (0..1439) for a slot on the next available date. */
+  /** Earliest minute of day (0..1439) for a slot. */
   from?: number;
-  /** Latest minute of day (0..1439) for a slot on the next available date. */
+  /** Latest minute of day (0..1439) for a slot. */
   to?: number;
+  /** Specific YYYY-MM-DD date to check availability on. */
+  date?: string;
   sort?: SortKey;
   limit?: number;
 };
@@ -297,7 +264,7 @@ async function attachIndependentServices(candidates: Candidate[]): Promise<Candi
 
   return candidates.map((candidate) => {
     const offered = byBarber.get(candidate.id) ?? [];
-    candidate.services = offered.map((row) => str(row.name)).filter(Boolean);
+    candidate.services = offered.flatMap((row) => [str(row.name), str(row.category)]).filter(Boolean);
     const prices = offered.map((row) => num(row.price)).filter((value) => value > 0);
     candidate.price = prices.length > 0 ? Math.min(...prices) : 0;
     return candidate;
@@ -501,6 +468,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     query.to <= 1439
       ? { from: query.from, to: query.to }
       : null;
+  const targetDate = typeof query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(query.date) ? query.date : null;
 
   // Fetch independent collections concurrently, then apply cheap location
   // filters before loading service rows for the remaining barber candidates.
@@ -584,7 +552,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     };
   });
 
-  const needsLive = query.openNow || sort === "soonest" || !!query.within || !!timeWindow;
+  const needsLive = query.openNow || sort === "soonest" || !!query.within || !!timeWindow || !!targetDate;
 
   // Pass 2: order by the cheap signals and shortlist before touching the
   // availability engine. "Soonest" has no static signal of its own, so it is
@@ -606,12 +574,20 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
       const batch = rows.slice(cursor, Math.min(cursor + SHORTLIST_BUFFER, budget));
       const results = await Promise.all(
         batch.map(async (row) => {
-          const window = timeWindow
-            ? await windowSlots(row.candidate, within, timeWindow.from, timeWindow.to)
-            : null;
-          const next = window ? window.next : await withNext(row.candidate, within);
+          let next: NextSlot | null = null;
+          let fits = true;
+          if (targetDate) {
+            const starts = (await freeStarts(row.candidate, targetDate)).sort((a, b) => a - b);
+            next = starts.length > 0 ? { date: targetDate, start: starts[0] } : null;
+            fits = timeWindow ? starts.some((start) => start >= timeWindow.from && start <= timeWindow.to) : starts.length > 0;
+          } else {
+            const window = timeWindow
+              ? await windowSlots(row.candidate, within, timeWindow.from, timeWindow.to)
+              : null;
+            next = window ? window.next : await withNext(row.candidate, within);
+            fits = window ? window.hasWindow : true;
+          }
           const open = query.openNow ? await isOpenNow(row.candidate.anchor) : true;
-          const fits = window ? window.hasWindow : true;
           return { ...row, next, open, fits };
         }),
       );
