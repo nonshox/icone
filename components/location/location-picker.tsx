@@ -68,9 +68,12 @@ function matchDistrict(districts: Place[], value: string | undefined, parentId: 
 export function LocationPicker({
   value,
   onChange,
+  onPick,
 }: {
   value: LocationValue;
   onChange: (patch: Partial<LocationValue>) => void;
+  /** Fired when a placement is picked so callers can persist it immediately. */
+  onPick?: (point: { lat: number; lng: number }) => void;
 }) {
   const t = useT();
   const [geocodeState, setGeocodeState] = useState<"idle" | "loading" | "saved" | "error">("idle");
@@ -117,8 +120,9 @@ export function LocationPicker({
         onChange({ lat: point.lat, lng: point.lng });
         setGeocodeState("error");
       }
+      onPick?.(point);
     },
-    [cities, districts, onChange, regions, value.city],
+    [cities, districts, onChange, onPick, regions, value.city],
   );
 
   return (
