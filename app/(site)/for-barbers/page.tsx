@@ -58,6 +58,9 @@ export default function ForBarbersSeoPage() {
             <Link href="/become-barber" className={cn(buttonVariants({ size: "lg" }), "rounded-xl")}>
               Sartarosh sifatida qo‘shilish
             </Link>
+            <Link href="/for-barbers/increase-income" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}>
+              Daromadni oshirish bo‘yicha yo‘l-yo‘riq
+            </Link>
             <Link href="/features/for-barbers" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}>
               Imkoniyatlar
             </Link>

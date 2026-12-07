@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route("/features/for-barbers", "monthly", 0.7),
     route("/features/multi-language", "monthly", 0.7),
     route("/for-barbers", "monthly", 0.8),
+    route("/for-barbers/increase-income", "monthly", 0.7),
     route("/cities", "weekly", 0.8),
     route("/book", "daily", 0.9),
     route("/barbers", "daily", 0.9),
