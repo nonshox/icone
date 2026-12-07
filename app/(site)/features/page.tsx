@@ -7,15 +7,15 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "icone imkoniyatlari — onlayn sartarosh bron qilish platformasi",
+  title: "icone imkoniyatlari — O‘zbek mahalliy, Telegram, uch til",
   description:
-    "icone imkoniyatlari: mijozlar uchun qulay onlayn bron, sartaroshlar uchun jadval va mijozlar boshqaruvi, uch tilli interfeys, Toshkent bo‘yicha qidiruv va xarita.",
+    "icone imkoniyatlari: O‘zbekistonda yaratilgan platforma, uch tilda (o‘zbek, rus, ingliz), Telegram orqali oson kirish va onlayn bron, sartaroshlar uchun ish paneli.",
   alternates: { canonical: "/features" },
   openGraph: {
     type: "website",
     title: "icone imkoniyatlari",
     description:
-      "Mijozlar va sartaroshlar uchun yaratilgan to‘liq bron platformasi imkoniyatlari.",
+      "O‘zbek mahalliy bron platformasi: Telegram integratsiyasi, oson autentifikatsiya, uch til va to‘liq imkoniyatlar.",
     url: "/features",
   },
 };
@@ -25,8 +25,8 @@ const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 const features = [
   {
     href: "/features/online-booking",
-    title: "Onlayn bron qilish",
-    body: "Mijozlar sartaroshni tanlaydi, xizmat va bo‘sh vaqtni ko‘radi, Telegram orqali tezda yoziladi.",
+    title: "Onlayn bron qilish (Telegram bilan)",
+    body: "Mijozlar sartaroshni tanlaydi, bo‘sh vaqtni ko‘radi va Telegram orqali oson kirib tezda yoziladi.",
   },
   {
     href: "/features/for-barbers",
@@ -36,7 +36,7 @@ const features = [
   {
     href: "/features/multi-language",
     title: "Uch til: o‘zbek, rus, ingliz",
-    body: "Interfeys o‘zbek, rus va ingliz tillarida. Tilni istalgan vaqtda almashtirish mumkin.",
+    body: "Interfeys o‘zbek (asosiy), rus va ingliz tillarida. Tilni istalgan vaqtda almashtiring.",
   },
 ] as const;
 
@@ -71,7 +71,7 @@ export default function FeaturesPage() {
             <p className="eyebrow-brand">Imkoniyatlar</p>
             <h1 className="page-title text-balance">icone nima taklif qiladi</h1>
             <p className="max-w-2xl text-muted-foreground">
-              icone — Toshkentdagi sartaroshlar va mijozlar uchun yaratilgan zamonaviy bron platformasi. Quyida asosiy imkoniyatlar bilan tanishing.
+              icone — O‘zbekistonda (Toshkent) yaratilgan mahalliy bron platformasi. Interfeys <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida ishlaydi, kirish esa <strong className="text-foreground">Telegram</strong> orqali oson (tez autentifikatsiya). Quyida asosiy imkoniyatlar bilan tanishing.
             </p>
           </header>
 

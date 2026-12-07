@@ -33,14 +33,37 @@ export default function BlogsPage() {
             "@type": "CollectionPage",
             name: "Blog",
             url: `${site}/blogs`,
+            description:
+              "icone blogi — Toshkentda sartarosh tanlash, onlayn bron qilish va tashrifga tayyorgarlik haqida foydali maqolalar. icone O‘zbekistonda ishlab chiqilgan, uch tilda (o‘zbek, rus, ingliz) ishlaydi va Telegram orqali oson kirish taklif etadi.",
           },
           {
             "@context": "https://schema.org",
             "@type": "ItemList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, url: `${site}/blogs/how-to-choose-barber-in-tashkent`, name: "How to choose a barber in Tashkent" },
-              { "@type": "ListItem", position: 2, url: `${site}/blogs/how-to-book-barber-online-in-tashkent`, name: "How to book a barber online in Tashkent" },
-              { "@type": "ListItem", position: 3, url: `${site}/blogs/barber-visit-tips-tashkent`, name: "What to know before your barber visit in Tashkent" },
+              {
+                "@type": "ListItem",
+                position: 1,
+                url: `${site}/blogs/how-to-choose-barber-in-tashkent`,
+                name: "Toshkentda sartaroshni qanday tanlash mumkin",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                url: `${site}/blogs/how-to-book-barber-online-in-tashkent`,
+                name: "Toshkentda sartaroshga onlayn qanday yozilish mumkin",
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                url: `${site}/blogs/barber-visit-tips-tashkent`,
+                name: "Toshkentda sartaroshga borishdan oldin nimalarni bilish kerak",
+              },
+              {
+                "@type": "ListItem",
+                position: 4,
+                url: `${site}/blogs/tashkentda-sartarosh-narxlari`,
+                name: "Toshkentda sartarosh narxlari: yozilishdan oldin nima tekshirish kerak",
+              },
             ],
           },
         ]}
