@@ -58,6 +58,13 @@
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions",
+    "last 2 Edge versions",
+    "not dead"
+  ],
   "devDependencies": {
     "@next/bundle-analyzer": "^16.5.0",
     "@playwright/test": "^1.65.2",
