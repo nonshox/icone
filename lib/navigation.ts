@@ -93,6 +93,8 @@ export const navSections: readonly NavSection[] = [
       { href: "/about", label: "nav.about" },
       { href: "/barbers", label: "nav.barbers" },
       { href: "/services", label: "nav.services" },
+      { href: "/cities", label: "nav.discover" },
+      { href: "/for-barbers", label: "nav.becomeBarber" },
       { href: "/blogs", label: "nav.blog" },
       { href: "/features", label: "nav.services" },
       { href: "/brand", label: "nav.about" },

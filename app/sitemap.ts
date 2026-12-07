@@ -21,6 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route("/features/online-booking", "monthly", 0.7),
     route("/features/for-barbers", "monthly", 0.7),
     route("/features/multi-language", "monthly", 0.7),
+    route("/for-barbers", "monthly", 0.8),
+    route("/cities", "weekly", 0.8),
     route("/book", "daily", 0.9),
     route("/barbers", "daily", 0.9),
     route("/services", "weekly", 0.8),
@@ -42,16 +44,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route("/legal/privacy", "yearly", 0.3),
   ];
 
-  // Blog posts come from the source list so new posts are always indexed.
+  // Blog posts + city pages
   try {
     const { BLOG_POSTS } = await import("@/lib/seo/blog");
+    const { CITY_SEOS } = await import("@/lib/seo/cities");
     const blogRoutes = BLOG_POSTS.map((post) => ({
       url: `${site}/blogs/${encodeURIComponent(post.slug)}`,
       lastModified: new Date(post.published),
       changeFrequency: "monthly" as Frequency,
       priority: 0.7,
     }));
-    return [...staticRoutes, ...blogRoutes, ...(await barberRoutes())];
+    const cityRoutes = CITY_SEOS.map((city) => ({
+      url: `${site}/cities/${encodeURIComponent(city.slug)}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as Frequency,
+      priority: 0.8,
+    }));
+    return [...staticRoutes, ...blogRoutes, ...cityRoutes, ...(await barberRoutes())];
   } catch {
     return [...staticRoutes, ...(await barberRoutes())];
   }
