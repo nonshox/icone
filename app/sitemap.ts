@@ -31,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route("/services/klassik-soch-turmagi", "weekly", 0.8),
     route("/services/soch-turmaklash", "weekly", 0.8),
     route("/services/boshni-qirib-olish", "weekly", 0.8),
+    route("/services/boshni-qirib-olish", "weekly", 0.8),
     route("/about", "monthly", 0.7),
     route("/blogs", "weekly", 0.7),
     route("/become-barber", "monthly", 0.7),
