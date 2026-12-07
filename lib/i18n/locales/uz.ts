@@ -71,6 +71,8 @@ export const uz: Record<string, string> = {
   "nav.blog": "Blog",
   "meta.about.title": "icone haqida — Toshkentda sartaroshga yozilish",
   "meta.about.description": "icone — Toshkentdagi sartaroshga yozilish platformasi haqida bilib oling. Mijozlar qanday onlayn yoziladi va sartaroshlar xizmat/jadvalni qanday boshqaradi.",
+  "meta.brand.title": "icone brendi — nomi va ma'nosi",
+  "meta.brand.description": "icone (icon + e) nima? O'zbekistonda yaratilgan minimal va professional sartarosh bron platformasi, uch tilda ishlaydi.",
   "about.eyebrow": "icone haqida",
   "about.hero.title": "Toshkentda sartaroshga yozilishning oddiy yo‘li",
   "about.hero.body": "icone Toshkentdagi odamlarga sartarosh topish va onlayn yozilishga yordam beradi. Mijozlar xizmatlarni solishtirib, qulay vaqtni tanlaydi. Sartaroshlar esa aniq profil, jadval va yozuvlar oqimini oladi.",

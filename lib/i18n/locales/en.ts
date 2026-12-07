@@ -71,6 +71,8 @@ export const en: Record<string, string> = {
   "nav.blog": "Blog",
   "meta.about.title": "About icone - barber booking in Tashkent",
   "meta.about.description": "Learn about icone, a barber booking platform in Tashkent. Discover how customers book barbers online and how barbers manage services and schedules.",
+  "meta.brand.title": "icone brand — what the name means",
+  "meta.brand.description": "What is icone (icon + e)? A minimal, professional barber booking platform built for Uzbekistan, available in Uzbek, Russian, and English.",
   "about.eyebrow": "About icone",
   "about.hero.title": "A simpler way to book a barber in Tashkent",
   "about.hero.body": "icone helps people in Tashkent find barbers and book visits online. Customers can compare services and choose a convenient time. Barbers get a clear profile, schedule, and booking flow.",
