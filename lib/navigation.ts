@@ -94,6 +94,12 @@ export const navSections: readonly NavSection[] = [
       { href: "/barbers", label: "nav.barbers" },
       { href: "/services", label: "nav.services" },
       { href: "/cities", label: "nav.discover" },
+    ],
+  },
+  {
+    title: "nav.blog",
+    footerOnly: true,
+    links: [
       { href: "/for-barbers", label: "nav.becomeBarber" },
       { href: "/blogs", label: "nav.blog" },
       { href: "/help", label: "nav.help" },
@@ -106,12 +112,8 @@ export const navSections: readonly NavSection[] = [
     links: [
       { href: "/legal/terms", label: "nav.terms" },
       { href: "/legal/privacy", label: "nav.privacy" },
+      telegramLink,
     ],
-  },
-  {
-    title: "nav.telegram",
-    footerOnly: true,
-    links: [telegramLink],
   },
 ];
 
