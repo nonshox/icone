@@ -17,6 +17,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     route("/", "daily", 1),
     route("/brand", "monthly", 0.7),
+    route("/features", "weekly", 0.8),
+    route("/features/online-booking", "monthly", 0.7),
+    route("/features/for-barbers", "monthly", 0.7),
+    route("/features/multi-language", "monthly", 0.7),
     route("/book", "daily", 0.9),
     route("/barbers", "daily", 0.9),
     route("/services", "weekly", 0.8),
