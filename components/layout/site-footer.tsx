@@ -37,7 +37,7 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 items-stretch gap-x-4 gap-y-5 sm:grid-cols-3">
+          <div className="grid grid-cols-3 items-stretch gap-x-2 gap-y-4 sm:gap-x-4 sm:gap-y-5">
             {footerSections.map((section) => {
               const headingId = `footer-${section.title.replace(/\./g, "-")}`;
               return (
