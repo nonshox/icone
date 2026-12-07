@@ -44,9 +44,20 @@ export function TelegramAutoSignIn() {
       }
     }
 
+    // Only attempt Telegram WebApp init inside Telegram (avoids loading the script for normal web visitors).
+    const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+    const inTelegram = /Telegram/i.test(ua) || (typeof window !== "undefined" && "TelegramWebview" in window);
+    if (!inTelegram && !window.Telegram?.WebApp) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
     if (window.Telegram?.WebApp) {
       void Promise.resolve().then(boot);
-      return;
+      return () => {
+        cancelled = true;
+      };
     }
 
     const script = document.createElement("script");
@@ -96,7 +107,7 @@ export function TelegramAutoSignIn() {
         type="button"
         size="sm"
         className="mt-3 h-10 w-full rounded-xl"
-        disabled={busy || !window.Telegram?.WebApp?.requestContact}
+        disabled={busy}
         onClick={() => void sharePhone()}
       >
         <T k="auth.sharePhone" />

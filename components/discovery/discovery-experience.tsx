@@ -127,10 +127,10 @@ export function DiscoveryExperience() {
           </Link>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-4 min-h-[260px]">
           {featured.isPending ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <LoadingRows count={3} rowClassName="h-72 rounded-2xl" />
+              <LoadingRows count={3} rowClassName="min-h-[220px] rounded-2xl" />
             </div>
           ) : featured.isError ? (
             <ErrorState

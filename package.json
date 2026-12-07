@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "analyze": "set ANALYZE=true&& next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -58,6 +59,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@next/bundle-analyzer": "^16.5.0",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",

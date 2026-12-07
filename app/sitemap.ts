@@ -7,7 +7,7 @@ type Frequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
 function route(path: string, changeFrequency: Frequency, priority: number): MetadataRoute.Sitemap[number] {
   return {
     url: `${site}${path}`,
-    lastModified: new Date("2026-12-06"),
+    lastModified: new Date(),
     changeFrequency,
     priority,
   };

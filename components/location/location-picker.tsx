@@ -2,11 +2,16 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import dynamic from "next/dynamic";
 
-import { MapCanvas } from "@/components/map/map-canvas";
 import { useT } from "@/lib/i18n/use-t";
 import { api } from "@/lib/api/client";
 import type { Place } from "@/lib/domain/types";
+
+const MapCanvas = dynamic(
+  () => import("@/components/map/map-canvas").then((m) => m.MapCanvas),
+  { ssr: false },
+);
 
 export type LocationValue = {
   city: string;

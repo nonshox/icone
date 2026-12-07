@@ -61,7 +61,7 @@ function MobileNavInner() {
                 title={t(key)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-3 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-3 transition-[background-color,color] duration-200 focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "flex-[1.35] bg-foreground text-background shadow-sm"
                     : "flex-1 text-muted-foreground hover:text-foreground",

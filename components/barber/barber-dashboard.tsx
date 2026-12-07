@@ -262,7 +262,7 @@ export function BarberDashboard() {
                     href={`tel:${phone.replace(/[^\d+]/g, "")}`}
                     aria-label={t("booking.call")}
                     title={t("booking.call")}
-                    className="inline-flex size-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground shadow-xs transition-all hover:bg-muted hover:text-foreground"
+                    className="inline-flex size-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground shadow-xs transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <Phone className="size-3.5" aria-hidden />
                   </a>

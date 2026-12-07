@@ -134,6 +134,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full`}
     >
+      <head>
+        <link rel="preconnect" href="https://tile.openstreetmap.org" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://tile.openstreetmap.org" />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
@@ -149,7 +153,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               name: "icone",
               alternateName: ["icone.uz", "icone bron", "I'cone"],
               url: appUrl,
-              logo: `${appUrl}/logotype/android-chrome-512x512.png`,
+              logo: {
+                "@type": "ImageObject",
+                url: `${appUrl}/logotype/android-chrome-512x512.png`,
+                width: 512,
+                height: 512,
+              },
               description:
                 "Toshkentda sartarosh toping, xizmatlarni solishtiring va onlayn bron qiling. Barber booking marketplace in Tashkent.",
               slogan: "Toshkentda sartarosh bron qilish",
@@ -157,6 +166,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "Tashkent",
+                addressRegion: "Tashkent",
+                postalCode: "100000",
                 addressCountry: "UZ",
               },
               areaServed: [

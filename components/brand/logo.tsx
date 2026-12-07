@@ -24,10 +24,11 @@ export function Logo({
     >
       <Image
         src="/logotype/android-chrome-192x192.png"
-        alt="icone"
+        alt={showName ? "" : "icone"}
         width={192}
         height={192}
         priority
+        fetchPriority="high"
         className="size-8 rounded-md object-cover ring-1 ring-border/60"
       />
       {showName ? (

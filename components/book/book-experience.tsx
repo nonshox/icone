@@ -45,8 +45,14 @@ import { useBookingDraft } from "@/lib/store/booking-draft";
 import { BookingForm } from "./booking-form";
 import { DraftSync } from "./draft-sync";
 import { ResultCard } from "./result-card";
-import { MapCanvas, type MapPoint } from "@/components/map/map-canvas";
+import type { MapPoint } from "@/components/map/map-canvas";
+import dynamic from "next/dynamic";
 import { imageUrl } from "@/lib/client/files";
+
+const MapCanvas = dynamic(
+  () => import("@/components/map/map-canvas").then((m) => m.MapCanvas),
+  { ssr: false },
+);
 
 /** Keep the public search URL focused on the choices exposed by /book. */
 const SEARCH_PARAMS = [
