@@ -150,8 +150,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {
               "@context": "https://schema.org",
               "@type": "Organization",
+              "@id": `${appUrl}/#organization`,
               name: "icone",
-              alternateName: ["icone.uz", "icone bron", "I'cone"],
+              alternateName: ["icone.uz", "icone bron", "I'cone", "Icone", "icone.uz booking"],
               url: appUrl,
               logo: {
                 "@type": "ImageObject",
@@ -178,9 +179,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {
               "@context": "https://schema.org",
               "@type": "WebSite",
+              "@id": `${appUrl}/#website`,
               name: "icone",
               url: appUrl,
               inLanguage: ["uz", "ru", "en"],
+              publisher: { "@id": `${appUrl}/#organization` },
               potentialAction: {
                 "@type": "SearchAction",
                 target: `${appUrl}/book?q={search_term_string}`,
