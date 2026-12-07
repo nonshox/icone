@@ -12,6 +12,7 @@ export const en: Record<string, string> = {
   "common.tomorrow": "Tomorrow",
   "common.nextWeek": "Next week",
   "nav.services": "Services",
+  "nav.features": "Features",
   "meta.services.title": "Barber services in Tashkent",
   "meta.services.description": "Browse barber services in Tashkent: haircut, beard trim, kids haircut, and styling. Choose a service and book a barber online on icone.",
   "services.eyebrow": "Services",

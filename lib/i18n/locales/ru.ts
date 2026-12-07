@@ -12,6 +12,7 @@ export const ru: Record<string, string> = {
   "common.tomorrow": "Завтра",
   "common.nextWeek": "След. неделя",
   "nav.services": "Услуги",
+  "nav.features": "Возможности",
   "meta.services.title": "Услуги барберов в Ташкенте",
   "meta.services.description": "Услуги барберов в Ташкенте: стрижка, борода, детская стрижка и укладка. Выберите услугу и запишитесь онлайн на icone.",
   "services.eyebrow": "Услуги",
