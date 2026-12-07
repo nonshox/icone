@@ -12,15 +12,10 @@ services and an available time, and book directly.
   sign-in is required only to confirm.
 - `/barbers/[id]` is a public solo-barber profile and `/b/[slug]` is its
   shareable booking link.
-- Public SEO pages: `/about`, `/services` (+ service detail pages), `/blogs`
-  (+ blog posts), `/help`, `/support`, and legal pages. These are indexable;
-  private/auth/app routes remain noindex.
-- `/account`, `/bookings`, `/favorites`, `/messages` and `/notifications`
-  support customers after sign-in.
-- `/barber` and `/barber/manage` are a barber's own workspace for appointments,
-  services, hours, profile, portfolio, customer records and analytics.
-- `/admin` supports platform moderation, onboarding and settings. It does not
-  manage businesses, branches or teams.
+- Public SEO/marketing pages (indexable): `/about`, `/brand`, `/features` (+ subpages), `/services` (+ service detail pages), `/cities` (+ city pages), `/blogs` (+ blog posts), `/for-barbers` (+ subpages), `/help`, `/support`, and legal pages. Private/auth/app routes remain noindex.
+- `/account`, `/bookings`, `/notifications`, and related customer pages support signed-in users (exact routes may evolve).
+- Barber workspace: `/workspace`, `/barber-account/*`, `/portfolio`, `/settings` (role-gated) for managing profile, services, schedule, portfolio and bookings.
+- `/admin` supports platform moderation, onboarding and settings. It does not manage businesses, branches or teams.
 
 ## Solo-barber boundary
 
