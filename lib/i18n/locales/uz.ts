@@ -13,6 +13,7 @@ export const uz: Record<string, string> = {
   "common.nextWeek": "Keyingi hafta",
   "nav.services": "Xizmatlar",
   "nav.features": "Imkoniyatlar",
+  "nav.cities": "Shaharlar",
   "meta.services.title": "Toshkentdagi sartarosh xizmatlari",
   "meta.services.description": "Toshkentdagi sartarosh xizmatlari: soch olish, soqol, bolalar soch turmagi va styling. Xizmatni tanlang va icone’da onlayn yoziling.",
   "services.eyebrow": "Xizmatlar",

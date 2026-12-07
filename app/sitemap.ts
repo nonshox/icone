@@ -27,13 +27,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route("/book", "daily", 0.9),
     route("/barbers", "daily", 0.9),
     route("/services", "weekly", 0.8),
-    route("/services/erkaklar-soch-turmagi", "weekly", 0.8),
-    route("/services/fade-soch-turmagi", "weekly", 0.8),
-    route("/services/soqol-parvarishi", "weekly", 0.8),
-    route("/services/soch-soqol-kompleksi", "weekly", 0.8),
-    route("/services/klassik-soch-turmagi", "weekly", 0.8),
-    route("/services/soch-turmaklash", "weekly", 0.8),
-    route("/services/boshni-qirib-olish", "weekly", 0.8),
     route("/services/boshni-qirib-olish", "weekly", 0.8),
     route("/about", "monthly", 0.7),
     route("/blogs", "weekly", 0.7),
@@ -49,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const { BLOG_POSTS } = await import("@/lib/seo/blog");
     const { CITY_SEOS } = await import("@/lib/seo/cities");
+    const { PUBLIC_SERVICES } = await import("@/lib/seo/services");
     const blogRoutes = BLOG_POSTS.map((post) => ({
       url: `${site}/blogs/${encodeURIComponent(post.slug)}`,
       lastModified: new Date(post.published),
@@ -61,7 +55,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as Frequency,
       priority: 0.8,
     }));
-    return [...staticRoutes, ...blogRoutes, ...cityRoutes, ...(await barberRoutes())];
+    const serviceRoutes = PUBLIC_SERVICES.map((svc) => ({
+      url: `${site}/services/${encodeURIComponent(svc.slug)}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as Frequency,
+      priority: 0.7,
+    }));
+    return [...staticRoutes, ...serviceRoutes, ...blogRoutes, ...cityRoutes, ...(await barberRoutes())];
   } catch {
     return [...staticRoutes, ...(await barberRoutes())];
   }
