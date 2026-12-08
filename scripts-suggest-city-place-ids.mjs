@@ -5,34 +5,49 @@
  */
 const base = process.env.SITE_URL || "https://icone.uz";
 
+async function fetchPlaces(url) {
+  const res = await fetch(`${url}/api/places`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
 async function main() {
-  try {
-    const res = await fetch(`${base}/api/places`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const all = [...(data.regions || []), ...(data.cities || []), ...(data.districts || [])];
-    // Manual list of city names from cities.ts (keep in sync)
-    const targets = [
-      { slug: "toshkent", names: ["Toshkent", "Tashkent"] },
-      { slug: "samarqand", names: ["Samarqand", "Samarkand"] },
-      { slug: "buxoro", names: ["Buxoro", "Bukhara"] },
-      { slug: "andijon", names: ["Andijon", "Andijan"] },
-      { slug: "fargona", names: ["Farg'ona", "Fergana", "Farg‘ona"] },
-      { slug: "namangan", names: ["Namangan"] },
-      { slug: "nukus", names: ["Nukus"] },
-      { slug: "qarshi", names: ["Qarshi", "Karshi"] },
-      { slug: "jizzax", names: ["Jizzax", "Jizzakh"] },
-      { slug: "navoiy", names: ["Navoiy", "Navoi"] },
-      { slug: "urganch", names: ["Urganch", "Urgench"] },
-      { slug: "guliston", names: ["Guliston", "Gulistan"] },
-    ];
-    for (const t of targets) {
-      const found = all.find(p => t.names.some(n => (p.name || "").toLowerCase().includes(n.toLowerCase()) || n.toLowerCase().includes((p.name||"").toLowerCase())));
-      console.log(`${t.slug}: ${found ? `placeId="${found.id}" name="${found.name}"` : "NOT FOUND"}`);
+  const bases = [base];
+  if (!process.env.SITE_URL) bases.push("http://localhost:3000");
+  let data = null;
+  let lastErr = null;
+  for (const b of bases) {
+    try {
+      data = await fetchPlaces(b);
+      console.log(`Using: ${b}`);
+      break;
+    } catch (e) {
+      lastErr = e;
+      console.error(`Failed (${b}): ${e.message}`);
     }
-  } catch (e) {
-    console.error("Failed:", e.message);
-    console.log("Tip: start dev server (npm run dev) or set SITE_URL.");
+  }
+  if (!data) {
+    console.log("Tip: run `npm run dev` then set SITE_URL=http://localhost:3000 and re-run, or fix the API.");
+    return;
+  }
+  const all = [...(data.regions || []), ...(data.cities || []), ...(data.districts || [])];
+  const targets = [
+    { slug: "toshkent", names: ["Toshkent", "Tashkent"] },
+    { slug: "samarqand", names: ["Samarqand", "Samarkand"] },
+    { slug: "buxoro", names: ["Buxoro", "Bukhara"] },
+    { slug: "andijon", names: ["Andijon", "Andijan"] },
+    { slug: "fargona", names: ["Farg'ona", "Fergana", "Farg‘ona"] },
+    { slug: "namangan", names: ["Namangan"] },
+    { slug: "nukus", names: ["Nukus"] },
+    { slug: "qarshi", names: ["Qarshi", "Karshi"] },
+    { slug: "jizzax", names: ["Jizzax", "Jizzakh"] },
+    { slug: "navoiy", names: ["Navoiy", "Navoi"] },
+    { slug: "urganch", names: ["Urganch", "Urgench"] },
+    { slug: "guliston", names: ["Guliston", "Gulistan"] },
+  ];
+  for (const t of targets) {
+    const found = all.find(p => t.names.some(n => (p.name || "").toLowerCase().includes(n.toLowerCase()) || n.toLowerCase().includes((p.name||"").toLowerCase())));
+    console.log(`${t.slug}: ${found ? `placeId="${found.id}" name="${found.name}"` : "NOT FOUND"}`);
   }
 }
 main();
