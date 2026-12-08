@@ -18,6 +18,9 @@ export type LocationValue = {
   district: string;
   lat: number;
   lng: number;
+  cityId?: string;
+  districtId?: string;
+  regionId?: string;
 };
 
 type PlacesResponse = {
@@ -94,6 +97,11 @@ export function LocationPicker({
   const cities = useMemo(() => places?.cities ?? [], [places]);
   const districts = useMemo(() => places?.districts ?? [], [places]);
 
+  const selectedRegionId = value.regionId ?? "";
+  const selectedCityId = value.cityId ?? "";
+  const citiesFiltered = useMemo(() => selectedRegionId ? cities.filter(c => c.parent === selectedRegionId) : cities, [cities, selectedRegionId]);
+  const districtsFiltered = useMemo(() => selectedCityId ? districts.filter(d => d.parent === selectedCityId) : districts, [districts, selectedCityId]);
+
   const center = validPoint(value) ? { lat: value.lat, lng: value.lng } : DEFAULT_CENTER;
   const hasPin = validPoint(value);
 
@@ -104,34 +112,88 @@ export function LocationPicker({
       try {
         const query = new URLSearchParams({ lat: String(point.lat), lng: String(point.lng) });
         const result = await api<GeocodeResponse>(`/api/geocode?${query.toString()}`);
-
         const city =
           matchPlace(cities, result.city) ??
           matchPlace(regions, result.city) ??
           matchPlace([...regions, ...cities], result.city);
         const parentId = city?.id;
         const district = matchDistrict(districts, result.district, parentId) ?? matchDistrict(districts, result.city, parentId);
-
         onChange({
           city: city?.name ?? result.city?.trim() ?? value.city,
           district: district?.name ?? result.district?.trim() ?? "",
+          cityId: city?.id,
+          districtId: district?.id,
+          regionId: city?.parent && regions.some(r=>r.id===city.parent) ? city.parent : (city?.kind === "region" ? city.id : value.regionId),
           lat: point.lat,
           lng: point.lng,
         });
         setGeocodeState("saved");
       } catch (error) {
         console.error("[location-picker] reverse geocoding failed", error);
-        // Keep coordinates even if reverse geocoding fails.
         onChange({ lat: point.lat, lng: point.lng });
         setGeocodeState("error");
       }
       onPick?.(point);
     },
-    [cities, districts, onChange, onPick, regions, value.city],
+    [cities, districts, onChange, onPick, regions, value.city, value.regionId],
   );
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
+      <div className="grid gap-2 sm:grid-cols-3">
+        <label className="space-y-1 text-xs">
+          <span className="text-muted-foreground">Viloyat</span>
+          <select
+            className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
+            value={selectedRegionId}
+            onChange={(e) => {
+              const rid = e.target.value;
+              onChange({ regionId: rid || undefined, cityId: undefined, city: "", districtId: undefined, district: "" });
+            }}
+          >
+            <option value="">Tanlang</option>
+            {regions.map((r) => (
+              <option key={r.id} value={r.id}>{r.name}</option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1 text-xs">
+          <span className="text-muted-foreground">Shahar</span>
+          <select
+            className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
+            value={selectedCityId}
+            disabled={!selectedRegionId && cities.length > 50}
+            onChange={(e) => {
+              const cid = e.target.value;
+              const c = cities.find(x => x.id === cid);
+              onChange({ cityId: cid || undefined, city: c?.name ?? "", districtId: undefined, district: "" });
+            }}
+          >
+            <option value="">Tanlang</option>
+            {citiesFiltered.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1 text-xs">
+          <span className="text-muted-foreground">Tuman</span>
+          <select
+            className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
+            value={value.districtId ?? ""}
+            disabled={!selectedCityId}
+            onChange={(e) => {
+              const did = e.target.value;
+              const d = districts.find(x => x.id === did);
+              onChange({ districtId: did || undefined, district: d?.name ?? "" });
+            }}
+          >
+            <option value="">Tanlang</option>
+            {districtsFiltered.map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
+          </select>
+        </label>
+      </div>
       <div className="h-[280px] sm:h-[340px]">
         <MapCanvas
           center={center}
@@ -141,7 +203,6 @@ export function LocationPicker({
           centerSelectLabel={t("location.useMapCenter")}
         />
       </div>
-
       {geocodeState === "loading" ? (
         <p role="status" className="text-xs text-muted-foreground">
           {t("location.locating")}

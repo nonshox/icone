@@ -144,6 +144,8 @@ export function BookExperience() {
   const cityIdParam = params.get("cityId") ?? "";
   const regionsQ = useQuery({ queryKey: ["places","regions"], queryFn: () => api<{places:Array<{id:string;name:string;ru?:string;en?:string}>}>("/api/places?kind=region").then(r=>r.places) });
   const citiesQ = useQuery({ queryKey: ["places","children",regionIdParam], queryFn: () => api<{places:Array<{id:string;name:string}>}>(`/api/places?parent=${encodeURIComponent(regionIdParam)}`).then(r=>r.places), enabled: !!regionIdParam });
+  const cityIdParam2 = cityIdParam;
+  const districtsQ = useQuery({ queryKey: ["places","children",cityIdParam2], queryFn: () => api<{places:Array<{id:string;name:string}>}>(`/api/places?parent=${encodeURIComponent(cityIdParam2)}`).then(r=>r.places), enabled: !!cityIdParam2 });
   const opened = useRef(false);
 
   const qParam = params.get("q") ?? "";
@@ -541,6 +543,27 @@ export function BookExperience() {
                       <SelectItem value={ALL}>Barchasi</SelectItem>
                       {(citiesQ.data ?? []).map((c) => (
                         <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="book-district">Tuman</Label>
+                  <Select
+                    value={params.get("districtId") || ALL}
+                    onValueChange={(value) => {
+                      if (value === ALL) patchParams({ districtId: null, district: null });
+                      else patchParams({ districtId: value, district: null });
+                    }}
+                    disabled={!cityIdParam}
+                  >
+                    <SelectTrigger id="book-district" className="h-9 w-full">
+                      <SelectValue>{params.get("districtId") ? (districtsQ.data?.find(d=>d.id===params.get("districtId"))?.name ?? "Tanlangan") : "Barchasi"}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>Barchasi</SelectItem>
+                      {(districtsQ.data ?? []).map((d) => (
+                        <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

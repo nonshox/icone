@@ -23,6 +23,9 @@ import { Empty, FormError, LoadingRows, message, panelClass, ToggleRow } from ".
 type FormState = {
   city: string;
   district: string;
+  cityId: string;
+  districtId: string;
+  regionId: string;
   lat: string;
   lng: string;
   policy: string;
@@ -31,12 +34,15 @@ type FormState = {
 
 function stateFrom(chair: Barber): FormState {
   return {
-    city: chair.city,
-    district: chair.district,
+    city: chair.city ?? "",
+    district: chair.district ?? "",
+    cityId: (chair as { cityId?: string }).cityId ?? "",
+    districtId: (chair as { districtId?: string }).districtId ?? "",
+    regionId: (chair as { regionId?: string }).regionId ?? "",
     lat: chair.lat ? String(chair.lat) : "",
     lng: chair.lng ? String(chair.lng) : "",
-    policy: chair.policy,
-    confirm: chair.confirm,
+    policy: chair.policy ?? "",
+    confirm: chair.confirm ?? false,
   };
 }
 
@@ -77,6 +83,9 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
         profile: {
           city: form.city.trim(),
           district: form.district.trim(),
+          cityId: form.cityId || undefined,
+          districtId: form.districtId || undefined,
+          regionId: form.regionId || undefined,
           policy: form.policy.trim(),
           confirm: form.confirm,
           lat: point.lat,
@@ -108,12 +117,18 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
             value={{
               city: form.city,
               district: form.district,
+              cityId: form.cityId || undefined,
+              districtId: form.districtId || undefined,
+              regionId: form.regionId || undefined,
               lat: Number(form.lat) || 0,
               lng: Number(form.lng) || 0,
             }}
             onChange={(patch) => {
               if (patch.city !== undefined) set("city", patch.city);
               if (patch.district !== undefined) set("district", patch.district);
+              if ((patch as { cityId?: string }).cityId !== undefined) set("cityId", (patch as { cityId?: string }).cityId ?? "");
+              if ((patch as { districtId?: string }).districtId !== undefined) set("districtId", (patch as { districtId?: string }).districtId ?? "");
+              if ((patch as { regionId?: string }).regionId !== undefined) set("regionId", (patch as { regionId?: string }).regionId ?? "");
               if (patch.lat !== undefined) set("lat", patch.lat.toFixed(6));
               if (patch.lng !== undefined) set("lng", patch.lng.toFixed(6));
             }}
