@@ -140,8 +140,8 @@ export function LocationPicker({
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-2 sm:grid-cols-3">
-        <label className="space-y-1 text-xs">
+      <div className="grid gap-2 sm:grid-cols-4">
+        <label className="space-y-1 text-xs sm:col-span-1">
           <span className="text-muted-foreground">Viloyat</span>
           <select
             className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
@@ -157,7 +157,7 @@ export function LocationPicker({
             ))}
           </select>
         </label>
-        <label className="space-y-1 text-xs">
+        <label className="space-y-1 text-xs sm:col-span-1">
           <span className="text-muted-foreground">Shahar</span>
           <select
             className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
@@ -175,7 +175,7 @@ export function LocationPicker({
             ))}
           </select>
         </label>
-        <label className="space-y-1 text-xs">
+        <label className="space-y-1 text-xs sm:col-span-1">
           <span className="text-muted-foreground">Tuman</span>
           <select
             className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
@@ -193,6 +193,15 @@ export function LocationPicker({
             ))}
           </select>
         </label>
+        <div className="flex items-end sm:col-span-1">
+          <button
+            type="button"
+            className="w-full rounded-md border border-border px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted/40"
+            onClick={() => onChange({ regionId: undefined, cityId: undefined, city: "", districtId: undefined, district: "", lat: 0, lng: 0 })}
+          >
+            Tozalash
+          </button>
+        </div>
       </div>
       <div className="h-[280px] sm:h-[340px]">
         <MapCanvas
