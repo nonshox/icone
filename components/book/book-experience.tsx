@@ -60,6 +60,9 @@ const SEARCH_PARAMS = [
   "city",
   "district",
   "locality",
+  "cityId",
+  "districtId",
+  "regionId",
   "date",
   "from",
   "to",
@@ -83,6 +86,9 @@ const FILTER_PARAMS = [
   "city",
   "district",
   "locality",
+  "cityId",
+  "districtId",
+  "regionId",
   "from",
   "to",
   "service",
@@ -132,10 +138,12 @@ export function BookExperience() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [activeResult, setActiveResult] = useState<SearchResult | null>(null);
-  // null means "follow the URL"; a string is the in-flight edit before the
-  // debounce writes it back. No effect synchronises state during render.
   const [queryDraft, setQueryDraft] = useState<string | null>(null);
   const [maxPriceDraft, setMaxPriceDraft] = useState<string | null>(null);
+  const regionIdParam = params.get("regionId") ?? "";
+  const cityIdParam = params.get("cityId") ?? "";
+  const regionsQ = useQuery({ queryKey: ["places","regions"], queryFn: () => api<{places:Array<{id:string;name:string;ru?:string;en?:string}>}>("/api/places?kind=region").then(r=>r.places) });
+  const citiesQ = useQuery({ queryKey: ["places","children",regionIdParam], queryFn: () => api<{places:Array<{id:string;name:string}>}>(`/api/places?parent=${encodeURIComponent(regionIdParam)}`).then(r=>r.places), enabled: !!regionIdParam });
   const opened = useRef(false);
 
   const qParam = params.get("q") ?? "";
@@ -496,6 +504,47 @@ export function BookExperience() {
                 </DialogClose>
               </DialogHeader>
               <div className="max-h-[60vh] space-y-4 overflow-y-auto px-5 py-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="book-region">Viloyat / shahar</Label>
+                  <Select
+                    value={regionIdParam || ALL}
+                    onValueChange={(value) => {
+                      if (value === ALL) patchParams({ regionId: null, cityId: null, districtId: null, city: null, district: null });
+                      else patchParams({ regionId: value, cityId: null, districtId: null, city: null, district: null });
+                    }}
+                  >
+                    <SelectTrigger id="book-region" className="h-9 w-full">
+                      <SelectValue>{regionIdParam ? (regionsQ.data?.find(r=>r.id===regionIdParam)?.name ?? "Tanlangan") : "Barchasi"}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>Barchasi</SelectItem>
+                      {(regionsQ.data ?? []).map((r) => (
+                        <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="book-city">Shahar / tuman</Label>
+                  <Select
+                    value={cityIdParam || ALL}
+                    onValueChange={(value) => {
+                      if (value === ALL) patchParams({ cityId: null, districtId: null, city: null, district: null });
+                      else patchParams({ cityId: value, districtId: null, city: null, district: null });
+                    }}
+                    disabled={!regionIdParam}
+                  >
+                    <SelectTrigger id="book-city" className="h-9 w-full">
+                      <SelectValue>{cityIdParam ? (citiesQ.data?.find(c=>c.id===cityIdParam)?.name ?? "Tanlangan") : "Barchasi"}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>Barchasi</SelectItem>
+                      {(citiesQ.data ?? []).map((c) => (
+                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="book-service">
                     <T k="map.allServices" />

@@ -9,6 +9,9 @@ export type CitySeo = {
   metaDescriptionUz: string;
   introUz: string;
   bulletsUz: string[];
+  /** Optional: link to /book with structured filter when known */
+  placeId?: string;
+  regionId?: string;
 };
 
 export const CITY_SEOS: CitySeo[] = [

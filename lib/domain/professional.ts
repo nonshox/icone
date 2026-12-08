@@ -75,6 +75,9 @@ export function toBarber(row: Row): BarberRow {
     entrance: str(row.entrance),
     city: str(row.city) || "Tashkent",
     district: str(row.district),
+    cityId: str(row.cityId) || undefined,
+    districtId: str(row.districtId) || undefined,
+    regionId: str(row.regionId) || undefined,
     lat,
     lng,
     started: str(row.started),
@@ -85,11 +88,9 @@ export function toBarber(row: Row): BarberRow {
     showTelegram: row.showTelegram !== false,
     social: str(row.social),
     policy: str(row.policy),
-    /** true = barber approves each request. */
     confirm: bool(row.confirm, false),
     buffer: num(row.buffer, 0),
     step: num(row.step, 15) || 15,
-    /** Minutes before start when customers can self-cancel/reschedule. */
     cutoff: num(row.cutoff, 120),
     views: 0,
   };
@@ -198,6 +199,9 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
     address: clean(data.address, SIZES.address),
     city: clean(data.city, SIZES.city) || "Tashkent",
     district: clean(data.district, SIZES.district),
+    cityId: clean((data as { cityId?: string }).cityId, 64) || undefined,
+    districtId: clean((data as { districtId?: string }).districtId, 64) || undefined,
+    regionId: clean((data as { regionId?: string }).regionId, 64) || undefined,
     location: lat !== 0 || lng !== 0 ? [lng, lat] : null,
     skills: typeof data.skills === "string" ? data.skills : skillsArray(data.skills).join(", "),
     policy: clean(data.policy, SIZES.policy),
@@ -232,6 +236,9 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
   setText("entrance", "entrance", SIZES.entrance);
   setText("city", "city", SIZES.city);
   setText("district", "district", SIZES.district);
+  if (typeof (patch as { cityId?: string }).cityId === "string") data.cityId = clean((patch as { cityId?: string }).cityId, 64) || undefined;
+  if (typeof (patch as { districtId?: string }).districtId === "string") data.districtId = clean((patch as { districtId?: string }).districtId, 64) || undefined;
+  if (typeof (patch as { regionId?: string }).regionId === "string") data.regionId = clean((patch as { regionId?: string }).regionId, 64) || undefined;
   setText("phone", "phone", SIZES.phone);
   if (typeof patch.social === "string") { const v = clean(patch.social, SIZES.social); data.social = v; }
   setText("policy", "policy", SIZES.policy);

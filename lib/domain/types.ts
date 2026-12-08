@@ -142,6 +142,10 @@ export type Barber = {
   entrance: string;
   city: string;
   district: string;
+  /** Structured place ids (optional, for hierarchy filtering/SEO). */
+  cityId?: string;
+  districtId?: string;
+  regionId?: string;
   lat: number;
   lng: number;
   started: string;

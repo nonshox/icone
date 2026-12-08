@@ -76,7 +76,10 @@ export default async function CityPage({ params }: Props) {
             Kirish <strong className="text-foreground">Telegram</strong> orqali oson amalga oshiriladi — uzun ro‘yxatdan o‘tishsiz tez bron qiling.
           </p>
           <div className="flex flex-wrap gap-3 pt-4">
-            <Link href="/book" className={cn(buttonVariants({ size: "lg" }), "rounded-xl")}>
+            <Link
+              href={city.placeId ? `/book?cityId=${encodeURIComponent(city.placeId)}` : "/book"}
+              className={cn(buttonVariants({ size: "lg" }), "rounded-xl")}
+            >
               Sartarosh topish va yozilish
             </Link>
             <Link href="/features/online-booking" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}>

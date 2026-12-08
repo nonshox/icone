@@ -76,6 +76,9 @@ export type SearchQuery = {
   city?: string;
   district?: string;
   locality?: string;
+  cityId?: string;
+  districtId?: string;
+  regionId?: string;
   /** Service id, or a category name such as "Beard". */
   service?: string;
   verified?: boolean;
@@ -138,6 +141,9 @@ type Candidate = {
   rating: number;
   city: string;
   district: string;
+  cityId?: string;
+  districtId?: string;
+  regionId?: string;
   address: string;
   entrance: string;
   lat: number;
@@ -147,7 +153,6 @@ type Candidate = {
   haystack: string;
   price: number;
   services: string[];
-  /** The professional who will actually hold the appointment. */
   anchor: string;
   reviewTarget: string;
   business: string;
@@ -223,6 +228,9 @@ async function barberCandidates(): Promise<Candidate[]> {
       rating: barber.rating,
       city: barber.city,
       district: barber.district,
+      cityId: barber.cityId,
+      districtId: barber.districtId,
+      regionId: barber.regionId,
       address: barber.address || "",
       entrance: barber.entrance || "",
       lat: barber.lat,
@@ -495,7 +503,22 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   }
 
   const located = candidates.filter((candidate) => {
-    if (query.city) {
+    if (query.cityId && (candidate as { cityId?: string }).cityId !== query.cityId) return false;
+    if (query.districtId && (candidate as { districtId?: string }).districtId !== query.districtId) return false;
+    if (query.regionId) {
+      // If regionId provided, allow if candidate.regionId matches OR falls within expanded city set
+      const candRegion = (candidate as { regionId?: string }).regionId;
+      if (candRegion && candRegion === query.regionId) {
+        // ok
+      } else if (query.city && (cityMatches.has(candidate.city) || (regionDistrictNames.size > 0 && regionDistrictNames.has(candidate.district)))) {
+        // ok via name expansion
+      } else if (!candRegion) {
+        // no regionId stored, fall back to name-based region expansion already handled below
+      } else {
+        return false;
+      }
+    }
+    if (query.city && !query.cityId) {
       const cityOk = cityMatches.has(candidate.city);
       const districtOk =
         regionDistrictNames.size > 0 && regionDistrictNames.has(candidate.district);
