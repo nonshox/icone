@@ -3,7 +3,7 @@
  * Usage: run your dev server, then: node scripts-suggest-city-place-ids.mjs
  * Or adapt to import lib/domain/directory with env vars.
  */
-const base = process.env.SITE_URL || "http://localhost:3000";
+const base = process.env.SITE_URL || "https://icone.uz";
 
 async function main() {
   try {
