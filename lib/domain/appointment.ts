@@ -50,8 +50,16 @@ export function customerCanCancel(booking: Booking, cutoffMinutes = 120): boolea
 }
 
 /** Length of a booking's append-only status trail. */
-function logLength(bookingId: string): Promise<number> {
-  return count(TABLES.events, [Query.equal("booking_id", bookingId)]);
+async function logLength(bookingId: string): Promise<number | null> {
+  for (const field of ["booking", "booking_id"] as const) {
+    try {
+      return await count(TABLES.events, [Query.equal(field, bookingId)]);
+    } catch {
+      // try next field name
+    }
+  }
+  console.error("[domain] appointment log count failed", { bookingId });
+  return null;
 }
 
 /**
@@ -109,6 +117,21 @@ export async function transition(input: {
 
   const after = await logLength(current.id);
   const latest = (await getBooking(current.id)) ?? current;
+
+  // If log counting is unavailable (schema mismatch), do a stale-status guard
+  // instead of failing a legitimate action.
+  if (before === null || after === null) {
+    if (latest.status !== current.status) {
+      if (latest.status === to) return { ok: true, booking: latest };
+      return fail(
+        409,
+        "transition_conflict",
+        "This appointment was just changed by someone else. Refresh and try again.",
+      );
+    }
+    const row = await update(TABLES.bookings, current.id, { status: to });
+    return { ok: true, booking: toBooking(row) };
+  }
 
   if (after !== before + 1 || latest.status !== current.status) {
     console.warn("[domain] transition lost concurrent claim", {
@@ -307,8 +330,8 @@ export async function appointmentDetail(
 
   const booking = toBooking(row);
   const history = await list(TABLES.events, [
-    Query.equal("booking_id", bookingId),
-    Query.orderAsc("occurred_at"),
+    Query.equal("booking", bookingId),
+    Query.orderAsc("at"),
     Query.limit(100),
   ]);
 

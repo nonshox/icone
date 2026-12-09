@@ -2,9 +2,9 @@ import "server-only";
 
 import { Query } from "node-appwrite";
 
-
 import { bool, getMany, list, num, str, type Row } from "./crud";
 import type { Place } from "./types";
+import { UZ_PLACES, staticPlaces, staticPlacesByParent, staticRegions } from "./uz-places";
 
 /**
  * Batch resolvers.
@@ -42,15 +42,15 @@ function placeQueries(extra: string[] = []): string[] {
   ];
 }
 
-/** Active places. */
-export async function loadPlaces(): Promise<{
+function mergePlaces(dynamic: Place[]): {
   regions: Place[];
   cities: Place[];
   districts: Place[];
   byId: Map<string, Place>;
-}> {
-  const rows = await list("places", placeQueries());
-  const all = rows.map(toPlace);
+} {
+  const byId = new Map<string, Place>(UZ_PLACES.map((place) => [place.id, place]));
+  for (const place of dynamic) byId.set(place.id, place);
+  const all = [...byId.values()].filter((place) => place.active).sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
   return {
     regions: all.filter((place) => place.kind === "region"),
     cities: all.filter((place) => place.kind === "city"),
@@ -59,31 +59,63 @@ export async function loadPlaces(): Promise<{
   };
 }
 
+/** Active places. Falls back to built-in Uzbekistan places when DB has none. */
+export async function loadPlaces(): Promise<{
+  regions: Place[];
+  cities: Place[];
+  districts: Place[];
+  byId: Map<string, Place>;
+}> {
+  try {
+    const rows = await list("places", placeQueries());
+    const dynamic = rows.map(toPlace);
+    if (dynamic.length === 0) return staticPlaces();
+    return mergePlaces(dynamic);
+  } catch {
+    return staticPlaces();
+  }
+}
+
 export async function loadPlacesByParent(parent: string): Promise<Place[]> {
-  const rows = await list("places", [
-    Query.equal("active", true),
-    Query.equal("parent", parent),
-    Query.orderAsc("sort"),
-    Query.orderAsc("name"),
-    Query.limit(5000),
-  ]);
-  return rows.map(toPlace);
+  try {
+    const rows = await list("places", [
+      Query.equal("active", true),
+      Query.equal("parent", parent),
+      Query.orderAsc("sort"),
+      Query.orderAsc("name"),
+      Query.limit(5000),
+    ]);
+    const dynamic = rows.map(toPlace);
+    return dynamic.length > 0 ? dynamic : staticPlacesByParent(parent);
+  } catch {
+    return staticPlacesByParent(parent);
+  }
 }
 
 export async function loadRegions(): Promise<Place[]> {
-  const rows = await list("places", [
-    Query.equal("active", true),
-    Query.equal("kind", "region"),
-    Query.orderAsc("sort"),
-    Query.orderAsc("name"),
-    Query.limit(100),
-  ]);
-  return rows.map(toPlace);
+  try {
+    const rows = await list("places", [
+      Query.equal("active", true),
+      Query.equal("kind", "region"),
+      Query.orderAsc("sort"),
+      Query.orderAsc("name"),
+      Query.limit(100),
+    ]);
+    const dynamic = rows.map(toPlace);
+    return dynamic.length > 0 ? dynamic : staticRegions();
+  } catch {
+    return staticRegions();
+  }
 }
 
 export async function getPlace(id: string): Promise<Place | null> {
-  const rows = await getMany("places", [id]);
-  return rows.length > 0 ? toPlace(rows[0]) : null;
+  try {
+    const rows = await getMany("places", [id]);
+    if (rows.length > 0) return toPlace(rows[0]);
+  } catch {
+    // fall back to static
+  }
+  return staticPlaces().byId.get(id) ?? null;
 }
 
 /**

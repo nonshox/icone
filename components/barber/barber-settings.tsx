@@ -61,11 +61,29 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
     setNotificationPrefs((current) => ({ ...current, [key]: value }));
   }
 
+  function profilePayload(extra?: { lat: number; lng: number }) {
+    const lat = extra?.lat ?? (Number(form.lat) || 0);
+    const lng = extra?.lng ?? (Number(form.lng) || 0);
+    return {
+      city: form.city.trim(),
+      district: form.district.trim(),
+      cityId: form.cityId || undefined,
+      districtId: form.districtId || undefined,
+      regionId: form.regionId || undefined,
+      policy: form.policy.trim(),
+      confirm: form.confirm,
+      // Always include coordinates so map-pick and explicit clear are persisted.
+      // Existing values are preserved because the form is initialized from the server.
+      lat,
+      lng,
+    };
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
     save.mutate(
-      { profile: { policy: form.policy.trim(), confirm: form.confirm }, prefs: notificationPrefs },
+      { profile: profilePayload(), prefs: notificationPrefs },
       {
         onSuccess: () => toast.success(t("work.toast.saved")),
         onError: (error) => {
@@ -80,17 +98,7 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
   function saveLocation(point: { lat: number; lng: number }) {
     save.mutate(
       {
-        profile: {
-          city: form.city.trim(),
-          district: form.district.trim(),
-          cityId: form.cityId || undefined,
-          districtId: form.districtId || undefined,
-          regionId: form.regionId || undefined,
-          policy: form.policy.trim(),
-          confirm: form.confirm,
-          lat: point.lat,
-          lng: point.lng,
-        },
+        profile: profilePayload(point),
         prefs: notificationPrefs,
       },
       {

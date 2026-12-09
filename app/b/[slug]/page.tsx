@@ -21,21 +21,21 @@ function decodeSlug(value: string): string {
   }
 }
 
-function forwardedDraft(query: SearchParams): URLSearchParams {
+function toURLSearchParams(query: SearchParams): URLSearchParams {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (typeof value === "string") params.append(key, value);
-    else if (Array.isArray(value)) value.forEach((item) => params.append(key, item));
+    else if (Array.isArray(value)) {
+      for (const item of value) params.append(key, item);
+    }
   }
   return params;
 }
 
 /**
- * The short link only resolves and redirects. `params`/`searchParams` are URL
- * data, so they are read inside Suspense instead of tying the App Shell to one
- * slug; the target is always revalidated by the booking flow itself. The target
- * params seeded here are what make `/book` open its booking sheet prefilled —
- * no second grammar or client-only flag is involved.
+ * Canonical short booking link: resolves a barber slug/id and redirects to
+ * `/book` with the draft/search params the booking flow understands.
+ * `params`/`searchParams` are runtime data, so they are read inside Suspense.
  */
 async function ResolveBookingLink({
   params,
@@ -43,17 +43,14 @@ async function ResolveBookingLink({
 }: {
   params: Promise<{ slug: string }>;
   searchParams: Promise<SearchParams>;
-}) {
+}): Promise<never> {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const target = await resolveBookingTarget(decodeSlug(slug)).catch(() => null);
+  const target = await resolveBookingTarget(decodeSlug(slug));
   if (!target) notFound();
 
-  redirect(bookingRedirectHref(target, forwardedDraft(query)));
-  // `redirect` throws, but keep an explicit ReactNode for the JSX contract.
-  return null;
+  redirect(bookingRedirectHref(target, toURLSearchParams(query)));
 }
 
-/** Canonical short booking link: a shop opens "any" flow, a chair opens its own. */
 export default function BookingLinkPage({
   params,
   searchParams,

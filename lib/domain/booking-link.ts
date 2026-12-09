@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Query } from "node-appwrite";
+import { AppwriteException, Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
 
@@ -53,9 +53,17 @@ export async function resolveBookingTarget(slug: string): Promise<BookingTarget 
   const key = slug.trim();
   if (!key || key.length > 64) return null;
 
-  const row =
-    (await first(TABLES.barbers, [Query.equal("slug", key)]).catch(() => null)) ??
-    (await get(TABLES.barbers, key).catch(() => null));
+  let row = await first(TABLES.barbers, [Query.equal("slug", key)]);
+  if (!row) {
+    try {
+      row = await get(TABLES.barbers, key);
+    } catch (error) {
+      // An invalid document id can throw 400; treat it as "not found" but keep real failures visible.
+      if (!(error instanceof AppwriteException) || (error.code !== 400 && error.code !== 404)) {
+        throw error;
+      }
+    }
+  }
   if (!row) return null;
 
   const barber = toBarber(row);

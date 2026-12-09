@@ -255,7 +255,7 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
   if (typeof patch.showTelegram === "boolean") { data.showTelegram = patch.showTelegram; }
   if (typeof patch.skills === "string") { data.skills = patch.skills; }
   if (typeof patch.lat === "number" && typeof patch.lng === "number") {
-    data.location = [patch.lng, patch.lat];
+    data.location = patch.lat !== 0 || patch.lng !== 0 ? [patch.lng, patch.lat] : null;
   } else if (typeof patch.lat === "number" || typeof patch.lng === "number") {
     const current = await getBarber(id);
     const lat = typeof patch.lat === "number" ? patch.lat : (current?.lat ?? 0);

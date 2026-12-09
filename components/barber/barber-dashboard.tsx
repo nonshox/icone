@@ -48,14 +48,12 @@ function addDays(iso: string, days: number) {
   return `${y}-${m}-${day}`;
 }
 
-function actionLabel(target: Status, t: (key: string) => string): string {
+function actionLabel(target: Status, source: Status, t: (key: string) => string): string {
   switch (target) {
     case "confirmed":
       return t("work.agenda.accept");
     case "cancelled":
-      return t("work.agenda.reject");
-    case "cancelled":
-      return t("work.agenda.cancel");
+      return source === "pending" ? t("work.agenda.reject") : t("work.agenda.cancel");
     case "completed":
       return t("work.agenda.done");
     case "no_show":
@@ -296,7 +294,7 @@ export function BarberDashboard() {
                     onClick={() => change(booking.id, status)}
                   >
                     <ActionIcon status={status} />
-                    {actionLabel(status, t)}
+                    {actionLabel(status, booking.status, t)}
                   </Button>
                 ))}
               </div>
