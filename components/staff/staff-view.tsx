@@ -12,6 +12,13 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   useCreateMyBreak,
   useCreateMyHour,
   useDeleteMyBreak,
@@ -234,18 +241,18 @@ export function StaffView() {
             <Label htmlFor="h-day" className="text-xs">
               <T k="work.staff.day" />
             </Label>
-            <select
-              id="h-day"
-              value={hourDay}
-              onChange={(e) => setHourDay(e.target.value)}
-              className="h-9 rounded-lg border border-input bg-background px-2 text-sm"
-            >
-              {DAYS.map((d) => (
-                <option key={d} value={String(d)}>
-                  {t(`day.${d}`)}
-                </option>
-              ))}
-            </select>
+            <Select value={hourDay} onValueChange={(v) => v && setHourDay(v)}>
+              <SelectTrigger id="h-day" className="h-9 w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DAYS.map((d) => (
+                  <SelectItem key={d} value={String(d)}>
+                    {t(`day.${d}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1">
             <Label htmlFor="h-start" className="text-xs">
@@ -336,18 +343,18 @@ export function StaffView() {
             <Label htmlFor="b-day" className="text-xs">
               <T k="work.staff.day" />
             </Label>
-            <select
-              id="b-day"
-              value={breakDay}
-              onChange={(e) => setBreakDay(e.target.value)}
-              className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm"
-            >
-              {DAYS.map((d) => (
-                <option key={d} value={String(d)}>
-                  {t(`day.${d}`)}
-                </option>
-              ))}
-            </select>
+            <Select value={breakDay} onValueChange={(v) => v && setBreakDay(v)}>
+              <SelectTrigger id="b-day" className="h-9 w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DAYS.map((d) => (
+                  <SelectItem key={d} value={String(d)}>
+                    {t(`day.${d}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1">
             <Label htmlFor="b-note" className="text-xs">
@@ -467,15 +474,15 @@ export function StaffView() {
             <Label htmlFor="d-open" className="text-xs">
               <T k="common.status" />
             </Label>
-            <select
-              id="d-open"
-              value={dayOpen}
-              onChange={(e) => setDayOpen(e.target.value)}
-              className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm"
-            >
-              <option value="closed">{t("work.staff.closed")}</option>
-              <option value="open">{t("common.open")}</option>
-            </select>
+            <Select value={dayOpen} onValueChange={(v) => v && setDayOpen(v)}>
+              <SelectTrigger id="d-open" className="h-9 w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="closed">{t("work.staff.closed")}</SelectItem>
+                <SelectItem value="open">{t("common.open")}</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1">
             <Label htmlFor="d-start" className="text-xs">

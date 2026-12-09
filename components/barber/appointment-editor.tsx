@@ -11,6 +11,13 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useBarberCustomers } from "@/lib/api/barber-queries";
 import { useAvailability, useBarbers } from "@/lib/api/queries";
 import {
@@ -223,24 +230,27 @@ export function AppointmentEditor({
             <Label htmlFor="editor-barber">
               <T k="walkin.professional" />
             </Label>
-            <select
-              id="editor-barber"
-              value={barber}
-              onChange={(e) => {
-                setBarberChoice(e.target.value);
+            <Select
+              value={barber || "__none__"}
+              onValueChange={(v) => {
+                setBarberChoice(!v || v === "__none__" ? "" : v);
                 setServices([]);
                 setStart("");
                 setSuccess("");
               }}
-              className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
             >
-              <option value="">{t("walkin.choose")}</option>
-              {(barbers.data ?? []).map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="editor-barber" className="h-10 w-full">
+                <SelectValue placeholder={t("walkin.choose")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none__">{t("walkin.choose")}</SelectItem>
+                {(barbers.data ?? []).map((row) => (
+                  <SelectItem key={row.id} value={row.id}>
+                    {row.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         ) : null}
 

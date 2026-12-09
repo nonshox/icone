@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -7,6 +7,13 @@ import dynamic from "next/dynamic";
 import { useT } from "@/lib/i18n/use-t";
 import { api } from "@/lib/api/client";
 import type { Place } from "@/lib/domain/types";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const MapCanvas = dynamic(
   () => import("@/components/map/map-canvas").then((m) => m.MapCanvas),
@@ -100,7 +107,11 @@ export function LocationPicker({
   const selectedRegionId = value.regionId ?? "";
   const selectedCityId = value.cityId ?? "";
   const citiesFiltered = useMemo(() => selectedRegionId ? cities.filter(c => c.parent === selectedRegionId) : cities, [cities, selectedRegionId]);
-  const districtsFiltered = useMemo(() => selectedCityId ? districts.filter(d => d.parent === selectedCityId) : districts, [districts, selectedCityId]);
+  const districtsFiltered = useMemo(() => {
+    if (selectedCityId) return districts.filter((d) => d.parent === selectedCityId);
+    if (selectedRegionId) return districts.filter((d) => d.parent === selectedRegionId);
+    return districts;
+  }, [districts, selectedCityId, selectedRegionId]);
 
   const center = validPoint(value) ? { lat: value.lat, lng: value.lng } : DEFAULT_CENTER;
   const hasPin = validPoint(value);
@@ -142,56 +153,68 @@ export function LocationPicker({
     <div className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-4">
         <label className="space-y-1 text-xs sm:col-span-1">
-          <span className="text-muted-foreground">Viloyat</span>
-          <select
-            className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
-            value={selectedRegionId}
-            onChange={(e) => {
-              const rid = e.target.value;
+          <span className="text-muted-foreground">{t("location.regionLabel")}</span>
+          <Select
+            value={selectedRegionId || "__none__"}
+            onValueChange={(v) => {
+              const rid = !v || v === "__none__" ? "" : v;
               onChange({ regionId: rid || undefined, cityId: undefined, city: "", districtId: undefined, district: "" });
             }}
           >
-            <option value="">Tanlang</option>
-            {regions.map((r) => (
-              <option key={r.id} value={r.id}>{r.name}</option>
-            ))}
-          </select>
+            <SelectTrigger className="h-9 w-full">
+              <SelectValue placeholder={t("discovery.anyCity")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__none__">{t("discovery.anyCity")}</SelectItem>
+              {regions.map((r) => (
+                <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </label>
         <label className="space-y-1 text-xs sm:col-span-1">
-          <span className="text-muted-foreground">Shahar</span>
-          <select
-            className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
-            value={selectedCityId}
+          <span className="text-muted-foreground">{t("discovery.city")}</span>
+          <Select
+            value={selectedCityId || "__none__"}
             disabled={!selectedRegionId && cities.length > 50}
-            onChange={(e) => {
-              const cid = e.target.value;
-              const c = cities.find(x => x.id === cid);
+            onValueChange={(v) => {
+              const cid = !v || v === "__none__" ? "" : v;
+              const c = cities.find((x) => x.id === cid);
               onChange({ cityId: cid || undefined, city: c?.name ?? "", districtId: undefined, district: "" });
             }}
           >
-            <option value="">Tanlang</option>
-            {citiesFiltered.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
+            <SelectTrigger className="h-9 w-full">
+              <SelectValue placeholder={t("discovery.anyCity")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__none__">{t("discovery.anyCity")}</SelectItem>
+              {citiesFiltered.map((c) => (
+                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </label>
         <label className="space-y-1 text-xs sm:col-span-1">
-          <span className="text-muted-foreground">Tuman</span>
-          <select
-            className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
-            value={value.districtId ?? ""}
-            disabled={!selectedCityId}
-            onChange={(e) => {
-              const did = e.target.value;
-              const d = districts.find(x => x.id === did);
+          <span className="text-muted-foreground">{t("location.districtLabel")}</span>
+          <Select
+            value={(value.districtId ?? "") || "__none__"}
+            disabled={false}
+            onValueChange={(v) => {
+              const did = !v || v === "__none__" ? "" : v;
+              const d = districts.find((x) => x.id === did);
               onChange({ districtId: did || undefined, district: d?.name ?? "" });
             }}
           >
-            <option value="">Tanlang</option>
-            {districtsFiltered.map((d) => (
-              <option key={d.id} value={d.id}>{d.name}</option>
-            ))}
-          </select>
+            <SelectTrigger className="h-9 w-full">
+              <SelectValue placeholder={t("discovery.anyCity")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__none__">{t("discovery.anyCity")}</SelectItem>
+              {districtsFiltered.map((d) => (
+                <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </label>
         <div className="flex items-end sm:col-span-1">
           <button
@@ -199,7 +222,7 @@ export function LocationPicker({
             className="w-full rounded-md border border-border px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted/40"
             onClick={() => onChange({ regionId: undefined, cityId: undefined, city: "", districtId: undefined, district: "", lat: 0, lng: 0 })}
           >
-            Tozalash
+            {t("common.clear")}
           </button>
         </div>
       </div>
@@ -230,3 +253,9 @@ export function LocationPicker({
     </div>
   );
 }
+
+
+
+
+
+
