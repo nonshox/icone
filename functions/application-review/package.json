@@ -1,6 +1,0 @@
-{
-  "name": "icone-application-review-hook",
-  "private": true,
-  "type": "module",
-  "main": "src/main.js"
-}
