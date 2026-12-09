@@ -7,6 +7,8 @@ import { reportClientEvent } from "@/lib/observability/client";
 
 export function WebVitals() {
   useEffect(() => {
+    if (process.env.NODE_ENV === "development") return;
+
     const onError = (event: ErrorEvent) => {
       reportClientEvent({
         kind: "error",
@@ -32,6 +34,7 @@ export function WebVitals() {
     };
   }, []);
   useReportWebVitals((metric) => {
+    if (process.env.NODE_ENV === "development") return;
     // Only report poor/interesting metrics to keep noise low.
     const poor =
       (metric.name === "LCP" && metric.value > 2500) ||
