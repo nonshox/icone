@@ -11,6 +11,47 @@ import { sendMessage } from "@/lib/telegram/webhook";
 const OTP_TTL_MS = 5 * 60_000;
 const MAX_TRIES = 5;
 
+type OtpLang = "uz" | "ru" | "en";
+
+const OTP_COPY: Record<OtpLang, { code: string; paste: string; ttl: string }> = {
+  uz: {
+    code: "Kirish kodi",
+    paste: "Kodni saytda kiriting",
+    ttl: "5 daqiqa amal qiladi",
+  },
+  ru: {
+    code: "Код входа",
+    paste: "Вставьте код на сайте",
+    ttl: "Действует 5 минут",
+  },
+  en: {
+    code: "Sign-in code",
+    paste: "Paste the code on the website",
+    ttl: "Valid for 5 minutes",
+  },
+};
+
+function normalizeOtpLang(value: unknown): OtpLang {
+  return value === "ru" || value === "en" ? value : "uz";
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function formatOtpMessage(code: string, lang: OtpLang): string {
+  const copy = OTP_COPY[lang];
+  // Monospace code is tap-to-copy friendly in Telegram clients.
+  return [
+    `<b>${escapeHtml(copy.code)}</b>`,
+    `<code>${escapeHtml(code)}</code>`,
+    `${escapeHtml(copy.paste)} · ${escapeHtml(copy.ttl)}`,
+  ].join("\n");
+}
+
 type Prefs = Record<string, unknown>;
 
 export function normalizePhone(raw: string): string | null {
@@ -86,7 +127,10 @@ async function ensureUser(
  * Start a login. With no phone, the bot asks for it with a one-tap contact
  * button; with a phone typed manually, the code is created immediately.
  */
-export async function startPhoneLogin(phone?: string): Promise<{
+export async function startPhoneLogin(
+  phone?: string,
+  lang: OtpLang = "uz",
+): Promise<{
   nonce: string;
   botLink: string;
 }> {
@@ -95,7 +139,7 @@ export async function startPhoneLogin(phone?: string): Promise<{
   const userId = pendingUserId(nonce);
   await ensureUser(userId);
 
-  const prefs: Prefs = { phone: phone ?? "", otpTries: 0 };
+  const prefs: Prefs = { phone: phone ?? "", otpTries: 0, otpLang: normalizeOtpLang(lang) };
   if (phone) {
     prefs.otpCode = String(randomInt(0, 10_000)).padStart(4, "0");
     prefs.otpExp = Date.now() + OTP_TTL_MS;
@@ -152,7 +196,10 @@ export async function sendCode(nonce: string, chatId: number): Promise<boolean> 
   const code = String(prefs.otpCode ?? "");
   if (!code || !prefs.otpExp || Number(prefs.otpExp) <= Date.now()) return false;
 
-  await sendMessage(serverEnv().TELEGRAM_BOT_TOKEN, chatId, `Code: ${code}\nExpires in 5 minutes.`);
+  const lang = normalizeOtpLang(prefs.otpLang);
+  await sendMessage(serverEnv().TELEGRAM_BOT_TOKEN, chatId, formatOtpMessage(code, lang), {
+    parseMode: "HTML",
+  });
   await users.updatePrefs({
     userId,
     prefs: { ...prefs, telegramChat: chatId },

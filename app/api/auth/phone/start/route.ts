@@ -8,7 +8,10 @@ import { makeOtpCookie, normalizePhone, startPhoneLogin } from "@/lib/auth/phone
 import { apiError, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
-const schema = z.object({ phone: z.string().trim().max(32).optional() });
+const schema = z.object({
+  phone: z.string().trim().max(32).optional(),
+  lang: z.enum(["uz", "ru", "en"]).optional(),
+});
 
 /** POST /api/auth/phone/start — one-tap Telegram share, or manual fallback. */
 export async function POST(request: NextRequest) {
@@ -37,7 +40,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { nonce, botLink } = await startPhoneLogin(phone);
+    const { nonce, botLink } = await startPhoneLogin(phone, parsed.data.lang ?? "uz");
     const response = NextResponse.json({ ok: true as const, botLink });
     response.cookies.set(OTP_COOKIE, makeOtpCookie(nonce, phone ?? ""), otpCookieOptions());
     return response;

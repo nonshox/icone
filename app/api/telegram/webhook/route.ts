@@ -41,10 +41,19 @@ async function ensureUser(userId: string, name: string): Promise<void> {
 }
 
 const shareKeyboard = {
-  keyboard: [[{ text: "Share phone", request_contact: true }]],
+  keyboard: [[{ text: "Share phone / Telefon yuborish", request_contact: true }]],
   resize_keyboard: true,
   one_time_keyboard: true,
 };
+
+const BOT_COPY = {
+  codeSent:
+    "<b>Kod yuborildi</b> / <b>Code sent</b>\nSaytga kiriting · Paste it on the website",
+  expired: "<b>Muddati o'tdi</b> / <b>Expired</b>\nQaytadan boshlang · Start again",
+  sharePhone:
+    "<b>Telefon raqamni ulashing</b>\nShare your phone number to continue.",
+  open: "<b>icone</b>\nDavom etish uchun oching · Open to continue",
+} as const;
 
 /**
  * POST /api/telegram/webhook
@@ -81,17 +90,21 @@ export async function POST(request: NextRequest) {
     if (update.message?.contact?.phone_number) {
       const phone = update.message.contact.phone_number.replace(/[^\d]/g, "").slice(0, 15);
       const nonce = await pendingNonceForChat(chatId);
+      let codeSent = false;
       if (nonce && phone) {
-        await linkTelegramPhone(nonce, chatId, phone);
+        codeSent = await linkTelegramPhone(nonce, chatId, phone);
       } else if (phone) {
         const userId = `tg_${chatId}`;
         await ensureUser(userId, name);
         await ensureProfile({ $id: userId, name });
         await updateProfile(userId, { phone });
       }
-      await sendMessage(token, chatId, "Code sent. Enter it on the website.", {
-        remove_keyboard: true,
-      });
+      if (!codeSent) {
+        await sendMessage(token, chatId, BOT_COPY.open, {
+          parseMode: "HTML",
+          replyMarkup: { remove_keyboard: true },
+        });
+      }
       return ok();
     }
 
@@ -99,7 +112,10 @@ export async function POST(request: NextRequest) {
       const nonce = text.slice("/start phone_".length).trim();
       if (nonce) {
         await markPhoneRequest(chatId, nonce);
-        await sendMessage(token, chatId, "Share your phone to continue.", shareKeyboard);
+        await sendMessage(token, chatId, BOT_COPY.sharePhone, {
+          parseMode: "HTML",
+          replyMarkup: shareKeyboard,
+        });
       }
       return ok();
     }
@@ -107,11 +123,9 @@ export async function POST(request: NextRequest) {
     if (text?.startsWith("/start otp_")) {
       const [nonce, phone] = text.slice("/start otp_".length).split("_");
       const delivered = nonce && phone ? await sendCode(nonce, chatId) : false;
-      await sendMessage(
-        token,
-        chatId,
-        delivered ? "Code sent. Enter it on the website." : "Expired. Start again.",
-      );
+      if (!delivered) {
+        await sendMessage(token, chatId, BOT_COPY.expired, { parseMode: "HTML" });
+      }
       return ok();
     }
 
@@ -120,11 +134,15 @@ export async function POST(request: NextRequest) {
       await ensureUser(userId, name);
       const profile = await ensureProfile({ $id: userId, name });
       const link = await createWebLoginTicket(userId);
-      await sendMessage(token, chatId, "Open icone.", {
-        inline_keyboard: [[{ text: "Open icone", url: link }]],
+      await sendMessage(token, chatId, BOT_COPY.open, {
+        parseMode: "HTML",
+        replyMarkup: { inline_keyboard: [[{ text: "Open icone", url: link }]] },
       });
       if (!profile.phone) {
-        await sendMessage(token, chatId, "Share your phone to continue.", shareKeyboard);
+        await sendMessage(token, chatId, BOT_COPY.sharePhone, {
+          parseMode: "HTML",
+          replyMarkup: shareKeyboard,
+        });
       }
     }
   } catch (error) {

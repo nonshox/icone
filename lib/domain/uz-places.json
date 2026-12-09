@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source": "uzinfocom digital-health-ig regions-cs (SOATO-based) + curated region/city metadata",
-  "generated": "2026-04-09",
+  "source": "uzinfocom digital-health-ig regions-cs (SOATO-based) + curated region/city metadata | cleaned and ordered 2026-12",
+  "generated": "2026-12-09",
   "places": [
     {
       "id": "toshkent-shahri",
@@ -30,7 +30,7 @@
     {
       "id": "bektemir",
       "name": "Bektemir tumani",
-      "ru": "╨æ╨╡╨║╤é╨╡╨╝╨╕╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бектемирский район",
       "en": "Bektemir district",
       "kind": "district",
       "parent": "toshkent",
@@ -42,7 +42,7 @@
     {
       "id": "mirobod",
       "name": "Mirobod tumani",
-      "ru": "╨£╨╕╤Ç╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Мирабадский район",
       "en": "Mirobod district",
       "kind": "district",
       "parent": "toshkent",
@@ -54,7 +54,7 @@
     {
       "id": "mirzo-ulugbek",
       "name": "Mirzo Ulug'bek tumani",
-      "ru": "╨£╨╕╤Ç╨╖╨╛-╨ú╨╗╤â╨│╨▒╨╡╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Мирзо-Улугбекский район",
       "en": "Mirzo Ulugbek district",
       "kind": "district",
       "parent": "toshkent",
@@ -66,8 +66,8 @@
     {
       "id": "olmazor",
       "name": "Olmazor tumani",
-      "ru": "╨É╨╗╨╝╨░╨╖╨░╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
-      "en": "Almazor district",
+      "ru": "Алмазарский район",
+      "en": "Olmazor district",
       "kind": "district",
       "parent": "toshkent",
       "lat": 0,
@@ -78,7 +78,7 @@
     {
       "id": "sergeli",
       "name": "Sergeli tumani",
-      "ru": "╨í╨╡╤Ç╨│╨╡╨╗╨╕╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Сергелийский район",
       "en": "Sergeli district",
       "kind": "district",
       "parent": "toshkent",
@@ -90,7 +90,7 @@
     {
       "id": "uchtepa",
       "name": "Uchtepa tumani",
-      "ru": "╨ú╤ç╤é╨╡╨┐╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Учтепинский район",
       "en": "Uchtepa district",
       "kind": "district",
       "parent": "toshkent",
@@ -102,7 +102,7 @@
     {
       "id": "yakkasaroy",
       "name": "Yakkasaroy tumani",
-      "ru": "╨»╨║╨║╨░╤ü╨░╤Ç╨░╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Яккасарайский район",
       "en": "Yakkasaroy district",
       "kind": "district",
       "parent": "toshkent",
@@ -114,7 +114,7 @@
     {
       "id": "yangihayot",
       "name": "Yangihayot tumani",
-      "ru": "╨»╨╜╨│╨╕╤à╨░╨╣╨╛╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Янгихаётский район",
       "en": "Yangihayot district",
       "kind": "district",
       "parent": "toshkent",
@@ -126,8 +126,8 @@
     {
       "id": "yashnobod",
       "name": "Yashnobod tumani",
-      "ru": "╨»╤ê╨╜╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
-      "en": "Yashnobad district",
+      "ru": "Яшнабадский район",
+      "en": "Yashnobod district",
       "kind": "district",
       "parent": "toshkent",
       "lat": 0,
@@ -138,7 +138,7 @@
     {
       "id": "yunusobod",
       "name": "Yunusobod tumani",
-      "ru": "╨«╨╜╤â╤ü╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Юнусабадский район",
       "en": "Yunusabad district",
       "kind": "district",
       "parent": "toshkent",
@@ -150,8 +150,8 @@
     {
       "id": "shayxontohur",
       "name": "Shayxontohur tumani",
-      "ru": "╨¿╨░╨╣╤à╨╛╨╜╤é╨╛╤à╤â╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
-      "en": "Shaykhontohur district",
+      "ru": "Шайхантахурский район",
+      "en": "Shaykhantakhur district",
       "kind": "district",
       "parent": "toshkent",
       "lat": 0,
@@ -162,7 +162,7 @@
     {
       "id": "chilonzor",
       "name": "Chilonzor tumani",
-      "ru": "╨º╨╕╨╗╨░╨╜╨╖╨░╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Чиланзарский район",
       "en": "Chilonzor district",
       "kind": "district",
       "parent": "toshkent",
@@ -186,19 +186,19 @@
     {
       "id": "angren",
       "name": "Angren shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨É╨╜╨│╤Ç╨╡╨╜",
+      "ru": "город Ангрен",
       "en": "Angren city",
       "kind": "city",
       "parent": "toshkent-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 41.0167,
+      "lng": 70.1436,
       "sort": 1,
       "active": true
     },
     {
       "id": "bekobod-toshkent",
       "name": "Bekobod shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨æ╨╡╨║╨░╨▒╨░╨┤",
+      "ru": "город Бекабад",
       "en": "Bekobod city",
       "kind": "city",
       "parent": "toshkent-viloyati",
@@ -210,19 +210,19 @@
     {
       "id": "nurafshon",
       "name": "Nurafshon shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨¥╤â╤Ç╨░╤ä╤ê╨╛╨╜",
+      "ru": "город Нурафшон",
       "en": "Nurafshon city",
       "kind": "city",
       "parent": "toshkent-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 40.9997,
+      "lng": 69.35,
       "sort": 3,
       "active": true
     },
     {
       "id": "ohangaron-toshkent",
       "name": "Ohangaron shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨É╤à╨░╨╜╨│╨░╤Ç╨░╨╜",
+      "ru": "город Ахангаран",
       "en": "Akhangaron city",
       "kind": "city",
       "parent": "toshkent-viloyati",
@@ -234,19 +234,19 @@
     {
       "id": "olmaliq",
       "name": "Olmaliq shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨É╨╗╨╝╨░╨╗╤ï╨║",
+      "ru": "город Алмалык",
       "en": "Almalyk city",
       "kind": "city",
       "parent": "toshkent-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 40.8447,
+      "lng": 69.5983,
       "sort": 5,
       "active": true
     },
     {
       "id": "yangiyol-toshkent",
       "name": "Yangiyo'l shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨»╨╜╨│╨╕╤Ä╨╗╤î",
+      "ru": "город Янгиюль",
       "en": "Yangiyol city",
       "kind": "city",
       "parent": "toshkent-viloyati",
@@ -258,19 +258,19 @@
     {
       "id": "chirchiq",
       "name": "Chirchiq shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨º╨╕╤Ç╤ç╨╕╨║",
+      "ru": "город Чирчик",
       "en": "Chirchik city",
       "kind": "city",
       "parent": "toshkent-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 41.4689,
+      "lng": 69.5822,
       "sort": 7,
       "active": true
     },
     {
       "id": "bekobod",
       "name": "Bekobod tumani",
-      "ru": "╨æ╨╡╨║╨╛╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бекобадский район",
       "en": "Bekobod district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -282,7 +282,7 @@
     {
       "id": "boka",
       "name": "Bo'ka tumani",
-      "ru": "╨æ╤â╨║╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Букинский район",
       "en": "Buka district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -294,7 +294,7 @@
     {
       "id": "bostonliq",
       "name": "Bo'stonliq tumani",
-      "ru": "╨æ╨╛╤ü╤é╨╛╨╜╨╗╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бостонликский район",
       "en": "Bostonliq district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -306,7 +306,7 @@
     {
       "id": "ohangaron",
       "name": "Ohangaron tumani",
-      "ru": "╨É╤à╨░╨╜╨│╨░╤Ç╨╛╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ахангаронский район",
       "en": "Akhangaron district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -318,7 +318,7 @@
     {
       "id": "oqqorgon",
       "name": "Oqqo'rg'on tumani",
-      "ru": "╨₧╨║╨║╤â╤Ç╨│╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Оккурганский район",
       "en": "Oqqorgan district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -330,7 +330,7 @@
     {
       "id": "parkent",
       "name": "Parkent tumani",
-      "ru": "╨ƒ╨░╤Ç╨║╨╡╨╜╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Паркентский район",
       "en": "Parkent district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -342,7 +342,7 @@
     {
       "id": "piskent",
       "name": "Piskent tumani",
-      "ru": "╨ƒ╤ü╨║╨╡╨╜╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Пскентский район",
       "en": "Piskent district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -354,7 +354,7 @@
     {
       "id": "qibray",
       "name": "Qibray tumani",
-      "ru": "╨Ü╨╕╨▒╤Ç╨░╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Кибрайский район",
       "en": "Qibray district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -366,7 +366,7 @@
     {
       "id": "quyi-chirchiq",
       "name": "Quyi Chirchiq tumani",
-      "ru": "╨Ü╤â╨╣╨╕-╨º╨╕╤Ç╤ç╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Куйи-Чирчикский район",
       "en": "Kuyi Chirchik district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -378,7 +378,7 @@
     {
       "id": "toshkent-toshkent",
       "name": "Toshkent tumani",
-      "ru": "╨ó╨░╤ê╨║╨╡╨╜╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ташкентский район",
       "en": "Tashkent district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -390,7 +390,7 @@
     {
       "id": "yangiyol",
       "name": "Yangiyo'l tumani",
-      "ru": "╨»╨╜╨│╨╕╤Ä╨╗╤î╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Янгиюльский район",
       "en": "Yangiyol district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -402,7 +402,7 @@
     {
       "id": "yuqori-chirchiq",
       "name": "Yuqori Chirchiq tumani",
-      "ru": "╨«╨║╨╛╤Ç╨╕ ╨º╨╕╤Ç╤ç╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Юкори Чирчикский район",
       "en": "Yukori Chirchik district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -414,7 +414,7 @@
     {
       "id": "zangiota",
       "name": "Zangiota tumani",
-      "ru": "╨ù╨░╨╜╨│╨╕╨╛╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Зангиотский район",
       "en": "Zangiota district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -426,7 +426,7 @@
     {
       "id": "orta-chirchiq",
       "name": "O'rta Chirchiq tumani",
-      "ru": "╨ú╤Ç╤é╨░ ╨º╨╕╤Ç╤ç╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Урта Чирчикский район",
       "en": "Orta Chirchik district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -438,7 +438,7 @@
     {
       "id": "chinoz",
       "name": "Chinoz tumani",
-      "ru": "╨º╨╕╨╜╨░╨╖╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Чиназский район",
       "en": "Chinoz district",
       "kind": "district",
       "parent": "toshkent-viloyati",
@@ -462,19 +462,19 @@
     {
       "id": "andijon-andijon",
       "name": "Andijon shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨É╨╜╨┤╨╕╨╢╨░╨╜",
+      "ru": "город Андижан",
       "en": "Andijan city",
       "kind": "city",
       "parent": "andijon-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 40.7821,
+      "lng": 72.3442,
       "sort": 1,
       "active": true
     },
     {
       "id": "xonobod",
       "name": "Xonobod shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨Ñ╨╛╨╜╨╛╨▒╨░╨┤",
+      "ru": "город Хонобад",
       "en": "Khonobod city",
       "kind": "city",
       "parent": "andijon-viloyati",
@@ -486,7 +486,7 @@
     {
       "id": "andijon",
       "name": "Andijon tumani",
-      "ru": "╨É╨╜╨┤╨╕╨╢╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Андижанский район",
       "en": "Andijan district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -498,7 +498,7 @@
     {
       "id": "asaka",
       "name": "Asaka tumani",
-      "ru": "╨É╤ü╨░╨║╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Асакинский район",
       "en": "Asaka district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -510,7 +510,7 @@
     {
       "id": "baliqchi",
       "name": "Baliqchi tumani",
-      "ru": "╨æ╨░╨╗╤ï╨║╤ç╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Балыкчинский район",
       "en": "Baliqchi district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -522,7 +522,7 @@
     {
       "id": "buloqboshi",
       "name": "Buloqboshi tumani",
-      "ru": "╨æ╤â╨╗╨╛╨║╨▒╨╛╤ê╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Булокбошинский район",
       "en": "Buloqboshi district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -534,7 +534,7 @@
     {
       "id": "boston",
       "name": "Bo'ston tumani",
-      "ru": "╨æ╨╛╤ü╤é╨╛╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бостонский район",
       "en": "Boston district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -546,7 +546,7 @@
     {
       "id": "izboskan",
       "name": "Izboskan tumani",
-      "ru": "╨ÿ╨╖╨▒╨╛╤ü╨║╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Избосканский район",
       "en": "Izboskan district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -558,7 +558,7 @@
     {
       "id": "jalaquduq",
       "name": "Jalaquduq tumani",
-      "ru": "╨ö╨╢╨░╨╗╨░╨║╤â╨┤╤â╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Джалакудукский район",
       "en": "Jalaquduk district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -570,7 +570,7 @@
     {
       "id": "marhamat",
       "name": "Marhamat tumani",
-      "ru": "╨£╨░╤Ç╤à╨░╨╝╨░╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Мархаматский район",
       "en": "Marhamat district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -582,7 +582,7 @@
     {
       "id": "oltinkol",
       "name": "Oltinko'l tumani",
-      "ru": "╨É╨╗╤é╤ï╨╜╨║╤â╨╗╤î╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Алтынкульский район",
       "en": "Altinkul district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -594,7 +594,7 @@
     {
       "id": "paxtaobod",
       "name": "Paxtaobod tumani",
-      "ru": "╨ƒ╨░╤à╤é╨░╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Пахтаабадский район",
       "en": "Pakhtaobod district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -606,7 +606,7 @@
     {
       "id": "qorgontepa",
       "name": "Qo'rg'ontepa tumani",
-      "ru": "╨Ü╨╛╤Ç╨│╨╛╨╜╤é╨╡╨┐╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Коргонтепинский район",
       "en": "Korgontepa district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -618,7 +618,7 @@
     {
       "id": "ulugnor",
       "name": "Ulug'nor tumani",
-      "ru": "╨ú╨╗╤â╨│╨╜╨╛╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Улугнорский район",
       "en": "Ulug'nor district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -630,7 +630,7 @@
     {
       "id": "xojaobod",
       "name": "Xo'jaobod tumani",
-      "ru": "╨Ñ╨╛╨┤╨╢╨░╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ходжаабадский район",
       "en": "Khojaobod district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -642,7 +642,7 @@
     {
       "id": "shahrixon",
       "name": "Shahrixon tumani",
-      "ru": "╨¿╨░╤à╤Ç╨╕╤à╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Шахриханский район",
       "en": "Shahrikhan district",
       "kind": "district",
       "parent": "andijon-viloyati",
@@ -666,19 +666,19 @@
     {
       "id": "buxoro-buxoro",
       "name": "Buxoro shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨æ╤â╤à╨░╤Ç╨░",
+      "ru": "город Бухара",
       "en": "Bukhara city",
       "kind": "city",
       "parent": "buxoro-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 39.7747,
+      "lng": 64.4286,
       "sort": 1,
       "active": true
     },
     {
       "id": "kogon-buxoro",
       "name": "Kogon shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨Ü╨░╨│╨░╨╜",
+      "ru": "город Каган",
       "en": "Kogon city",
       "kind": "city",
       "parent": "buxoro-viloyati",
@@ -690,7 +690,7 @@
     {
       "id": "buxoro",
       "name": "Buxoro tumani",
-      "ru": "╨æ╤â╤à╨░╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бухарский район",
       "en": "Bukhara district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -702,7 +702,7 @@
     {
       "id": "jondor",
       "name": "Jondor tumani",
-      "ru": "╨ö╨╢╨╛╨╜╨┤╨╛╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Джондорский район",
       "en": "Jondor district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -714,7 +714,7 @@
     {
       "id": "kogon",
       "name": "Kogon tumani",
-      "ru": "╨Ü╨╛╨│╨╛╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Когонский район",
       "en": "Kogon district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -726,7 +726,7 @@
     {
       "id": "olot",
       "name": "Olot tumani",
-      "ru": "╨₧╨╗╨╛╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Олотский район",
       "en": "Olot district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -738,7 +738,7 @@
     {
       "id": "peshku",
       "name": "Peshku tumani",
-      "ru": "╨ƒ╨╡╤ê╨║╤â╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Пешкунский район",
       "en": "Peshku district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -750,7 +750,7 @@
     {
       "id": "qorakol",
       "name": "Qorako'l tumani",
-      "ru": "╨Ü╨░╤Ç╨░╨║╨╛╨╗╤î╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Каракольский район",
       "en": "Qarakol district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -762,7 +762,7 @@
     {
       "id": "qorovulbozor",
       "name": "Qorovulbozor tumani",
-      "ru": "╨ô╨░╤Ç╨╛╨▓╤â╨╗╨▒╨░╨╖╨░╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Гаровулбазарский район",
       "en": "Qarovulbazar district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -774,7 +774,7 @@
     {
       "id": "romitan",
       "name": "Romitan tumani",
-      "ru": "╨á╨╛╨╝╨╕╤é╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ромитанский район",
       "en": "Romitan district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -786,7 +786,7 @@
     {
       "id": "vobkent",
       "name": "Vobkent tumani",
-      "ru": "╨Æ╨╛╨▒╨║╨╡╨╜╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Вобкентский район",
       "en": "Vobkent district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -798,7 +798,7 @@
     {
       "id": "gijduvon",
       "name": "G'ijduvon tumani",
-      "ru": "╨ô╨╕╨╢╨┤╤â╨▓╨╛╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Гиждувонский район",
       "en": "Gijduvon district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -810,7 +810,7 @@
     {
       "id": "shofirkon",
       "name": "Shofirkon tumani",
-      "ru": "╨¿╨╛╤ä╨╕╤Ç╨║╨╛╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Шофирконский район",
       "en": "Shofirkon district",
       "kind": "district",
       "parent": "buxoro-viloyati",
@@ -834,31 +834,31 @@
     {
       "id": "fargona-fargona",
       "name": "Farg'ona shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨ñ╨╡╤Ç╨│╨░╨╜╨░",
+      "ru": "город Фергана",
       "en": "Fergana city",
       "kind": "city",
       "parent": "fargona-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 40.3864,
+      "lng": 71.7864,
       "sort": 1,
       "active": true
     },
     {
       "id": "margilon",
       "name": "Marg'ilon shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨£╨░╤Ç╨│╨╕╨╗╨░╨╜",
+      "ru": "город Маргилан",
       "en": "Margilan city",
       "kind": "city",
       "parent": "fargona-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 40.4722,
+      "lng": 71.7247,
       "sort": 2,
       "active": true
     },
     {
       "id": "quvasoy",
       "name": "Quvasoy shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨Ü╤â╨▓╨░╤ü╨░╨╣",
+      "ru": "город Кувасай",
       "en": "Quvasoy city",
       "kind": "city",
       "parent": "fargona-viloyati",
@@ -870,19 +870,19 @@
     {
       "id": "qoqon",
       "name": "Qo'qon shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨Ü╨╛╨║╨╛╨╜",
+      "ru": "город Кокон",
       "en": "Qoqon city",
       "kind": "city",
       "parent": "fargona-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 40.5286,
+      "lng": 70.9425,
       "sort": 4,
       "active": true
     },
     {
       "id": "bagdod",
       "name": "Bag'dod tumani",
-      "ru": "╨æ╨░╨│╨┤╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Багдадский район",
       "en": "Baghdad district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -894,7 +894,7 @@
     {
       "id": "beshariq",
       "name": "Beshariq tumani",
-      "ru": "╨æ╨╡╤ê╨░╤Ç╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бешарикский район",
       "en": "Besharik district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -906,7 +906,7 @@
     {
       "id": "buvayda",
       "name": "Buvayda tumani",
-      "ru": "╨æ╤â╨▓╨░╨╣╨┤╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бувайдинский район",
       "en": "Buvayda district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -918,7 +918,7 @@
     {
       "id": "dangara",
       "name": "Dang'ara tumani",
-      "ru": "╨ö╨░╨╜╨│╨░╤Ç╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Дангаринский район",
       "en": "Dangara district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -930,7 +930,7 @@
     {
       "id": "fargona",
       "name": "Farg'ona tumani",
-      "ru": "╨ñ╨╡╤Ç╨│╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ферганский район",
       "en": "Fergana district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -942,7 +942,7 @@
     {
       "id": "furqat",
       "name": "Furqat tumani",
-      "ru": "╨ñ╤â╤Ç╨║╨░╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Фуркатский район",
       "en": "Furqat district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -954,7 +954,7 @@
     {
       "id": "oltiariq",
       "name": "Oltiariq tumani",
-      "ru": "╨₧╨╗╤é╨╕╨░╤Ç╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Олтиарикский район",
       "en": "Oltiarik district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -966,7 +966,7 @@
     {
       "id": "quva",
       "name": "Quva tumani",
-      "ru": "╨Ü╤â╨▓╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Кувинский район",
       "en": "Quva district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -978,7 +978,7 @@
     {
       "id": "qoshtepa",
       "name": "Qo'shtepa tumani",
-      "ru": "╨Ü╨╛╤ê╤é╨╡╨┐╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Коштепинский район",
       "en": "Qoshtepa district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -990,7 +990,7 @@
     {
       "id": "rishton",
       "name": "Rishton tumani",
-      "ru": "╨á╨╕╤ê╤é╨╛╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Риштонский район",
       "en": "Rishton district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -1002,7 +1002,7 @@
     {
       "id": "sox",
       "name": "So'x tumani",
-      "ru": "╨í╨╛╤à ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Сох район",
       "en": "Sokh district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -1014,7 +1014,7 @@
     {
       "id": "toshloq",
       "name": "Toshloq tumani",
-      "ru": "╨ó╨░╤ê╨╗╨╛╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ташлокский район",
       "en": "Tashlok district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -1026,7 +1026,7 @@
     {
       "id": "uchkoprik",
       "name": "Uchko'prik tumani",
-      "ru": "╨ú╤ç╨║╨╛╨┐╤Ç╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Учкоприкский район",
       "en": "Uchko'prik district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -1038,7 +1038,7 @@
     {
       "id": "yozyovon",
       "name": "Yozyovon tumani",
-      "ru": "╨ò╨╖╤æ╨▓╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Езёванский район",
       "en": "Yozyovan district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -1050,7 +1050,7 @@
     {
       "id": "ozbekiston",
       "name": "O'zbekiston tumani",
-      "ru": "╨ú╨╖╨▒╨╡╨║╨╕╤ü╤é╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Узбекистанский район",
       "en": "Uzbekistan district",
       "kind": "district",
       "parent": "fargona-viloyati",
@@ -1074,19 +1074,19 @@
     {
       "id": "jizzax",
       "name": "Jizzax shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨ö╨╢╨╕╨╖╨░╨║",
+      "ru": "город Джизак",
       "en": "Jizzakh city",
       "kind": "city",
       "parent": "jizzax-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 40.1158,
+      "lng": 67.8422,
       "sort": 1,
       "active": true
     },
     {
       "id": "arnasoy",
       "name": "Arnasoy tumani",
-      "ru": "╨É╤Ç╨╜╨░╤ü╨╛╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Арнасойский район",
       "en": "Arnasoy district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1098,7 +1098,7 @@
     {
       "id": "baxmal",
       "name": "Baxmal tumani",
-      "ru": "╨æ╨░╤à╨╝╨░╨╗╤î╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бахмальский район",
       "en": "Bakhmal district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1110,7 +1110,7 @@
     {
       "id": "dostlik",
       "name": "Do'stlik tumani",
-      "ru": "╨ö╤â╤ü╤é╨╗╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Дустликский район",
       "en": "Dustlik district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1122,7 +1122,7 @@
     {
       "id": "forish",
       "name": "Forish tumani",
-      "ru": "╨ñ╨╛╤Ç╨╕╤ê╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Форишский район",
       "en": "Forish district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1134,7 +1134,7 @@
     {
       "id": "mirzachol",
       "name": "Mirzacho'l tumani",
-      "ru": "╨£╨╕╤Ç╨╖╨░╤ç╨╛╨╗╤î╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Мирзачольский район",
       "en": "Mirzachol district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1146,7 +1146,7 @@
     {
       "id": "paxtakor",
       "name": "Paxtakor tumani",
-      "ru": "╨ƒ╨░╤à╤é╨░╨║╨╛╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Пахтакорский район",
       "en": "Pakhtakor district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1158,7 +1158,7 @@
     {
       "id": "yangiobod",
       "name": "Yangiobod tumani",
-      "ru": "╨»╨╜╨│╨╕╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Янгиабадский район",
       "en": "Yangiabad district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1170,7 +1170,7 @@
     {
       "id": "zafarobod",
       "name": "Zafarobod tumani",
-      "ru": "╨ù╨░╤ä╨░╤Ç╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Зафарабадский район",
       "en": "Zafarobod district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1182,7 +1182,7 @@
     {
       "id": "zarbdor",
       "name": "Zarbdor tumani",
-      "ru": "╨ù╨░╤Ç╨▒╨┤╨╛╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Зарбдорский район",
       "en": "Zarbdor district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1194,7 +1194,7 @@
     {
       "id": "zomin",
       "name": "Zomin tumani",
-      "ru": "╨ù╨╛╨╝╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Зоминский район",
       "en": "Zomin district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1206,7 +1206,7 @@
     {
       "id": "gallaorol",
       "name": "G'allaorol tumani",
-      "ru": "╨ô╨░╨╗╨╗╨░╨╛╤Ç╨╛╨╗╤î╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Галлаорольский район",
       "en": "Gallaorol district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1218,7 +1218,7 @@
     {
       "id": "sharof-rashidov",
       "name": "Sharof Rashidov tumani",
-      "ru": "╨¿╨░╤Ç╨╛╤ä ╨á╨░╤ê╨╕╨┤╨╛╨▓╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Шароф Рашидовский район",
       "en": "Sharof Rashidov district",
       "kind": "district",
       "parent": "jizzax-viloyati",
@@ -1242,31 +1242,31 @@
     {
       "id": "urganch-xorazm",
       "name": "Urganch shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨ú╤Ç╨│╨╡╨╜╤ç",
+      "ru": "город Ургенч",
       "en": "Urgench city",
       "kind": "city",
       "parent": "xorazm-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 41.55,
+      "lng": 60.6333,
       "sort": 1,
       "active": true
     },
     {
       "id": "xiva-xorazm",
       "name": "Xiva shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨Ñ╨╕╨▓╨░",
+      "ru": "город Хива",
       "en": "Khiva city",
       "kind": "city",
       "parent": "xorazm-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 41.3783,
+      "lng": 60.3639,
       "sort": 2,
       "active": true
     },
     {
       "id": "bogot",
       "name": "Bog'ot tumani",
-      "ru": "╨æ╨╛╨│╨╛╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Боготский район",
       "en": "Bogot district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1278,7 +1278,7 @@
     {
       "id": "gurlan",
       "name": "Gurlan tumani",
-      "ru": "╨ô╤â╤Ç╨╗╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Гурланский район",
       "en": "Gurlan district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1290,7 +1290,7 @@
     {
       "id": "hazorasp",
       "name": "Hazorasp tumani",
-      "ru": "╨É╨╖╨╛╤Ç╨░╤ü╨┐╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Азораспский район",
       "en": "Hazorasp district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1302,7 +1302,7 @@
     {
       "id": "qoshkopir",
       "name": "Qo'shko'pir tumani",
-      "ru": "╨Ü╨╛╤ê╨║╨╛╨┐╨╕╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Кошкопирский район",
       "en": "Qoshkopir district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1314,7 +1314,7 @@
     {
       "id": "tuproqqala",
       "name": "Tuproqqal'a tumani",
-      "ru": "╨ó╤â╨┐╤Ç╨╛╨║╨║╨░╨╗╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Тупроккалинский район",
       "en": "Tuproqqala district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1326,7 +1326,7 @@
     {
       "id": "urganch",
       "name": "Urganch tumani",
-      "ru": "╨ú╤Ç╨│╨╡╨╜╤ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ургенчский район",
       "en": "Urgench district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1338,7 +1338,7 @@
     {
       "id": "xiva",
       "name": "Xiva tumani",
-      "ru": "╨Ñ╨╕╨▓╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Хивинский район",
       "en": "Khiva district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1350,7 +1350,7 @@
     {
       "id": "xonqa",
       "name": "Xonqa tumani",
-      "ru": "╨Ñ╨╛╨╜╨║╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Хонкинский район",
       "en": "Khonka district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1362,7 +1362,7 @@
     {
       "id": "yangiariq",
       "name": "Yangiariq tumani",
-      "ru": "╨»╨╜╨│╨╕╨░╤Ç╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Янгиарикский район",
       "en": "Yangiariq district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1374,7 +1374,7 @@
     {
       "id": "yangibozor",
       "name": "Yangibozor tumani",
-      "ru": "╨»╨╜╨│╨╕╨▒╨░╨╖╨╛╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Янгибазорский район",
       "en": "Yangibozor district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1386,7 +1386,7 @@
     {
       "id": "shovot",
       "name": "Shovot tumani",
-      "ru": "╨¿╨╛╨▓╨╛╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Шовотский район",
       "en": "Shovot district",
       "kind": "district",
       "parent": "xorazm-viloyati",
@@ -1410,19 +1410,19 @@
     {
       "id": "namangan-namangan",
       "name": "Namangan shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨¥╨░╨╝╨░╨╜╨│╨░╨╜",
+      "ru": "город Наманган",
       "en": "Namangan city",
       "kind": "city",
       "parent": "namangan-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 40.9983,
+      "lng": 71.6726,
       "sort": 1,
       "active": true
     },
     {
       "id": "kosonsoy",
       "name": "Kosonsoy tumani",
-      "ru": "╨Ü╨╛╤ü╨╛╨╜╤ü╨╛╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Косонсойский район",
       "en": "Kosonsoy district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1434,7 +1434,7 @@
     {
       "id": "mingbuloq",
       "name": "Mingbuloq tumani",
-      "ru": "╨£╨╕╨╜╨│╨▒╤â╨╗╨╛╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Мингбулокский район",
       "en": "Mingbulok district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1446,7 +1446,7 @@
     {
       "id": "namangan",
       "name": "Namangan tumani",
-      "ru": "╨¥╨░╨╝╨░╨╜╨│╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Наманганский район",
       "en": "Namangan district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1458,7 +1458,7 @@
     {
       "id": "norin",
       "name": "Norin tumani",
-      "ru": "╨¥╨╛╤Ç╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Норинский район",
       "en": "Norin district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1470,7 +1470,7 @@
     {
       "id": "pop",
       "name": "Pop tumani",
-      "ru": "╨ƒ╨░╨┐╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Папский район",
       "en": "Pop district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1482,7 +1482,7 @@
     {
       "id": "toraqorgon",
       "name": "To'raqo'rg'on tumani",
-      "ru": "╨ó╤â╤Ç╨░╨║╤â╤Ç╨│╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Туракурганский район",
       "en": "Turakurgan district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1494,7 +1494,7 @@
     {
       "id": "uychi",
       "name": "Uychi tumani",
-      "ru": "╨ú╨╣╤ç╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Уйчинский район",
       "en": "Uychi district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1506,7 +1506,7 @@
     {
       "id": "uchqorgon",
       "name": "Uchqo'rg'on tumani",
-      "ru": "╨ú╤ç╨║╤â╤Ç╨│╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Учкурганский район",
       "en": "Uchkurgan district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1518,7 +1518,7 @@
     {
       "id": "yangiqorgon",
       "name": "Yangiqo'rg'on tumani",
-      "ru": "╨»╨╜╨│╨╕╨║╤â╤Ç╨│╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Янгикурганский район",
       "en": "Yangikurgan district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1530,7 +1530,7 @@
     {
       "id": "chortoq",
       "name": "Chortoq tumani",
-      "ru": "╨º╨╛╤Ç╤é╨╛╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Чортокский район",
       "en": "Chortoq district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1542,7 +1542,7 @@
     {
       "id": "chust",
       "name": "Chust tumani",
-      "ru": "╨º╤â╤ü╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Чустский район",
       "en": "Chust district",
       "kind": "district",
       "parent": "namangan-viloyati",
@@ -1566,31 +1566,31 @@
     {
       "id": "navoiy",
       "name": "Navoiy shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨¥╨░╨▓╨╛╨╕",
+      "ru": "город Навои",
       "en": "Navoi city",
       "kind": "city",
       "parent": "navoiy-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 40.0844,
+      "lng": 65.3792,
       "sort": 1,
       "active": true
     },
     {
       "id": "zarafshon",
       "name": "Zarafshon shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨ù╨░╤Ç╨░╨▓╤ê╨░╨╜",
+      "ru": "город Заравшан",
       "en": "Zarafshon city",
       "kind": "city",
       "parent": "navoiy-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 41.5692,
+      "lng": 64.2167,
       "sort": 2,
       "active": true
     },
     {
       "id": "gozgon",
       "name": "G'ozg'on shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨ô╨╛╨╖╨│╨░╨╜",
+      "ru": "город Гозган",
       "en": "Gozgan city",
       "kind": "city",
       "parent": "navoiy-viloyati",
@@ -1602,7 +1602,7 @@
     {
       "id": "karmana",
       "name": "Karmana tumani",
-      "ru": "╨Ü╨░╤Ç╨╝╨░╨╜╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Карманинский район",
       "en": "Karmana district",
       "kind": "district",
       "parent": "navoiy-viloyati",
@@ -1614,7 +1614,7 @@
     {
       "id": "konimex",
       "name": "Konimex tumani",
-      "ru": "╨Ü╨╛╨╜╨╕╨╝╨╡╤à╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Конимехский район",
       "en": "Konimeh district",
       "kind": "district",
       "parent": "navoiy-viloyati",
@@ -1626,7 +1626,7 @@
     {
       "id": "navbahor",
       "name": "Navbahor tumani",
-      "ru": "╨¥╨░╨▓╨▒╨░╤à╨╛╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Навбахорский район",
       "en": "Navbahor district",
       "kind": "district",
       "parent": "navoiy-viloyati",
@@ -1638,7 +1638,7 @@
     {
       "id": "nurota",
       "name": "Nurota tumani",
-      "ru": "╨¥╤â╤Ç╨░╤é╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Нуратинский район",
       "en": "Nurota district",
       "kind": "district",
       "parent": "navoiy-viloyati",
@@ -1650,7 +1650,7 @@
     {
       "id": "qiziltepa",
       "name": "Qiziltepa tumani",
-      "ru": "╨Ü╨╕╨╖╨╕╨╗╤é╨╡╨┐╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Кизилтепинский район",
       "en": "Kiziltepa district",
       "kind": "district",
       "parent": "navoiy-viloyati",
@@ -1662,7 +1662,7 @@
     {
       "id": "tomdi",
       "name": "Tomdi tumani",
-      "ru": "╨ó╨╛╨╝╨┤╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Томдинский район",
       "en": "Tomdi district",
       "kind": "district",
       "parent": "navoiy-viloyati",
@@ -1674,7 +1674,7 @@
     {
       "id": "uchquduq",
       "name": "Uchquduq tumani",
-      "ru": "╨ú╤ç╨║╤â╨┤╤â╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Учкудукский район",
       "en": "Uchkuduk district",
       "kind": "district",
       "parent": "navoiy-viloyati",
@@ -1686,7 +1686,7 @@
     {
       "id": "xatirchi",
       "name": "Xatirchi tumani",
-      "ru": "╨Ñ╨░╤é╤ï╤Ç╤ç╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Хатырчинский район",
       "en": "Khatirchi district",
       "kind": "district",
       "parent": "navoiy-viloyati",
@@ -1710,19 +1710,19 @@
     {
       "id": "qarshi-qashqadaryo",
       "name": "Qarshi shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨Ü╨░╤Ç╤ê╨╕",
+      "ru": "город Карши",
       "en": "Qarshi city",
       "kind": "city",
       "parent": "qashqadaryo-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 38.8606,
+      "lng": 65.789,
       "sort": 1,
       "active": true
     },
     {
       "id": "shahrisabz-qashqadaryo",
       "name": "Shahrisabz shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨¿╨░╤à╤Ç╨╕╤ü╨░╨▒╨╖",
+      "ru": "город Шахрисабз",
       "en": "Shahrisabz city",
       "kind": "city",
       "parent": "qashqadaryo-viloyati",
@@ -1734,7 +1734,7 @@
     {
       "id": "dehqonobod",
       "name": "Dehqonobod tumani",
-      "ru": "╨ö╨╡╤à╨║╨░╨╜╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Дехканабадский район",
       "en": "Dehkanabad district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1746,7 +1746,7 @@
     {
       "id": "kasbi",
       "name": "Kasbi tumani",
-      "ru": "╨Ü╨░╤ü╨▒╨╕╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Касбийский район",
       "en": "Kasbi district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1758,7 +1758,7 @@
     {
       "id": "kitob",
       "name": "Kitob tumani",
-      "ru": "╨Ü╨╕╤é╨╛╨▒╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Китобский район",
       "en": "Kitob district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1770,7 +1770,7 @@
     {
       "id": "koson",
       "name": "Koson tumani",
-      "ru": "╨Ü╨╛╤ü╨╛╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Косонский район",
       "en": "Koson district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1782,7 +1782,7 @@
     {
       "id": "ko-kdala",
       "name": "KoΓÇÿkdala tumani",
-      "ru": "╨Ü╨╛╨║╨┤╨░╨╗╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Кокдалинский район",
       "en": "Kokdala district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1794,7 +1794,7 @@
     {
       "id": "mirishkor",
       "name": "Mirishkor tumani",
-      "ru": "╨£╨╕╤Ç╨╕╤ê╨║╨╛╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Миришкорский район",
       "en": "Mirishkor district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1806,7 +1806,7 @@
     {
       "id": "muborak",
       "name": "Muborak tumani",
-      "ru": "╨£╤â╨▒╨╛╤Ç╨░╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Муборакский район",
       "en": "Muborak district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1818,7 +1818,7 @@
     {
       "id": "nishon",
       "name": "Nishon tumani",
-      "ru": "╨¥╨╕╤ê╨╛╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Нишонский район",
       "en": "Nishon district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1830,7 +1830,7 @@
     {
       "id": "qamashi",
       "name": "Qamashi tumani",
-      "ru": "╨Ü╨░╨╝╨░╤ê╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Камашинский район",
       "en": "Qamashi district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1842,7 +1842,7 @@
     {
       "id": "qarshi",
       "name": "Qarshi tumani",
-      "ru": "╨Ü╨░╤Ç╤ê╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Каршинский район",
       "en": "Karshi district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1854,7 +1854,7 @@
     {
       "id": "yakkabog",
       "name": "Yakkabog' tumani",
-      "ru": "╨»╨║╨║╨░╨▒╨╛╨│╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Яккабогский район",
       "en": "Yakkabog district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1866,7 +1866,7 @@
     {
       "id": "guzor",
       "name": "G'uzor tumani",
-      "ru": "╨ô╤â╨╖╨╛╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Гузорский район",
       "en": "Guzor district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1878,7 +1878,7 @@
     {
       "id": "shahrisabz",
       "name": "Shahrisabz tumani",
-      "ru": "╨¿╨░╤à╤Ç╨╕╤ü╨░╨▒╨╖╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Шахрисабзский район",
       "en": "Shahrisabz district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1890,7 +1890,7 @@
     {
       "id": "chiroqchi",
       "name": "Chiroqchi tumani",
-      "ru": "╨º╨╕╤Ç╨╛╨║╤ç╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Чирокчинский район",
       "en": "Chiroqchi district",
       "kind": "district",
       "parent": "qashqadaryo-viloyati",
@@ -1914,19 +1914,19 @@
     {
       "id": "nukus-qq",
       "name": "Nukus shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨¥╤â╨║╤â╤ü",
+      "ru": "город Нукус",
       "en": "Nukus city",
       "kind": "city",
       "parent": "qoraqalpogiston",
-      "lat": 0,
-      "lng": 0,
+      "lat": 42.4531,
+      "lng": 59.6103,
       "sort": 1,
       "active": true
     },
     {
       "id": "amudaryo",
       "name": "Amudaryo tumani",
-      "ru": "╨É╨╝╤â╨┤╨░╤Ç╤î╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Амударьинский район",
       "en": "Amu Darya district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -1938,7 +1938,7 @@
     {
       "id": "beruniy",
       "name": "Beruniy tumani",
-      "ru": "╨æ╨╡╤Ç╤â╨╜╨╕╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Берунийский район",
       "en": "Beruni district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -1950,7 +1950,7 @@
     {
       "id": "bozatov",
       "name": "Bo'zatov tumani",
-      "ru": "╨æ╨╛╨╖╨░╤é╨╛╨▓╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бозатовский район",
       "en": "Bozatov district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -1962,7 +1962,7 @@
     {
       "id": "ellikqal-a",
       "name": "EllikqalΓÇÖa tumani",
-      "ru": "╨¡╨╗╨╗╨╕╨║╨║╨░╨╗╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Элликкалинский район",
       "en": "EllikkalΓÇÖa district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -1974,7 +1974,7 @@
     {
       "id": "kegeyli",
       "name": "Kegeyli tumani",
-      "ru": "╨Ü╨╡╨│╨╡╨╣╨╗╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Кегейлинский район",
       "en": "Kegeyli district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -1986,7 +1986,7 @@
     {
       "id": "moynoq",
       "name": "Mo'ynoq tumani",
-      "ru": "╨£╤â╨╣╨╜╨░╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Муйнакский район",
       "en": "Muynaq district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -1998,7 +1998,7 @@
     {
       "id": "nukus",
       "name": "Nukus tumani",
-      "ru": "╨¥╤â╨║╤â╤ü╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Нукусский район",
       "en": "Nukus district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -2010,7 +2010,7 @@
     {
       "id": "qonlikol",
       "name": "Qonliko'l tumani",
-      "ru": "╨Ü╨╛╨╜╨╗╨╕╨║╨╛╨╗╤î╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Конликольский район",
       "en": "Qonlikol district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -2022,7 +2022,7 @@
     {
       "id": "qoraozak",
       "name": "Qorao'zak tumani",
-      "ru": "╨Ü╨░╤Ç╨░╨╛╨╖╨░╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Караозакский район",
       "en": "Qaraozak district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -2034,7 +2034,7 @@
     {
       "id": "qongirot",
       "name": "Qo'ng'irot tumani",
-      "ru": "╨Ü╨╛╨╜╨│╨╕╤Ç╨╛╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Конгиротский район",
       "en": "Kongirot district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -2046,7 +2046,7 @@
     {
       "id": "taxiatosh",
       "name": "Taxiatosh tumani",
-      "ru": "╨ó╨░╨║╤ü╨╕╨░╤é╨░╤ê╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Таксиаташский район",
       "en": "Taxiatash district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -2058,7 +2058,7 @@
     {
       "id": "taxtakopir",
       "name": "Taxtako'pir tumani",
-      "ru": "╨ó╨░╤à╤é╨║╨╛╨┐╨╕╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Тахткопирский район",
       "en": "Takhtkopir district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -2070,7 +2070,7 @@
     {
       "id": "tortkol",
       "name": "To'rtko'l tumani",
-      "ru": "╨ó╨╛╤Ç╤é╨║╤â╨╗╤î╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Торткульский район",
       "en": "Tortkul district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -2082,7 +2082,7 @@
     {
       "id": "xojayli",
       "name": "Xo'jayli tumani",
-      "ru": "╨Ñ╨╛╨┤╨╢╨░╨╗╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ходжалинский район",
       "en": "Khojaly district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -2094,7 +2094,7 @@
     {
       "id": "shumanay",
       "name": "Shumanay tumani",
-      "ru": "╨¿╤â╨╝╨░╨╜╨░╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Шуманайский район",
       "en": "Shumanay district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -2106,7 +2106,7 @@
     {
       "id": "chimboy",
       "name": "Chimboy tumani",
-      "ru": "╨º╨╕╨╝╨▒╨╛╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Чимбойский район",
       "en": "Chimboy district",
       "kind": "district",
       "parent": "qoraqalpogiston",
@@ -2130,7 +2130,7 @@
     {
       "id": "kattaqorgon-samarqand",
       "name": "Kattaqo'rg'on shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨Ü╨░╤é╤é╨░╨║╤â╤Ç╨│╨░╨╜",
+      "ru": "город Каттакурган",
       "en": "Kattakurgan city",
       "kind": "city",
       "parent": "samarqand-viloyati",
@@ -2142,19 +2142,19 @@
     {
       "id": "samarqand-samarqand",
       "name": "Samarqand shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨í╨░╨╝╨░╤Ç╨║╨░╨╜╨┤",
+      "ru": "город Самарканд",
       "en": "Samarkand city",
       "kind": "city",
       "parent": "samarqand-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 39.6542,
+      "lng": 66.9597,
       "sort": 2,
       "active": true
     },
     {
       "id": "bulungur",
       "name": "Bulung'ur tumani",
-      "ru": "╨æ╤â╨╗╤â╨╜╨│╤â╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Булунгурский район",
       "en": "Bulungur district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2166,7 +2166,7 @@
     {
       "id": "ishtixon",
       "name": "Ishtixon tumani",
-      "ru": "╨ÿ╤ê╤é╨╕╤à╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Иштиханский район",
       "en": "Ishtikhan district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2178,7 +2178,7 @@
     {
       "id": "jomboy",
       "name": "Jomboy tumani",
-      "ru": "╨ö╨╢╨╛╨╝╨▒╨╛╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Джомбойский район",
       "en": "Jomboy district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2190,7 +2190,7 @@
     {
       "id": "kattaqorgon",
       "name": "Kattaqo'rg'on tumani",
-      "ru": "╨Ü╨░╤é╤é╨░╨║╤â╤Ç╨│╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Каттакурганский район",
       "en": "Kattakurgan district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2202,7 +2202,7 @@
     {
       "id": "narpay",
       "name": "Narpay tumani",
-      "ru": "╨¥╨░╤Ç╨┐╨░╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Нарпайский район",
       "en": "Narpay district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2214,7 +2214,7 @@
     {
       "id": "nurobod",
       "name": "Nurobod tumani",
-      "ru": "╨¥╤â╤Ç╨╛╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Нуробадский район",
       "en": "Nurobad district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2226,7 +2226,7 @@
     {
       "id": "oqdaryo",
       "name": "Oqdaryo tumani",
-      "ru": "╨₧╨║╨┤╨░╤Ç╤î╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Окдарьинский район",
       "en": "Oqdaryo district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2238,7 +2238,7 @@
     {
       "id": "pastdargom",
       "name": "Pastdarg'om tumani",
-      "ru": "╨ƒ╨░╤ü╤é╨┤╨░╤Ç╨│╨╛╨╝╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Пастдаргомский район",
       "en": "Pastdarg'om district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2250,7 +2250,7 @@
     {
       "id": "paxtachi",
       "name": "Paxtachi tumani",
-      "ru": "╨ƒ╨░╤à╤é╨░╤ç╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Пахтачинский район",
       "en": "Pakhtachi district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2262,7 +2262,7 @@
     {
       "id": "payariq",
       "name": "Payariq tumani",
-      "ru": "╨ƒ╨░╤Å╤Ç╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Паярикский район",
       "en": "Payariq district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2274,7 +2274,7 @@
     {
       "id": "qoshrabot",
       "name": "Qo'shrabot tumani",
-      "ru": "╨Ü╨╛╤ê╤Ç╨░╨▒╨╛╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Кошработский район",
       "en": "Koshrabot district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2286,7 +2286,7 @@
     {
       "id": "samarqand",
       "name": "Samarqand tumani",
-      "ru": "╨í╨░╨╝╨░╤Ç╨║╨░╨╜╨┤╤ü╨║╨░╤Å ╨╛╨▒╨╗╨░╤ü╤é╤î",
+      "ru": "Самаркандская область",
       "en": "Samarkand district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2298,7 +2298,7 @@
     {
       "id": "toyloq",
       "name": "Toyloq tumani",
-      "ru": "╨ó╨╛╨╣╨╗╨░╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Тойлакский район",
       "en": "Toylaq district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2310,7 +2310,7 @@
     {
       "id": "urgut",
       "name": "Urgut tumani",
-      "ru": "╨ú╤Ç╨│╤â╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ургутский район",
       "en": "Urgut district",
       "kind": "district",
       "parent": "samarqand-viloyati",
@@ -2334,19 +2334,19 @@
     {
       "id": "guliston-sirdaryo",
       "name": "Guliston shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨ô╤â╨╗╨╕╤ü╤é╨░╨╜",
+      "ru": "город Гулистан",
       "en": "Guliston city",
       "kind": "city",
       "parent": "sirdaryo-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 40.4897,
+      "lng": 68.7842,
       "sort": 1,
       "active": true
     },
     {
       "id": "yangiyer",
       "name": "Yangiyer shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨»╨╜╨│╨╕╨╡╤Ç",
+      "ru": "город Янгиер",
       "en": "Yangiyer city",
       "kind": "city",
       "parent": "sirdaryo-viloyati",
@@ -2358,7 +2358,7 @@
     {
       "id": "shirin",
       "name": "Shirin shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨¿╨╕╤Ç╨╕╨╜",
+      "ru": "город Ширин",
       "en": "Shirin city",
       "kind": "city",
       "parent": "sirdaryo-viloyati",
@@ -2370,7 +2370,7 @@
     {
       "id": "boyovut",
       "name": "Boyovut tumani",
-      "ru": "╨æ╨╛╨╣╨╛╨▓╤â╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бойовутский район",
       "en": "Boyovut district",
       "kind": "district",
       "parent": "sirdaryo-viloyati",
@@ -2382,7 +2382,7 @@
     {
       "id": "guliston",
       "name": "Guliston tumani",
-      "ru": "╨ô╤â╨╗╨╕╤ü╤é╨╛╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Гулистонский район",
       "en": "Guliston district",
       "kind": "district",
       "parent": "sirdaryo-viloyati",
@@ -2394,7 +2394,7 @@
     {
       "id": "mirzaobod",
       "name": "Mirzaobod tumani",
-      "ru": "╨£╨╕╤Ç╨╖╨░╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Мирзаабадский район",
       "en": "Mirzaabad district",
       "kind": "district",
       "parent": "sirdaryo-viloyati",
@@ -2406,7 +2406,7 @@
     {
       "id": "oqoltin",
       "name": "Oqoltin tumani",
-      "ru": "╨₧╨║╨╛╨╗╤é╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Околтинский район",
       "en": "Oqoltin district",
       "kind": "district",
       "parent": "sirdaryo-viloyati",
@@ -2418,7 +2418,7 @@
     {
       "id": "sardoba",
       "name": "Sardoba tumani",
-      "ru": "╨í╨░╤Ç╨┤╨╛╨▒╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Сардобинский район",
       "en": "Sardoba district",
       "kind": "district",
       "parent": "sirdaryo-viloyati",
@@ -2430,7 +2430,7 @@
     {
       "id": "sayxunobod",
       "name": "Sayxunobod tumani",
-      "ru": "╨í╨░╨╣╤à╤â╨╜╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Сайхунабадский район",
       "en": "Saykhunabad district",
       "kind": "district",
       "parent": "sirdaryo-viloyati",
@@ -2442,7 +2442,7 @@
     {
       "id": "sirdaryo",
       "name": "Sirdaryo tumani",
-      "ru": "╨í╤ï╤Ç╨┤╨░╤Ç╤î╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Сырдарьинский район",
       "en": "Syrdaryo district",
       "kind": "district",
       "parent": "sirdaryo-viloyati",
@@ -2454,7 +2454,7 @@
     {
       "id": "xovos",
       "name": "Xovos tumani",
-      "ru": "╨Ñ╨╛╨▓╨╛╤ü╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ховосский район",
       "en": "Xovos district",
       "kind": "district",
       "parent": "sirdaryo-viloyati",
@@ -2478,19 +2478,19 @@
     {
       "id": "termiz-surxondaryo",
       "name": "Termiz shahri",
-      "ru": "╨│╨╛╤Ç╨╛╨┤ ╨ó╨╡╤Ç╨╝╨╡╨╖",
+      "ru": "город Термез",
       "en": "Termez city",
       "kind": "city",
       "parent": "surxondaryo-viloyati",
-      "lat": 0,
-      "lng": 0,
+      "lat": 37.2242,
+      "lng": 67.2783,
       "sort": 1,
       "active": true
     },
     {
       "id": "angor",
       "name": "Angor tumani",
-      "ru": "╨É╨╜╨│╨╛╤Ç╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Ангорский район",
       "en": "Angor district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2502,7 +2502,7 @@
     {
       "id": "bandixon",
       "name": "Bandixon tumani",
-      "ru": "╨æ╨░╨╜╨┤╨╕╤à╨╛╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Бандихонский район",
       "en": "Bandikhon district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2514,7 +2514,7 @@
     {
       "id": "boysun",
       "name": "Boysun tumani",
-      "ru": "╨æ╨░╨╣╤ü╤â╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Байсунский район",
       "en": "Boysun district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2526,7 +2526,7 @@
     {
       "id": "denov",
       "name": "Denov tumani",
-      "ru": "╨ö╨╡╨╜╨╛╨▓╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Деновский район",
       "en": "Denov district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2538,7 +2538,7 @@
     {
       "id": "jarqorgon",
       "name": "Jarqo'rg'on tumani",
-      "ru": "╨û╨░╤Ç╨║╤â╤Ç╨│╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Жаркурганский район",
       "en": "Zharkurgan district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2550,7 +2550,7 @@
     {
       "id": "muzrabot",
       "name": "Muzrabot tumani",
-      "ru": "╨£╤â╨╖╤Ç╨░╨▒╨╛╤é╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Музработский район",
       "en": "Muzrabot district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2562,7 +2562,7 @@
     {
       "id": "oltinsoy",
       "name": "Oltinsoy tumani",
-      "ru": "╨₧╨╗╤é╨╕╨╜╤ü╨╛╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Олтинсойский район",
       "en": "Oltinsoy district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2574,7 +2574,7 @@
     {
       "id": "qiziriq",
       "name": "Qiziriq tumani",
-      "ru": "╨Ü╨╕╨╖╨╕╤Ç╨╕╨║╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Кизирикский район",
       "en": "Kiziriq district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2586,7 +2586,7 @@
     {
       "id": "qumqorgon",
       "name": "Qumqo'rg'on tumani",
-      "ru": "╨Ü╤â╨╝╨║╤â╤Ç╨│╨░╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Кумкурганский район",
       "en": "Kumkurgan district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2598,7 +2598,7 @@
     {
       "id": "sariosiyo",
       "name": "Sariosiyo tumani",
-      "ru": "╨í╨░╤Ç╨╕╨╛╤ü╨╕╨╣╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Сариосийский район",
       "en": "Sariosiyo district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2610,7 +2610,7 @@
     {
       "id": "termiz",
       "name": "Termiz tumani",
-      "ru": "╨ó╨╡╤Ç╨╝╨╡╨╖╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Термезский район",
       "en": "Termez district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2622,7 +2622,7 @@
     {
       "id": "uzun",
       "name": "Uzun tumani",
-      "ru": "╨ú╨╖╤â╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Узунский район",
       "en": "Uzun district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2634,7 +2634,7 @@
     {
       "id": "sherobod",
       "name": "Sherobod tumani",
-      "ru": "╨¿╨╡╤Ç╨░╨▒╨░╨┤╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Шерабадский район",
       "en": "Sherobod district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",
@@ -2646,7 +2646,7 @@
     {
       "id": "shorchi",
       "name": "Sho'rchi tumani",
-      "ru": "╨¿╨╛╤Ç╤ç╨╕╨╜╤ü╨║╨╕╨╣ ╤Ç╨░╨╣╨╛╨╜",
+      "ru": "Шорчинский район",
       "en": "Shorchi district",
       "kind": "district",
       "parent": "surxondaryo-viloyati",

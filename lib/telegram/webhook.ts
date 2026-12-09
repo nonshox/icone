@@ -16,14 +16,27 @@ export function isValidSecret(provided: string | null, expected: string): boolea
   return actual.length === wanted.length && timingSafeEqual(actual, wanted);
 }
 
+type SendMessageOptions = {
+  replyMarkup?: Record<string, unknown>;
+  parseMode?: "HTML";
+};
+
 /** Best-effort bot reply. The webhook stays fast even if Telegram is down. */
 export async function sendMessage(
   token: string,
   chatId: number,
   text: string,
-  replyMarkup?: Record<string, unknown>,
+  options?: Record<string, unknown> | SendMessageOptions,
 ): Promise<void> {
+  const replyMarkup =
+    options && "replyMarkup" in options
+      ? (options as SendMessageOptions).replyMarkup
+      : (options as Record<string, unknown> | undefined);
+  const parseMode =
+    options && "parseMode" in options ? (options as SendMessageOptions).parseMode : undefined;
+
   const payload: Record<string, unknown> = { chat_id: chatId, text };
+  if (parseMode) payload.parse_mode = parseMode;
   if (replyMarkup) payload.reply_markup = replyMarkup;
 
   const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {

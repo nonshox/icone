@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 
 import { useT } from "@/lib/i18n/use-t";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import type { Place } from "@/lib/domain/types";
 import {
@@ -206,10 +207,10 @@ export function LocationPicker({
             }}
           >
             <SelectTrigger className="h-9 w-full">
-              <SelectValue placeholder={t("discovery.anyCity")} />
+              <SelectValue placeholder={t("discovery.anyDistrict")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__none__">{t("discovery.anyCity")}</SelectItem>
+              <SelectItem value="__none__">{t("discovery.anyDistrict")}</SelectItem>
               {districtsFiltered.map((d) => (
                 <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
               ))}
@@ -217,13 +218,15 @@ export function LocationPicker({
           </Select>
         </label>
         <div className="flex items-end sm:col-span-1">
-          <button
+          <Button
             type="button"
-            className="w-full rounded-md border border-border px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted/40"
+            variant="outline"
+            size="sm"
+            className="h-9 w-full text-xs"
             onClick={() => onChange({ regionId: undefined, cityId: undefined, city: "", districtId: undefined, district: "", lat: 0, lng: 0 })}
           >
             {t("common.clear")}
-          </button>
+          </Button>
         </div>
       </div>
       <div className="h-[280px] sm:h-[340px]">

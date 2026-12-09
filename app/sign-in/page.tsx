@@ -48,51 +48,51 @@ export default function SignInPage({
   searchParams: Promise<{ next?: string | string[] }>;
 }) {
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="flex h-svh max-h-svh flex-col overflow-x-clip bg-background">
       <Suspense fallback={null}>
         <RedirectIfSignedIn searchParams={searchParams} />
       </Suspense>
 
       <main
         id="main"
-        className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col px-6 py-8 sm:px-10"
+        className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-y-[clamp(0.25rem,1svh,0.75rem)] px-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-10 sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:pt-[max(1rem,env(safe-area-inset-top))]"
       >
         <div className="flex items-center justify-between gap-4">
           <Logo showName />
           <Link
             href="/"
             aria-label="Back"
-            className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted"
           >
             <ChevronLeft className="size-4" aria-hidden />
           </Link>
         </div>
 
-        <div className="flex flex-1 items-center justify-center py-10 sm:py-16">
+        <div className="flex min-h-0 items-center justify-center">
           <div className="w-full max-w-[28rem]">
-            <p className="eyebrow">
+            <p className="eyebrow text-[10px] sm:text-[11px]">
               <T k="auth.members" />
             </p>
-            <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-5xl">
+            <h1 className="mt-[clamp(0.25rem,1svh,0.75rem)] text-[clamp(1.5rem,5.2svh,3rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-balance sm:text-5xl">
               <T k="auth.welcome" />
             </h1>
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+            <p className="mt-[clamp(0.25rem,0.9svh,0.75rem)] max-w-sm text-[clamp(0.75rem,1.8svh,0.9375rem)] leading-[1.4] text-muted-foreground sm:text-[15px] sm:leading-relaxed">
               <T k="auth.subtitle" />
             </p>
 
-            <div className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-[var(--glass-shadow)] sm:p-7">
+            <div className="mt-[clamp(0.625rem,2svh,2rem)] rounded-3xl border border-border bg-card p-[clamp(0.875rem,2svh,1.75rem)]">
               <Suspense fallback={<FormSkeleton />}>
                 <AuthOptions />
               </Suspense>
             </div>
 
-            <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-[clamp(0.375rem,1.2svh,1.25rem)] text-center text-[10px] leading-snug text-muted-foreground sm:text-xs sm:leading-relaxed">
               <T k="auth.legal" />
             </p>
           </div>
         </div>
 
-        <p className="text-center text-xs text-muted-foreground">
+        <p className="text-center text-[11px] leading-tight text-muted-foreground sm:text-xs">
           <T k="auth.needHelp" />{" "}
           <a
             href={botLink}

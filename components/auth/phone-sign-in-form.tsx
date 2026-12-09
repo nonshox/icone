@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/lib/i18n/use-t";
 import { safeNextPath } from "@/lib/next-path";
+import { useLocaleStore } from "@/lib/store/locale";
 
 /** Telegram-only sign-in: share phone in bot, enter 4-digit code here. */
 export function PhoneSignInForm() {
@@ -24,6 +25,7 @@ export function PhoneSignInForm() {
   const params = useSearchParams();
   const next = safeNextPath(params.get("next"));
   const t = useT();
+  const locale = useLocaleStore((state) => state.locale);
 
   async function request() {
     setPending(true);
@@ -32,7 +34,7 @@ export function PhoneSignInForm() {
       const response = await fetch("/api/auth/phone/start", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ lang: locale }),
       });
       const data = (await response.json().catch(() => null)) as {
         botLink?: string;

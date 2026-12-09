@@ -507,7 +507,7 @@ export function BookExperience() {
               </DialogHeader>
               <div className="max-h-[60vh] space-y-4 overflow-y-auto px-5 py-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="book-region">Viloyat / shahar</Label>
+                  <Label htmlFor="book-region">{t("location.regionLabel")}</Label>
                   <Select
                     value={regionIdParam || ALL}
                     onValueChange={(value) => {
@@ -516,10 +516,10 @@ export function BookExperience() {
                     }}
                   >
                     <SelectTrigger id="book-region" className="h-9 w-full">
-                      <SelectValue>{regionIdParam ? (regionsQ.data?.find(r=>r.id===regionIdParam)?.name ?? "Tanlangan") : "Barchasi"}</SelectValue>
+                      <SelectValue>{regionIdParam ? (regionsQ.data?.find((r) => r.id === regionIdParam)?.name ?? t("discovery.anyCity")) : t("discovery.anyCity")}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={ALL}>Barchasi</SelectItem>
+                      <SelectItem value={ALL}>{t("discovery.anyCity")}</SelectItem>
                       {(regionsQ.data ?? []).map((r) => (
                         <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
                       ))}
@@ -527,7 +527,7 @@ export function BookExperience() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="book-city">Shahar / tuman</Label>
+                  <Label htmlFor="book-city">{t("discovery.city")}</Label>
                   <Select
                     value={cityIdParam || ALL}
                     onValueChange={(value) => {
@@ -537,10 +537,10 @@ export function BookExperience() {
                     disabled={!regionIdParam}
                   >
                     <SelectTrigger id="book-city" className="h-9 w-full">
-                      <SelectValue>{cityIdParam ? (citiesQ.data?.find(c=>c.id===cityIdParam)?.name ?? "Tanlangan") : "Barchasi"}</SelectValue>
+                      <SelectValue>{cityIdParam ? (citiesQ.data?.find((c) => c.id === cityIdParam)?.name ?? t("discovery.anyCity")) : t("discovery.anyCity")}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={ALL}>Barchasi</SelectItem>
+                      <SelectItem value={ALL}>{t("discovery.anyCity")}</SelectItem>
                       {(citiesQ.data ?? []).map((c) => (
                         <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                       ))}
@@ -548,7 +548,7 @@ export function BookExperience() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="book-district">Tuman</Label>
+                  <Label htmlFor="book-district">{t("location.districtLabel")}</Label>
                   <Select
                     value={params.get("districtId") || ALL}
                     onValueChange={(value) => {
@@ -558,10 +558,10 @@ export function BookExperience() {
                     disabled={!cityIdParam}
                   >
                     <SelectTrigger id="book-district" className="h-9 w-full">
-                      <SelectValue>{params.get("districtId") ? (districtsQ.data?.find(d=>d.id===params.get("districtId"))?.name ?? "Tanlangan") : "Barchasi"}</SelectValue>
+                      <SelectValue>{params.get("districtId") ? (districtsQ.data?.find((d) => d.id === params.get("districtId"))?.name ?? t("discovery.anyDistrict")) : t("discovery.anyDistrict")}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={ALL}>Barchasi</SelectItem>
+                      <SelectItem value={ALL}>{t("discovery.anyDistrict")}</SelectItem>
                       {(districtsQ.data ?? []).map((d) => (
                         <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
                       ))}
