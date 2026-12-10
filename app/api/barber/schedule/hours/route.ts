@@ -1,6 +1,5 @@
 import "server-only";
 
-import { Query } from "node-appwrite";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -11,10 +10,7 @@ import {
   requireWorkspace,
   writeDenied,
 } from "@/app/api/barber/_auth";
-import { TABLES } from "@/lib/appwrite/db";
-import { list, num } from "@/lib/domain/crud";
-import { ensureBarber } from "@/lib/domain/professional";
-import { getHours, setHours } from "@/lib/domain/schedule";
+import { getHours, hoursWithIds, setHours } from "@/lib/domain/schedule";
 import { apiError, apiOk } from "@/lib/http";
 
 const createSchema = z
@@ -28,11 +24,6 @@ const createSchema = z
     path: ["end"],
   });
 
-async function ownerId(actorUserId: string, name: string): Promise<string> {
-  const barber = await ensureBarber(actorUserId, { name });
-  return barber.id;
-}
-
 function key(day: number, start: number, end: number): string {
   return `${day}:${start}:${end}`;
 }
@@ -44,8 +35,8 @@ export async function GET() {
     const owner = guarded.actor.barber?.id;
     if (!owner) return apiOk({ hours: [] });
     const rows = await getHours(owner);
-    const stored = await list(TABLES.hours, [Query.equal("owner", owner), Query.limit(100)]);
-    const ids = new Map(stored.map((row) => [key(num(row.day), num(row.start), num(row.end)), row.$id]));
+    const stored = await hoursWithIds(owner);
+    const ids = new Map(stored.map((row) => [key(row.day, row.start, row.end), row.id]));
     return apiOk({
       hours: rows.map((row) => ({ ...row, id: ids.get(key(row.day, row.start, row.end)) ?? "", barber: owner })),
     });
@@ -64,17 +55,13 @@ export async function POST(request: NextRequest) {
   const parsed = createSchema.safeParse(json.value);
   if (!parsed.success) return apiError(firstIssue(parsed.error, "Check the opening hours."), 400, "invalid_hours");
   try {
-    const owner = await ownerId(guarded.actor.userId, guarded.actor.profile.name);
+    const owner = guarded.workspace.barber;
     const current = await getHours(owner);
     await setHours(owner, [...current, parsed.data]);
-    const stored = await list(TABLES.hours, [
-      Query.equal("owner", owner),
-      Query.equal("day", parsed.data.day),
-      Query.equal("start", parsed.data.start),
-      Query.equal("end", parsed.data.end),
-      Query.limit(1),
-    ]);
-    return NextResponse.json({ ok: true as const, hour: { id: stored[0]?.$id ?? "", barber: owner, ...parsed.data } }, { status: 201 });
+    const stored = (await hoursWithIds(owner)).find(
+      (row) => row.day === parsed.data.day && row.start === parsed.data.start && row.end === parsed.data.end,
+    );
+    return NextResponse.json({ ok: true as const, hour: { id: stored?.id ?? "", barber: owner, ...parsed.data } }, { status: 201 });
   } catch (error) {
     return businessFailure(error, "Could not save the opening hours.", "hours_failed");
   }
@@ -96,12 +83,12 @@ export async function DELETE(request: NextRequest) {
   const start = typeof body.start === "number" ? body.start : undefined;
   if (!id && day === undefined) return apiError("Pick opening hours to remove.", 400, "invalid_id");
   try {
-    const owner = await ownerId(guarded.actor.userId, guarded.actor.profile.name);
-    const stored = await list(TABLES.hours, [Query.equal("owner", owner), Query.limit(100)]);
-    const row = id ? stored.find((r) => r.$id === id) : stored.find((r) => num(r.day) === day && num(r.start) === start);
+    const owner = guarded.workspace.barber;
+    const stored = await hoursWithIds(owner);
+    const row = id ? stored.find((r) => r.id === id) : stored.find((r) => r.day === day && r.start === start);
     if (!row) return apiError("Those opening hours no longer exist.", 404, "not_found");
     const current = await getHours(owner);
-    await setHours(owner, current.filter((w) => !(w.day === num(row.day) && w.start === num(row.start) && w.end === num(row.end))));
+    await setHours(owner, current.filter((w) => !(w.day === row.day && w.start === row.start && w.end === row.end)));
     return apiOk();
   } catch (error) {
     return businessFailure(error, "Could not remove the opening hours.", "hours_failed");

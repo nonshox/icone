@@ -6,9 +6,11 @@ import { TABLES } from "@/lib/appwrite/db";
 
 import { list, num, str, type Row } from "./crud";
 import { distanceKm, loadPlaces } from "./directory";
+import { matchesLocation } from "./discovery-location";
 import { nextFree, getSlots } from "./availability";
 import { isBookable, toBarber, type BarberRow } from "./professional";
 import { addDays, shopClock } from "./time";
+import type { Place } from "./types";
 
 /**
  * Discovery: search, filter and sort the marketplace.
@@ -415,6 +417,9 @@ const SHORTLIST_BUFFER = 6;
 /** Hard ceiling so a busy city cannot time out Appwrite with live slot reads. */
 const MAX_LIVE_CHECKS = 36;
 
+export { matchesLocation } from "./discovery-location";
+export type { LocationFilter } from "./discovery-location";
+
 export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   const limit = Math.min(100, Math.max(1, query.limit ?? 40));
   const sort = query.sort ?? "recommended";
@@ -480,52 +485,87 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
 
   // Fetch independent collections concurrently, then apply cheap location
   // filters before loading service rows for the remaining barber candidates.
+  const needsPlaces = Boolean(query.city || query.cityId || query.districtId || query.regionId);
   const [barbers, placeData] = await Promise.all([
     barberCandidates(),
-    query.city ? loadPlaces() : Promise.resolve(null),
+    needsPlaces ? loadPlaces() : Promise.resolve(null),
   ]);
   const candidates = barbers;
-  const cityMatches = new Set(query.city ? [query.city] : []);
-  const regionDistrictNames = new Set<string>();
-  if (query.city && placeData) {
-    const region = placeData.regions.find((place) => place.name === query.city);
-    if (region) {
+
+  // Resolve the selected ids to names: the deployed barbers collection has no
+  // cityId/districtId/regionId attributes, so name matching is the real filter.
+  const locationNames = new Set<string>();
+  const districtNames = new Set<string>();
+  const regionNames = new Set<string>();
+  if (query.city) locationNames.add(query.city);
+  if (query.district) districtNames.add(query.district);
+
+  if (placeData) {
+    const byId = placeData.byId;
+    const addRegion = (region: Place) => {
+      locationNames.add(region.name);
+      regionNames.add(region.name);
       for (const city of placeData.cities) {
-        if (city.parent === region.id) cityMatches.add(city.name);
+        if (city.parent === region.id) locationNames.add(city.name);
       }
       for (const district of placeData.districts) {
-        if (district.parent === region.id) regionDistrictNames.add(district.name);
+        if (district.parent === region.id) locationNames.add(district.name);
       }
       // Legacy compatibility: old "Toshkent" city maps to Toshkent shahri.
-      if (/toshkent\s+shah/i.test(region.name)) cityMatches.add("Toshkent");
-      if (/toshkent\s+vil/i.test(region.name)) cityMatches.add("Toshkent viloyati");
+      if (/toshkent\s+shah/i.test(region.name)) locationNames.add("Toshkent");
+      if (/toshkent\s+vil/i.test(region.name)) locationNames.add("Toshkent viloyati");
+    };
+
+    if (query.city) {
+      const region = placeData.regions.find((place) => place.name === query.city);
+      if (region) addRegion(region);
+      else {
+        const city =
+          byId.get(query.city) ?? [...byId.values()].find((place) => place.name === query.city);
+        if (city) {
+          locationNames.add(city.name);
+          const parent = city.parent ? byId.get(city.parent) : null;
+          if (parent) addRegion(parent);
+        }
+      }
+    }
+
+    if (query.regionId) {
+      const place = byId.get(query.regionId);
+      const region = place ? (place.kind === "region" ? place : byId.get(place.parent)) : null;
+      if (region) addRegion(region);
+    }
+
+    if (query.cityId) {
+      const place = byId.get(query.cityId);
+      if (place) {
+        locationNames.add(place.name);
+        for (const district of placeData.districts) {
+          if (district.parent === place.id) locationNames.add(district.name);
+        }
+      }
+    }
+
+    if (query.districtId) {
+      const place = byId.get(query.districtId);
+      if (place) districtNames.add(place.name);
     }
   }
 
-  const located = candidates.filter((candidate) => {
-    if (query.cityId && (candidate as { cityId?: string }).cityId !== query.cityId) return false;
-    if (query.districtId && (candidate as { districtId?: string }).districtId !== query.districtId) return false;
-    if (query.regionId) {
-      // If regionId provided, allow if candidate.regionId matches OR falls within expanded city set
-      const candRegion = (candidate as { regionId?: string }).regionId;
-      if (candRegion && candRegion === query.regionId) {
-        // ok
-      } else if (query.city && (cityMatches.has(candidate.city) || (regionDistrictNames.size > 0 && regionDistrictNames.has(candidate.district)))) {
-        // ok via name expansion
-      } else if (!candRegion) {
-        // no regionId stored, fall back to name-based region expansion already handled below
-      } else {
-        return false;
-      }
-    }
-    if (query.city && !query.cityId) {
-      const cityOk = cityMatches.has(candidate.city);
-      const districtOk =
-        regionDistrictNames.size > 0 && regionDistrictNames.has(candidate.district);
-      const nameOk = cityMatches.has(candidate.district);
-      if (!cityOk && !districtOk && !nameOk) return false;
-    }
-    if (query.district && candidate.district !== query.district) return false;
+  const located = candidates.filter((candidate) =>
+    matchesLocation(candidate, {
+      city: query.city,
+      cityId: query.cityId,
+      district: query.district,
+      districtId: query.districtId,
+      regionId: query.regionId,
+      locationNames,
+      districtNames,
+      regionNames,
+    }),
+  );
+
+  const filteredByArea = located.filter((candidate) => {
     if (query.locality) {
       const loc = query.locality.trim().toLowerCase();
       if (loc) {
@@ -543,7 +583,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     if (outOfBounds?.(candidate)) return false;
     return true;
   });
-  const withServices = await attachIndependentServices(located);
+  const withServices = await attachIndependentServices(filteredByArea);
   const filtered = withServices.filter((candidate) => {
     if (needle) {
       const haystackMatch = matches(candidate.haystack, needle);

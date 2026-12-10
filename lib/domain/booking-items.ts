@@ -1,6 +1,6 @@
 import "server-only";
 
-import { parseItems } from "./booking";
+import { parseItems } from "./booking-record";
 import type { BookingItemSnapshot, OfferedService } from "./types";
 
 /**

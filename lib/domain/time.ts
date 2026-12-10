@@ -46,6 +46,26 @@ export function today(): string {
   return shopClock().date;
 }
 
+/**
+ * Epoch milliseconds for a shop-local date and minute of day.
+ *
+ * Asia/Tashkent is UTC+5 with no daylight saving, so the fixed offset is exact
+ * and does not depend on the server's timezone. Use this whenever a
+ * date+minute must become a real instant (reminders, Telegram scheduling).
+ */
+export function shopInstant(date: string, minutes: number): number {
+  if (!isDate(date)) return 0;
+  const [year, month, day] = date.split("-").map(Number);
+  // Midnight in Tashkent is 19:00 UTC on the previous day. Adding the minute
+  // offset lets negative values (a reminder before an after-midnight visit)
+  // roll into the previous day naturally.
+  return (
+    Date.UTC(year, (month || 1) - 1, day || 1, 0, 0, 0, 0) -
+    5 * 60 * 60 * 1000 +
+    Math.round(minutes) * 60 * 1000
+  );
+}
+
 export function isDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   // Date.parse normalizes impossible dates such as 2026-02-30, so round-trip.
@@ -83,6 +103,14 @@ export function isPast(date: string, end: number): boolean {
   return end <= now.minutes;
 }
 
+/** True when the start moment is already in the shop's past. */
+export function hasStarted(date: string, start: number): boolean {
+  const now = shopClock();
+  if (date < now.date) return true;
+  if (date > now.date) return false;
+  return start <= now.minutes;
+}
+
 /** The next `count` bookable dates, starting today. */
 export function nextDates(count: number): string[] {
   const start = today();
@@ -96,10 +124,10 @@ function safeDate(value: string): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export function formatDate(value: string): string {
+export function formatDate(value: string, locale = "en-GB"): string {
   const date = safeDate(value);
   if (!date) return value || "";
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     weekday: "short",
     day: "numeric",
     month: "short",

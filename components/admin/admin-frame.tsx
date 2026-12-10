@@ -4,7 +4,6 @@ import { T } from "@/components/i18n/t";
 import { PageMain } from "@/components/layout/page-main";
 
 import { AdminGate } from "./admin-gate";
-import { AdminNav } from "./admin-nav";
 
 function FrameSkeleton() {
   return (
@@ -32,10 +31,6 @@ export function AdminFrame({
         <div className="min-w-0 space-y-1">
           <h1 className="page-title"><T k={titleKey} /></h1>
         </div>
-      </div>
-
-      <div className="mt-4">
-        <AdminNav />
       </div>
 
       <div className="mt-5">

@@ -17,7 +17,15 @@ export function useServiceNames() {
   );
 
   return useCallback(
-    (booking: Pick<BookingRow, "items" | "service" | "serviceName">): string => {
+    (booking: Pick<BookingRow, "items" | "itemDetails" | "service" | "serviceName">): string => {
+      // The snapshot is the historical truth: a later catalogue edit must not
+      // rename a past visit. Legacy rows without snapshots fall back to ids.
+      const snapshots = booking.itemDetails ?? [];
+      const fromSnapshot = snapshots
+        .filter((item) => item.name && item.name !== item.service)
+        .map((item) => item.name);
+      if (fromSnapshot.length > 0) return fromSnapshot.join(" + ");
+
       const ids = booking.items.length > 0 ? booking.items : [booking.service];
       const names = ids.map((id) => byId.get(id)).filter((name): name is string => Boolean(name));
       return names.length > 0 ? names.join(" + ") : booking.serviceName;

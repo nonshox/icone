@@ -1,10 +1,23 @@
 import "server-only";
 
-import { AppwriteException, ID, Query, type Models } from "node-appwrite";
+import { Query } from "node-appwrite";
 
-import { adminDb, databaseId, TABLES } from "@/lib/appwrite/db";
+import { TABLES } from "@/lib/appwrite/db";
 
-type Row = Models.Document & Record<string, unknown>;
+import { create, get, list, num, str, update, type Row } from "./crud";
+import { shopInstant } from "./time";
+import type { Booking } from "./types";
+
+/**
+ * Reminder queue.
+ *
+ * A reminder is one row per booking and kind. `due_at` is the authoritative
+ * epoch instant; `status` moves pending -> sent | cancelled | failed. Rows are
+ * kept (not deleted) so a repeated run and an audit can both see what happened.
+ */
+
+/** Remind this many minutes before the appointment starts. */
+export const REMINDER_LEAD_MINUTES = 120;
 
 export type Reminder = {
   id: string;
@@ -18,43 +31,131 @@ export type Reminder = {
   kind: string;
 };
 
-function str(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-function num(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
 function toReminder(row: Row): Reminder {
   const dueAt = num(row.due_at);
   const d = dueAt > 0 ? new Date(dueAt) : null;
-  // Derive Tashkent-ish date/minute for legacy callers (UTC+5 approximation not perfect, but caller should prefer dueAt).
+  // Derived Tashkent date/minute for legacy callers; `dueAt` is authoritative.
   const uz = d ? new Date(d.getTime() + 5 * 60 * 60 * 1000) : null;
   const date = str(row.date) || (uz ? uz.toISOString().slice(0, 10) : "");
   const at = num(row.at) || (uz ? uz.getUTCHours() * 60 + uz.getUTCMinutes() : 0);
-  const status = str(row.status, "pending");
   return {
     id: row.$id,
     user: str(row.user_id) || str(row.user),
     booking: str(row.booking_id) || str(row.booking),
     date,
     at,
-    state: status,
+    state: str(row.status, "pending"),
     tries: num(row.attempts ?? row.tries),
     dueAt,
     kind: str(row.kind, "reminder"),
   };
 }
 
-function dueAtFrom(date: string, atMinute: number): number {
-  // Interpret date+minute as Asia/Tashkent (UTC+5), store as UTC epoch ms.
-  const [y, m, d] = date.split("-").map((v) => Number(v));
-  const hour = Math.floor(atMinute / 60);
-  const minute = atMinute % 60;
-  const utcMs = Date.UTC(y, (m || 1) - 1, d || 1, hour - 5, minute, 0, 0);
-  return utcMs;
+/** The instant a reminder for this appointment time is due. */
+export function reminderDueAt(date: string, atMinute: number): number {
+  return shopInstant(date, atMinute);
 }
 
+/** Due instant for a booking's current time. */
+export function dueForBooking(booking: Pick<Booking, "date" | "start">): number {
+  return reminderDueAt(booking.date, booking.start - REMINDER_LEAD_MINUTES);
+}
+
+/**
+ * Does a queued reminder still describe the booking's current time?
+ * `due_at` is compared, not the derived display date, so an appointment just
+ * after midnight (due the previous evening) is not treated as stale.
+ */
+export function reminderMatchesBooking(
+  reminder: Pick<Reminder, "dueAt">,
+  booking: Pick<Booking, "date" | "start">,
+): boolean {
+  return reminder.dueAt === dueForBooking(booking);
+}
+
+function errorCode(error: unknown): number | null {
+  if (error && typeof error === "object" && "code" in error) {
+    const code = (error as { code: unknown }).code;
+    if (typeof code === "number") return code;
+  }
+  return null;
+}
+
+async function rowsForBooking(booking: string, extra: string[] = []): Promise<Row[]> {
+  // Legacy rows used `booking`/`user`; current rows use `booking_id`/`user_id`.
+  // Read both so a reschedule or cancellation cannot miss an old reminder.
+  const [current, legacy] = await Promise.all([
+    list(TABLES.reminders, [Query.equal("booking_id", booking), ...extra]),
+    list(TABLES.reminders, [Query.equal("booking", booking), ...extra]),
+  ]);
+  const byId = new Map([...current, ...legacy].map((row) => [row.$id, row]));
+  return [...byId.values()];
+}
+
+/**
+ * Persisted shape of one reminder.
+ *
+ * The deployed collection still requires the v1 columns, so every write sets
+ * both generations from one input. `due_at` is authoritative; `date`+`at` are
+ * compatibility mirrors (the minute is clamped to a day for the legacy field).
+ */
+function reminderFields(data: {
+  user: string;
+  booking: string;
+  date: string;
+  at: number;
+  dueAt: number;
+}) {
+  return {
+    // v1 (still required by the deployed schema)
+    user: data.user,
+    booking: data.booking,
+    date: data.date,
+    at: Math.max(0, Math.min(1439, Math.round(data.at))),
+    // v2 (authoritative)
+    user_id: data.user,
+    booking_id: data.booking,
+    due_at: data.dueAt,
+    kind: "reminder",
+  };
+}
+
+/** Mark one row as consumed so it can never be delivered. */
+async function retire(rowId: string): Promise<void> {
+  const now = Date.now();
+  await update(TABLES.reminders, rowId, {
+    status: "cancelled",
+    state: "cancelled",
+    sent_at: now,
+    sentat: now,
+  });
+}
+
+async function writeReminder(
+  rowId: string,
+  data: { user: string; booking: string; date: string; at: number; dueAt: number },
+): Promise<void> {
+  await update(TABLES.reminders, rowId, {
+    ...reminderFields(data),
+    status: "pending",
+    state: "pending",
+    attempts: 0,
+    tries: 0,
+    sent_at: 0,
+    sentat: 0,
+  });
+}
+
+/**
+ * Ensure exactly one pending reminder exists for the booking's current time.
+ *
+ * Returns true when a row was created. Any existing row for the booking is
+ * reconciled into the canonical `kind = "reminder"` row: a moved booking resets
+ * its due instant, and duplicate legacy rows are retired so one visit can
+ * never produce two messages. All writes populate the v1 columns the deployed
+ * schema still requires; a real Appwrite failure is thrown, never reported as
+ * success.
+ */
 export async function ensureReminder(data: {
   user: string;
   booking: string;
@@ -62,89 +163,148 @@ export async function ensureReminder(data: {
   at: number;
   kind?: string;
 }): Promise<boolean> {
-  const kind = data.kind ?? "reminder";
-  const due_at = dueAtFrom(data.date, data.at);
+  const dueAt = reminderDueAt(data.date, data.at);
+  const fields = { ...data, dueAt };
+
+  const rows = await rowsForBooking(data.booking, [Query.limit(10)]);
+  const canonical = rows.find((row) => str(row.kind) === "reminder") ?? null;
+  const legacy = rows.filter((row) => row.$id !== canonical?.$id);
+
+  if (canonical) {
+    const stale =
+      num(canonical.due_at) !== dueAt ||
+      str(canonical.status) !== "pending" ||
+      str(canonical.user_id) !== data.user;
+    if (stale) await writeReminder(canonical.$id, fields);
+    for (const row of legacy) await retire(row.$id);
+    return false;
+  }
+
+  const [promote, ...rest] = legacy;
+  if (promote) {
+    try {
+      // Promote a v1 "before" row instead of leaving two reminders for one
+      // booking. The unique indexes are per kind, and no canonical row exists.
+      await writeReminder(promote.$id, fields);
+      for (const row of rest) await retire(row.$id);
+      return false;
+    } catch (error) {
+      if (errorCode(error) !== 409) throw error;
+      const winner =
+        (await rowsForBooking(data.booking, [Query.limit(10)])).find(
+          (row) => str(row.kind) === "reminder",
+        ) ?? null;
+      if (winner) await writeReminder(winner.$id, fields);
+      await retire(promote.$id);
+      return false;
+    }
+  }
+
   try {
-    await adminDb().createDocument({
-      databaseId: databaseId(),
-      collectionId: TABLES.reminders,
-      documentId: ID.unique(),
-      data: { user_id: data.user, booking_id: data.booking, kind, due_at, status: "pending", attempts: 0, sent_at: 0 },
+    await create(TABLES.reminders, {
+      ...reminderFields(fields),
+      status: "pending",
+      state: "pending",
+      attempts: 0,
+      tries: 0,
+      sent_at: 0,
+      sentat: 0,
     });
     return true;
   } catch (error) {
-    if (!(error instanceof AppwriteException && error.code === 409)) throw error;
-    const existing = await adminDb().listDocuments({
-      databaseId: databaseId(),
-      collectionId: TABLES.reminders,
-      queries: [Query.equal("booking_id", data.booking), Query.equal("kind", kind), Query.limit(1)],
-    });
-    const row = existing.documents[0] as Row | undefined;
-    if (row && str(row.status) !== "sent") {
-      await adminDb().updateDocument({
-        databaseId: databaseId(),
-        collectionId: TABLES.reminders,
-        documentId: row.$id,
-        data: { due_at, user_id: data.user, status: "pending", attempts: 0, sent_at: 0 },
-      });
-    }
+    if (errorCode(error) !== 409) throw error;
+    // A concurrent planner created it first: converge on its row.
+    const row =
+      (await rowsForBooking(data.booking, [Query.limit(10)])).find(
+        (candidate) => str(candidate.kind) === "reminder",
+      ) ?? null;
+    if (row) await writeReminder(row.$id, fields);
     return false;
   }
 }
 
-export async function listPending(date: string): Promise<Reminder[]> {
-  // Legacy signature: list pending up to end of date in Tashkent.
-  const end = dueAtFrom(date, 23 * 60 + 59);
-  const result = await adminDb().listDocuments({
-    databaseId: databaseId(),
-    collectionId: TABLES.reminders,
-    queries: [
-      Query.equal("status", "pending"),
-      Query.lessThanEqual("due_at", end),
-      Query.orderAsc("due_at"),
-      Query.limit(100),
-    ],
+/** Re-sync the queued reminder after a booking is moved. */
+export async function syncRemindersForBooking(booking: Booking): Promise<void> {
+  if (!booking.user.startsWith("tg_")) return;
+  await ensureReminder({
+    user: booking.user,
+    booking: booking.id,
+    date: booking.date,
+    at: booking.start - REMINDER_LEAD_MINUTES,
   });
-  return (result.documents as Row[]).map(toReminder);
 }
 
-export async function listDue(
-  nowDate: string,
-  fromMinute: number,
-  toMinute: number,
-): Promise<Reminder[]> {
-  const from = dueAtFrom(nowDate, fromMinute);
-  const to = dueAtFrom(nowDate, toMinute);
-  const result = await adminDb().listDocuments({
-    databaseId: databaseId(),
-    collectionId: TABLES.reminders,
-    queries: [
-      Query.equal("status", "pending"),
-      Query.greaterThanEqual("due_at", from),
-      Query.lessThanEqual("due_at", to),
-      Query.orderAsc("due_at"),
-      Query.limit(100),
-    ],
-  });
-  return (result.documents as Row[]).map(toReminder);
+/** Drop every pending reminder for a booking that will no longer happen. */
+export async function cancelReminders(booking: string): Promise<number> {
+  const rows = await rowsForBooking(booking, [
+    Query.or([Query.equal("status", "pending"), Query.equal("state", "pending")]),
+    Query.limit(50),
+  ]);
+  const now = Date.now();
+  await Promise.all(
+    rows.map((row) =>
+      update(TABLES.reminders, row.$id, {
+        status: "cancelled",
+        state: "cancelled",
+        sent_at: now,
+        sentat: now,
+      }),
+    ),
+  );
+  return rows.length;
+}
+
+/** One queued row, or null when it was already consumed. */
+export async function getReminder(id: string): Promise<Reminder | null> {
+  const row = await get(TABLES.reminders, id).catch(() => null);
+  return row ? toReminder(row) : null;
+}
+
+/**
+ * Pending rows whose due instant has passed, oldest first. No lower bound:
+ * a backlog (cron outage) is drained instead of being stranded, and each row
+ * is checked against its booking before anything is sent.
+ */
+export async function listDueNow(now = Date.now()): Promise<Reminder[]> {
+  const rows = await list(TABLES.reminders, [
+    Query.equal("status", "pending"),
+    Query.lessThanEqual("due_at", now),
+    Query.orderAsc("due_at"),
+    Query.limit(100),
+  ]);
+  return rows.map(toReminder);
+}
+
+/**
+ * Pending legacy rows without a usable `due_at` (null or 0). They are settled
+ * explicitly by the runner: re-queued from the booking, or closed.
+ */
+export async function listUnsettled(limit = 100): Promise<Reminder[]> {
+  const rows = await list(TABLES.reminders, [
+    Query.equal("status", "pending"),
+    Query.or([Query.isNull("due_at"), Query.lessThanEqual("due_at", 0)]),
+    Query.limit(limit),
+  ]);
+  return rows.map(toReminder);
 }
 
 export async function markSent(id: string): Promise<void> {
-  await adminDb().updateDocument({
-    databaseId: databaseId(),
-    collectionId: TABLES.reminders,
-    documentId: id,
-    data: { status: "sent", sent_at: Date.now() },
+  const now = Date.now();
+  await update(TABLES.reminders, id, {
+    status: "sent",
+    state: "sent",
+    sent_at: now,
+    sentat: now,
   });
 }
 
 export async function markFailed(id: string, tries: number, maxTries: number): Promise<boolean> {
   const next = tries + 1;
-  await adminDb().updateDocument({
-    databaseId: databaseId(),
-    collectionId: TABLES.reminders,
-    documentId: id,
-    data: next >= maxTries ? { attempts: next, status: "failed" } : { attempts: next },
+  const final = next >= maxTries;
+  await update(TABLES.reminders, id, {
+    attempts: next,
+    tries: next,
+    ...(final ? { status: "failed", state: "failed" } : {}),
   });
-  return next >= maxTries;
+  return final;
 }

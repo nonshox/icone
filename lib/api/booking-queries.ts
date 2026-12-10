@@ -70,6 +70,19 @@ export function useBooking(id: string) {
   });
 }
 
+export function useWorkspaceBookings(barber = "") {
+  return useQuery({
+    queryKey: ["bookings", "workspace", barber],
+    queryFn: () =>
+      api<{ bookings: BookingRow[] }>(
+        `/api/bookings?scope=workspace${barber ? `&barber=${encodeURIComponent(barber)}` : ""}`,
+      ).then((response) => response.bookings),
+    staleTime: 10_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
 export function useCreateBooking() {
   const queryClient = useQueryClient();
 

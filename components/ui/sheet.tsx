@@ -35,7 +35,7 @@ function SheetContent({ className, children, ...props }: DialogPopupProps) {
       <DialogPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-[360px] flex-col border-l border-border bg-card text-card-foreground shadow-2xl duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right",
+          "fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-[360px] flex-col border-l border-border bg-card text-card-foreground  duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right",
           className,
         )}
         {...props}

@@ -83,7 +83,7 @@ export function ImageUpload({ value, onChange, folder, id, label }: Props) {
           )}
           {busy ? (
             <div className="absolute inset-0 grid place-items-center bg-background/60 backdrop-blur-sm">
-              <div className="flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-xs font-medium shadow-sm">
+              <div className="flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-xs font-medium ">
                 <Loader2 className="size-3.5 animate-spin" aria-hidden />
                 {progress > 0 ? `${progress}%` : <T k="upload.uploading" />}
               </div>

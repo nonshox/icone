@@ -94,7 +94,7 @@ function toCustomer(id: string, data: CustomerData) {
   const mine = data.bookings.filter((row) => (row.user || row.contact) === id);
   const profile = data.profiles.get(id);
   const client = data.clientRows.find((row) => str(row.user) === id || row.$id === id);
-  const telegram = profile?.telegramUsername ? `https://t.me/${profile.telegramUsername.replace(/^@/, "")}` : "";
+  const telegram = profile?.username ? `https://t.me/${profile.username.replace(/^@/, "")}` : "";
   return {
     id,
     user: str(client?.user ?? id),
@@ -188,9 +188,10 @@ export async function PATCH(request: NextRequest) {
       return apiError("That member is not a customer here.", 404, "not_found");
     }
 
+    const profile = data.profiles.get(customerId);
     const existing = await findClient({
       business: workspace.barber,
-      phone: "",
+      phone: profile?.phone ?? "",
       user: customerId,
     });
     let recordId = existing?.id ?? "";
@@ -198,9 +199,17 @@ export async function PATCH(request: NextRequest) {
       const created = await createClient({
         business: workspace.barber,
         user: customerId,
-        name: data.profiles.get(customerId)?.name ?? "Customer",
+        name: profile?.name ?? "Customer",
+        phone: profile?.phone ?? "",
       });
-      recordId = created.id;
+      recordId = created?.id ?? "";
+      if (!recordId) {
+        return apiError(
+          "Add a phone number to this customer before saving a private note.",
+          400,
+          "phone_required",
+        );
+      }
     }
     if (recordId) await update(TABLES.customers, recordId, { note: parsed.data.note });
 

@@ -28,13 +28,13 @@ export async function GET() {
 ${services}
 
 ## Barbers
-Individual barber pages live at ${site}/barbers/{id} and include BarberShop schema (name, address, geo, price, opening hours, rating when reviews exist). See ${site}/sitemap.xml for the full indexed list.
+Individual barber pages live at ${site}/b/{slug} and include BarberShop schema (name, address, geo, price, opening hours, rating when reviews exist). See ${site}/sitemap.xml for the full indexed list.
 
 ## Structured data & machine-readable
 - Sitemap: ${site}/sitemap.xml
 - Robots: ${site}/robots.txt
 - JSON-LD: Organization, WebSite + SearchAction, BarberShop, BreadcrumbList, FAQ/Article where applicable.
-- Dynamic Open Graph images: ${site}/opengraph-image and per-barber ${site}/barbers/{id}/opengraph-image.
+- Dynamic Open Graph images: ${site}/opengraph-image and per-barber ${site}/b/{slug}/opengraph-image.
 - Web app manifest: ${site}/manifest.webmanifest
 
 ## Privacy for AI

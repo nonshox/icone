@@ -37,7 +37,7 @@ export function SupportForm() {
   }
 
   return (
-    <Card className="border-border/70 shadow-none">
+    <Card className="border-border/70 ">
       <CardHeader>
         <CardTitle className="text-base"><T k="support.title" /></CardTitle>
         <CardDescription><T k="support.desc" /></CardDescription>

@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 
 @layer base {
-  /* No shadows anywhere. */
+  /* Surfaces use borders for separation; keyboard focus remains an outline. */
   *,
   *::before,
   *::after {
@@ -66,52 +66,50 @@
 :root {
   --radius: 0.875rem;
 
-  /* Light: pure white canvas with neutral ink actions. */
+  /* Light: white canvas, quiet neutral surfaces, and a focused blue accent. */
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
-  --card: oklch(0.985 0 0);
+  --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
+  --primary: oklch(0.53 0.19 255);
+  --primary-foreground: oklch(1 0 0);
   --brand: var(--foreground);
   --brand-foreground: var(--background);
   --brand-strong: var(--foreground);
-  --secondary: oklch(0.97 0 0);
+  --secondary: oklch(0.98 0 0);
   --secondary-foreground: oklch(0.145 0 0);
-  --muted: oklch(0.965 0 0);
+  --muted: oklch(0.98 0 0);
   --muted-foreground: oklch(0.46 0 0);
-  --accent: oklch(0.965 0 0);
+  --accent: oklch(0.96 0.015 255);
   --accent-foreground: oklch(0.145 0 0);
   --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.145 0 0 / 0.08);
-  --input: oklch(0.145 0 0 / 0.1);
-  --ring: oklch(0.145 0 0 / 0.28);
+  --border: oklch(0.145 0 0 / 0.09);
+  --input: oklch(0.145 0 0 / 0.14);
+  --ring: oklch(0.53 0.19 255 / 0.5);
 
-  --chart-1: oklch(0.145 0 0);
+  --chart-1: oklch(0.53 0.19 255);
   --chart-2: oklch(0.42 0 0);
   --chart-3: oklch(0.6 0 0);
   --chart-4: oklch(0.76 0 0);
   --chart-5: oklch(0.28 0 0);
 
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.53 0.19 255);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.965 0 0);
+  --sidebar-accent: oklch(0.96 0.015 255);
   --sidebar-accent-foreground: oklch(0.145 0 0);
-  --sidebar-border: oklch(0.145 0 0 / 0.08);
-  --sidebar-ring: oklch(0.145 0 0 / 0.28);
+  --sidebar-border: oklch(0.145 0 0 / 0.09);
+  --sidebar-ring: oklch(0.53 0.19 255 / 0.5);
 
   --glass-bg: oklch(1 0 0 / 0.84);
   --glass-border: var(--border);
-  --glass-shadow: 0 1px 2px oklch(0 0 0 / 0.03), 0 8px 24px oklch(0 0 0 / 0.03);
-  --surface-sunken: oklch(0.145 0 0 / 0.025);
+  --surface-sunken: oklch(0.145 0 0 / 0.018);
   --glass-blur-bg: color-mix(in oklab, var(--background) 82%, transparent);
-  --glass-blur-shadow: 0 1px 0 oklch(0 0 0 / 0.04);
   --overlay-bg: oklch(0 0 0 / 0.18);
-  --brand-glow: oklch(0 0 0 / 0.03);
+  --brand-glow: oklch(0.53 0.19 255 / 0.06);
 }
 
 .dark {
@@ -121,8 +119,8 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.19 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
+  --primary: oklch(0.72 0.14 255);
+  --primary-foreground: oklch(0.14 0.025 255);
   --brand: var(--foreground);
   --brand-foreground: var(--background);
   --brand-strong: var(--foreground);
@@ -136,9 +134,9 @@
   --destructive: oklch(0.7 0.19 22);
   --border: oklch(1 0 0 / 0.1);
   --input: oklch(1 0 0 / 0.14);
-  --ring: oklch(1 0 0 / 0.34);
+  --ring: oklch(0.72 0.14 255 / 0.55);
 
-  --chart-1: oklch(0.985 0 0);
+  --chart-1: oklch(0.72 0.14 255);
   --chart-2: oklch(0.78 0 0);
   --chart-3: oklch(0.6 0 0);
   --chart-4: oklch(0.44 0 0);
@@ -146,19 +144,17 @@
 
   --sidebar: oklch(0.14 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.985 0 0);
-  --sidebar-primary-foreground: oklch(0 0 0);
+  --sidebar-primary: oklch(0.72 0.14 255);
+  --sidebar-primary-foreground: oklch(0.14 0.025 255);
   --sidebar-accent: oklch(0.24 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 0.1);
-  --sidebar-ring: oklch(1 0 0 / 0.34);
+  --sidebar-ring: oklch(0.72 0.14 255 / 0.55);
 
   --glass-bg: oklch(0.17 0 0 / 0.84);
   --glass-border: var(--border);
-  --glass-shadow: 0 1px 2px oklch(0 0 0 / 0.5), 0 10px 30px oklch(0 0 0 / 0.3);
   --surface-sunken: oklch(1 0 0 / 0.04);
   --glass-blur-bg: color-mix(in oklab, var(--background) 76%, transparent);
-  --glass-blur-shadow: 0 1px 0 oklch(1 0 0 / 0.06);
   --overlay-bg: oklch(0 0 0 / 0.5);
   --brand-glow: oklch(1 0 0 / 0.05);
 }
@@ -221,12 +217,10 @@
   .glass {
     background-color: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
   }
 
   .glass-blur {
     background-color: var(--glass-blur-bg);
-    box-shadow: var(--glass-blur-shadow);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     backdrop-filter: blur(20px) saturate(180%);
   }
@@ -284,6 +278,5 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius-xl);
-    box-shadow: var(--glass-shadow);
   }
 }

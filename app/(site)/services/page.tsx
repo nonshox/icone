@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 import { T } from "@/components/i18n/t";
 import { PageMain } from "@/components/layout/page-main";
@@ -67,7 +67,7 @@ export default function ServicesPage() {
 
         <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Services">
           {PUBLIC_SERVICES.map((service) => (
-            <Card key={service.slug} className="h-full overflow-hidden border-border/70 shadow-none">
+            <Card key={service.slug} className="h-full overflow-hidden border-border/70 ">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={service.image}

@@ -1,10 +1,18 @@
 name: Reminders
 
-# Free daily schedule on GitHub Actions. Vercel Cron is no longer used.
+# Frequent tick on GitHub Actions (free), plus one daily run that also
+# reconciles booking races. Vercel Cron is not used.
 on:
   schedule:
-    - cron: "0 6 * * *" # 06:00 UTC, same time as the old Vercel schedule
+    - cron: "*/15 * * * *" # every 15 minutes; delivery is at most one tick late
+    - cron: "0 6 * * *" # 06:00 UTC, daily maintenance + reconciliation
   workflow_dispatch:
+    inputs:
+      reconcile:
+        description: "Also run the booking reconciliation sweep"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   reminders:
@@ -20,7 +28,11 @@ jobs:
             echo "Set a repository secret named CRON_SECRET equal to TELEGRAM_WEBHOOK_SECRET."
             exit 1
           fi
+          RECONCILE="${{ inputs.reconcile }}"
+          if [ "${{ github.event.schedule }}" = "0 6 * * *" ]; then RECONCILE=1; fi
+          if [ "$RECONCILE" = "true" ]; then RECONCILE=1; fi
+          if [ "$RECONCILE" = "1" ]; then SUFFIX="?reconcile=1"; else SUFFIX=""; fi
           curl --fail-with-body --silent --show-error \
             --request POST \
             --header "x-cron-secret: $CRON_SECRET" \
-            "$APP_URL/api/cron/reminders"
+            "$APP_URL/api/cron/reminders$SUFFIX"

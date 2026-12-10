@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { T } from "@/components/i18n/t";
 import { buttonVariants } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/use-t";
+import { bookingHref, type BarberRef } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 type QrState = "loading" | "ready" | "error";
@@ -31,14 +32,14 @@ const serverOrigin = () => "";
 export function ShareProfile({
   path,
   title,
-  bookingSlug,
+  barber,
 }: {
   /** Canonical solo barber profile path. */
   path: string;
   /** Profile name, used as the share title. */
   title: string;
-  /** When present, offer the one canonical short booking link. */
-  bookingSlug?: string;
+  /** When present, offer the booking entry for this professional. */
+  barber?: BarberRef;
 }) {
   const t = useT();
   const mounted = useSyncExternalStore(subscribe, isClient, isServer);
@@ -173,7 +174,7 @@ export function ShareProfile({
   }
 
   const telegramHref = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(t("share.text"))}`;
-  const bookingHref = bookingSlug ? `/b/${encodeURIComponent(bookingSlug)}` : "";
+  const bookHref = barber ? bookingHref(barber) : "";
 
   return (
     <>
@@ -203,7 +204,7 @@ export function ShareProfile({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="share-profile-title"
-                className="relative w-full max-w-xs rounded-2xl border border-border/70 bg-popover p-4 text-popover-foreground shadow-lg"
+                className="relative w-full max-w-xs rounded-2xl border border-border/70 bg-popover p-4 text-popover-foreground "
               >
                 <div className="flex items-center justify-between gap-2">
                   <h2
@@ -262,9 +263,9 @@ export function ShareProfile({
                   </p>
                 </div>
 
-                {bookingHref ? (
+                {bookHref ? (
                   <Link
-                    href={bookingHref}
+                    href={bookHref}
                     onClick={() => setOpen(false)}
                     className={cn(
                       buttonVariants({ size: "sm" }),

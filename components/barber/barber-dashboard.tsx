@@ -7,12 +7,14 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  History,
   Loader2,
   Phone,
   Plus,
   X,
   XCircle,
 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 
 import { AppointmentEditor } from "@/components/barber/appointment-editor";
@@ -23,8 +25,9 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { useAgenda, useBookings, useSetStatus } from "@/lib/api/queries";
+import { useAgenda, useWorkspaceBookings, useSetStatus } from "@/lib/api/queries";
 import { useRescheduleBooking } from "@/lib/api/booking-queries";
+import { reschedulePoint } from "@/lib/client/reschedule";
 import { useShopDate } from "@/lib/client/date";
 import { formatDate, label } from "@/lib/domain/time";
 import type { BookingRow, Status } from "@/lib/domain/types";
@@ -85,12 +88,12 @@ function MoveSheet({ booking, onClose }: { booking: BookingRow; onClose: () => v
     const m = booking.start % 60;
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
   });
+  const point = reschedulePoint(date, time);
 
   function submit() {
-    if (!date || !/^d{2}:d{2}$/.test(time)) return;
-    const [hh, mm] = time.split(":").map(Number);
+    if (!point) return;
     move.mutate(
-      { id: booking.id, date, start: hh * 60 + mm },
+      { id: booking.id, ...point },
       {
         onSuccess: () => {
           toast.success(t("booking.rescheduled"));
@@ -164,7 +167,7 @@ function MoveSheet({ booking, onClose }: { booking: BookingRow; onClose: () => v
             type="button"
             className="h-10 w-full"
             onClick={submit}
-            disabled={move.isPending || !date || !time}
+            disabled={move.isPending || !point}
           >
             {move.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
             <T k="common.save" />
@@ -175,13 +178,13 @@ function MoveSheet({ booking, onClose }: { booking: BookingRow; onClose: () => v
   );
 }
 
-export function BarberDashboard() {
+export function BarberDashboard({ workspaceId }: { workspaceId?: string } = {}) {
   const t = useT();
   const today = useShopDate();
   const [date, setDate] = useState("");
   const day = date || today;
   const agenda = useAgenda(day);
-  const all = useBookings();
+  const all = useWorkspaceBookings();
   const setStatus = useSetStatus();
   const [move, setMove] = useState<BookingRow | null>(null);
   const [openNew, setOpenNew] = useState(false);
@@ -260,7 +263,7 @@ export function BarberDashboard() {
                     href={`tel:${phone.replace(/[^\d+]/g, "")}`}
                     aria-label={t("booking.call")}
                     title={t("booking.call")}
-                    className="inline-flex size-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground shadow-xs transition-colors hover:bg-muted hover:text-foreground"
+                    className="inline-flex size-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground  transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <Phone className="size-3.5" aria-hidden />
                   </a>
@@ -307,7 +310,7 @@ export function BarberDashboard() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-1.5">
           <Button
             type="button"
@@ -319,12 +322,11 @@ export function BarberDashboard() {
           >
             <ChevronLeft className="size-4" aria-hidden />
           </Button>
-          <div className="inline-flex h-9 min-w-0 items-center gap-2 rounded-md border border-input bg-background px-2.5 shadow-xs">
-            <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <div className="flex h-9 min-w-0 flex-1 items-center rounded-md border border-input bg-background ">
             <DatePicker
               value={day}
               onChange={(v) => setDate(v || today)}
-              className="h-full min-w-[9.5rem] border-0 bg-transparent px-2 shadow-none"
+              className="h-full min-w-0 flex-1 overflow-hidden border-0 bg-transparent px-2.5 "
             />
           </div>
           <Button
@@ -339,20 +341,48 @@ export function BarberDashboard() {
           </Button>
         </div>
 
-        <Button
-          type="button"
-          size="sm"
-          className="h-9 shrink-0 px-2.5"
-          onClick={() => setOpenNew(true)}
-        >
-          <Plus className="size-4" aria-hidden />
-          <span className="hidden sm:inline">
-            <T k="walkin.register" />
-          </span>
-          <span className="sm:hidden">
-            <T k="common.add" />
-          </span>
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-9 flex-1 justify-center px-2.5 sm:flex-none"
+            aria-label={t("workspace.nav.appointments")}
+            render={<Link href="/workspace/appointments" />}
+          >
+            <History className="size-4" aria-hidden />
+            <span className="hidden sm:inline">
+              <T k="workspace.nav.appointments" />
+            </span>
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-9 flex-1 justify-center px-2.5 sm:flex-none"
+            aria-label={t("workspace.nav.schedule")}
+            render={<Link href="/workspace/schedule" />}
+          >
+            <CalendarDays className="size-4" aria-hidden />
+            <span className="hidden sm:inline">
+              <T k="workspace.nav.schedule" />
+            </span>
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            className="h-9 flex-1 justify-center px-2.5 sm:flex-none"
+            onClick={() => setOpenNew(true)}
+          >
+            <Plus className="size-4" aria-hidden />
+            <span className="hidden sm:inline">
+              <T k="walkin.register" />
+            </span>
+            <span className="sm:hidden">
+              <T k="common.add" />
+            </span>
+          </Button>
+        </div>
       </div>
 
       {pending.length > 0 ? (
@@ -455,6 +485,7 @@ export function BarberDashboard() {
           <div className="min-h-0 flex-1 overflow-y-auto">
             <AppointmentEditor
               draft={{ date: day }}
+              lockedBarber={workspaceId}
               onClose={() => setOpenNew(false)}
               onSaved={() => setOpenNew(false)}
             />

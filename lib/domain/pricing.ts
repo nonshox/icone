@@ -23,9 +23,15 @@ export function visitPrice(services: Priced[]): number {
 }
 
 /** Minutes the appointment occupies, including the buffer after the last one. */
-export function visitTime(services: Priced[]): number {
+export function visitTime(services: Priced[], barberBuffer = 0): number {
   const work = services.reduce((total, service) => total + Math.max(0, service.time), 0);
-  const buffer = services.length > 0 ? Math.max(0, services[services.length - 1].buffer ?? 0) : 0;
+  // The visit is blocked by the longest buffer in play, not only the last
+  // service's: a short service with a long cleanup must not shrink the slot.
+  const buffer = Math.max(
+    barberBuffer,
+    ...services.map((service) => Math.max(0, service.buffer ?? 0)),
+    0,
+  );
   return work + buffer;
 }
 

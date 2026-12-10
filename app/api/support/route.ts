@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/api/guard";
 import { getProfile } from "@/lib/domain/account";
 import { createSupportMessage } from "@/lib/domain/support";
+import { supportReceipt } from "@/lib/domain/dto";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
       phone: profile?.phone ?? "",
       message: parsed.data.message,
     });
-    return apiOk({ support: row });
+    return apiOk({ support: supportReceipt(row) });
   } catch (error) {
     console.error("[api] support create failed", error);
     return apiError("Could not send the message.", 502, "support_failed");

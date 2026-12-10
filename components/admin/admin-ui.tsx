@@ -30,7 +30,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <Card className="border-border/70 shadow-none">
+    <Card className="border-border/70 ">
       <CardHeader className="pb-3">
         <CardTitle className="text-base">{title}</CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}

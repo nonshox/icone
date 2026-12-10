@@ -4,15 +4,13 @@ import { AppwriteException, Account, Users, type Models } from "node-appwrite";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { createAdminClient } from "@/lib/appwrite/server";
-import { ensureProfile, updateProfile } from "@/lib/domain/account";
-import { getBarberByUser, updateBarber } from "@/lib/domain/professional";
+import { ensureProfile } from "@/lib/domain/account";
 
 export type TelegramUser = {
   id: string;
   firstName: string;
   lastName: string | null;
   username: string | null;
-  photoUrl: string | null;
   authDate: number;
 };
 
@@ -70,7 +68,6 @@ export function verifyWebAppInitData(initData: string, botToken: string): Telegr
     firstName: clean(raw.first_name, 64) ?? "Telegram",
     lastName: clean(raw.last_name, 64),
     username: clean(raw.username, 64),
-    photoUrl: clean(raw.photo_url, 512),
     authDate,
   };
 }
@@ -113,51 +110,13 @@ export async function signInWithTelegram(tg: TelegramUser): Promise<{
     }
   }
 
-  try {
-    await users.updatePrefs({
-      userId,
-      prefs: {
-        ...user.prefs,
-        telegramId: tg.id,
-        telegramUsername: tg.username ?? "",
-        telegramPhotoUrl: tg.photoUrl ?? "",
-      },
-    });
-  } catch (error) {
-    // Preferences are metadata; losing them must not block sign-in.
-    console.error("[auth] failed to store Telegram preferences", error);
-  }
-
   const token = await users.createToken({ userId, length: 64, expire: 120 });
-  // Keep the product profile in sync (username/photo for contact/profile).
-  try {
-    const profile = await ensureProfile({
-      $id: userId,
-      name: displayName,
-      username: tg.username ?? "",
-    });
-    if ((tg.username ?? "") && profile.username !== (tg.username ?? "")) {
-      await updateProfile(userId, { username: tg.username ?? "" });
-    }
-    if (tg.photoUrl) {
-      const barber = await getBarberByUser(userId);
-      if (barber && !barber.photo) {
-        await updateBarber(barber.id, {
-          photo: tg.photoUrl,
-          telegram: tg.username ?? barber.telegram,
-        });
-      } else if (barber && tg.username && !barber.telegram) {
-        await updateBarber(barber.id, { telegram: tg.username });
-      }
-    } else if (tg.username) {
-      const barber = await getBarberByUser(userId);
-      if (barber && !barber.telegram) {
-        await updateBarber(barber.id, { telegram: tg.username });
-      }
-    }
-  } catch (error) {
-    console.error("[auth] failed to sync telegram profile", error);
-  }
+  // Keep the canonical product profile in sync with Telegram on each sign-in.
+  await ensureProfile({
+    $id: userId,
+    name: displayName,
+    username: tg.username ?? "",
+  });
 
   const session = await account.createSession({
     userId,

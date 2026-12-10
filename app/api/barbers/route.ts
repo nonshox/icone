@@ -4,21 +4,27 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/api/guard";
-import { createBarber, getBarber } from "@/lib/domain/professional";
+import { createBarber } from "@/lib/domain/professional";
 import { setRole } from "@/lib/domain/account";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
+import { publicBarber } from "@/lib/domain/dto";
 
 const schema = z.object({
-  name: z.string().trim().min(2).max(80),
-  phone: z.string().trim().max(24).optional().default(""),
-  city: z.string().trim().max(64).optional().default("Tashkent"),
+  city: z.string().trim().min(1).max(64),
   district: z.string().trim().max(64).optional().default(""),
-  address: z.string().trim().max(160).optional().default(""),
-  bio: z.string().trim().max(1024).optional().default(""),
-  telegram: z.string().trim().max(64).optional().default(""),
-  lat: z.number().min(-90).max(90).optional(),
-  lng: z.number().min(-180).max(180).optional(),
+  lat: z
+    .number()
+    .min(-90)
+    .max(90)
+    .refine((value) => value !== 0),
+  lng: z
+    .number()
+    .min(-180)
+    .max(180)
+    .refine((value) => value !== 0),
+  /** Explicit intent to add another workspace instead of returning the first. */
+  createNew: z.boolean().optional().default(false),
 });
 
 /** GET /api/barbers - the active chair list. */
@@ -28,39 +34,50 @@ export async function GET(request: NextRequest) {
   const limited = await rateLimit(`barbers:${ip}`, 60, 60000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
   try {
-    return apiOk({ barbers: await listBarbers() });
+    const barbers = await listBarbers();
+    return apiOk({ barbers: barbers.map(publicBarber) });
   } catch (error) {
     console.error("[api] barbers failed", error);
     return apiError("Could not load barbers.", 502, "barbers_failed");
   }
 }
 
-/** POST /api/barbers - create the signed-in user's barber profile (pending). */
+/** POST /api/barbers - create a barber workspace owned by the signed-in user. */
 export async function POST(request: NextRequest) {
-  if (!isSameOrigin(request)) return apiError("This request came from an unexpected origin.", 403, "bad_origin");
+  if (!isSameOrigin(request))
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guarded = await requireUser();
   if (!guarded.ok) return guarded.response;
   const limit = await rateLimit(`barber-create:${guarded.actor.userId}`, 10, 60 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
-  const existing = await getBarber(guarded.actor.userId);
-  if (existing) return apiOk({ barber: existing, created: false });
-
   let body: unknown;
-  try { body = await request.json(); } catch { return apiError("Invalid request body.", 400, "invalid_body"); }
+  try {
+    body = await request.json();
+  } catch {
+    return apiError("Invalid request body.", 400, "invalid_body");
+  }
   const parsed = schema.safeParse(body);
   if (!parsed.success) return apiError("Check the details and try again.", 400, "invalid_barber");
 
+  // Backward compatible: asking without `createNew` returns the existing
+  // workspace. The explicit flag is the only way to add a second one.
+  const existing = guarded.actor.barber;
+  if (existing && !parsed.data.createNew) {
+    return apiOk({ barber: existing, created: false });
+  }
+
   try {
     const barber = await createBarber({
+      // Owner always comes from the session, never from the request body.
       user: guarded.actor.userId,
-      name: parsed.data.name,
-      phone: parsed.data.phone || guarded.actor.profile.phone || "",
-      city: parsed.data.city || "Tashkent",
+      name: guarded.actor.profile.name.trim() || "Barber",
+      phone: guarded.actor.profile.phone,
+      city: parsed.data.city,
       district: parsed.data.district || "",
-      address: parsed.data.address || "",
-      bio: parsed.data.bio || "",
-      telegram: parsed.data.telegram || guarded.actor.profile.telegramUsername || "",
+      address: "",
+      bio: "",
+      telegram: guarded.actor.profile.username,
       lat: parsed.data.lat,
       lng: parsed.data.lng,
       state: "pending",

@@ -1,9 +1,11 @@
 "use client";
 
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, House } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { type MouseEvent } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
@@ -18,12 +20,16 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
 
   const map: Record<string, string> = {
     account: "account.title",
+    about: "about.eyebrow",
+    blogs: "nav.blog",
+    brand: "nav.company",
+    cities: "nav.cities",
     workspace: "nav.workspace",
-    barber: "nav.workspace",
-    "barber-account": "nav.account",
     bookings: "visits.title",
     clients: "work.customers.title",
     favorites: "favorites.title",
+    features: "nav.features",
+    "for-barbers": "nav.openShop",
     help: "help.title",
     legal: "legal.eyebrow",
     manage: "nav.manage",
@@ -41,9 +47,10 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
     admin: "nav.admin",
     appointments: "admin.appointments.title",
     barbers: "admin.barbers.title",
+    schedule: "admin.nav.schedule",
     moderation: "admin.moderation.title",
     users: "admin.users.title",
-    b: "nav.book",
+    b: "nav.profile",
   };
 
   const crumbs: Crumb[] = [home];
@@ -64,19 +71,18 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
       break;
     }
     if (segments[0] === "b" && i === 1) {
-      crumbs.push({ label: t("nav.book") });
+      // /b/<slug> is the public profile; the slug is an identifier, not a name.
+      crumbs.push({ label: t("nav.profile"), href: isLast ? undefined : `/b/${seg}` });
+      if (!isLast) {
+        if (segments[2] === "portfolio") crumbs.push({ label: t("work.portfolio.title") });
+        else if (segments[2] === "services") crumbs.push({ label: t("nav.services") });
+      }
       break;
     }
     // Workspace/account structure
     if (segments[0] === "workspace") {
       crumbs.push({ label: t("nav.workspace"), href: isLast ? undefined : "/workspace" });
       continue;
-    }
-    if (segments[0] === "barber-account" && i === 0) {
-      crumbs.push({ label: t("nav.workspace"), href: "/workspace" });
-      crumbs.push({ label: t("nav.account"), href: isLast ? undefined : "/barber-account" });
-      if (segments.length > 1 && !isLast) continue;
-      break;
     }
     if (segments[0] === "portfolio" && i === 0) {
       crumbs.push({ label: t("nav.workspace"), href: "/workspace" });
@@ -88,17 +94,8 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
       crumbs.push({ label: t("nav.settings"), href: isLast ? undefined : "/settings" });
       break;
     }
-    if (
-      segments[0] === "barber" &&
-      i === 1 &&
-      ["services", "portfolio", "clients", "bookings", "account"].includes(seg)
-    ) {
-      crumbs.push({ label: t("nav.account"), href: isLast ? undefined : "/barber-account" });
-      break;
-    }
-
     const key = map[seg];
-    const label = key ? t(key) : seg;
+    const label = key ? t(key) : seg.replace(/[-_]+/g, " ");
     crumbs.push({ label, href: isLast ? undefined : acc });
   }
 
@@ -106,32 +103,61 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
   return crumbs.filter((c, i) => i === 0 || c.label !== crumbs[i - 1].label);
 }
 
-export function SiteBreadcrumbs() {
+export function SiteBreadcrumbs({ bareOnly = false }: { bareOnly?: boolean }) {
   const pathname = usePathname();
+  const router = useRouter();
   const t = useT();
+
   if (!pathname) return null;
 
   const crumbs = buildCrumbs(pathname, t);
   const clean = pathname.split("?")[0].replace(/\/+$/, "") || "/";
-  const segments = clean.split("/").filter(Boolean);
-  // Hide on home and top-level pages to reduce chrome; keep on detail/nested pages.
-  if (segments.length <= 1) return null;
-  const backHref = crumbs.length > 1 ? (crumbs[crumbs.length - 2].href ?? "/") : "/";
+  const isBareRoute = clean === "/sign-in" || clean === "/start";
+  if (bareOnly !== isBareRoute) return null;
+  const backHref = [...crumbs.slice(0, -1)].reverse().find((crumb) => crumb.href)?.href ?? "/";
+  const iconLinkClass = buttonVariants({
+    variant: "outline",
+    size: "icon-sm",
+    className: "shrink-0",
+  });
+  const handleBack = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    router.back();
+  };
 
   return (
     <div className="border-b border-border/60 bg-background/95">
-      <div className="mx-auto flex h-9 w-full max-w-7xl items-center gap-1.5 px-4 sm:px-6 lg:px-8">
-        <Link
-          href={backHref}
-          aria-label={t("nav.back")}
-          className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" aria-hidden />
+      <div className="mx-auto flex min-h-10 w-full max-w-7xl items-center gap-1.5 px-4 sm:px-6 lg:px-8">
+        {clean !== "/" ? (
+          <Link
+            href={backHref}
+            aria-label={t("nav.back")}
+            title={t("nav.back")}
+            className={iconLinkClass}
+            onClick={handleBack}
+          >
+            <ChevronLeft className="size-4" aria-hidden />
+          </Link>
+        ) : null}
+        <Link href="/" aria-label={t("nav.home")} title={t("nav.home")} className={iconLinkClass}>
+          <House aria-hidden />
         </Link>
 
         <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
           <ol className="flex items-center gap-1.5 overflow-hidden text-xs text-muted-foreground">
             {crumbs.map((crumb, i) => {
+              if (i === 0) return null;
               const last = i === crumbs.length - 1;
               return (
                 <li key={`${crumb.label}-${i}`} className="flex min-w-0 items-center gap-1.5">

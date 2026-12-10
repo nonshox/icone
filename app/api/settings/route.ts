@@ -24,11 +24,6 @@ const bodySchema = z.object({
     .object({
       booking: z.boolean().optional(),
       reminder: z.boolean().optional(),
-      business: z.boolean().optional(),
-      // Legacy aliases kept so old clients can still save.
-      bookings: z.boolean().optional(),
-      reminders: z.boolean().optional(),
-      offers: z.boolean().optional(),
     })
     .optional(),
 });
@@ -92,9 +87,9 @@ export async function PATCH(request: NextRequest) {
       const input = fields.prefs;
       const next: NotificationPrefs = {
         ...current,
-        booking: input.booking ?? input.bookings ?? current.booking,
-        reminder: input.reminder ?? input.reminders ?? current.reminder,
-        business: input.business ?? current.business,
+        booking: input.booking ?? current.booking,
+        reminder: input.reminder ?? current.reminder,
+        business: current.business,
       };
       profile = await setPrefs(userId, next);
     }

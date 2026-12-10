@@ -39,14 +39,15 @@ export type MergeReport = {
 };
 
 export function toCustomer(row: Row): CustomerRecord {
+  const status = str(row.status, str(row.state, "active"));
   return {
     id: row.$id,
-    business: str(row.barber_id) || str(row.business),
+    business: str(row.barber_id) || str(row.owner) || str(row.business),
     user: str(row.user_id) || str(row.user),
     phone: str(row.phone),
     name: str(row.name),
     note: str(row.note),
-    active: str(row.status, "active") !== "archived" && row.active !== false,
+    active: status !== "archived" && status !== "inactive" && row.active !== false,
     aliases: [row.$id],
   };
 }
@@ -68,12 +69,20 @@ async function safeList(table: string, queries: string[]): Promise<Row[]> {
 async function findCustomerRow(input: { business: string; user?: string; phone?: string }): Promise<CustomerRecord | null> {
   if (!input.business) return null;
   if (input.user) {
-    const row = await safeFirst(TABLES.contacts, [Query.equal("barber_id", input.business), Query.equal("user_id", input.user), Query.limit(1)]);
+    const row = await safeFirst(TABLES.contacts, [
+      Query.equal("barber_id", input.business),
+      Query.or([Query.equal("user_id", input.user), Query.equal("user", input.user)]),
+    ]);
     if (row) return toCustomer(row);
   }
+  const rawPhone = (input.phone ?? "").trim().slice(0, 32);
   const key = normalizePhone(input.phone ?? "");
-  if (key) {
-    const row = await safeFirst(TABLES.contacts, [Query.equal("barber_id", input.business), Query.equal("phone", key), Query.limit(1)]);
+  const phones = [...new Set([key, rawPhone].filter(Boolean))];
+  if (phones.length > 0) {
+    const row = await safeFirst(TABLES.contacts, [
+      Query.equal("barber_id", input.business),
+      Query.equal("phone", phones),
+    ]);
     if (row) return toCustomer(row);
   }
   return null;
@@ -95,22 +104,63 @@ export async function upsertCustomer(input: CustomerInput): Promise<CustomerReco
   const keyPhone = normalizePhone(input.phone ?? "");
   let currentRow: Row | null = null;
   if (input.id) currentRow = await safeGet(TABLES.contacts, input.id);
-  else if (input.user) currentRow = await safeFirst(TABLES.contacts, [Query.equal("barber_id", input.business), Query.equal("user_id", input.user), Query.limit(1)]);
-  else if (keyPhone) currentRow = await safeFirst(TABLES.contacts, [Query.equal("barber_id", input.business), Query.equal("phone", keyPhone), Query.limit(1)]);
+  else if (input.user) currentRow = await safeFirst(TABLES.contacts, [
+    Query.equal("barber_id", input.business),
+    Query.or([Query.equal("user_id", input.user), Query.equal("user", input.user)]),
+  ]);
+  else if (keyPhone) currentRow = await safeFirst(TABLES.contacts, [
+    Query.equal("barber_id", input.business),
+    Query.equal("phone", keyPhone),
+  ]);
+
+  // The deployed unique index is (barber_id, phone). A new phoneless row would
+  // collide with every other phoneless row of that workspace, and there is no
+  // safe key to create one. Existing rows (by id or account) can still be
+  // updated.
+  if (!currentRow && !keyPhone) return null;
+
   const current = currentRow ? toCustomer(currentRow) : null;
   const data = {
     owner: input.business,
     barber_id: input.business,
     user: input.user ?? current?.user ?? "",
-    user_id: input.user ?? current?.user ?? null,
+    user_id: input.user ?? current?.user ?? "",
     phone: keyPhone || current?.phone || "",
     name: clean(input.name ?? current?.name ?? "", 80) || "Customer",
     note: clean(input.note ?? current?.note ?? "", 512),
     state: (input.active ?? current?.active ?? true) ? "active" : "archived",
     status: (input.active ?? current?.active ?? true) ? "active" : "archived",
   };
-  const row = currentRow ? await update(TABLES.contacts, currentRow.$id, data) : await create(TABLES.contacts, data);
-  return toCustomer(row);
+
+  if (currentRow) return toCustomer(await update(TABLES.contacts, currentRow.$id, data));
+
+  try {
+    return toCustomer(await create(TABLES.contacts, data));
+  } catch (error) {
+    const code =
+      error && typeof error === "object" && "code" in error
+        ? (error as { code?: unknown }).code
+        : null;
+    if (code === 409) {
+      // Two writers raced on the same phone (or the same phoneless bucket).
+      const raced =
+        (await safeFirst(TABLES.contacts, [
+          Query.equal("barber_id", input.business),
+          Query.equal("phone", keyPhone),
+        ])) ??
+        (input.user
+          ? await safeFirst(TABLES.contacts, [
+              Query.equal("barber_id", input.business),
+              Query.or([
+                Query.equal("user_id", input.user),
+                Query.equal("user", input.user),
+              ]),
+            ])
+          : null);
+      if (raced) return toCustomer(raced);
+    }
+    throw error;
+  }
 }
 
 export async function attachCustomer(

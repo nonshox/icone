@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { SignOutButton } from "@/components/auth/sign-out-button";
 import { LocationPicker } from "@/components/location/location-picker";
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
@@ -113,108 +112,129 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <Card className={panelClass}>
-        <CardHeader>
-          <CardTitle>
-            <T k="work.settings.location" />
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <LocationPicker
-            value={{
-              city: form.city,
-              district: form.district,
-              cityId: form.cityId || undefined,
-              districtId: form.districtId || undefined,
-              regionId: form.regionId || undefined,
-              lat: Number(form.lat) || 0,
-              lng: Number(form.lng) || 0,
-            }}
-            onChange={(patch) => {
-              if (patch.city !== undefined) set("city", patch.city);
-              if (patch.district !== undefined) set("district", patch.district);
-              if ((patch as { cityId?: string }).cityId !== undefined) set("cityId", (patch as { cityId?: string }).cityId ?? "");
-              if ((patch as { districtId?: string }).districtId !== undefined) set("districtId", (patch as { districtId?: string }).districtId ?? "");
-              if ((patch as { regionId?: string }).regionId !== undefined) set("regionId", (patch as { regionId?: string }).regionId ?? "");
-              if (patch.lat !== undefined) set("lat", patch.lat.toFixed(6));
-              if (patch.lng !== undefined) set("lng", patch.lng.toFixed(6));
-            }}
-            onPick={saveLocation}
-          />
-          {Number(form.lat) !== 0 && Number(form.lng) !== 0 ? (
-            <p className="text-xs text-muted-foreground">
-              <T k="work.settings.location" />: {Number(form.lat).toFixed(5)}, {Number(form.lng).toFixed(5)}
-            </p>
-          ) : (
-            <p className="text-xs text-destructive">{t("location.useMapCenter")}</p>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card className={panelClass}>
-        <CardHeader className="flex flex-row items-center justify-between gap-3">
-          <CardTitle>
-            <T k="work.settings.policies" />
-          </CardTitle>
-          <Button type="submit" size="sm" disabled={save.isPending}>
+    <form onSubmit={submit} className="space-y-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-0.5">
+          <h2 className="text-lg font-semibold tracking-tight">
+            <T k="work.settings.operations" />
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            <T k="work.settings.operationsHint" />
+          </p>
+        </div>
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <FormError text={formError} />
+          <Button
+            type="submit"
+            size="sm"
+            className="h-9 w-full sm:w-auto"
+            disabled={save.isPending}
+          >
             <T k={save.isPending ? "common.loading" : "common.save"} />
           </Button>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <ToggleRow
-            id="biz-confirm"
-            label={t("work.settings.confirm")}
-            hint={t("work.settings.confirmHint")}
-            checked={form.confirm}
-            onChange={(value) => set("confirm", value)}
-          />
-          <div className="space-y-1.5">
-            <Label htmlFor="biz-policy">
-              <T k="work.settings.policy" />
-            </Label>
-            <Textarea
-              id="biz-policy"
-              value={form.policy}
-              maxLength={512}
-              rows={3}
-              onChange={(event) => set("policy", event.target.value)}
+        </div>
+      </div>
+
+      <div className="grid items-start gap-3 lg:grid-cols-12">
+        <Card className={`${panelClass} [--card-spacing:--spacing(3)] lg:col-span-7`}>
+          <CardHeader>
+            <CardTitle className="text-base">
+              <T k="work.settings.location" />
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <LocationPicker
+              value={{
+                city: form.city,
+                district: form.district,
+                cityId: form.cityId || undefined,
+                districtId: form.districtId || undefined,
+                regionId: form.regionId || undefined,
+                lat: Number(form.lat) || 0,
+                lng: Number(form.lng) || 0,
+              }}
+              compact
+              onChange={(patch) => {
+                if (patch.city !== undefined) set("city", patch.city);
+                if (patch.district !== undefined) set("district", patch.district);
+                if ((patch as { cityId?: string }).cityId !== undefined) {
+                  set("cityId", (patch as { cityId?: string }).cityId ?? "");
+                }
+                if ((patch as { districtId?: string }).districtId !== undefined) {
+                  set("districtId", (patch as { districtId?: string }).districtId ?? "");
+                }
+                if ((patch as { regionId?: string }).regionId !== undefined) {
+                  set("regionId", (patch as { regionId?: string }).regionId ?? "");
+                }
+                if (patch.lat !== undefined) set("lat", patch.lat.toFixed(6));
+                if (patch.lng !== undefined) set("lng", patch.lng.toFixed(6));
+              }}
+              onPick={saveLocation}
             />
-          </div>
-        </CardContent>
-      </Card>
+            {Number(form.lat) === 0 || Number(form.lng) === 0 ? (
+              <p className="text-xs text-destructive">{t("location.useMapCenter")}</p>
+            ) : null}
+          </CardContent>
+        </Card>
 
-      <Card className={panelClass}>
-        <CardHeader>
-          <CardTitle>
-            <T k="work.settings.notifications" />
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ToggleRow
-            id="pref-booking"
-            label={t("work.settings.prefBooking")}
-            checked={notificationPrefs.booking}
-            onChange={(value) => setPref("booking", value)}
-          />
-          <ToggleRow
-            id="pref-reminder"
-            label={t("work.settings.prefReminder")}
-            checked={notificationPrefs.reminder}
-            onChange={(value) => setPref("reminder", value)}
-          />
-          <ToggleRow
-            id="pref-business"
-            label={t("work.settings.prefBusiness")}
-            checked={notificationPrefs.business}
-            onChange={(value) => setPref("business", value)}
-          />
-        </CardContent>
-      </Card>
+        <div className="space-y-3 lg:col-span-5">
+          <Card className={`${panelClass} [--card-spacing:--spacing(3)]`}>
+            <CardHeader>
+              <CardTitle className="text-base">
+                <T k="work.settings.policies" />
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <ToggleRow
+                id="biz-confirm"
+                label={t("work.settings.confirm")}
+                hint={t("work.settings.confirmHint")}
+                checked={form.confirm}
+                onChange={(value) => set("confirm", value)}
+              />
+              <div className="space-y-1.5">
+                <Label htmlFor="biz-policy">
+                  <T k="work.settings.policy" />
+                </Label>
+                <Textarea
+                  id="biz-policy"
+                  value={form.policy}
+                  maxLength={512}
+                  rows={3}
+                  onChange={(event) => set("policy", event.target.value)}
+                />
+              </div>
+            </CardContent>
+          </Card>
 
-      <FormError text={formError} />
-      <div className="flex flex-wrap items-center gap-3">
-        <SignOutButton />
+          <Card className={`${panelClass} [--card-spacing:--spacing(3)]`}>
+            <CardHeader>
+              <CardTitle className="text-base">
+                <T k="work.settings.notifications" />
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ToggleRow
+                id="pref-booking"
+                label={t("work.settings.prefBooking")}
+                checked={notificationPrefs.booking}
+                onChange={(value) => setPref("booking", value)}
+              />
+              <ToggleRow
+                id="pref-reminder"
+                label={t("work.settings.prefReminder")}
+                checked={notificationPrefs.reminder}
+                onChange={(value) => setPref("reminder", value)}
+              />
+              <ToggleRow
+                id="pref-business"
+                label={t("work.settings.prefBusiness")}
+                checked={notificationPrefs.business}
+                onChange={(value) => setPref("business", value)}
+              />
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </form>
   );

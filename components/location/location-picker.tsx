@@ -16,10 +16,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const MapCanvas = dynamic(
-  () => import("@/components/map/map-canvas").then((m) => m.MapCanvas),
-  { ssr: false },
-);
+const MapCanvas = dynamic(() => import("@/components/map/map-canvas").then((m) => m.MapCanvas), {
+  ssr: false,
+});
 
 export type LocationValue = {
   city: string;
@@ -70,10 +69,18 @@ function matchPlace(places: Place[], value: string | undefined): Place | undefin
   );
 }
 
-function matchDistrict(districts: Place[], value: string | undefined, parentId: string | undefined): Place | undefined {
+function matchDistrict(
+  districts: Place[],
+  value: string | undefined,
+  parentId: string | undefined,
+): Place | undefined {
   const needle = norm(value);
   if (!needle) return undefined;
-  const byName = (p: Place) => norm(p.name) === needle || norm(p.ru) === needle || norm(p.en) === needle || norm(p.id) === needle;
+  const byName = (p: Place) =>
+    norm(p.name) === needle ||
+    norm(p.ru) === needle ||
+    norm(p.en) === needle ||
+    norm(p.id) === needle;
   if (parentId) {
     const scoped = districts.find((p) => p.parent === parentId && byName(p));
     if (scoped) return scoped;
@@ -85,9 +92,11 @@ export function LocationPicker({
   value,
   onChange,
   onPick,
+  compact = false,
 }: {
   value: LocationValue;
   onChange: (patch: Partial<LocationValue>) => void;
+  compact?: boolean;
   /** Fired when a placement is picked so callers can persist it immediately. */
   onPick?: (point: { lat: number; lng: number }) => void;
 }) {
@@ -107,7 +116,10 @@ export function LocationPicker({
 
   const selectedRegionId = value.regionId ?? "";
   const selectedCityId = value.cityId ?? "";
-  const citiesFiltered = useMemo(() => selectedRegionId ? cities.filter(c => c.parent === selectedRegionId) : cities, [cities, selectedRegionId]);
+  const citiesFiltered = useMemo(
+    () => (selectedRegionId ? cities.filter((c) => c.parent === selectedRegionId) : cities),
+    [cities, selectedRegionId],
+  );
   const districtsFiltered = useMemo(() => {
     if (selectedCityId) return districts.filter((d) => d.parent === selectedCityId);
     if (selectedRegionId) return districts.filter((d) => d.parent === selectedRegionId);
@@ -129,13 +141,20 @@ export function LocationPicker({
           matchPlace(regions, result.city) ??
           matchPlace([...regions, ...cities], result.city);
         const parentId = city?.id;
-        const district = matchDistrict(districts, result.district, parentId) ?? matchDistrict(districts, result.city, parentId);
+        const district =
+          matchDistrict(districts, result.district, parentId) ??
+          matchDistrict(districts, result.city, parentId);
         onChange({
           city: city?.name ?? result.city?.trim() ?? value.city,
           district: district?.name ?? result.district?.trim() ?? "",
           cityId: city?.id,
           districtId: district?.id,
-          regionId: city?.parent && regions.some(r=>r.id===city.parent) ? city.parent : (city?.kind === "region" ? city.id : value.regionId),
+          regionId:
+            city?.parent && regions.some((r) => r.id === city.parent)
+              ? city.parent
+              : city?.kind === "region"
+                ? city.id
+                : value.regionId,
           lat: point.lat,
           lng: point.lng,
         });
@@ -156,19 +175,30 @@ export function LocationPicker({
         <label className="space-y-1 text-xs sm:col-span-1">
           <span className="text-muted-foreground">{t("location.regionLabel")}</span>
           <Select
-            value={selectedRegionId || "__none__"}
+            value={selectedRegionId || null}
             onValueChange={(v) => {
               const rid = !v || v === "__none__" ? "" : v;
-              onChange({ regionId: rid || undefined, cityId: undefined, city: "", districtId: undefined, district: "" });
+              setGeocodeState("idle");
+              onChange({
+                regionId: rid || undefined,
+                cityId: undefined,
+                city: "",
+                districtId: undefined,
+                district: "",
+                lat: 0,
+                lng: 0,
+              });
             }}
           >
             <SelectTrigger className="h-9 w-full">
-              <SelectValue placeholder={t("discovery.anyCity")} />
+              <SelectValue placeholder={t("location.selectRegion")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__none__">{t("discovery.anyCity")}</SelectItem>
+              <SelectItem value="__none__">{t("location.selectRegion")}</SelectItem>
               {regions.map((r) => (
-                <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
+                <SelectItem key={r.id} value={r.id}>
+                  {r.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -176,21 +206,31 @@ export function LocationPicker({
         <label className="space-y-1 text-xs sm:col-span-1">
           <span className="text-muted-foreground">{t("discovery.city")}</span>
           <Select
-            value={selectedCityId || "__none__"}
+            value={selectedCityId || null}
             disabled={!selectedRegionId && cities.length > 50}
             onValueChange={(v) => {
               const cid = !v || v === "__none__" ? "" : v;
               const c = cities.find((x) => x.id === cid);
-              onChange({ cityId: cid || undefined, city: c?.name ?? "", districtId: undefined, district: "" });
+              setGeocodeState("idle");
+              onChange({
+                cityId: cid || undefined,
+                city: c?.name ?? "",
+                districtId: undefined,
+                district: "",
+                lat: 0,
+                lng: 0,
+              });
             }}
           >
             <SelectTrigger className="h-9 w-full">
-              <SelectValue placeholder={t("discovery.anyCity")} />
+              <SelectValue placeholder={t("location.selectCity")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__none__">{t("discovery.anyCity")}</SelectItem>
+              <SelectItem value="__none__">{t("location.selectCity")}</SelectItem>
               {citiesFiltered.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -198,21 +238,24 @@ export function LocationPicker({
         <label className="space-y-1 text-xs sm:col-span-1">
           <span className="text-muted-foreground">{t("location.districtLabel")}</span>
           <Select
-            value={(value.districtId ?? "") || "__none__"}
+            value={value.districtId || null}
             disabled={false}
             onValueChange={(v) => {
               const did = !v || v === "__none__" ? "" : v;
               const d = districts.find((x) => x.id === did);
-              onChange({ districtId: did || undefined, district: d?.name ?? "" });
+              setGeocodeState("idle");
+              onChange({ districtId: did || undefined, district: d?.name ?? "", lat: 0, lng: 0 });
             }}
           >
             <SelectTrigger className="h-9 w-full">
-              <SelectValue placeholder={t("discovery.anyDistrict")} />
+              <SelectValue placeholder={t("location.selectDistrict")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__none__">{t("discovery.anyDistrict")}</SelectItem>
+              <SelectItem value="__none__">{t("location.selectDistrict")}</SelectItem>
               {districtsFiltered.map((d) => (
-                <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                <SelectItem key={d.id} value={d.id}>
+                  {d.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -223,13 +266,24 @@ export function LocationPicker({
             variant="outline"
             size="sm"
             className="h-9 w-full text-xs"
-            onClick={() => onChange({ regionId: undefined, cityId: undefined, city: "", districtId: undefined, district: "", lat: 0, lng: 0 })}
+            onClick={() => {
+              setGeocodeState("idle");
+              onChange({
+                regionId: undefined,
+                cityId: undefined,
+                city: "",
+                districtId: undefined,
+                district: "",
+                lat: 0,
+                lng: 0,
+              });
+            }}
           >
             {t("common.clear")}
           </Button>
         </div>
       </div>
-      <div className="h-[280px] sm:h-[340px]">
+      <div className={compact ? "h-[220px] sm:h-[250px]" : "h-[280px] sm:h-[340px]"}>
         <MapCanvas
           center={center}
           points={[]}
@@ -256,9 +310,3 @@ export function LocationPicker({
     </div>
   );
 }
-
-
-
-
-
-

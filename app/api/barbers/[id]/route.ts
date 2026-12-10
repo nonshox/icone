@@ -3,6 +3,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 
 import { servicesFor } from "@/lib/domain/catalog";
+import { publicBarberProfile } from "@/lib/domain/dto";
 import { publicPortfolio } from "@/lib/domain/portfolio";
 import { getBarber, isBookable } from "@/lib/domain/professional";
 import { reviewsWithAuthors } from "@/lib/domain/review";
@@ -36,16 +37,7 @@ export async function GET(request: NextRequest, context: Context) {
       publicPortfolio(id),
     ]);
 
-    return apiOk({
-      barber,
-      hours,
-      reviews: reviews.map((review) => ({
-        ...review,
-        userName: review.userName || "Member",
-      })),
-      services,
-      portfolio,
-    });
+    return apiOk(publicBarberProfile({ barber, hours, reviews, services, portfolio }));
   } catch (error) {
     console.error("[api] barber detail failed", error);
     return apiError("Could not load the barber.", 502, "barber_failed");

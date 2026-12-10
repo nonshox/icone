@@ -10,6 +10,8 @@ import { can, onBarber, readableBarbers } from "@/lib/domain/access";
 import { toBooking, book } from "@/lib/domain/booking";
 import { toBookingRow, toBookingRows } from "@/lib/domain/appointment";
 import { list } from "@/lib/domain/crud";
+import { bookingOwnerQuery } from "@/lib/domain/booking-record";
+import { customerBooking, staffBooking } from "@/lib/domain/dto";
 import { appointmentParams, notify, notifyMany } from "@/lib/domain/notify";
 import { getBarber } from "@/lib/domain/professional";
 import { isDate } from "@/lib/domain/time";
@@ -107,10 +109,31 @@ export async function GET(request: NextRequest) {
         Query.orderAsc("start_minute"),
         Query.limit(200),
       ]);
-      return apiOk({ bookings: await toBookingRows(rows.map(toBooking)) });
+      return apiOk({ bookings: (await toBookingRows(rows.map(toBooking))).map(staffBooking) });
     }
 
     const scope = params.get("scope");
+    if (scope === "workspace") {
+      const staff = actor.profile.role === "admin" || actor.summary.staff;
+      if (!staff) {
+        return apiError("You do not have access to this.", 403, "forbidden");
+      }
+      const requested = params.get("barber") ?? actor.barber?.id ?? "";
+      if (!requested) return apiOk({ bookings: [] });
+      if (!can(actor, "calendar.read", { barber: requested })) {
+        return apiError("You cannot read this calendar.", 403, "forbidden");
+      }
+
+      const rows = await list(TABLES.bookings, [
+        bookingOwnerQuery(requested),
+        Query.orderDesc("date"),
+        Query.orderDesc("start_minute"),
+        Query.limit(200),
+      ]);
+      return apiOk({
+        bookings: (await toBookingRows(rows.map(toBooking))).map(staffBooking),
+      });
+    }
     if (scope === "upcoming") {
       const from = params.get("from");
       if (!from || !isDate(from)) {
@@ -125,7 +148,7 @@ export async function GET(request: NextRequest) {
         Query.limit(100),
       ]);
       const bookings = await toBookingRows(rows.map(toBooking));
-      return apiOk({ bookings });
+      return apiOk({ bookings: bookings.map(customerBooking) });
     }
 
     if (scope === "past") {
@@ -143,7 +166,7 @@ export async function GET(request: NextRequest) {
         .map(toBooking)
         .filter((b) => !["pending", "confirmed"].includes(b.status) || b.date < from);
       const bookings = await toBookingRows(past);
-      return apiOk({ bookings });
+      return apiOk({ bookings: bookings.map(customerBooking) });
     }
 
     const rows = await list(TABLES.bookings, [
@@ -152,7 +175,7 @@ export async function GET(request: NextRequest) {
       Query.limit(100),
     ]);
     const bookings = await withReviewed(await toBookingRows(rows.map(toBooking)));
-    return apiOk({ bookings });
+    return apiOk({ bookings: bookings.map(customerBooking) });
   } catch (error) {
     console.error("[api] bookings list failed", error);
     return apiError("Could not load bookings.", 502, "bookings_failed");
@@ -234,7 +257,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json(
-      { ok: true as const, booking: { ...row, reviewed: false } },
+      { ok: true as const, booking: customerBooking({ ...row, reviewed: false }) },
       { status: 201 },
     );
   } catch (error) {

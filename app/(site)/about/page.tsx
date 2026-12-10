@@ -94,7 +94,7 @@ export default function AboutPage() {
         </section>
 
         <section className="mt-12 grid gap-6 lg:grid-cols-2">
-          <Card className="border-border/70 shadow-none">
+          <Card className="border-border/70 ">
             <CardHeader>
               <CardTitle className="text-xl"><T k="about.section.what.title" /></CardTitle>
             </CardHeader>
@@ -102,7 +102,7 @@ export default function AboutPage() {
               <T k="about.section.what.body" />
             </CardContent>
           </Card>
-          <Card className="border-border/70 shadow-none">
+          <Card className="border-border/70 ">
             <CardHeader>
               <CardTitle className="text-xl"><T k="about.section.local.title" /></CardTitle>
             </CardHeader>

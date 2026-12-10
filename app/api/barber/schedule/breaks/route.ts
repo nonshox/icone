@@ -10,7 +10,7 @@ import {
   requireWorkspace,
   writeDenied,
 } from "@/app/api/barber/_auth";
-import { addBreak, getBreaks, removeBreakForDay } from "@/lib/domain/schedule";
+import { addBreak, getBreaks, parseBreakKey, removeBreakForDay, removeBreakForOwner } from "@/lib/domain/schedule";
 import { apiError, apiOk } from "@/lib/http";
 
 const createSchema = z
@@ -38,7 +38,7 @@ export async function GET() {
     return apiOk({
       breaks: breaks.map((row) => ({
         ...row,
-        id: makeId(row.day, row.start, row.end),
+        id: row.id ?? makeId(row.day, row.start, row.end),
         barber,
       })),
     });
@@ -61,9 +61,18 @@ export async function POST(request: NextRequest) {
   const barber = guarded.workspace.barber;
   const { day, start, end, note } = parsed.data;
   try {
-    await addBreak({ owner: barber, scope: "barber", day, start, end, note });
+    const result = await addBreak({ owner: barber, scope: "barber", day, start, end, note });
+    if (!result.ok) {
+      const message =
+        result.code === "overlap"
+          ? "That break overlaps another break."
+          : result.code === "outside_hours"
+            ? "The break must fit inside your working hours for that day."
+            : "Check the break details.";
+      return apiError(message, 400, result.code);
+    }
     return NextResponse.json(
-      { ok: true as const, break: { id: makeId(day, start, end), barber, day, start, end, note, scope: "barber" } },
+      { ok: true as const, break: { id: result.id, barber, day, start, end, note, scope: "barber" } },
       { status: 201 },
     );
   } catch (error) {
@@ -76,28 +85,48 @@ export async function DELETE(request: NextRequest) {
   if (!guarded.ok) return guarded.response;
   const denied = await writeDenied(request, `staff:breaks:${guarded.actor.userId}`, 60);
   if (denied) return denied;
-  let selector: { id?: string; day?: number; start?: number; end?: number } = {};
-  const idParam = request.nextUrl.searchParams.get("id");
-  if (idParam) selector.id = idParam;
-  else {
+
+  let rawId = request.nextUrl.searchParams.get("id") ?? "";
+  let day: number | undefined;
+  let start: number | undefined;
+  let end: number | undefined;
+
+  if (!rawId) {
     const json = await readJson(request);
-    if (json.ok && typeof json.value === "object" && json.value !== null) {
+    if (!json.ok) return json.response;
+    if (json.value && typeof json.value === "object") {
       const value = json.value as Record<string, unknown>;
-      if (typeof value.id === "string") selector.id = value.id;
-      else if (typeof value.day === "number" && typeof value.start === "number" && typeof value.end === "number") {
-        selector = { day: value.day, start: value.start, end: value.end };
-      }
+      if (typeof value.id === "string") rawId = value.id;
+      if (typeof value.day === "number") day = value.day;
+      if (typeof value.start === "number") start = value.start;
+      if (typeof value.end === "number") end = value.end;
     }
   }
+
   const barber = guarded.workspace.barber;
   try {
-    let day = selector.day, start = selector.start, end = selector.end;
-    if (selector.id) {
-      const m = String(selector.id).match(/^break:(d+):(d+):(d+)$/);
-      if (m) { day = Number(m[1]); start = Number(m[2]); end = Number(m[3]); }
+    if (rawId.startsWith("break:")) {
+      const key = parseBreakKey(rawId);
+      if (!key) return apiError("Pick a break to remove.", 400, "invalid_id");
+      await removeBreakForDay(barber, key.day, key.start, key.end);
+      return apiOk();
     }
+
+    if (rawId) {
+      const removed = await removeBreakForOwner(barber, rawId);
+      if (!removed) return apiError("That break no longer exists.", 404, "not_found");
+      return apiOk();
+    }
+
     if (day === undefined || start === undefined || end === undefined) {
       return apiError("Pick a break to remove.", 400, "invalid_id");
+    }
+    if (
+      !Number.isInteger(day) || day < 0 || day > 6 ||
+      !Number.isInteger(start) || start < 0 || start > 1439 ||
+      !Number.isInteger(end) || end <= start || end > 1440
+    ) {
+      return apiError("Pick a valid break.", 400, "invalid_id");
     }
     await removeBreakForDay(barber, day, start, end);
     return apiOk();

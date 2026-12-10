@@ -5,14 +5,32 @@
  */
 import { publicConfig } from "@/lib/public-config";
 
-/** Public barber profiles are distinct from the `/b` booking shortcut. */
-export function publicProfileHref(id: string): string {
-  return `/barbers/${encodeURIComponent(id)}`;
+export type BarberRef = { id: string; slug?: string };
+
+/** The key a public URL uses: the slug, or the legacy id until a slug exists. */
+function publicKey(barber: BarberRef): string {
+  return (barber.slug ?? "").trim() || barber.id;
 }
 
-/** Shareable `/b` links open the booking flow, not the public profile page. */
-export function bookingHref(slug: string): string {
-  return `/b/${encodeURIComponent(slug || "")}`;
+/** Canonical public profile. Id fallbacks are redirected to the slug server-side. */
+export function publicProfileHref(barber: BarberRef): string {
+  return `/b/${encodeURIComponent(publicKey(barber))}`;
+}
+
+export function publicPortfolioHref(barber: BarberRef): string {
+  return `${publicProfileHref(barber)}/portfolio`;
+}
+
+export function publicServiceHref(barber: BarberRef, serviceId: string): string {
+  return `${publicProfileHref(barber)}/services/${encodeURIComponent(serviceId)}`;
+}
+
+/**
+ * Booking entry. The booking form resolves either form of the key, so links
+ * can carry the public slug instead of the Appwrite document id.
+ */
+export function bookingHref(barber: BarberRef): string {
+  return `/book?barber=${encodeURIComponent(publicKey(barber))}`;
 }
 
 export type NavLink = {
@@ -76,9 +94,8 @@ export const navSections: readonly NavSection[] = [
     audience: "professional",
     links: [
       { href: "/workspace", label: "nav.workspace" },
-      { href: "/barber-account", label: "nav.account" },
-      { href: "/portfolio", label: "work.portfolio.title" },
-      { href: "/settings", label: "nav.settings" },
+      { href: "/workspace/portfolio", label: "work.portfolio.title" },
+      { href: "/workspace/settings", label: "nav.settings" },
     ],
   },
   {

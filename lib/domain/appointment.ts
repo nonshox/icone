@@ -4,11 +4,13 @@ import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
 
-import { bool, count, create, first, getMany, list, num, str, update, type Row } from "./crud";
+import { count, first, getMany, list, num, str, update, type Row } from "./crud";
 import { toBooking, logStatus, getBooking } from "./booking";
+import { customerFor, upsertCustomer, type CustomerRecord } from "./customers";
 import { getBarbers } from "./professional";
 import { canCustomerCancelAt, shopClock } from "./time";
 import { isCancellable, isHolding, type Booking, type BookingRow, type Status } from "./types";
+import { cancelReminders } from "./reminders";
 
 /** Statuses a transition may start from. */
 const FROM: Record<Status, readonly Status[]> = {
@@ -18,6 +20,11 @@ const FROM: Record<Status, readonly Status[]> = {
   cancelled: [],
   no_show: [],
 };
+
+/** The single state-machine rule, exported so it can be tested directly. */
+export function canTransition(from: Status, to: Status): boolean {
+  return FROM[from].includes(to);
+}
 
 export type TransitionFailure = {
   ok: false;
@@ -51,15 +58,12 @@ export function customerCanCancel(booking: Booking, cutoffMinutes = 120): boolea
 
 /** Length of a booking's append-only status trail. */
 async function logLength(bookingId: string): Promise<number | null> {
-  for (const field of ["booking", "booking_id"] as const) {
-    try {
-      return await count(TABLES.events, [Query.equal(field, bookingId)]);
-    } catch {
-      // try next field name
-    }
+  try {
+    return await count(TABLES.events, [Query.equal("booking", bookingId)]);
+  } catch (error) {
+    console.error("[domain] appointment log count failed", { bookingId, error });
+    return null;
   }
-  console.error("[domain] appointment log count failed", { bookingId });
-  return null;
 }
 
 /**
@@ -86,10 +90,11 @@ export async function transition(input: {
   const current = (await getBooking(input.booking.id)) ?? input.booking;
 
   if (current.status === to) {
+    if (!isHolding(to)) await settleReminders(current.id, to);
     return { ok: true, booking: current };
   }
 
-  if (!FROM[current.status].includes(to)) {
+  if (!canTransition(current.status, to)) {
     return fail(409, "bad_transition", `A ${current.status} appointment cannot become ${to}.`);
   }
 
@@ -112,6 +117,7 @@ export async function transition(input: {
       to,
     });
     const row = await update(TABLES.bookings, current.id, { status: to });
+    await settleReminders(current.id, to);
     return { ok: true, booking: toBooking(row) };
   }
 
@@ -122,7 +128,10 @@ export async function transition(input: {
   // instead of failing a legitimate action.
   if (before === null || after === null) {
     if (latest.status !== current.status) {
-      if (latest.status === to) return { ok: true, booking: latest };
+      if (latest.status === to) {
+        await settleReminders(current.id, to);
+        return { ok: true, booking: latest };
+      }
       return fail(
         409,
         "transition_conflict",
@@ -130,6 +139,7 @@ export async function transition(input: {
       );
     }
     const row = await update(TABLES.bookings, current.id, { status: to });
+    await settleReminders(current.id, to);
     return { ok: true, booking: toBooking(row) };
   }
 
@@ -141,7 +151,10 @@ export async function transition(input: {
       logRows: { before, after },
       latest: latest.status,
     });
-    if (latest.status === to) return { ok: true, booking: latest };
+    if (latest.status === to) {
+      await settleReminders(current.id, to);
+      return { ok: true, booking: latest };
+    }
     return fail(
       409,
       "transition_conflict",
@@ -150,8 +163,19 @@ export async function transition(input: {
   }
 
   const row = await update(TABLES.bookings, current.id, { status: to });
+  await settleReminders(current.id, to);
 
   return { ok: true, booking: toBooking(row) };
+}
+
+/** Reminder rows must not outlive the appointment they describe. */
+async function settleReminders(booking: string, to: Status): Promise<void> {
+  if (isHolding(to)) return;
+  try {
+    await cancelReminders(booking);
+  } catch (error) {
+    console.error("[domain] could not cancel reminders", booking, error);
+  }
 }
 
 /* ------------------------------------------------------------ customer side */
@@ -188,46 +212,54 @@ export type ClientRow = {
 export function toClient(row: Row): ClientRow {
   return {
     id: row.$id,
-    business: str(row.business),
-    barber: "",
-    user: str(row.user),
+    business: str(row.barber_id) || str(row.owner),
+    barber: str(row.barber_id) || str(row.owner),
+    user: str(row.user_id) || str(row.user),
     name: str(row.name),
     phone: str(row.phone),
     note: str(row.note),
-    active: bool(row.active, true),
+    active: str(row.status, str(row.state, "active")) !== "archived",
+  };
+}
+
+function fromCustomer(record: CustomerRecord): ClientRow {
+  return {
+    id: record.id,
+    business: record.business,
+    barber: record.business,
+    user: record.user,
+    name: record.name,
+    phone: record.phone,
+    note: record.note,
+    active: record.active,
   };
 }
 
 /**
  * Find the customer record a staff member should attach a walk-in to.
  *
- * Matching is deliberately narrow: the same phone number inside the same
- * business, so two unrelated barbershops never share a customer just because
- * the person used the same number.
+ * Delegates to the one CRM resolver (`customers.findCustomerRow`): same
+ * workspace, account first, then normalized phone. Two unrelated barbershops
+ * never share a customer just because the person used the same number.
  */
 export async function findClient(input: {
   business: string;
   phone: string;
   user?: string;
 }): Promise<ClientRow | null> {
-  if (input.user) {
-    const byUser = await first(TABLES.contacts, [
-      Query.equal("business", input.business),
-      Query.equal("user", input.user),
-    ]);
-    if (byUser) return toClient(byUser);
-  }
-
-  if (!input.phone) return null;
-
-  const rows = await list(TABLES.contacts, [
-    Query.equal("business", input.business),
-    Query.equal("phone", input.phone),
-    Query.limit(5),
-  ]);
-  return rows.length > 0 ? toClient(rows[0]) : null;
+  const found = await customerFor({
+    business: input.business,
+    user: input.user,
+    phone: input.phone,
+  });
+  return found ? fromCustomer(found) : null;
 }
 
+/**
+ * Create or reuse a CRM contact. Returns null when the deployed
+ * `(barber_id, phone)` unique index leaves no safe key (no phone and no
+ * existing account row): callers must keep the booking without a CRM link.
+ */
 export async function createClient(input: {
   business: string;
   barber?: string;
@@ -235,23 +267,15 @@ export async function createClient(input: {
   name: string;
   phone?: string;
   note?: string;
-}): Promise<ClientRow> {
-  const existing = await findClient({
+}): Promise<ClientRow | null> {
+  const record = await upsertCustomer({
     business: input.business,
-    phone: input.phone ?? "",
     user: input.user,
+    phone: input.phone,
+    name: input.name,
+    note: input.note,
   });
-  if (existing) return existing;
-
-  const row = await create(TABLES.contacts, {
-    business: input.business,
-    user: input.user ?? "",
-    name: input.name.slice(0, 64) || "Walk-in",
-    phone: (input.phone ?? "").slice(0, 32),
-    note: (input.note ?? "").slice(0, 512),
-    active: true,
-  });
-  return toClient(row);
+  return record ? fromCustomer(record) : null;
 }
 
 /* ---------------------------------------------------------------- reads */

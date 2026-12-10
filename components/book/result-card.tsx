@@ -20,7 +20,7 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
     <article className="group overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:bg-muted/20">
       <div className="flex gap-3 p-2.5">
         <Link
-          href={publicProfileHref(result.id)}
+          href={publicProfileHref(result)}
           aria-label={`${result.name}: ${t("map.profile")}`}
           className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:size-24"
         >
@@ -96,7 +96,7 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
 
           <div className="mt-2 flex items-center justify-end gap-2">
             <Link
-              href={publicProfileHref(result.id)}
+              href={publicProfileHref(result)}
               className="mr-auto text-xs text-muted-foreground hover:text-foreground"
             >
               {t("map.profile")}
@@ -113,7 +113,7 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
               </Button>
             ) : (
               <Link
-                href={bookingHref(result.slug)}
+                href={bookingHref(result)}
                 className={cn(buttonVariants({ size: "sm" }), "h-8 rounded-full px-3")}
                 aria-label={`${t("common.book")}: ${result.name}`}
               >

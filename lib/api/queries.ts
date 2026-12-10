@@ -30,5 +30,6 @@ export {
   useReviewBooking,
   useSetStatus,
   useBookings,
+  useWorkspaceBookings,
 } from "./booking-queries";
 export { useCreateReview, useReviews } from "./review-queries";

@@ -146,14 +146,14 @@ function MarkerCard({
       className="absolute z-30 w-64"
       style={{ left, top, transform: "translateX(-50%)" }}
     >
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-lg">
+      <div className="relative overflow-hidden rounded-xl border border-border bg-card text-card-foreground ">
         <Button
           type="button"
           size="icon-xs"
           variant="ghost"
           aria-label={t("common.close")}
           onClick={onClose}
-          className="absolute top-1.5 right-1.5 z-10 size-6 rounded-full bg-card/90 text-muted-foreground shadow-sm"
+          className="absolute top-1.5 right-1.5 z-10 size-6 rounded-full bg-card/90 text-muted-foreground "
         >
           <X aria-hidden />
         </Button>
@@ -182,7 +182,7 @@ function MarkerCard({
                   onClick={() =>
                     setIndex((current) => (current - 1 + photos.length) % photos.length)
                   }
-                  className="absolute top-1/2 left-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 shadow-sm"
+                  className="absolute top-1/2 left-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 "
                 >
                   <ChevronLeft aria-hidden />
                 </Button>
@@ -192,7 +192,7 @@ function MarkerCard({
                   variant="ghost"
                   aria-label={t("common.nextPhoto")}
                   onClick={() => setIndex((current) => (current + 1) % photos.length)}
-                  className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 shadow-sm"
+                  className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 "
                 >
                   <ChevronRight aria-hidden />
                 </Button>
@@ -242,7 +242,7 @@ function MarkerCard({
           ) : null}
           <div className="flex items-center justify-center gap-3">
             <Link
-              href={publicProfileHref(point.id)}
+              href={publicProfileHref({ id: point.id, slug: point.slug })}
               className="text-xs font-medium text-brand-strong hover:underline"
             >
               <T k="nav.profile" />
@@ -700,7 +700,7 @@ export function MapCanvas({
               className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand/60 bg-brand/10"
               style={radiusStyle}
             >
-              <span className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-brand-strong shadow-sm">
+              <span className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium text-brand-strong ">
                 {radiusKm} km
               </span>
             </div>
@@ -731,7 +731,7 @@ export function MapCanvas({
             >
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold tabular-nums text-background shadow-[0_2px_8px_rgba(0,0,0,0.22)]",
+                  "inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold tabular-nums text-background ",
                   active ? "ring-2 ring-background scale-105" : "",
                 )}
               >
@@ -741,7 +741,7 @@ export function MapCanvas({
               <span
                 aria-hidden
                 className={cn(
-                  "mx-auto -mt-[3px] block size-2 rotate-45 rounded-[1px] bg-foreground shadow-sm",
+                  "mx-auto -mt-[3px] block size-2 rotate-45 rounded-[1px] bg-foreground ",
                 )}
               />
             </button>
@@ -768,7 +768,7 @@ export function MapCanvas({
           <span
             aria-label={t("map.myLocation")}
             title={t("map.myLocation")}
-            className="pointer-events-none absolute z-10 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-primary shadow"
+            className="pointer-events-none absolute z-10 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-primary "
             style={{
               left: project(myLocation.lat, myLocation.lng).x,
               top: project(myLocation.lat, myLocation.lng).y,
@@ -781,12 +781,12 @@ export function MapCanvas({
         {onCenterSelect ? (
           <MapPin
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 z-10 size-8 -translate-x-1/2 -translate-y-full fill-primary text-primary-foreground drop-shadow-md"
+            className="pointer-events-none absolute top-1/2 left-1/2 z-10 size-8 -translate-x-1/2 -translate-y-full fill-primary text-primary-foreground "
           />
         ) : null}
 
         <div
-          className="absolute right-2 top-2 z-20 flex flex-col gap-0.5 rounded-lg border border-border bg-card/90 p-0.5 shadow-sm backdrop-blur-sm"
+          className="absolute right-2 top-2 z-20 flex flex-col gap-0.5 rounded-lg border border-border bg-card/90 p-0.5  backdrop-blur-sm"
           onPointerDown={stopPointer}
           onDoubleClick={(event) => event.stopPropagation()}
         >
@@ -843,7 +843,7 @@ export function MapCanvas({
             disabled={!canSearchArea}
             aria-pressed={searchAreaActive}
             className={cn(
-              "absolute left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full bg-card px-3 text-card-foreground shadow-md hover:bg-muted dark:bg-card dark:text-card-foreground",
+              "absolute left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full bg-card px-3 text-card-foreground  hover:bg-muted dark:bg-card dark:text-card-foreground",
               onCenterSelect ? "bottom-14" : "bottom-3",
             )}
           >
@@ -858,7 +858,7 @@ export function MapCanvas({
             size="sm"
             onPointerDown={stopPointer}
             onClick={() => onCenterSelect(originRef.current)}
-            className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full shadow-md"
+            className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 gap-1.5 rounded-full "
           >
             <MapPin aria-hidden />
             {centerSelectLabel ?? t("location.useMapCenter")}
@@ -868,7 +868,7 @@ export function MapCanvas({
         {locationFailed ? (
           <p
             role="alert"
-            className="absolute bottom-16 left-3 z-20 max-w-[70%] rounded-lg bg-card/95 px-2.5 py-1.5 text-xs text-destructive shadow-sm"
+            className="absolute bottom-16 left-3 z-20 max-w-[70%] rounded-lg bg-card/95 px-2.5 py-1.5 text-xs text-destructive "
           >
             {t("map.locationError")}
           </p>

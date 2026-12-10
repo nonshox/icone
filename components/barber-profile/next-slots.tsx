@@ -8,6 +8,7 @@ import { T } from "@/components/i18n/t";
 import { useAvailability } from "@/lib/api/queries";
 import { useShopDate } from "@/lib/client/date";
 import { useT } from "@/lib/i18n/use-t";
+import { bookingHref } from "@/lib/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { addDays, formatDate } from "@/lib/domain/time";
@@ -15,7 +16,15 @@ import type { Service } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
 
 /** Nearby open times live in the client so no build-day clock leaks into HTML. */
-export function NextSlots({ barber, service }: { barber: string; service: Service | null }) {
+export function NextSlots({
+  barber,
+  slug,
+  service,
+}: {
+  barber: string;
+  slug?: string;
+  service: Service | null;
+}) {
   const t = useT();
   const shopDate = useShopDate();
   const [selected, setSelected] = useState("");
@@ -95,7 +104,7 @@ export function NextSlots({ barber, service }: { barber: string; service: Servic
                 {availability.data.slice(0, 10).map((slot) => (
                   <Link
                     key={slot.start}
-                    href={`/book?barber=${encodeURIComponent(barber)}&service=${encodeURIComponent(service.id)}&date=${encodeURIComponent(date)}&start=${slot.start}`}
+                    href={`${bookingHref({ id: barber, slug })}&service=${encodeURIComponent(service.id)}&date=${encodeURIComponent(date)}&start=${slot.start}`}
                     className={cn(
                       "inline-flex h-8 items-center justify-center rounded-lg border border-input bg-background px-2.5 text-sm font-medium tabular-nums hover:bg-accent hover:text-accent-foreground",
                     )}
@@ -107,7 +116,7 @@ export function NextSlots({ barber, service }: { barber: string; service: Servic
             )}
 
             <Link
-              href={`/book?barber=${encodeURIComponent(barber)}`}
+              href={bookingHref({ id: barber, slug })}
               className="inline-flex items-center gap-1 text-sm font-medium text-brand-strong hover:underline"
             >
               {t("barber.allTimes")}

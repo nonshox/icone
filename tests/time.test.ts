@@ -5,6 +5,7 @@ import {
   canCustomerCancelAt,
   formatDate,
   formatPrice,
+  hasStarted,
   isDate,
   isPast,
   label,
@@ -53,6 +54,8 @@ describe("time", () => {
   it("detects past appointments by shop clock", () => {
     // isPast uses shopClock() internally (current time), so test a clearly past date.
     expect(isPast("2000-01-01", 600)).toBe(true);
+    expect(hasStarted("2000-01-01", 600)).toBe(true);
+    expect(hasStarted("2999-01-01", 600)).toBe(false);
   });
 
   it("formats dates and prices", () => {
@@ -60,5 +63,6 @@ describe("time", () => {
     expect(formatDate("")).toBe("");
     expect(formatPrice(50000)).toContain("50");
     expect(formatPrice(50000)).toContain("UZS");
+    expect(formatDate("2026-12-05", "ru-RU")).not.toBe(formatDate("2026-12-05", "en-GB"));
   });
 });

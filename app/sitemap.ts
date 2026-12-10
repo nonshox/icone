@@ -1,5 +1,7 @@
 ﻿import type { MetadataRoute } from "next";
 
+import { publicPortfolioHref, publicProfileHref, publicServiceHref } from "@/lib/navigation";
+
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
 type Frequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
@@ -72,22 +74,19 @@ async function barberRoutes(): Promise<MetadataRoute.Sitemap> {
     const { listBarbers } = await import("@/lib/domain/professional");
     const { servicesFor } = await import("@/lib/domain/catalog");
     const { publicPortfolio } = await import("@/lib/domain/portfolio");
-    const barbers = await listBarbers([], 500);
-    const base = barbers.map((barber) =>
-      route(`/barbers/${encodeURIComponent(barber.id)}`, "weekly", 0.8),
-    );
+    const barbers = (await listBarbers([], 500)).filter((barber) => barber.slug);
+    const base = barbers.map((barber) => route(publicProfileHref(barber), "weekly", 0.8));
     const detailRoutes = await Promise.all(
       barbers.map(async (barber) => {
-        const id = encodeURIComponent(barber.id);
         const [services, portfolio] = await Promise.all([
           servicesFor(barber.id).catch(() => []),
           publicPortfolio(barber.id).catch(() => []),
         ]);
         const serviceRoutes = services.map((service) =>
-          route(`/barbers/${id}/services/${encodeURIComponent(service.id)}`, "weekly", 0.7),
+          route(publicServiceHref(barber, service.id), "weekly", 0.7),
         );
         const portfolioRoutes = portfolio.length
-          ? [route(`/barbers/${id}/portfolio`, "weekly", 0.7)]
+          ? [route(publicPortfolioHref(barber), "weekly", 0.7)]
           : [];
         return [...serviceRoutes, ...portfolioRoutes];
       }),

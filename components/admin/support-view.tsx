@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -65,7 +65,7 @@ export function SupportView() {
           const reply = drafts[row.id] ?? "";
           const canReply = row.user.startsWith("tg_");
           return (
-            <Card key={row.id} className="border-border/70 shadow-none">
+            <Card key={row.id} className="border-border/70 ">
               <CardHeader className="space-y-2 pb-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">

@@ -25,6 +25,7 @@ import {
 import { useShopClock } from "@/lib/client/date";
 import { canCustomerCancelAt, formatDate, formatPrice, label } from "@/lib/domain/time";
 import { CANCELLABLE, type BookingRow } from "@/lib/domain/types";
+import { bookingHref } from "@/lib/navigation";
 import { RebookButton } from "./rebook-button";
 import { RescheduleControl } from "./reschedule-control";
 import { useServiceNames } from "./use-service-names";
@@ -125,7 +126,7 @@ export function BookingDetail({ id }: { id: string }) {
           <RebookButton booking={row} />
         ) : (
           <Link
-            href={`/book?barber=${row.barber}&services=${encodeURIComponent(
+            href={`${bookingHref({ id: row.barber, slug: barber?.slug })}&services=${encodeURIComponent(
               (row.items.length > 0 ? row.items : [row.service]).join(","),
             )}`}
             className={buttonVariants({ variant: "outline", size: "sm" })}

@@ -55,16 +55,11 @@ export async function POST(request: NextRequest) {
     }
 
     await ensureProfile({ $id: userId, name: telegram.firstName });
-    await updateProfile(userId, { phone, telegramUsername: telegram.username ?? "" });
-    await markPhoneVerified(userId, phone);
-    await users.updatePrefs({
-      userId,
-      prefs: {
-        ...(await users.get({ userId })).prefs,
-        phone,
-        telegramId: telegram.id,
-      },
+    await updateProfile(userId, {
+      phone,
+      username: telegram.username ?? "",
     });
+    await markPhoneVerified(userId, phone);
     return NextResponse.json({ ok: true as const });
   } catch (error) {
     console.error("[auth] telegram phone share failed", error);

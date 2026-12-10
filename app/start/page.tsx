@@ -1,11 +1,11 @@
-import { routeMetadata } from "@/lib/metadata";
-import { T } from "@/components/i18n/t";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { getCurrentUser } from "@/lib/auth/session";
-import { homeForRole } from "@/lib/auth/home";
-import { ensureProfile, getProfile } from "@/lib/domain/account";
+import { T } from "@/components/i18n/t";
+import { getActor } from "@/lib/domain/access";
+import { routeMetadata } from "@/lib/metadata";
+import { CONTEXT_COOKIE, contextHome, resolveAppContext } from "@/lib/workspace";
 
 export const metadata = routeMetadata({
   path: "/start",
@@ -14,19 +14,26 @@ export const metadata = routeMetadata({
   private: true,
 });
 
-async function RoleHome() {
-  const user = await getCurrentUser();
-  if (!user) {
+/**
+ * Auth landing. Restores the last authorized context instead of collapsing the
+ * account to one role: Barber -> workspace, Admin -> admin cabin, Customer ->
+ * account. An invalid saved context falls back to a usable one; the workspace
+ * preference is validated again by the workspace shell.
+ */
+async function ContextHome() {
+  const actor = await getActor();
+  if (!actor) {
     redirect(`/sign-in?next=${encodeURIComponent("/start")}`);
   }
 
-  const profile = (await getProfile(user.id)) ?? (await ensureProfile({
-    $id: user.id,
-    name: String(user.name ?? "Member"),
-    phone: String(user.phone ?? ""),
-  }));
+  const saved = (await cookies()).get(CONTEXT_COOKIE)?.value;
+  const context = resolveAppContext({
+    saved,
+    hasWorkspace: Boolean(actor.barber),
+    admin: actor.profile.role === "admin",
+  });
 
-  redirect(homeForRole(profile.role));
+  redirect(contextHome(context));
   return null;
 }
 
@@ -37,7 +44,7 @@ export default function StartPage() {
         <T k="common.loading" />
       </p>
       <Suspense fallback={null}>
-        <RoleHome />
+        <ContextHome />
       </Suspense>
     </main>
   );

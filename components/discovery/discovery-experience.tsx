@@ -52,7 +52,7 @@ export function DiscoveryExperience() {
 
           <form
             onSubmit={search}
-            className="mx-auto mt-6 flex max-w-2xl flex-col gap-2 rounded-2xl border border-border bg-card p-2 shadow-[var(--glass-shadow)] sm:flex-row sm:items-center"
+            className="mx-auto mt-6 flex max-w-2xl flex-col gap-2 rounded-2xl border border-input bg-card p-2  sm:flex-row sm:items-center"
           >
             <div className="relative min-w-0 flex-1">
               <Label htmlFor="discovery-query" className="sr-only">
@@ -68,7 +68,7 @@ export function DiscoveryExperience() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t("discovery.servicePlaceholder")}
-                className="h-12 rounded-xl border-0 bg-transparent pr-4 pl-11 text-[15px] shadow-none focus-visible:ring-2 sm:h-13"
+                className="h-12 rounded-xl border border-input bg-background pr-4 pl-11 text-[15px]  focus-visible:ring-2 sm:h-13"
               />
             </div>
             <Button

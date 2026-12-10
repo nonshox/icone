@@ -26,9 +26,15 @@ function cleanId(value: string): string {
   return id.length <= 36 ? id : "";
 }
 
+/** The barber key may be a slug (up to 64 chars) or a legacy document id. */
+function cleanBarber(value: string): string {
+  const key = value.trim();
+  return key.length <= 64 ? key : "";
+}
+
 export function DraftSync() {
   const params = useSearchParams();
-  const barber = cleanId(params.get("barber") ?? "");
+  const barber = cleanBarber(params.get("barber") ?? "");
   const serviceKey = [
     ...params.getAll("services").flatMap((value) => value.split(",")),
     ...params.getAll("service"),

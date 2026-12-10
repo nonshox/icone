@@ -9,6 +9,7 @@ import { TABLES } from "@/lib/appwrite/db";
 import { audit } from "@/lib/domain/audit";
 import { get, list } from "@/lib/domain/crud";
 import { createBarber, toBarber, updateBarber } from "@/lib/domain/professional";
+import { verifyProfessional } from "@/lib/domain/admin";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -25,7 +26,14 @@ const patchSchema = z.preprocess(
   (value) => {
     if (!value || typeof value !== "object") return value;
     const v = value as Record<string, unknown>;
-    const op = "active" in v ? "active" : "featured" in v ? "featured" : "verified" in v ? "verified" : "edit";
+    const op =
+      "active" in v
+        ? "active"
+        : "featured" in v
+          ? "featured"
+          : "verified" in v
+            ? "verified"
+            : "edit";
     return { ...v, op };
   },
   z.discriminatedUnion("op", [
@@ -79,15 +87,21 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isSameOrigin(request)) return apiError("This request came from an unexpected origin.", 403, "bad_origin");
+  if (!isSameOrigin(request))
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
   const limit = await rateLimit(`admin:barbers:${guard.actor.userId}`, 60, 10 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
   let body: unknown;
-  try { body = await request.json(); } catch { return apiError("Invalid request body.", 400, "invalid_body"); }
+  try {
+    body = await request.json();
+  } catch {
+    return apiError("Invalid request body.", 400, "invalid_body");
+  }
   const parsed = createSchema.safeParse(body);
-  if (!parsed.success) return apiError(firstIssue(parsed.error, "Check the barber details."), 400, "invalid_barber");
+  if (!parsed.success)
+    return apiError(firstIssue(parsed.error, "Check the barber details."), 400, "invalid_barber");
   try {
     const barber = await createBarber({
       user: parsed.data.user || guard.actor.userId,
@@ -96,7 +110,13 @@ export async function POST(request: NextRequest) {
       bio: parsed.data.bio,
       state: "active",
     });
-    await audit({ actor: guard.actor.userId, action: "settings.change", kind: "barber", target: barber.id, detail: "created" });
+    await audit({
+      actor: guard.actor.userId,
+      action: "settings.change",
+      kind: "barber",
+      target: barber.id,
+      detail: "created",
+    });
     return NextResponse.json({ ok: true as const, barber }, { status: 201 });
   } catch (error) {
     console.error("[admin] barber create failed", error);
@@ -105,15 +125,21 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!isSameOrigin(request)) return apiError("This request came from an unexpected origin.", 403, "bad_origin");
+  if (!isSameOrigin(request))
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
   const limit = await rateLimit(`admin:barbers:${guard.actor.userId}`, 60, 10 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
   let body: unknown;
-  try { body = await request.json(); } catch { return apiError("Invalid request body.", 400, "invalid_body"); }
+  try {
+    body = await request.json();
+  } catch {
+    return apiError("Invalid request body.", 400, "invalid_body");
+  }
   const parsed = patchSchema.safeParse(body);
-  if (!parsed.success) return apiError(firstIssue(parsed.error, "Check the barber details."), 400, "invalid_barber");
+  if (!parsed.success)
+    return apiError(firstIssue(parsed.error, "Check the barber details."), 400, "invalid_barber");
   try {
     const data = parsed.data;
     const existing = await barberView(data.id);
@@ -124,18 +150,29 @@ export async function PATCH(request: NextRequest) {
     } else if (data.op === "featured") {
       await updateBarber(data.id, { featured: data.featured });
     } else if (data.op === "verified") {
-      await updateBarber(data.id, { verified: data.verified, ...(data.verified && existing.state === "pending" ? { state: "active" as const } : {}) });
+      await verifyProfessional(data.id, data.verified, guard.actor.userId);
     } else {
       const { op, id, ...fields } = data;
       void op;
-      const cleanFields = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined));
-      if (Object.keys(cleanFields).length === 0) return apiError("Nothing to update.", 400, "invalid_barber");
+      const cleanFields = Object.fromEntries(
+        Object.entries(fields).filter(([, v]) => v !== undefined),
+      );
+      if (Object.keys(cleanFields).length === 0)
+        return apiError("Nothing to update.", 400, "invalid_barber");
       await updateBarber(id, cleanFields as Partial<import("@/lib/domain/professional").BarberRow>);
     }
 
     const barber = await barberView(data.id);
     if (!barber) return apiError("Barber not found.", 404, "barber_missing");
-    await audit({ actor: guard.actor.userId, action: "settings.change", kind: "barber", target: data.id, detail: data.op });
+    if (data.op !== "verified") {
+      await audit({
+        actor: guard.actor.userId,
+        action: "settings.change",
+        kind: "barber",
+        target: data.id,
+        detail: data.op,
+      });
+    }
     return apiOk({ barber });
   } catch (error) {
     console.error("[admin] barber update failed", error);

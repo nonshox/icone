@@ -83,10 +83,13 @@ function Section({
 export function AppointmentEditor({
   draft,
   onSaved,
+  lockedBarber,
 }: {
   draft?: AppointmentDraft | null;
   onClose?: () => void;
   onSaved?: (booking: BookingRow) => void;
+  /** Workspace context: hide the barber picker and pin the write to it. */
+  lockedBarber?: string;
 } = {}) {
   const t = useT();
   const params = useSearchParams();
@@ -100,7 +103,9 @@ export function AppointmentEditor({
       ? linkSource
       : "walkin");
 
-  const [barberChoice, setBarberChoice] = useState(draft?.barber ?? params.get("barber") ?? "");
+  const [barberChoice, setBarberChoice] = useState(
+    lockedBarber ?? draft?.barber ?? params.get("barber") ?? "",
+  );
   const [pickedDate, setPickedDate] = useState(draft?.date ?? params.get("date") ?? "");
   const [start, setStart] = useState(() => {
     const value = draft?.start;
@@ -124,7 +129,7 @@ export function AppointmentEditor({
   const date = pickedDate || today;
   const barbers = useBarbers();
   const customers = useBarberCustomers();
-  const barber = barberChoice || (barbers.data?.length === 1 ? barbers.data[0].id : "");
+  const barber = lockedBarber || barberChoice || (barbers.data?.length === 1 ? barbers.data[0].id : "");
   const offered = useWalkinServices(barber);
   const slots = useAvailability({ barber, date, services });
   const create = useCreateWalkin();
@@ -220,7 +225,7 @@ export function AppointmentEditor({
     });
   }
 
-  const showBarber = (barbers.data?.length ?? 0) > 1;
+  const showBarber = !lockedBarber && (barbers.data?.length ?? 0) > 1;
 
   return (
     <div className="space-y-6 px-4 py-4">
@@ -281,7 +286,7 @@ export function AppointmentEditor({
                   className={cn(
                     "inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm transition-colors",
                     checked
-                      ? "border-foreground bg-foreground text-background"
+                      ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background text-foreground hover:bg-muted",
                     blocked && "opacity-40",
                   )}
@@ -364,7 +369,7 @@ export function AppointmentEditor({
                     className={cn(
                       "rounded-lg border px-2 py-2 text-sm tabular-nums transition-colors",
                       active
-                        ? "border-foreground bg-foreground text-background"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background hover:bg-muted",
                     )}
                   >
@@ -397,7 +402,7 @@ export function AppointmentEditor({
               className={cn(
                 "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
                 mode === item
-                  ? "border-foreground bg-foreground text-background"
+                  ? "border-primary bg-primary text-primary-foreground"
                   : "border-border text-muted-foreground hover:text-foreground",
               )}
             >

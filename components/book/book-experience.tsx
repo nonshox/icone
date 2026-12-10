@@ -127,7 +127,7 @@ const CATEGORY_KEYS: Record<string, string> = {
 /**
  * /book is the one place to search, compare and book. It owns the URL as the
  * source of truth for discovery filters and the draft target: the home screen,
- * `/b/<slug>` deep links and the sign-in round trip all arrive here with the
+ * `/book?…` deep links and the sign-in round trip all arrive here with the
  * same grammar, documented in docs/API.md.
  */
 export function BookExperience() {
@@ -342,7 +342,7 @@ export function BookExperience() {
     queryFn: () => api<{ categories: Array<{ id: string; name: string }> }>("/api/places"),
     staleTime: 30 * 60_000,
   });
-  // A `/b/<slug>` redirect, a legacy chair link or a rebook all arrive with a
+  // A booking deep link, a legacy chair link or a rebook all arrive with a
   // draft target. Open the sheet once, without fighting the visitor's close.
   const draftTarget = useBookingDraft((state) => state.barber);
   const urlTarget = params.get("barber") || "";
@@ -359,11 +359,12 @@ export function BookExperience() {
   /** Opening a card writes the canonical draft params into the same URL. */
   function openBooking(result: SearchResult) {
     const next = new URLSearchParams(params.toString());
-    const sameTarget = next.get("barber") === result.id;
+    const target = result.slug || result.id;
+    const sameTarget = next.get("barber") === target;
     next.delete("business");
     next.delete("branch");
     next.delete("any");
-    next.set("barber", result.id);
+    next.set("barber", target);
     if (!sameTarget) {
       next.delete("services");
       next.delete("service");
@@ -371,7 +372,7 @@ export function BookExperience() {
       next.delete("note");
       // Seed synchronously so the sheet never flashes the previous venue
       // before DraftSync replays the canonical URL on the next render.
-      useBookingDraft.getState().hydrate({ barber: result.id, services: [] });
+      useBookingDraft.getState().hydrate({ barber: target, services: [] });
     }
     router.replace(`/book?${next.toString()}`, { scroll: false });
     setActiveResult(result);
@@ -438,7 +439,7 @@ export function BookExperience() {
                 onChange={(event) => setQueryDraft(event.target.value)}
                 placeholder={t("discovery.searchPlaceholder")}
                 aria-label={t("discovery.searchLabel")}
-                className="h-10 rounded-xl border-border/80 bg-card pr-9 pl-9 text-sm shadow-none"
+                className="h-10 rounded-xl border-border/80 bg-card pr-9 pl-9 text-sm "
               />
               {queryValue ? (
                 <Button
@@ -797,7 +798,7 @@ export function BookExperience() {
                     const row = results.find((r) => r.id === point.id);
                     if (row) openBooking(row);
                   }}
-                  className="h-[calc(100dvh-13.5rem)] min-h-[360px] border-0 shadow-none"
+                  className="h-[calc(100dvh-13.5rem)] min-h-[360px] border-0 "
                 />
               </div>
             ) : null}

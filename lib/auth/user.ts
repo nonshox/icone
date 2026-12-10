@@ -6,7 +6,6 @@ import type { SessionUser } from "./types";
 
 type UserPreferences = {
   telegramId?: unknown;
-  telegramUsername?: unknown;
 };
 
 function nonEmptyString(value: unknown): string | null {
@@ -17,13 +16,11 @@ function nonEmptyString(value: unknown): string | null {
 export function toSessionUser(user: Models.User<Models.Preferences>): SessionUser {
   const prefs = (user.prefs ?? {}) as UserPreferences;
   const telegramId = nonEmptyString(prefs.telegramId);
-  const telegramUsername = nonEmptyString(prefs.telegramUsername);
 
   return {
     id: user.$id,
-    name: user.name || telegramUsername || "Member",
+    name: user.name || "Member",
     phone: user.phone || null,
     telegramId,
-    telegramUsername,
   };
 }

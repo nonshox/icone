@@ -106,8 +106,9 @@ export function BookingForm() {
 
   const services = useServices();
   const barbers = useBarbers();
-  const barber = barbers.data?.find((item) => item.id === barberId);
-  const explicitBarber = barberId;
+  const barber = barbers.data?.find((item) => item.id === barberId || item.slug === barberId);
+  // The URL may carry the public slug; the API always speaks document ids.
+  const matchedBarber = barber?.id ?? "";
 
   /** Never expose an Appwrite document id in place of a person's name. */
   function barberLabel(item: Barber): string {
@@ -116,26 +117,23 @@ export function BookingForm() {
     return item.title ? `${name} · ${item.title}` : name;
   }
 
-  const visibleServices = useMemo(
-    () => (services.data ?? []).filter((item) => compatible(item, barber)),
-    [services.data, barber],
-  );
+  const visibleServices = (services.data ?? []).filter((item) => compatible(item, barber));
 
   // A deep link or a rebook can seed a service that is no longer offered by
   // the chosen barber. Drop it once both catalogues are available.
   useEffect(() => {
-    if (!explicitBarber || !barber || !services.data) return;
+    if (!barber || !services.data) return;
     const allowed = new Set(
       (services.data ?? []).filter((item) => compatible(item, barber)).map((item) => item.id),
     );
     const kept = servicesInDraft.filter((id) => allowed.has(id));
     if (kept.length !== servicesInDraft.length) setServices(kept);
-  }, [explicitBarber, barber, services.data, servicesInDraft, setServices]);
+  }, [barber, services.data, servicesInDraft, setServices]);
 
   // One availability call covers the whole visit: the server resolves every
   // service for this barber and returns slots for the combined duration.
   const quote = useAvailabilityQuote({
-    barber: explicitBarber,
+    barber: matchedBarber,
     date,
     services: servicesInDraft,
   });
@@ -155,8 +153,6 @@ export function BookingForm() {
         .map((id) => services.data?.find((item) => item.id === id))
         .filter((item): item is Service => !!item),
     );
-  const matchedBarber = explicitBarber;
-  // A stale URL/start must never reach the booking endpoint as "ready".
   const slotValid = quote.data?.slots?.some((slot) => slot.start === start) ?? false;
   const ready =
     servicesInDraft.length > 0 && Boolean(matchedBarber && date && start !== null) && slotValid;
@@ -176,7 +172,7 @@ export function BookingForm() {
     urlParams.forEach((value, key) => {
       if (!DRAFT_PARAMS.has(key)) params.append(key, value);
     });
-    if (explicitBarber) params.set("barber", explicitBarber);
+    if (barberId) params.set("barber", barberId);
     servicesInDraft.forEach((id) => params.append("services", id));
     if (date) params.set("date", date);
     if (start !== null) params.set("start", String(start));
@@ -219,7 +215,7 @@ export function BookingForm() {
   /** Find the next real opening for the selected barber. */
   async function findNextDate() {
     const from = recoveryFrom();
-    if (!from || servicesInDraft.length === 0 || !explicitBarber) return;
+    if (!from || servicesInDraft.length === 0 || !matchedBarber) return;
     setRecoveryBusy(true);
     setRecovery("");
     try {
@@ -227,7 +223,7 @@ export function BookingForm() {
         const day = addDays(from, offset);
         if (maxDate && day > maxDate) break;
         const found = await slotsOn({
-          barber: explicitBarber,
+          barber: matchedBarber,
           date: day,
         });
         if (found && found.slots.length > 0) {

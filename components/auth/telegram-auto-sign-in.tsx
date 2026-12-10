@@ -36,7 +36,21 @@ export function TelegramAutoSignIn() {
         const me = await fetch("/api/me").catch(() => null);
         const data = (await me?.json().catch(() => null)) as {
           profile?: { phone?: string };
+          context?: string;
+          home?: string;
         } | null;
+        // Inside Telegram, reopening Icone restores the saved context. Customer
+        // stays on the marketplace home; barber/admin enter their workspace.
+        if (
+          !cancelled &&
+          data?.context &&
+          data.context !== "customer" &&
+          data.home &&
+          window.location.pathname === "/"
+        ) {
+          router.replace(data.home);
+          return;
+        }
         if (!data?.profile?.phone && !cancelled) setNeedPhone(true);
         router.refresh();
       } catch {

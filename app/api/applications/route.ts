@@ -11,7 +11,7 @@ import {
   submitApplication,
 } from "@/lib/domain/application";
 import { getSettings } from "@/lib/domain/admin";
-import type { Application } from "@/lib/domain/types";
+import { customerApplication } from "@/lib/domain/dto";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -65,26 +65,6 @@ const draftSchema = z.object({
   portfolio: z.array(z.string().trim().min(1).max(512)).max(8).optional(),
 });
 
-/**
- * The customer form only knows three labels. The canonical state travels in
- * `appState` so the review queue and the applicant cannot disagree.
- */
-function visibleApplication(application: Application) {
-  const state =
-    application.state === "approved"
-      ? "approved"
-      : application.state === "rejected" || application.state === "suspended"
-        ? "rejected"
-        : "pending";
-
-  return {
-    ...application,
-    state,
-    appState: application.state,
-    note: application.note || application.reason,
-  };
-}
-
 /** GET /api/applications — the caller's application status. */
 export async function GET() {
   const guarded = await requireUser();
@@ -92,7 +72,7 @@ export async function GET() {
 
   try {
     const application = await applicationFor(guarded.actor.userId);
-    return apiOk({ application: application ? visibleApplication(application) : null });
+    return apiOk({ application: application ? customerApplication(application) : null });
   } catch (error) {
     console.error(
       "[applications] read failed — check the applications collection in db:setup",
@@ -144,7 +124,7 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const application = await saveDraft(guarded.actor.userId, parsed.data);
-    return apiOk({ application: visibleApplication(application) });
+    return apiOk({ application: customerApplication(application) });
   } catch (error) {
     console.error(
       "[applications] draft save failed — check the applications collection in db:setup",
@@ -211,7 +191,7 @@ export async function POST(request: NextRequest) {
       });
       if (decision.ok) application = decision.application;
     }
-    return apiOk({ application: visibleApplication(application) });
+    return apiOk({ application: customerApplication(application) });
   } catch (error) {
     console.error(
       "[applications] submit failed — check the applications collection in db:setup",

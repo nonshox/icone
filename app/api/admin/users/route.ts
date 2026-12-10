@@ -9,7 +9,8 @@ import { TABLES } from "@/lib/appwrite/db";
 import { listUsers, setUserState } from "@/lib/domain/admin";
 import { audit } from "@/lib/domain/audit";
 import { list, update } from "@/lib/domain/crud";
-import { getBarber } from "@/lib/domain/professional";
+import { linkBarberOwner, unlinkBarberOwner } from "@/lib/domain/professional";
+import { withBookingLeases } from "@/lib/domain/booking-lock";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -32,7 +33,7 @@ const patchSchema = z.preprocess(
         role: z.enum(["client", "barber", "admin"]),
       })
       .strict(),
-    z.object({ op: z.literal("barber"), userId, barber: z.string().trim().max(36) }).strict(),
+    z.object({ op: z.literal("barber"), userId, barber: z.string().trim().max(36), reassign: z.boolean().optional() }).strict(),
     z.object({ op: z.literal("status"), userId, active: z.boolean() }).strict(),
   ]),
 );
@@ -123,30 +124,34 @@ export async function PATCH(request: NextRequest) {
         detail: data.role,
       });
     } else if (data.op === "barber") {
-      if (data.barber) {
-        const barber = await getBarber(data.barber);
-        if (!barber || "") {
-          return apiError("That solo barber does not exist.", 404, "no_barber");
-        }
+      if (!data.barber) return apiError("Pick a workspace.", 400, "invalid_barber");
+
+      const locked = await withBookingLeases(
+        [`chair-link:${data.barber}`, `chair-link:user:${data.userId}`],
+        async (lease) => {
+          await lease.assert();
+          return linkBarberOwner({
+            barber: data.barber,
+            user: data.userId,
+            reassign: data.reassign,
+          });
+        },
+      );
+      if (!locked.ok) {
+        return apiError("Another workspace change is in progress.", 409, "busy");
       }
-      await update(TABLES.barbers, data.barber, { user: data.userId });
-      if (data.userId) {
-        const previous = await list(TABLES.barbers, [
-          Query.equal("user", data.userId),
-          Query.limit(50),
-        ]);
-        await Promise.all(
-          previous
-            .filter((row) => row.$id !== data.barber)
-            .map((row) => update(TABLES.barbers, row.$id, { user: "" })),
-        );
+      const linked = locked.value;
+      if (!linked.ok) {
+        const status = linked.code === "no_barber" || linked.code === "no_user" ? 404 : 409;
+        return apiError(linked.message, status, linked.code);
       }
+
       await audit({
         actor: guard.actor.userId,
         action: "role.change",
         kind: "user",
         target: data.userId,
-        detail: `chair:${data.barber || "none"}`,
+        detail: `chair:${data.barber}`,
       });
     } else {
       if (data.userId === guard.actor.userId) {
@@ -172,5 +177,53 @@ export async function PATCH(request: NextRequest) {
   } catch (error) {
     console.error("[admin] user update failed", error);
     return apiError("Could not update the member.", 502, "user_failed");
+  }
+}
+
+/**
+ * DELETE /api/admin/users?barber=… — detach a workspace from its account.
+ *
+ * Refused while the chair has upcoming bookings (409 future_bookings). The
+ * workspace and every historical record stay in place; only the owner link is
+ * cleared, so it can be transferred later.
+ */
+export async function DELETE(request: NextRequest) {
+  if (!isSameOrigin(request)) {
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
+  }
+
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard.response;
+
+  const limit = await rateLimit(`admin:users:${guard.actor.userId}`, 60, 10 * 60_000);
+  if (!limit.ok) return tooManyRequests(limit.retryAfter);
+
+  const barberId = request.nextUrl.searchParams.get("barber") ?? "";
+  if (!barberId) return apiError("Pick a workspace.", 400, "invalid_barber");
+
+  try {
+    const locked = await withBookingLeases([`chair-link:${barberId}`], async (lease) => {
+      await lease.assert();
+      return unlinkBarberOwner(barberId);
+    });
+    if (!locked.ok) {
+      return apiError("Another workspace change is in progress.", 409, "busy");
+    }
+    const unlinked = locked.value;
+    if (!unlinked.ok) {
+      return apiError(unlinked.message, unlinked.code === "no_barber" ? 404 : 409, unlinked.code);
+    }
+
+    await audit({
+      actor: guard.actor.userId,
+      action: "role.change",
+      kind: "user",
+      target: barberId,
+      detail: "chair:unlink",
+    });
+    return apiOk();
+  } catch (error) {
+    console.error("[admin] workspace unlink failed", error);
+    return apiError("Could not unlink the workspace.", 502, "user_failed");
   }
 }

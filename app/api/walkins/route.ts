@@ -70,12 +70,12 @@ export async function POST(request: NextRequest) {
     if (!permitted) {
       return apiError("You cannot create visits for this professional.", 403, "forbidden");
     }
-    const business = "";
+    const business = barber.id;
 
     const identity = parsed.data.user || parsed.data.client || "";
     const found = await findClient({
       business,
-      phone: "",
+      phone: parsed.data.phone,
       user:
         parsed.data.user ||
         (parsed.data.client ? identity : actor.barber?.id === barber.id ? actor.userId : undefined),
@@ -84,13 +84,18 @@ export async function POST(request: NextRequest) {
     let client = found;
     if (!client && parsed.data.client) {
       const row = await get(TABLES.customers, parsed.data.client).catch(() => null);
-      if (row && str("") !== business) {
-        return apiError("That customer is not in this workspace.", 404, "no_client");
+      if (row) {
+        const owner = str(row.barber_id) || str(row.owner);
+        if (owner && owner !== business) {
+          return apiError("That customer is not in this workspace.", 404, "no_client");
+        }
+        client = toClient(row);
       }
-      if (row) client = toClient(row);
     }
 
-    // A member id may arrive without a CRM row yet; `createClient` links it.
+    // A member id may arrive without a CRM row yet; `createClient` links it
+    // when the deployed unique key permits. A null result is not fatal: the
+    // booking still carries the customer's name.
     const bookingUser =
       client?.user || parsed.data.user || (!found && parsed.data.client ? parsed.data.client : "");
     client ??= await createClient({
@@ -98,13 +103,13 @@ export async function POST(request: NextRequest) {
       barber: barber.id,
       user: bookingUser || undefined,
       name: parsed.data.name,
-      phone: "",
+      phone: parsed.data.phone,
     });
 
     const result = await bookWalkin({
       staff: actor.userId,
       barber: barber.id,
-      client: client.id,
+      client: client?.id ?? "",
       user: bookingUser || undefined,
       services: parsed.data.services,
       date: parsed.data.date,

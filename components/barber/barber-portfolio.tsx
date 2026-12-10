@@ -69,8 +69,8 @@ function PhotoCard({
   return (
     <div
       className={cn(
-        "group rounded-xl border border-border/70 bg-card p-1.5 transition-shadow",
-        overlay ? "scale-[1.02] shadow-2xl ring-1 ring-primary/20" : "",
+        "group rounded-xl border border-border/70 bg-card p-1.5 transition-colors",
+        overlay ? "scale-[1.02]  ring-1 ring-primary/20" : "",
       )}
     >
       <div className="relative overflow-hidden rounded-lg bg-muted">
@@ -97,7 +97,7 @@ function PhotoCard({
               type="button"
               aria-label={t("common.edit")}
               onClick={onEdit}
-              className="inline-flex size-7 items-center justify-center rounded-md bg-background/90 text-foreground shadow-sm backdrop-blur hover:bg-background"
+              className="inline-flex size-7 items-center justify-center rounded-md bg-background/90 text-foreground  backdrop-blur hover:bg-background"
             >
               <Pencil className="size-3.5" aria-hidden />
             </button>
@@ -106,7 +106,7 @@ function PhotoCard({
               aria-label={t("common.remove")}
               disabled={deleting}
               onClick={onDelete}
-              className="inline-flex size-7 items-center justify-center rounded-md bg-background/90 text-destructive shadow-sm backdrop-blur hover:bg-background disabled:opacity-50"
+              className="inline-flex size-7 items-center justify-center rounded-md bg-background/90 text-destructive  backdrop-blur hover:bg-background disabled:opacity-50"
             >
               <Trash2 className="size-3.5" aria-hidden />
             </button>
@@ -158,7 +158,7 @@ function SortablePhoto({
         dragHandle={
           <button
             type="button"
-            className="inline-flex size-7 items-center justify-center rounded-md bg-background/85 text-foreground shadow-sm backdrop-blur touch-none hover:bg-background"
+            className="inline-flex size-7 items-center justify-center rounded-md bg-background/85 text-foreground  backdrop-blur touch-none hover:bg-background"
             aria-label={t("work.portfolio.drag")}
             {...attributes}
             {...listeners}

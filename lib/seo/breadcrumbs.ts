@@ -34,7 +34,6 @@ export function buildBreadcrumbs(pathname: string, baseUrl: string): Crumb[] {
       settings: t("nav.settings"),
       notifications: t("nav.inbox"),
       workspace: t("nav.workspace"),
-      "barber-account": t("nav.workspace"),
       portfolio: t("work.portfolio.work"),
       "become-barber": t("apply.title"),
       admin: t("nav.admin"),

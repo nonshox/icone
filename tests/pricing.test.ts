@@ -30,6 +30,16 @@ describe("pricing", () => {
     expect(visitTime([])).toBe(0);
   });
 
+  it("uses the longest buffer in the visit and the barber buffer", () => {
+    expect(
+      visitTime([
+        { price: 1, time: 30, buffer: 20 },
+        { price: 1, time: 20, buffer: 5 },
+      ]),
+    ).toBe(70);
+    expect(visitTime([{ price: 1, time: 50, buffer: 20 }], 30)).toBe(80);
+  });
+
   it("clamps duration", () => {
     expect(duration(600, 660)).toBe(60);
     expect(duration(660, 600)).toBe(0);

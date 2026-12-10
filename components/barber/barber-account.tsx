@@ -3,10 +3,9 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Camera, ExternalLink, Loader2, MapPin, Pencil, Phone, X } from "lucide-react";
+import { BadgeCheck, Camera, ExternalLink, Loader2, MapPin, Pencil, Phone, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { SignOutButton } from "@/components/auth/sign-out-button";
 import { T } from "@/components/i18n/t";
 import { BarberCustomers } from "@/components/barber/barber-customers";
 import { BarberServices } from "@/components/barber/barber-services";
@@ -14,6 +13,7 @@ import { ProfessionalBookings } from "@/components/barber/professional-bookings"
 import { StaffView } from "@/components/staff/staff-view";
 import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -33,6 +33,7 @@ import {
 import { imageUrl } from "@/lib/client/files";
 import { useT } from "@/lib/i18n/use-t";
 import { cn, displayPlaceName } from "@/lib/utils";
+import { publicProfileHref } from "@/lib/navigation";
 
 type Form = {
   name: string;
@@ -59,16 +60,22 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
-export function BarberAccount() {
+export function BarberAccount({
+  initialTab,
+  onlyTab = false,
+}: {
+  initialTab?: TabId;
+  onlyTab?: boolean;
+} = {}) {
   const t = useT();
   const settings = useBarberSettings();
   const search = useSearchParams();
   const save = useUpdateBarberSettings();
   const upload = useUploadImage();
   const fileRef = useRef<HTMLInputElement>(null);
-  const initial = search.get("tab") as TabId | null;
+  const requested = search.get("tab") as TabId | null;
   const [tab, setTab] = useState<TabId>(
-    tabs.some((x) => x.id === initial) ? (initial as TabId) : "profile",
+    initialTab ?? (tabs.some((item) => item.id === requested) ? (requested as TabId) : "profile"),
   );
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<Form>({
@@ -190,28 +197,30 @@ export function BarberAccount() {
 
   return (
     <div className="space-y-4">
-      <div className="inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="flex min-w-max items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-1">
-          {tabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={cn(
-                "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors whitespace-nowrap",
-                tab === item.id
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <T k={item.key} />
-            </button>
-          ))}
+      {!onlyTab ? (
+        <div className="inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-w-max items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-1">
+            {tabs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors whitespace-nowrap",
+                  tab === item.id
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <T k={item.key} />
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {tab === "profile" ? (
-        <section className="max-w-3xl rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
+        <section className="w-full rounded-2xl border border-border/80 bg-card p-4 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 items-start gap-4">
               <button
@@ -259,7 +268,15 @@ export function BarberAccount() {
               />
 
               <div className="min-w-0">
-                <h2 className="truncate text-xl font-semibold tracking-tight">{barber.name}</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="truncate text-xl font-semibold tracking-tight">{barber.name}</h2>
+                  {barber.verified ? (
+                    <Badge variant="outline" className="gap-1 border-foreground/15 bg-background">
+                      <BadgeCheck aria-hidden />
+                      <T k="admin.verified" />
+                    </Badge>
+                  ) : null}
+                </div>
                 {barber.title ? (
                   <p className="mt-0.5 text-sm text-brand-strong">{barber.title}</p>
                 ) : null}
@@ -307,7 +324,7 @@ export function BarberAccount() {
 
             <div className="flex shrink-0 items-center gap-2">
               <Link
-                href={`/barbers/${barber.id}`}
+                href={publicProfileHref(barber)}
                 className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
               >
                 <T k="work.view" />
@@ -319,34 +336,30 @@ export function BarberAccount() {
             </div>
           </div>
 
-          <dl className="mt-5 grid gap-3 border-t border-border/60 pt-4 text-sm sm:grid-cols-2">
+          <dl className="mt-5 grid gap-4 border-t border-border/60 pt-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
             <div>
               <dt className="text-muted-foreground">
                 <T k="common.phone" />
               </dt>
-              <dd className="mt-0.5 font-medium">{barber.phone || "?"}</dd>
+              <dd className="mt-0.5 font-medium">{barber.phone || "—"}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Telegram</dt>
               <dd className="mt-0.5 font-medium">
-                {barber.telegram ? `@${barber.telegram.replace(/^@/, "")}` : "?"}
+                {barber.telegram ? `@${barber.telegram.replace(/^@/, "")}` : "—"}
               </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Instagram</dt>
-              <dd className="mt-0.5 font-medium">{instagram ? `@${instagram}` : "?"}</dd>
+              <dd className="mt-0.5 font-medium">{instagram ? `@${instagram}` : "—"}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">
                 <T k="work.settings.started" />
               </dt>
-              <dd className="mt-0.5 font-medium">{barber.started || "?"}</dd>
+              <dd className="mt-0.5 font-medium">{barber.started || "—"}</dd>
             </div>
           </dl>
-
-          <div className="mt-5 flex justify-end">
-            <SignOutButton />
-          </div>
         </section>
       ) : null}
 
@@ -524,7 +537,7 @@ export function BarberAccount() {
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showPhone ? "bg-brand border-brand" : "bg-muted border-border"}`}
                   >
                     <span
-                      className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${form.showPhone ? "translate-x-5" : "translate-x-1"}`}
+                      className={`inline-block size-4 rounded-full bg-white  transition-transform ${form.showPhone ? "translate-x-5" : "translate-x-1"}`}
                     />
                   </button>
                 </div>
@@ -541,7 +554,7 @@ export function BarberAccount() {
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showTelegram ? "bg-brand border-brand" : "bg-muted border-border"}`}
                   >
                     <span
-                      className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${form.showTelegram ? "translate-x-5" : "translate-x-1"}`}
+                      className={`inline-block size-4 rounded-full bg-white  transition-transform ${form.showTelegram ? "translate-x-5" : "translate-x-1"}`}
                     />
                   </button>
                 </div>

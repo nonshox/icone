@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Search } from "lucide-react";
+import { Loader2, Search, X } from "lucide-react";
 import { Fragment, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -31,7 +31,8 @@ import {
   useLinkBarberUser,
   useSetUserRole,
   useSetUserStatus,
-  useUpdateBarber,
+  useUnlinkBarberUser,
+  type AdminBarber,
   type AdminUser,
 } from "@/lib/api/admin-queries";
 import { useProfile } from "@/lib/api/queries";
@@ -47,7 +48,7 @@ export function UsersView() {
   const setRole = useSetUserRole();
   const link = useLinkBarberUser();
   const setStatus = useSetUserStatus();
-  const unlink = useUpdateBarber();
+  const unlink = useUnlinkBarberUser();
 
   const [search, setSearch] = useState("");
   const [role, setRoleFilter] = useState("all");
@@ -66,14 +67,12 @@ export function UsersView() {
   }, [list.data, search, role, state]);
 
   /** The chair list is the source of truth for account links. */
-  const chairByUser = new Map(
-    (chairs.data ?? [])
-      .filter((chair) => Boolean(chair.user))
-      .map((chair) => [chair.user, chair.id]),
-  );
-
-  function chairOf(user: AdminUser): string {
-    return user.barber || chairByUser.get(user.id) || "";
+  const chairsByUser = new Map<string, AdminBarber[]>();
+  for (const chair of chairs.data ?? []) {
+    if (!chair.user) continue;
+    const owned = chairsByUser.get(chair.user) ?? [];
+    owned.push(chair);
+    chairsByUser.set(chair.user, owned);
   }
 
   const busy = setRole.isPending || link.isPending || setStatus.isPending || unlink.isPending;
@@ -103,30 +102,39 @@ export function UsersView() {
     );
   }
 
-  function changeChair(user: AdminUser, next: string) {
-    const current = chairOf(user);
-    if (next === "none" && !current) return;
-    setErrorText(null);
+  function onChairError(cause: unknown) {
+    const text = cause instanceof Error ? cause.message : t("admin.saveError");
+    setErrorText(text);
+    toast.error(t("admin.saveError"), { description: text });
+  }
 
-    const onError = (cause: unknown) => {
-      const text = message(cause, t("admin.saveError"));
-      setErrorText(text);
-      toast.error(text);
-    };
+  function linkChair(user: AdminUser, next: string) {
+    if (!next || next === "none") return;
+    const chair = (chairs.data ?? []).find((item) => item.id === next);
+    if (!chair) return;
 
-    // Unlinking clears the chair's `user` field through the barber endpoint.
-    if (next === "none") {
-      unlink.mutate(
-        { id: current, user: "" },
-        { onSuccess: () => toast.success(t("admin.chairUpdated")), onError },
-      );
+    const transfer = Boolean(chair.user && chair.user !== user.id);
+    if (
+      transfer &&
+      !window.confirm(t("admin.chairReassignConfirm").replace("{name}", chair.name))
+    ) {
       return;
     }
 
+    setErrorText(null);
     link.mutate(
-      { userId: user.id, barber: next },
-      { onSuccess: () => toast.success(t("admin.chairUpdated")), onError },
+      { userId: user.id, barber: next, reassign: transfer },
+      { onSuccess: () => toast.success(t("admin.chairUpdated")), onError: onChairError },
     );
+  }
+
+  function unlinkChair(chair: AdminBarber) {
+    if (!window.confirm(t("admin.chairUnlinkConfirm").replace("{name}", chair.name))) return;
+    setErrorText(null);
+    unlink.mutate(chair.id, {
+      onSuccess: () => toast.success(t("admin.chairUpdated")),
+      onError: onChairError,
+    });
   }
 
   function toggleStatus(user: AdminUser) {
@@ -285,29 +293,63 @@ export function UsersView() {
                         </SelectContent>
                       </Select>
                     </TableCell>
-                    <TableCell>
-                      <Select
-                        value={chairOf(user) || "none"}
-                        disabled={busy}
-                        onValueChange={(value) => changeChair(user, String(value))}
-                      >
-                        <SelectTrigger
-                          aria-label={`${t("admin.chair")}: ${user.name || user.phone}`}
-                          className="h-9 w-40"
+                    <TableCell className="align-top">
+                      {chairs.isPending ? (
+                        <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />
+                      ) : (
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap gap-1.5">
+                          {(chairsByUser.get(user.id) ?? []).length === 0 ? (
+                            <span className="text-xs text-muted-foreground">
+                              <T k="admin.noChair" />
+                            </span>
+                          ) : (
+                            (chairsByUser.get(user.id) ?? []).map((chair) => (
+                              <span
+                                key={chair.id}
+                                className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs"
+                              >
+                                <span className="max-w-28 truncate">{chair.name}</span>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => unlinkChair(chair)}
+                                  aria-label={`${t("admin.unlinkChair")}: ${chair.name}`}
+                                  className="rounded p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-50"
+                                >
+                                  <X className="size-3" aria-hidden />
+                                </button>
+                              </span>
+                            ))
+                          )}
+                        </div>
+                        <Select
+                          value="none"
+                          disabled={busy}
+                          onValueChange={(value) => linkChair(user, String(value))}
                         >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">
-                            <T k="admin.noChair" />
-                          </SelectItem>
-                          {(chairs.data ?? []).map((chair) => (
-                            <SelectItem key={chair.id} value={chair.id}>
-                              {chair.name}
+                          <SelectTrigger
+                            aria-label={`${t("admin.linkChair")}: ${user.name || user.phone}`}
+                            className="h-8 w-44"
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">
+                              <T k="admin.linkChair" />
                             </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                            {(chairs.data ?? []).map((chair) => (
+                              <SelectItem key={chair.id} value={chair.id}>
+                                {chair.name}
+                                {chair.user && chair.user !== user.id
+                                  ? ` · ${t("admin.linkedElsewhere")}`
+                                  : ""}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Badge variant={user.state === "active" ? "secondary" : "destructive"}>

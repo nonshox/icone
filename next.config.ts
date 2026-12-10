@@ -6,6 +6,9 @@ const withBundleAnalyzer = bundleAnalyzer({
 });
 
 const nextConfig: NextConfig = {
+  // Playwright's dev webServer uses http://127.0.0.1:3000; Next dev blocks its
+  // HMR/dev resources from non-canonical origins unless listed here. Dev only.
+  allowedDevOrigins: ["127.0.0.1"],
   experimental: {
     agentFeedback: true,
     optimizePackageImports: ["lucide-react", "date-fns", "@tanstack/react-query", "sonner"],

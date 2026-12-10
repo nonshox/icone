@@ -83,7 +83,9 @@ export async function POST(request: NextRequest) {
 
   const token = env.TELEGRAM_BOT_TOKEN;
   const text = update.message?.text?.trim();
-  const name = update.message?.from?.first_name?.trim() || "Telegram member";
+  const telegramUser = update.message?.from;
+  const name = telegramUser?.first_name?.trim() || "Telegram member";
+  const username = telegramUser?.username ?? "";
 
   try {
     // One-tap phone share from the website or the app.
@@ -96,7 +98,7 @@ export async function POST(request: NextRequest) {
       } else if (phone) {
         const userId = `tg_${chatId}`;
         await ensureUser(userId, name);
-        await ensureProfile({ $id: userId, name });
+        await ensureProfile({ $id: userId, name, username });
         await updateProfile(userId, { phone });
       }
       if (!codeSent) {
@@ -132,7 +134,7 @@ export async function POST(request: NextRequest) {
     if (text?.startsWith("/start")) {
       const userId = `tg_${chatId}`;
       await ensureUser(userId, name);
-      const profile = await ensureProfile({ $id: userId, name });
+      const profile = await ensureProfile({ $id: userId, name, username });
       const link = await createWebLoginTicket(userId);
       await sendMessage(token, chatId, BOT_COPY.open, {
         parseMode: "HTML",

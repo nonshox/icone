@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Query } from "node-appwrite";
+import { ID, Query } from "node-appwrite";
 import { cache } from "react";
 
 import { TABLES } from "@/lib/appwrite/db";
@@ -8,6 +8,7 @@ import { TABLES } from "@/lib/appwrite/db";
 import {
   bool,
   clean,
+  count,
   create,
   get,
   getMany,
@@ -18,7 +19,10 @@ import {
   update,
   type Row,
 } from "./crud";
-import type { Barber, Locale, ProState } from "./types";
+import { getProfile } from "./account";
+import { bookingOwnerQuery } from "./booking-record";
+import { today } from "./time";
+import { HOLDING_STATUSES, type Barber, type Locale, type ProState } from "./types";
 
 export type BarberRow = Barber;
 
@@ -59,7 +63,10 @@ export function toBarber(row: Row): BarberRow {
   const { lat, lng } = toPoint(row);
   return {
     id: row.$id,
-    user: row.$id,
+    // The workspace id is the document id; the owner is `user`. Legacy rows
+    // have no user attribute at all and are implicitly owned by their id. An
+    // explicit empty string means "unlinked" (the admin detach operation).
+    user: row.user === undefined || row.user === null ? row.$id : str(row.user),
     name: str(row.name),
     title: str(row.title),
     slug: str(row.slug),
@@ -114,13 +121,37 @@ export async function getBarbers(ids: string[]): Promise<Map<string, BarberRow>>
 }
 
 export const barberForUser = cache(async (userId: string): Promise<BarberRow | null> => {
-  const row = await get(TABLES.barbers, userId);
-  return row ? toBarber(row) : null;
+  return (await barbersForUser(userId))[0] ?? null;
 });
 
+/**
+ * Every workspace the account is attached to.
+ *
+ * `barbers.user` is the ownership link; a legacy row without that attribute is
+ * owned by its document id. A row with an explicit empty `user` is unlinked and
+ * belongs to nobody. A user may own more than one workspace, so callers must
+ * not assume a single row.
+ */
 export async function barbersForUser(userId: string): Promise<BarberRow[]> {
-  const row = await get(TABLES.barbers, userId);
-  return row ? [toBarber(row)] : [];
+  if (!userId) return [];
+
+  const linked = await list(TABLES.barbers, [
+    Query.equal("user", userId),
+    Query.orderAsc("$createdAt"),
+    Query.limit(20),
+  ]);
+
+  const legacy = await get(TABLES.barbers, userId);
+  if (legacy && (legacy.user === undefined || legacy.user === null)) linked.push(legacy);
+
+  const unique = new Map(linked.map((row) => [row.$id, toBarber(row)]));
+  return [...unique.values()].sort((a, b) => {
+    // The legacy primary workspace (id === userId) stays first for the current
+    // single-workspace UI; the switcher can choose another later.
+    const primary = Number(b.id === userId) - Number(a.id === userId);
+    if (primary !== 0) return primary;
+    return Number(a.state === "suspended") - Number(b.state === "suspended");
+  });
 }
 
 export async function getCanonicalBarber(): Promise<BarberRow | null> {
@@ -154,14 +185,20 @@ export async function ensureBarber(userId: string, seed: Partial<Barber> = {}): 
   });
 }
 
+/** Lowercase ASCII slug. Never derived from ids, phones or other private data. */
 function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9s-]/g, "")
-    .replace(/s+/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 64) || "barber";
+  return (
+    value
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/[ʻʼ’‘`´'"]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 64)
+      .replace(/-+$/g, "") || "barber"
+  );
 }
 
 async function uniqueSlug(base: string, selfId?: string): Promise<string> {
@@ -175,6 +212,24 @@ async function uniqueSlug(base: string, selfId?: string): Promise<string> {
   return `${root}-${Date.now().toString(36)}`;
 }
 
+/**
+ * Give a legacy row its permanent public slug.
+ *
+ * Slugs are never rewritten afterwards: changing one would break every shared
+ * link. A concurrent first read may generate the same candidate twice, which
+ * is harmless because both writes set the same value.
+ */
+export async function ensureBarberSlug(
+  barber: Pick<BarberRow, "id" | "name" | "slug">,
+): Promise<string> {
+  const current = (barber.slug ?? "").trim();
+  if (current) return current;
+
+  const slug = await uniqueSlug(barber.name || "barber", barber.id);
+  await update(TABLES.barbers, barber.id, { slug });
+  return slug;
+}
+
 function skillsArray(value: unknown): string[] {
   if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean).slice(0, 20);
   if (typeof value !== "string") return [];
@@ -186,6 +241,10 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
   const slug = await uniqueSlug(clean(data.slug, SIZES.slug) || name);
   const lat = typeof data.lat === "number" ? data.lat : 0;
   const lng = typeof data.lng === "number" ? data.lng : 0;
+  // Keep the legacy `$id === user id` for the first workspace, but never block
+  // a second workspace for the same account.
+  const preferredId =
+    data.user && !(await get(TABLES.barbers, data.user)) ? data.user : ID.unique();
   const row = await create(TABLES.barbers, {
     user: data.user,
     name,
@@ -199,9 +258,8 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
     address: clean(data.address, SIZES.address),
     city: clean(data.city, SIZES.city) || "Tashkent",
     district: clean(data.district, SIZES.district),
-    cityId: clean((data as { cityId?: string }).cityId, 64) || undefined,
-    districtId: clean((data as { districtId?: string }).districtId, 64) || undefined,
-    regionId: clean((data as { regionId?: string }).regionId, 64) || undefined,
+    // cityId/districtId/regionId are not deployed attributes yet; the names
+    // above are the persisted location until a schema migration adds them.
     location: lat !== 0 || lng !== 0 ? [lng, lat] : null,
     skills: typeof data.skills === "string" ? data.skills : skillsArray(data.skills).join(", "),
     policy: clean(data.policy, SIZES.policy),
@@ -217,7 +275,7 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
     showPhone: data.showPhone !== false,
     showTelegram: data.showTelegram !== false,
     verified: !!data.verified,
-  }, data.user);
+  }, preferredId);
   return toBarber(row);
 }
 
@@ -236,9 +294,7 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
   setText("entrance", "entrance", SIZES.entrance);
   setText("city", "city", SIZES.city);
   setText("district", "district", SIZES.district);
-  if (typeof (patch as { cityId?: string }).cityId === "string") data.cityId = clean((patch as { cityId?: string }).cityId, 64) || undefined;
-  if (typeof (patch as { districtId?: string }).districtId === "string") data.districtId = clean((patch as { districtId?: string }).districtId, 64) || undefined;
-  if (typeof (patch as { regionId?: string }).regionId === "string") data.regionId = clean((patch as { regionId?: string }).regionId, 64) || undefined;
+  // cityId/districtId/regionId have no deployed columns; do not send them.
   setText("phone", "phone", SIZES.phone);
   if (typeof patch.social === "string") { const v = clean(patch.social, SIZES.social); data.social = v; }
   setText("policy", "policy", SIZES.policy);
@@ -279,8 +335,116 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
   }
   if (typeof patch.state === "string") { data.status = patch.state; data.state = patch.state; }
 
+  if (Object.keys(data).length === 0) {
+    const current = await getBarber(id);
+    if (!current) throw new Error("no_barber");
+    return current;
+  }
+
   const row = await update(TABLES.barbers, id, data);
   return toBarber(row);
+}
+
+export type WorkspaceOwnerResult =
+  | { ok: true; barber: BarberRow }
+  | {
+      ok: false;
+      code: "no_user" | "no_barber" | "suspended" | "reassign_required";
+      message: string;
+    };
+
+/**
+ * Attach a workspace to an account. Admin-only at the route layer.
+ *
+ * Never changes the workspace document id: bookings, reviews and the portfolio
+ * reference it. A workspace that already belongs to somebody else needs an
+ * explicit `reassign`, so a slip in the admin UI cannot silently transfer a
+ * chair and its history.
+ */
+export async function linkBarberOwner(input: {
+  barber: string;
+  user: string;
+  reassign?: boolean;
+}): Promise<WorkspaceOwnerResult> {
+  const barber = await getBarber(input.barber);
+  if (!barber) {
+    return { ok: false, code: "no_barber", message: "That workspace does not exist." };
+  }
+
+  const account = await getProfile(input.user);
+  if (!account) {
+    return { ok: false, code: "no_user", message: "That account does not exist." };
+  }
+  if (account.state === "suspended" || barber.state === "suspended") {
+    return {
+      ok: false,
+      code: "suspended",
+      message: "Reactivate the account and the workspace before linking them.",
+    };
+  }
+
+  if (barber.user === input.user) {
+    const row = await get(TABLES.barbers, barber.id);
+    // Backfill an explicit link on a legacy row owned implicitly by its id.
+    if (row && (row.user === undefined || row.user === null)) {
+      await update(TABLES.barbers, barber.id, { user: input.user });
+    }
+    return { ok: true, barber };
+  }
+
+  if (barber.user && !input.reassign) {
+    return {
+      ok: false,
+      code: "reassign_required",
+      message: "This workspace already belongs to another account. Confirm the transfer first.",
+    };
+  }
+
+  const row = await update(TABLES.barbers, barber.id, { user: input.user });
+  return { ok: true, barber: toBarber(row) };
+}
+
+export type WorkspaceUnlinkResult =
+  | { ok: true; barber: BarberRow }
+  | {
+      ok: false;
+      code: "no_barber" | "future_bookings";
+      message: string;
+      futureBookings?: number;
+    };
+
+/**
+ * Detach a workspace from its account without deleting anything.
+ *
+ * Refused while the chair still holds upcoming appointments: they would become
+ * unreachable for the professional. Transfer the chair or cancel the visits
+ * first. Historical bookings, reviews and the portfolio stay attached to the
+ * workspace id.
+ */
+export async function unlinkBarberOwner(barberId: string): Promise<WorkspaceUnlinkResult> {
+  const barber = await getBarber(barberId);
+  if (!barber) {
+    return { ok: false, code: "no_barber", message: "That workspace does not exist." };
+  }
+
+  if (barber.user === "") return { ok: true, barber }; // already unlinked
+
+  const upcoming = await count(TABLES.bookings, [
+    bookingOwnerQuery(barberId),
+    Query.greaterThanEqual("date", today()),
+    Query.equal("status", [...HOLDING_STATUSES]),
+  ]);
+  if (upcoming > 0) {
+    return {
+      ok: false,
+      code: "future_bookings",
+      message: `This workspace still has ${upcoming} upcoming booking(s). Transfer it or cancel them first.`,
+      futureBookings: upcoming,
+    };
+  }
+
+  const row = await update(TABLES.barbers, barberId, { user: "" });
+  return { ok: true, barber: toBarber(row) };
 }
 
 export async function countView(id: string): Promise<void> {

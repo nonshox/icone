@@ -2,15 +2,24 @@ import "server-only";
 
 import { Query } from "node-appwrite";
 
-import { adminDb, databaseId, TABLES } from "@/lib/appwrite/db";
+import { TABLES } from "@/lib/appwrite/db";
 import { getBooking, reconcileBookings } from "@/lib/domain/booking";
-import { ensureReminder, listPending, markSent } from "@/lib/domain/reminders";
+import { toBooking } from "@/lib/domain/booking-record";
+import { withBookingLeases } from "@/lib/domain/booking-lock";
+import { list } from "@/lib/domain/crud";
 import { notify } from "@/lib/domain/notify";
 import { getBarbers } from "@/lib/domain/professional";
-import { addDays, label, today } from "@/lib/domain/time";
-
-/** Remind this many minutes before the appointment starts. */
-const LEAD_MINUTES = 120;
+import {
+  ensureReminder,
+  getReminder,
+  listDueNow,
+  listUnsettled,
+  markSent,
+  reminderMatchesBooking,
+  REMINDER_LEAD_MINUTES,
+} from "@/lib/domain/reminders";
+import { addDays, hasStarted, label, today } from "@/lib/domain/time";
+import { isHolding } from "@/lib/domain/types";
 
 export type ReminderCounts = {
   created: number;
@@ -20,16 +29,23 @@ export type ReminderCounts = {
   reconciled: number;
 };
 
+export type ReminderOptions = {
+  /** Run the booking reconciliation sweep. It is expensive; schedule it rarely. */
+  reconcile?: boolean;
+};
+
 /**
- * Plan tomorrow's appointments, then deliver everything still pending.
+ * Plan upcoming appointments, then deliver everything that is due.
  *
- * A reminder's `date` is the appointment date. The cron runs once a day, so
- * tying delivery to a minute-of-day window would silently drop appointments
- * that start after the run. Instead every queued row due on or before
- * tomorrow is delivered in this run, and the row closes immediately so a
- * repeated run can never send the same reminder twice.
+ * Runs frequently (the workflow cron is every 15 minutes), so delivery is
+ * selected by `due_at <= now`, never by "end of tomorrow": a reminder is not
+ * sent before its lead time. Each delivery is guarded by a per-reminder lease,
+ * so two overlapping cron runs cannot both send the same row. Delivery is
+ * at-most-once: the row is closed after an attempt, successful or not, because
+ * Telegram offers no idempotency key and a retry could duplicate a message
+ * whose first response was lost.
  */
-export async function runReminders(): Promise<ReminderCounts> {
+export async function runReminders(options: ReminderOptions = {}): Promise<ReminderCounts> {
   const date = today();
   const tomorrow = addDays(date, 1);
   const counts: ReminderCounts = {
@@ -40,84 +56,127 @@ export async function runReminders(): Promise<ReminderCounts> {
     reconciled: 0,
   };
 
-  const upcoming = await adminDb().listDocuments({
-    databaseId: databaseId(),
-    collectionId: TABLES.bookings,
-    queries: [
-      Query.equal("date", tomorrow),
+  const plan = async (day: string) => {
+    const rows = await list(TABLES.bookings, [
+      Query.equal("date", day),
       Query.equal("status", ["confirmed", "pending"]),
       Query.limit(100),
-    ],
-  });
+    ]);
 
-  for (const row of upcoming.documents) {
-    const user = typeof row.user === "string" ? row.user : "";
-    if (!user.startsWith("tg_")) {
+    for (const row of rows) {
+      const booking = toBooking(row);
+      if (!booking.user.startsWith("tg_") || hasStarted(booking.date, booking.start)) {
+        counts.skipped += 1;
+        continue;
+      }
+
+      const created = await ensureReminder({
+        user: booking.user,
+        booking: booking.id,
+        date: booking.date,
+        at: booking.start - REMINDER_LEAD_MINUTES,
+      });
+      if (created) counts.created += 1;
+    }
+  };
+
+  await plan(date);
+  await plan(tomorrow);
+
+  // Rows written before `due_at` existed cannot be selected by a due query.
+  // Settle them explicitly: re-queue from the booking, or close them.
+  for (const reminder of await listUnsettled()) {
+    const booking = await getBooking(reminder.booking);
+    if (
+      !booking ||
+      !isHolding(booking.status) ||
+      !booking.user.startsWith("tg_") ||
+      hasStarted(booking.date, booking.start)
+    ) {
+      await markSent(reminder.id);
       counts.skipped += 1;
       continue;
     }
 
-    const start = typeof row.start === "number" ? row.start : 0;
-    const created = await ensureReminder({
-      user,
-      booking: row.$id,
-      date: tomorrow,
-      at: Math.max(0, start - LEAD_MINUTES),
+    await ensureReminder({
+      user: booking.user,
+      booking: booking.id,
+      date: booking.date,
+      at: booking.start - REMINDER_LEAD_MINUTES,
     });
-    if (created) counts.created += 1;
+    counts.skipped += 1;
   }
 
-  const due = await listPending(tomorrow);
-
-  for (const reminder of due) {
+  for (const reminder of await listDueNow()) {
     const booking = await getBooking(reminder.booking);
 
-    if (!booking || (booking.status !== "confirmed" && booking.status !== "pending")) {
-      // Cancelled or deleted since the reminder was queued — close it out.
+    if (!booking || !isHolding(booking.status) || hasStarted(booking.date, booking.start)) {
+      // Cancelled, deleted, or already started: never remind now.
       await markSent(reminder.id);
       counts.skipped += 1;
       continue;
     }
 
-    const chatId = Number(reminder.user.slice(3));
-    if (!Number.isSafeInteger(chatId) || chatId <= 0) {
-      await markSent(reminder.id);
-      counts.skipped += 1;
-      continue;
-    }
-
-    try {
-      // `notify` writes the localized in-app row before it attempts Telegram.
-      // Close the reminder immediately afterwards: a transport failure must
-      // never produce a second inbox row or a second Telegram message on the
-      // next run. The preference is respected because reminders are not forced.
-      const barbers = await getBarbers([booking.barber]);
-      const delivered = await notify({
-        userId: reminder.user,
-        key: "reminder",
-        params: {
-          date: booking.date,
-          time: label(booking.start),
-          barber: barbers.get(booking.barber)?.name ?? "",
-        },
-        link: `/bookings/${booking.id}`,
+    if (!reminderMatchesBooking(reminder, booking)) {
+      // The visit moved after this row was queued. Re-queue for the new time
+      // instead of sending a reminder for a time that no longer exists.
+      await ensureReminder({
+        user: booking.user,
+        booking: booking.id,
+        date: booking.date,
+        at: booking.start - REMINDER_LEAD_MINUTES,
       });
-      await markSent(reminder.id);
-      if (delivered) counts.sent += 1;
-      else counts.failed += 1;
-    } catch (error) {
-      await markSent(reminder.id).catch(() => undefined);
-      counts.failed += 1;
-      console.error(
-        "[reminders] send failed",
-        reminder.id,
-        error instanceof Error ? error.message : "unknown",
-      );
+      counts.skipped += 1;
+      continue;
     }
+
+    if (!booking.user.startsWith("tg_")) {
+      await markSent(reminder.id);
+      counts.skipped += 1;
+      continue;
+    }
+
+    const locked = await withBookingLeases([`reminder:${reminder.id}`], async (guard) => {
+      await guard.assert();
+
+      // Another run may have delivered it between the list and the lease.
+      const latest = await getReminder(reminder.id);
+      if (!latest || latest.state !== "pending") return "skipped" as const;
+
+      let delivered = false;
+      try {
+        const barbers = await getBarbers([booking.barber]);
+        delivered = await notify({
+          userId: booking.user,
+          key: "reminder",
+          params: {
+            date: booking.date,
+            time: label(booking.start),
+            barber: barbers.get(booking.barber)?.name ?? "",
+          },
+          link: `/bookings/${booking.id}`,
+        });
+      } catch (error) {
+        console.error(
+          "[reminders] send failed",
+          reminder.id,
+          error instanceof Error ? error.message : "unknown",
+        );
+      }
+
+      // Close the row even after a failure: a retry could duplicate a message
+      // that Telegram accepted but whose response we never saw.
+      await markSent(reminder.id).catch(() => undefined);
+      return delivered ? ("sent" as const) : ("failed" as const);
+    });
+
+    if (!locked.ok) counts.skipped += 1;
+    else if (locked.value === "sent") counts.sent += 1;
+    else if (locked.value === "skipped") counts.skipped += 1;
+    else counts.failed += 1;
   }
 
-  // Requests that can now be satisfied are announced in the same run.
-  counts.reconciled = await reconcileBookings();
+  counts.reconciled = options.reconcile ? await reconcileBookings() : 0;
 
   return counts;
 }

@@ -4,20 +4,9 @@ import { timingSafeEqual } from "node:crypto";
 
 import type { NextRequest } from "next/server";
 
-import { runReminders, type ReminderCounts } from "@/lib/domain/reminder-run";
+import { runReminders } from "@/lib/domain/reminder-run";
 import { serverEnv } from "@/lib/env";
 import { apiError, apiOk } from "@/lib/http";
-
-const COOLDOWN_MS = 60_000;
-let lastRunAt = 0;
-
-const EMPTY: ReminderCounts = {
-  created: 0,
-  sent: 0,
-  skipped: 0,
-  failed: 0,
-  reconciled: 0,
-};
 
 function cronSecret(): string {
   return serverEnv().CRON_SECRET ?? serverEnv().TELEGRAM_WEBHOOK_SECRET;
@@ -46,14 +35,12 @@ async function handle(request: NextRequest) {
     return apiError("Unauthorized.", 401, "unauthorized");
   }
 
-  const now = Date.now();
-  if (now - lastRunAt < COOLDOWN_MS) {
-    return apiOk({ counts: EMPTY, cooldown: true });
-  }
-  lastRunAt = now;
+  // The reconciliation sweep scans thousands of rows; the workflow asks for it
+  // only on the daily run, not on every reminder tick.
+  const reconcile = request.nextUrl.searchParams.get("reconcile") === "1";
 
   try {
-    return apiOk({ counts: await runReminders() });
+    return apiOk({ counts: await runReminders({ reconcile }) });
   } catch (error) {
     console.error("[cron] reminders failed", error);
     return apiError("Could not run reminders.", 502, "reminders_failed");

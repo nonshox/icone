@@ -73,6 +73,13 @@ export const STATUS_LABEL: StatusLabel = {
   no_show: "No-show",
 };
 
+/** Dictionary key for a canonical status label (the UI has two legacy aliases). */
+export function statusLabelKey(status: Status): string {
+  if (status === "completed") return "status.done";
+  if (status === "no_show") return "status.noshow";
+  return `status.${status}`;
+}
+
 /** Where an appointment came from (v2). */
 export type Source = "online" | "staff" | "admin";
 
@@ -83,12 +90,10 @@ export type Profile = {
   name: string;
   phone: string;
   username: string;
-  telegramUsername: string;
-  avatarUrl: string;
   role: Role;
   locale: Locale;
   state: "active" | "suspended";
-  /** Notification toggles (stored in users.preferences JSON). */
+  /** Notification toggles stored in dedicated users columns. */
   prefs: NotificationPrefs;
 };
 
@@ -111,7 +116,6 @@ export type SessionUser = {
   name: string;
   phone: string | null;
   telegramId: string | null;
-  telegramUsername: string | null;
 };
 
 /* ------------------------------------------------------ professional side */
@@ -320,6 +324,8 @@ export type Booking = {
   service: string;
   /** Every service booked in this visit, primary first. */
   items: string[];
+  /** Item snapshots as stored when the visit was created. */
+  itemDetails: BookingItemSnapshot[];
   date: string;
   start: number;
   end: number;

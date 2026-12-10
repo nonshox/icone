@@ -117,7 +117,7 @@ export default async function ServicePage({ params }: Props) {
 
         <section className="mt-10">
           <h2 className="text-xl font-semibold tracking-tight"><T k="services.whatToExpect" /></h2>
-          <Card className="mt-4 border-border/70 shadow-none">
+          <Card className="mt-4 border-border/70 ">
             <CardContent className="divide-y divide-border/60 p-0">
               {service.details.map((detail) => (
                 <div key={detail} className="px-5 py-4 text-sm text-muted-foreground">{detail}</div>

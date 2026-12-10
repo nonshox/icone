@@ -3,5 +3,4 @@ export type SessionUser = {
   name: string | null;
   phone: string | null;
   telegramId: string | null;
-  telegramUsername: string | null;
 };

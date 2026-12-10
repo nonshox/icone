@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Loader2, Pencil, Phone, Send, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { SignOutButton } from "@/components/auth/sign-out-button";
 import { T } from "@/components/i18n/t";
 import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
@@ -55,7 +54,7 @@ function Toggle({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none block size-5 rounded-full bg-background shadow-sm transition-transform",
+          "pointer-events-none block size-5 rounded-full bg-background  transition-transform",
           checked ? "translate-x-5" : "translate-x-0.5",
         )}
       />
@@ -72,7 +71,7 @@ export function AccountView({ profile }: { profile: Profile }) {
 
   const currentName = settings.data?.profile.name ?? profile.name;
   const phone = settings.data?.profile.phone ?? profile.phone;
-  const telegram = settings.data?.profile.telegramUsername ?? profile.telegramUsername ?? "";
+  const telegram = settings.data?.profile.username ?? profile.username ?? "";
   const prefs = settings.data?.prefs;
 
   function saveName() {
@@ -113,7 +112,7 @@ export function AccountView({ profile }: { profile: Profile }) {
               {phone ? (
                 <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1.5 truncate text-sm text-muted-foreground hover:text-foreground">
                   <Phone className="size-3.5 shrink-0" aria-hidden />
-                  <span className="truncate">—</span>
+                  <span className="truncate">{phone}</span>
                 </a>
               ) : (
                 <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
@@ -176,10 +175,6 @@ export function AccountView({ profile }: { profile: Profile }) {
           </ul>
         ) : null}
       </section>
-
-      <div className="flex justify-end pt-1">
-        <SignOutButton />
-      </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="max-w-[400px]">

@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { JsonLd } from "@/components/seo/json-ld";
+import { SiteBreadcrumbs } from "@/components/layout/site-breadcrumbs";
 
 import { T } from "@/components/i18n/t";
 import { Providers } from "@/components/providers";
@@ -163,7 +165,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               description:
                 "Toshkentda sartarosh toping, xizmatlarni solishtiring va onlayn bron qiling. Barber booking marketplace in Tashkent.",
               slogan: "Toshkentda sartarosh bron qilish",
-              keywords: "icone, icone bron, sartarosh bron qilish, Toshkent sartarosh, barber booking Tashkent",
+              keywords:
+                "icone, icone bron, sartarosh bron qilish, Toshkent sartarosh, barber booking Tashkent",
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "Tashkent",
@@ -195,6 +198,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           {/* Shared chrome is mounted once by app/(site)/layout.tsx. Bare auth
               and redirect routes stay free of the bottom bar and its spacing. */}
+          <Suspense fallback={<div className="h-9 border-b border-border/60" aria-hidden />}>
+            <SiteBreadcrumbs bareOnly />
+          </Suspense>
           {children}
         </Providers>
         <Analytics />

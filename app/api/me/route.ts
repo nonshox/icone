@@ -1,6 +1,7 @@
 import "server-only";
 
 import { Users } from "node-appwrite";
+import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -11,6 +12,7 @@ import { updateProfile } from "@/lib/domain/account";
 import { getActor } from "@/lib/domain/access";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
+import { CONTEXT_COOKIE, contextHome, resolveAppContext } from "@/lib/workspace";
 
 const bodySchema = z.object({
   name: z.string().trim().min(1).max(64).optional(),
@@ -34,15 +36,42 @@ export async function GET() {
       profile: null,
       user: null,
       professional: false,
+      workspaces: [],
+      activeWorkspace: null,
+      capabilities: [],
+      context: null,
+      home: "/",
     });
   }
 
   const user = await getCurrentUser();
+  const saved = (await cookies()).get(CONTEXT_COOKIE)?.value;
+  const context = resolveAppContext({
+    saved,
+    hasWorkspace: actor.barber !== null,
+    admin: actor.profile.role === "admin",
+  });
+
   return apiOk({
     profile: actor.profile,
     user,
     /** The real signal for an approved solo barber profile. */
     professional: actor.summary.professional,
+    /** Only the caller's own workspaces, for the profile switcher. */
+    workspaces: actor.workspaces.map((workspace) => ({
+      id: workspace.id,
+      slug: workspace.slug,
+      name: workspace.name,
+      state: workspace.state,
+    })),
+    activeWorkspace: actor.barber
+      ? { id: actor.barber.id, slug: actor.barber.slug, name: actor.barber.name }
+      : null,
+    /** Server-derived capability list; the client never checks role strings. */
+    capabilities: actor.profile.role === "admin" ? ["admin"] : [],
+    /** Restored context (validated) and where it leads. */
+    context,
+    home: contextHome(context),
   });
 }
 

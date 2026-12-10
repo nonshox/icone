@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/api/guard";
+import { publicReview } from "@/lib/domain/dto";
 import { createReview, ratingSummary, reviewsWithAuthors } from "@/lib/domain/review";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
@@ -21,12 +22,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const reviews = await reviewsWithAuthors(barber);
-    return apiOk({
-      reviews: reviews.map((review) => ({
-        ...review,
-        userName: review.userName || "Member",
-      })),
-    });
+    return apiOk({ reviews: reviews.map(publicReview) });
   } catch (error) {
     console.error("[api] reviews failed", error);
     return apiError("Could not load reviews.", 502, "reviews_failed");

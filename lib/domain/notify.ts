@@ -30,6 +30,7 @@ export type NotifyKey =
   | "application.approved"
   | "application.rejected"
   | "application.info"
+  | "verified"
   | "invite"
   | "team.joined"
   | "message"
@@ -50,6 +51,7 @@ const PREF_OF: Record<NotifyKey, keyof NotificationPrefs> = {
   "application.approved": "business",
   "application.rejected": "business",
   "application.info": "business",
+  verified: "business",
   invite: "business",
   "team.joined": "business",
   message: "booking",
@@ -64,6 +66,10 @@ function fill(template: string, params: Params): string {
 
 const TEMPLATES: Record<Locale, Record<NotifyKey, Copy>> = {
   uz: {
+    verified: {
+      title: "Profil tasdiqlandi",
+      body: "Sartarosh profilingiz tasdiqlandi va mijozlarga ko'rsatiladi.",
+    },
     booked: { title: "So'rov yuborildi", body: "{date} {time} · {barber}" },
     confirmed: { title: "Tasdiqlandi", body: "{date} {time} · {barber}" },
     rejected: { title: "Rad etildi", body: "{date} {time}. Boshqa vaqt tanlang." },
@@ -80,6 +86,10 @@ const TEMPLATES: Record<Locale, Record<NotifyKey, Copy>> = {
   },
 
   ru: {
+    verified: {
+      title: "Профиль подтверждён",
+      body: "Ваш профиль мастера подтверждён и будет показан клиентам.",
+    },
     booked: { title: "Запрос отправлен", body: "{date} {time} · {barber}" },
     confirmed: { title: "Подтверждено", body: "{date} {time} · {barber}" },
     rejected: { title: "Отклонено", body: "{date} {time}. Выберите другое время." },
@@ -96,6 +106,10 @@ const TEMPLATES: Record<Locale, Record<NotifyKey, Copy>> = {
   },
 
   en: {
+    verified: {
+      title: "Profile verified",
+      body: "Your barber profile is verified and can now be shown to customers.",
+    },
     booked: { title: "Request sent", body: "{date} {time} · {barber}" },
     confirmed: { title: "Confirmed", body: "{date} {time} · {barber}" },
     rejected: { title: "Declined", body: "{date} {time}. Pick another time." },
@@ -117,7 +131,8 @@ const FALLBACK: Locale = "uz";
 /* -------------------------------------------------------------- in-app */
 
 export function toNotification(row: Row): Notification {
-  const readAt = typeof row.read_at === "number" ? row.read_at : (str(row.state, "new") === "read" ? 1 : 0);
+  const readAt =
+    typeof row.read_at === "number" ? row.read_at : str(row.state, "new") === "read" ? 1 : 0;
   return {
     id: row.$id,
     user: str(row.user_id) || str(row.user),
@@ -158,10 +173,12 @@ export async function unreadCount(userId: string): Promise<number> {
 export async function markRead(userId: string, id?: string): Promise<void> {
   const now = Date.now();
   if (id) {
-    const row = await first(TABLES.notifications, [
-      Query.equal("$id", id),
-      Query.equal("user_id", userId),
-    ]) ?? await first(TABLES.notifications, [Query.equal("$id", id), Query.equal("user", userId)]);
+    const row =
+      (await first(TABLES.notifications, [
+        Query.equal("$id", id),
+        Query.equal("user_id", userId),
+      ])) ??
+      (await first(TABLES.notifications, [Query.equal("$id", id), Query.equal("user", userId)]));
     if (!row) return;
     await update(TABLES.notifications, id, { read_at: now, readat: now, state: "read" });
     return;
@@ -171,8 +188,19 @@ export async function markRead(userId: string, id?: string): Promise<void> {
     Query.equal("read_at", 0),
     Query.limit(100),
   ]);
-  const legacy = rows.length === 0 ? await list(TABLES.notifications, [Query.equal("user", userId), Query.equal("state", "new"), Query.limit(100)]) : [];
-  await Promise.all([...rows, ...legacy].map((row) => update(TABLES.notifications, row.$id, { read_at: now, readat: now, state: "read" })));
+  const legacy =
+    rows.length === 0
+      ? await list(TABLES.notifications, [
+          Query.equal("user", userId),
+          Query.equal("state", "new"),
+          Query.limit(100),
+        ])
+      : [];
+  await Promise.all(
+    [...rows, ...legacy].map((row) =>
+      update(TABLES.notifications, row.$id, { read_at: now, readat: now, state: "read" }),
+    ),
+  );
 }
 
 /* -------------------------------------------------------------- telegram */

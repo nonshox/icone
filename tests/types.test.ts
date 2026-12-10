@@ -10,6 +10,7 @@ import {
   isDismissed,
   isHolding,
   isVisit,
+  statusLabelKey,
 } from "@/lib/domain/types";
 
 describe("booking status helpers", () => {
@@ -36,5 +37,12 @@ describe("booking status helpers", () => {
     expect(isDismissed("cancelled")).toBe(true);
     expect(isDismissed("no_show")).toBe(true);
     expect(DISMISSED_STATUSES).toHaveLength(2);
+  });
+
+  it("maps every status to an existing dictionary key", () => {
+    expect(statusLabelKey("completed")).toBe("status.done");
+    expect(statusLabelKey("no_show")).toBe("status.noshow");
+    expect(statusLabelKey("confirmed")).toBe("status.confirmed");
+    expect(statusLabelKey("cancelled")).toBe("status.cancelled");
   });
 });

@@ -27,7 +27,6 @@ const disallow = [
   "/account",
   "/admin",
   "/api/",
-  "/barber-account",
   "/bookings",
   "/notifications",
   "/portfolio",

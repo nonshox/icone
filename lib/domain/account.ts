@@ -5,30 +5,26 @@ import { cache } from "react";
 import { TABLES } from "@/lib/appwrite/db";
 
 import { clean, createOrGet, get, getMany, str, update, type Row } from "./crud";
-import { DEFAULT_PREFS, type Locale, type NotificationPrefs, type Profile } from "./types";
+import { type Locale, type NotificationPrefs, type Profile } from "./types";
 
 const SIZES = { name: 64, phone: 32 };
 
 export function toProfile(row: Row): Profile {
   const locale = str(row.locale, "uz");
-  let prefs: Record<string, unknown> = {};
-  try { prefs = JSON.parse(typeof row.preferences === "string" ? row.preferences : "{}") as Record<string, unknown>; } catch {}
   const phone = str(row.phone);
   return {
     id: row.$id,
     name: str(row.name, "Member"),
     phone,
     username: str(row.username),
-    telegramUsername: str(row.username),
-    avatarUrl: "",
     role: str(row.role, "client") as Profile["role"],
     locale: (locale === "ru" || locale === "en" ? locale : "uz") as Locale,
     state: str(row.state, "active") === "suspended" ? "suspended" : "active",
     prefs: {
       booking: row.booking !== false,
       reminder: row.reminder !== false,
-      business: row.business !== false,
-      phoneVerified: prefs.phoneVerified === true || Boolean(phone),
+      business: true,
+      phoneVerified: Boolean(phone),
     },
   };
 }
@@ -66,7 +62,7 @@ export async function ensureProfile(user: {
     });
     const profile = toProfile(row);
     const patch: Record<string, unknown> = {};
-    if (username && !profile.username) patch.username = username;
+    if (user.username !== undefined && profile.username !== username) patch.username = username;
     if (phone && !profile.phone) patch.phone = phone;
     if (Object.keys(patch).length > 0) {
       const updated = await update(TABLES.users, user.$id, patch);
@@ -82,13 +78,12 @@ export async function ensureProfile(user: {
 
 export async function updateProfile(
   userId: string,
-  patch: { name?: string; phone?: string; username?: string; telegramUsername?: string; avatarUrl?: string },
+  patch: { name?: string; phone?: string; username?: string },
 ): Promise<Profile> {
   const data: Record<string, unknown> = {};
   if (typeof patch.name === "string") data.name = clean(patch.name, SIZES.name);
   if (typeof patch.phone === "string") data.phone = clean(patch.phone, SIZES.phone);
   if (typeof patch.username === "string") data.username = clean(patch.username, 64);
-  if (typeof patch.telegramUsername === "string" && !data.username) data.username = clean(patch.telegramUsername, 64);
   const row = await update(TABLES.users, userId, data);
   return toProfile(row);
 }
@@ -103,12 +98,9 @@ export async function setLocale(userId: string, locale: Locale): Promise<Profile
 }
 
 export async function setPrefs(userId: string, prefs: NotificationPrefs): Promise<Profile> {
-  const current = await getProfile(userId);
-  const merged = { booking: !!prefs.booking, reminder: !!prefs.reminder, business: !!prefs.business, phoneVerified: current?.prefs.phoneVerified === true };
   const row = await update(TABLES.users, userId, {
-    booking: merged.booking,
-    reminder: merged.reminder,
-    preferences: JSON.stringify(merged),
+    booking: !!prefs.booking,
+    reminder: !!prefs.reminder,
   });
   return toProfile(row);
 }
@@ -118,7 +110,5 @@ export async function suspendProfile(userId: string, suspended: boolean): Promis
 }
 
 export async function markPhoneVerified(userId: string, phoneNumber: string): Promise<void> {
-  const current = await getProfile(userId);
-  const prefs = { ...(current ? { booking: current.prefs.booking, reminder: current.prefs.reminder, business: current.prefs.business } : DEFAULT_PREFS), phoneVerified: true };
-  await update(TABLES.users, userId, { phone: clean(phoneNumber, SIZES.phone), preferences: JSON.stringify(prefs) });
+  await update(TABLES.users, userId, { phone: clean(phoneNumber, SIZES.phone) });
 }

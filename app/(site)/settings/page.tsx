@@ -1,19 +1,11 @@
-import { BarberSettings } from "@/components/barber/barber-settings";
-import { BarberShell } from "@/components/barber/barber-shell";
-import { T } from "@/components/i18n/t";
-import { routeMetadata } from "@/lib/metadata";
+import { redirect } from "next/navigation";
 
-export const metadata = routeMetadata({
-  path: "/settings",
-  titleKey: "nav.settings",
-  descriptionKey: "meta.private.description",
-  private: true,
-});
+import { workspaceHome } from "@/lib/workspace-context";
 
-export default function SettingsPage() {
-  return (
-    <BarberShell title={<T k="nav.settings" />} signInNext="/settings">
-      <BarberSettings />
-    </BarberShell>
-  );
+/**
+ * Professional settings used to live here; customers were sent here by help
+ * links and bounced. Now the role decides: workspace settings or account.
+ */
+export default async function SettingsPage() {
+  redirect(await workspaceHome("/settings"));
 }

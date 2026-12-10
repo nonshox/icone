@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { routeMetadata } from "@/lib/metadata";
 import { listBarbers } from "@/lib/domain/professional";
 import { imageUrl } from "@/lib/client/files";
+import { bookingHref, publicPortfolioHref, publicProfileHref } from "@/lib/navigation";
 
 export const metadata: Metadata = routeMetadata({
   path: "/barbers",
@@ -19,17 +20,20 @@ const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 /** Public, indexable barber directory. */
 export default async function BarbersIndexPage() {
   const barbers = await listBarbers([], 500).catch(() => []);
+  // Only slug URLs are canonical; a legacy row without a slug is skipped here
+  // (its profile still resolves and generates one on first visit).
+  const listed = barbers.filter((barber) => barber.slug);
 
   const itemList = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Toshkent sartaroshlari",
     url: `${site}/barbers`,
-    numberOfItems: barbers.length,
-    itemListElement: barbers.slice(0, 100).map((barber, index) => ({
+    numberOfItems: listed.length,
+    itemListElement: listed.slice(0, 100).map((barber, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      url: `${site}/barbers/${encodeURIComponent(barber.id)}`,
+      url: `${site}${publicProfileHref(barber)}`,
       name: barber.name,
     })),
   };
@@ -63,6 +67,7 @@ export default async function BarbersIndexPage() {
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {barbers.map((barber) => {
               const photo = imageUrl(barber.photo);
+              const profile = barber.slug ? publicProfileHref(barber) : "";
               return (
                 <li key={barber.id}>
                   <Card className="h-full">
@@ -73,14 +78,22 @@ export default async function BarbersIndexPage() {
                       ) : null}
                       <div className="min-w-0">
                         <h2 className="truncate font-semibold">
-                          <Link href={`/barbers/${encodeURIComponent(barber.id)}`} className="hover:underline">{barber.name}</Link>
+                          {profile ? (
+                            <Link href={profile} className="hover:underline">{barber.name}</Link>
+                          ) : (
+                            barber.name
+                          )}
                         </h2>
                         <p className="truncate text-xs text-muted-foreground">{barber.title || "sartarosh"}</p>
                         <p className="mt-1 text-xs text-muted-foreground">{[barber.district, barber.city].filter(Boolean).join(", ")}</p>
                         <p className="mt-2 text-xs">
-                          <Link href={`/barbers/${encodeURIComponent(barber.id)}/portfolio`} className="text-brand-strong hover:underline">Portfolio</Link>
-                          {" · "}
-                          <Link href={`/b/${encodeURIComponent(barber.slug || barber.id)}`} className="text-brand-strong hover:underline">Bron qilish</Link>
+                          {profile ? (
+                            <>
+                              <Link href={publicPortfolioHref(barber)} className="text-brand-strong hover:underline">Portfolio</Link>
+                              {" · "}
+                            </>
+                          ) : null}
+                          <Link href={bookingHref(barber)} className="text-brand-strong hover:underline">Bron qilish</Link>
                         </p>
                       </div>
                     </CardContent>

@@ -1,19 +1,14 @@
-import { routeMetadata } from "@/lib/metadata";
 import { BarberDashboard } from "@/components/barber/barber-dashboard";
-import { BarberShell } from "@/components/barber/barber-shell";
+import { WorkspacePage } from "@/components/workspace/workspace-page";
 
-export const metadata = routeMetadata({
-  path: "/workspace",
-  titleKey: "nav.today",
-  descriptionKey: "meta.private.description",
-  private: true,
-});
-
-/** The professional home focuses on bookings and the next required action. */
-export default function WorkspacePage() {
+export default function WorkspaceOverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ legacy?: string }>;
+}) {
   return (
-    <BarberShell signInNext="/workspace">
-      <BarberDashboard />
-    </BarberShell>
+    <WorkspacePage path="/workspace" searchParams={searchParams}>
+      {(workspace) => <BarberDashboard workspaceId={workspace.id} />}
+    </WorkspacePage>
   );
 }

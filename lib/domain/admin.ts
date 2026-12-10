@@ -5,6 +5,7 @@ import { Query } from "node-appwrite";
 import { TABLES } from "@/lib/appwrite/db";
 
 import { audit } from "./audit";
+import { notify } from "./notify";
 import {
   bool,
   clean,
@@ -16,9 +17,8 @@ import {
   num,
   str,
   update,
- 
 } from "./crud";
-import { updateBarber } from "./professional";
+import { barbersForUser, getBarber, updateBarber } from "./professional";
 import { setReviewState, refreshBarberRating } from "./review";
 import { shopClock } from "./time";
 import { toApplication } from "./application";
@@ -120,25 +120,19 @@ export type AdminOverview = {
 export async function overview(): Promise<AdminOverview> {
   const clock = shopClock();
 
-  const [
-    users,
-    barbers,
-    applications,
-    pending,
-    bookings,
-    today,
-    reviews,
-    flagged,
-  ] = await Promise.all([
-    count(TABLES.users, []),
-    count(TABLES.barbers, []),
-    Promise.resolve(0),
-    Promise.resolve(0),
-    count(TABLES.bookings, []),
-    count(TABLES.bookings, [Query.equal("date", clock.date)]),
-    count(TABLES.reviews, []),
-    count(TABLES.reviews, [Query.notEqual("state", "published")]).catch(() => count(TABLES.reviews, [])),
-  ]);
+  const [users, barbers, applications, pending, bookings, today, reviews, flagged] =
+    await Promise.all([
+      count(TABLES.users, []),
+      count(TABLES.barbers, []),
+      Promise.resolve(0),
+      Promise.resolve(0),
+      count(TABLES.bookings, []),
+      count(TABLES.bookings, [Query.equal("date", clock.date)]),
+      count(TABLES.reviews, []),
+      count(TABLES.reviews, [Query.notEqual("state", "published")]).catch(() =>
+        count(TABLES.reviews, []),
+      ),
+    ]);
 
   return {
     users,
@@ -174,27 +168,26 @@ export async function listUsers(filter: {
   limit?: number;
 }): Promise<AdminUser[]> {
   const queries: string[] = [];
-  // v2 users have no state column; filter after mapping.
-
   const rows = await list(TABLES.users, [
     ...queries,
     Query.orderDesc("$createdAt"),
     Query.limit(Math.min(200, filter.limit ?? 100)),
   ]);
 
-  const users = rows.map((row) => {
-    const prefs = (() => { try { return JSON.parse(typeof row.preferences === "string" ? row.preferences : "{}"); } catch { return {}; } })() as Record<string, unknown>;
-    const st = str(row.state) || (prefs.state === "suspended" ? "suspended" : "active");
-    return {
-      id: row.$id,
-      name: str(row.name),
-      phone: str(row.phone),
-      role: str(row.role, "client"),
-      state: st === "suspended" ? "suspended" : "active",
-      locale: str(row.locale, "uz"),
-      created: row.$createdAt,
-    };
-  }).filter((u) => !filter.state || u.state === filter.state);
+  const users = rows
+    .map((row) => {
+      const st = str(row.state, "active");
+      return {
+        id: row.$id,
+        name: str(row.name),
+        phone: str(row.phone),
+        role: str(row.role, "client"),
+        state: st === "suspended" ? "suspended" : "active",
+        locale: str(row.locale, "uz"),
+        created: row.$createdAt,
+      };
+    })
+    .filter((u) => !filter.state || u.state === filter.state);
 
   if (!filter.q) return users;
   const needle = filter.q.toLowerCase();
@@ -213,14 +206,14 @@ export async function setUserState(
   actor: string,
   note = "",
 ): Promise<void> {
-  const row = await get(TABLES.users, userId);
-  const prefs = (() => { try { return JSON.parse(typeof row?.preferences === "string" ? row.preferences : "{}"); } catch { return {}; } })() as Record<string, unknown>;
-  await update(TABLES.users, userId, { state, preferences: JSON.stringify({ ...prefs, state }) });
+  await update(TABLES.users, userId, { state });
 
-  const barberRow = await get(TABLES.barbers, userId);
-  if (barberRow) {
-    await updateBarber(userId, { state: state === "suspended" ? "suspended" : "active" });
-  }
+  const workspaces = await barbersForUser(userId);
+  await Promise.all(
+    workspaces.map((workspace) =>
+      updateBarber(workspace.id, { state: state === "suspended" ? "suspended" : "active" }),
+    ),
+  );
 
   await audit({
     actor,
@@ -245,7 +238,7 @@ export async function listProfessionals(filter: {
   const professionals = rows.map((row) => ({
     id: row.$id,
     name: str(row.name),
-    user: row.$id,
+    user: str(row.user) || row.$id,
     city: str(row.city),
     district: str(row.district),
     rating: 0,
@@ -270,7 +263,21 @@ export async function verifyProfessional(
   verified: boolean,
   actor: string,
 ): Promise<void> {
-  await updateBarber(barberId, { verified });
+  const barber = await getBarber(barberId);
+  if (!barber) throw new Error("Professional not found.");
+
+  await updateBarber(barberId, {
+    verified,
+    ...(verified && barber.state === "pending" ? { state: "active" as const } : {}),
+  });
+  if (verified && !barber.verified && barber.user) {
+    await notify({
+      userId: barber.user,
+      key: "verified",
+      link: "/workspace/settings",
+      force: true,
+    }).catch((error) => console.error("[admin] barber verification notice failed", error));
+  }
   await audit({
     actor,
     action: "business.verify",
@@ -279,7 +286,6 @@ export async function verifyProfessional(
     detail: verified ? "verified" : "unverified",
   });
 }
-
 
 /* ------------------------------------------------- moderation shortcuts */
 
@@ -303,7 +309,9 @@ export async function applicationsQueue(limit = 100): Promise<Application[]> {
   try {
     const rows = await list("applications", [Query.orderDesc("$createdAt"), Query.limit(limit)]);
     return rows.map(toApplication);
-  } catch { return []; }
+  } catch {
+    return [];
+  }
 }
 
 /* ------------------------------------------------------ reference data */

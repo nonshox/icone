@@ -5,6 +5,7 @@ import { Query } from "node-appwrite";
 import { TABLES } from "@/lib/appwrite/db";
 
 import { list, num, str, type Row } from "./crud";
+import { bookingOwnerQuery } from "./booking-record";
 import { getBarber, isBookable, type BarberRow } from "./professional";
 import { getBreaks, getDay, getHours } from "./schedule";
 import { addDays, label, shopClock, today, weekday } from "./time";
@@ -161,7 +162,7 @@ export async function busyFor(
   const page = 200;
   for (let offset = 0; offset < 2000; offset += page) {
     const batch = await list(TABLES.bookings, [
-      Query.equal("barber_id", barberId),
+      bookingOwnerQuery(barberId),
       Query.equal("date", date),
       Query.equal("status", [...HOLDING_STATUSES]),
       Query.limit(page),
