@@ -436,7 +436,7 @@ trigger that would justify the investment.
 - Insert-then-verify race handling until a transactional store is chosen.
 - Telegram-first identity for the current market.
 - Solo-barber scope until the product explicitly changes.
-- Monochrome token design system and shared UI primitives.
+- Theme-aware token design system and shared UI primitives (ADR 0022).
 
 ### Decisions that may need reconsidering
 - The dual-schema strategy needs an exit plan.

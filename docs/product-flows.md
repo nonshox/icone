@@ -246,9 +246,14 @@ delete. Server rules live in `lib/domain/portfolio.ts` + `/api/barber/portfolio`
 
 ### 5e. Professional settings
 
-`/settings` (`BarberSettings`): location picker (region/city/district + map
-pin), booking policy text, "confirm every booking" switch, notification
-preferences, sign out.
+`/workspace/settings` combines the professional's public profile and workspace
+preferences. The profile summary offers a public-profile link and an edit sheet
+for contact, bio, location and visibility details. Workspace settings group
+the region/city/district picker and map with booking confirmation/policy and
+notification preferences. On desktop, location sits beside the booking and
+notification controls; on mobile, the sections stack. Selecting a map point
+saves its location immediately; the save action applies the other settings.
+The old `/settings` path is a redirect shim, not the workspace settings page.
 
 ## 6. Admin operations
 

@@ -18,7 +18,7 @@ new one that supersedes it.
 | 0006 | Keep reading/writing both legacy and v2 fields during migration | accepted, migration incomplete |
 | 0007 | Shop time is Asia/Tashkent, stored as date + minute-of-day | accepted |
 | 0008 | The URL is the source of truth for the booking draft and discovery | accepted |
-| 0009 | Monochrome token design system on Base UI primitives | accepted |
+| 0009 | Monochrome token design system on Base UI primitives | superseded by 0022 |
 | 0010 | Client-side i18n with uz bundled and ru/en lazy-loaded | accepted |
 | 0011 | Reminders run as a daily GitHub Actions cron | superseded by 0016 |
 | 0012 | Canonical public profile URLs are `/b/<slug>` | accepted |
@@ -31,6 +31,7 @@ new one that supersedes it.
 | 0019 | Route-selected workspace context and one profile menu | accepted |
 | 0020 | Stable private workspace URLs and persistent context | accepted |
 | 0021 | One global navigation per context, independent workspace pages | accepted |
+| 0022 | Theme-aware blue accent with neutral surfaces | accepted; supersedes 0009 |
 
 Current audit findings (including known gaps in these decisions) live in
 [`../architecture.md`](../architecture.md#21-architecture-audit).
