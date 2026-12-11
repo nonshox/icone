@@ -48,7 +48,7 @@ export default function SignInPage({
   searchParams: Promise<{ next?: string | string[] }>;
 }) {
   return (
-    <div className="flex h-svh max-h-svh flex-col overflow-x-clip bg-background">
+    <div className="flex min-h-svh flex-col overflow-x-clip bg-background">
       <Suspense fallback={null}>
         <RedirectIfSignedIn searchParams={searchParams} />
       </Suspense>
@@ -61,10 +61,12 @@ export default function SignInPage({
           <Logo showName />
           <Link
             href="/"
-            aria-label="Back"
             className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted"
           >
             <ChevronLeft className="size-4" aria-hidden />
+            <span className="sr-only">
+              <T k="common.back" />
+            </span>
           </Link>
         </div>
 

@@ -563,20 +563,25 @@ the only onboarding path (ADR 0023).
 
 ## 16. Design system
 
-- Tailwind CSS v4 with theme tokens in `app/globals.css`; light mode uses white
-  surfaces, theme-aware near-black foreground text, `#2563EB` primary actions,
-  `#E5E7EB` borders and `#F8FAFC` secondary surfaces. General text stays
-  neutral. Dark mode retains its existing tokens and the global no-shadow rule.
-- Surfaces use subtle borders, spacing and typography rather than shadows. The
-  glass utilities are reserved for transient overlays where transparency helps.
-- Shared typography utilities include `page-title`, `editorial-title` and
-  `eyebrow`.
-- Fonts: Geist Sans/Mono, Instrument Serif (display).
+- Tailwind CSS v4 with theme tokens in `app/globals.css`. Light mode is a warm
+  neutral canvas (`#FBFBFA`) with white cards, near-black foreground text, one
+  blue primary action color (`#2563EB`), hairline borders (`#E8E8E4`) and
+  restrained semantic `success`/`warning`/`info` colors next to the red
+  destructive. General text stays neutral; dark mode mirrors the scale. Shadows
+  are globally disabled.
+- Surfaces use borders, spacing and typography rather than shadows. The glass
+  utilities are reserved for transient overlays where transparency helps.
+- Type: Geist Sans/Mono with Latin **and Cyrillic** subsets (Russian renders in
+  the product font). Shared utilities: `page-title`, `editorial-title`,
+  `section-title`, `eyebrow`, `meta`, `numeric`.
+- Layout: `PageMain` is the single container (`max-w-7xl`, narrow `max-w-3xl`)
+  and shares the header/footer padding; `PageHeader` owns the title,
+  description and page actions; `WorkspacePage` and `AdminFrame` build on both.
 - Primitives in `components/ui` are shadcn-style wrappers over Base UI
   (`@base-ui/react`), with lucide icons, sonner toasts and
   `class-variance-authority`.
-- Shared product surfaces: `PageMain` (container), `app-state.tsx`
-  (empty/error/loading/message), `StatusBadge`, `StatCard`.
+- Shared product surfaces: `app-state.tsx` (skeleton loading, empty, error,
+  form error), `StatusBadge` (semantic status mapping), `StatCard`, `PageHeader`.
 - i18n rendering uses `<T k="…" />` (client) or `useT()`.
 
 ## 17. Internationalization

@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Loader2 } from "lucide-react";
 
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
@@ -43,21 +42,23 @@ export function EmptyState({
       role="status"
       aria-live="polite"
       className={cn(
-        "flex flex-col items-start gap-2 px-1 py-6 sm:items-center sm:text-center",
+        "flex flex-col items-start gap-2 px-1 py-10 sm:items-center sm:text-center",
         className,
       )}
     >
       {icon ? (
         <span
           aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground"
+          className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"
         >
           {icon}
         </span>
       ) : null}
-      {title ? <p className="font-medium">{title}</p> : null}
-      {body ? <p className="text-sm text-muted-foreground">{body}</p> : null}
-      {action ? <div className="flex flex-wrap gap-2">{action}</div> : null}
+      {title ? <p className="text-sm font-medium">{title}</p> : null}
+      {body ? (
+        <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{body}</p>
+      ) : null}
+      {action ? <div className="mt-1 flex flex-wrap gap-2">{action}</div> : null}
     </div>
   );
 }
@@ -82,14 +83,14 @@ export function ErrorState({
       role="alert"
       aria-live="polite"
       className={cn(
-        "flex flex-col items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-8 sm:items-center sm:text-center",
+        "flex flex-col items-start gap-3 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-8 sm:items-center sm:text-center",
         className,
       )}
     >
-      {title ? <p className="font-medium text-destructive">{title}</p> : null}
+      {title ? <p className="text-sm font-medium text-destructive">{title}</p> : null}
       <p className="text-sm text-destructive">{text}</p>
       {onRetry ? (
-        <Button type="button" variant="outline" size="sm" className="rounded-xl" onClick={onRetry}>
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
           <T k="common.tryAgain" />
         </Button>
       ) : null}
@@ -97,7 +98,11 @@ export function ErrorState({
   );
 }
 
-/** Simple loading state (no skeletons). */
+/**
+ * Loading placeholder. One skeleton row per requested item; `rowClassName`
+ * sizes the rows (it used to be applied to the wrapper, which made every
+ * multi-row loading state look like one block).
+ */
 export function LoadingRows({
   count = 1,
   className,
@@ -108,22 +113,17 @@ export function LoadingRows({
   rowClassName?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex min-h-36 flex-col items-center justify-center gap-2 px-4 py-8 text-center",
-        className,
-        rowClassName,
-      )}
-      aria-busy="true"
-      aria-live="polite"
-    >
-      <div className="grid size-9 place-items-center rounded-lg bg-secondary text-muted-foreground">
-        <Loader2 className="size-5 animate-spin" aria-hidden />
-      </div>
-      <p className="text-sm text-muted-foreground">
+    <div aria-busy="true" aria-live="polite" className={cn("space-y-2", className)}>
+      {Array.from({ length: Math.max(1, count) }).map((_, index) => (
+        <div
+          key={index}
+          aria-hidden
+          className={cn("h-10 w-full animate-pulse rounded-lg bg-muted", rowClassName)}
+        />
+      ))}
+      <span className="sr-only">
         <T k="common.loading" />
-      </p>
-      {count > 1 ? <span className="sr-only">{count}</span> : null}
+      </span>
     </div>
   );
 }

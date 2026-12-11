@@ -7,7 +7,11 @@ export default function WorkspaceSchedulePage({
   searchParams: Promise<{ legacy?: string }>;
 }) {
   return (
-    <WorkspacePage path="/workspace/schedule" searchParams={searchParams}>
+    <WorkspacePage
+      path="/workspace/schedule"
+      searchParams={searchParams}
+      titleKey="workspace.nav.schedule"
+    >
       {() => <StaffView />}
     </WorkspacePage>
   );

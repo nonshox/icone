@@ -7,7 +7,7 @@ export default function WorkspaceOverviewPage({
   searchParams: Promise<{ legacy?: string }>;
 }) {
   return (
-    <WorkspacePage path="/workspace" searchParams={searchParams}>
+    <WorkspacePage path="/workspace" searchParams={searchParams} titleKey="workspace.nav.overview">
       {(workspace) => <BarberDashboard workspaceId={workspace.id} />}
     </WorkspacePage>
   );

@@ -36,12 +36,12 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
   const services = [...new Set(result.services)].slice(0, 4);
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:bg-muted/20">
-      <div className="flex gap-3 p-2.5">
+    <article className="group overflow-hidden rounded-2xl border border-border/80 bg-card transition-[border-color,background-color] duration-150 hover:border-foreground/15 hover:bg-muted/10">
+      <div className="flex gap-3 p-3 sm:gap-4 sm:p-4">
         <Link
           href={publicProfileHref(result)}
           aria-label={`${result.name}: ${t("map.profile")}`}
-          className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:size-24"
+          className="relative block size-24 shrink-0 overflow-hidden rounded-xl bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:size-28"
         >
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -78,11 +78,15 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="truncate text-sm font-semibold tracking-[-0.01em]">{result.name}</h2>
-              <p className="truncate text-xs text-muted-foreground">{result.subtitle}</p>
+              <h2 className="truncate text-[15px] font-semibold tracking-[-0.015em]">
+                {result.name}
+              </h2>
+              {result.subtitle ? (
+                <p className="truncate text-xs text-muted-foreground">{result.subtitle}</p>
+              ) : null}
             </div>
             {result.price > 0 ? (
-              <span className="shrink-0 text-right text-sm font-semibold tabular-nums">
+              <span className="shrink-0 text-right text-[15px] font-semibold tabular-nums">
                 <span className="block text-[10px] font-medium text-muted-foreground">
                   {t("common.startingAt")}
                 </span>
@@ -108,7 +112,7 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
               {services.map((service) => (
                 <span
                   key={service}
-                  className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground"
+                  className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground"
                 >
                   {service}
                 </span>
@@ -134,7 +138,7 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
           <div className="mt-2 flex items-center justify-end gap-2">
             <Link
               href={publicProfileHref(result)}
-              className="mr-auto text-xs font-medium text-foreground hover:underline"
+              className="mr-auto text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {t("map.profile")}
             </Link>

@@ -7,7 +7,11 @@ export default function WorkspaceCustomersPage({
   searchParams: Promise<{ legacy?: string }>;
 }) {
   return (
-    <WorkspacePage path="/workspace/customers" searchParams={searchParams}>
+    <WorkspacePage
+      path="/workspace/customers"
+      searchParams={searchParams}
+      titleKey="workspace.nav.customers"
+    >
       {() => <BarberCustomers />}
     </WorkspacePage>
   );

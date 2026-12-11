@@ -61,14 +61,9 @@ export function NotificationsView() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow-brand">
-            <T k="nav.inbox" />
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            <T k="inbox.newUpdates" />
-          </p>
-        </div>
+        <p className="text-sm text-muted-foreground">
+          <T k="inbox.newUpdates" />
+        </p>
         <div className="flex items-center gap-3">
           {unread > 0 ? (
             <Badge variant="secondary" className="tabular-nums">

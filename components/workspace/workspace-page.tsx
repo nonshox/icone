@@ -1,5 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 
+import { T } from "@/components/i18n/t";
+import { PageHeader } from "@/components/layout/page-header";
 import { PageMain } from "@/components/layout/page-main";
 import { prepareWorkspacePage } from "@/lib/workspace-context";
 
@@ -33,21 +35,37 @@ async function WorkspaceGate({
  * One workspace page shell. The Suspense boundary is per page, so a client
  * navigation between workspace pages can render the skeleton immediately while
  * the session and workspace resolve (Next 16 Cache Components).
+ *
+ * `titleKey` gives every workspace route the same page heading (an h1, not a
+ * second navigation row); the section content stays responsible for its own
+ * sub-headings.
  */
 export function WorkspacePage({
   path,
   searchParams,
+  titleKey,
+  descriptionKey,
   children,
 }: {
   path: string;
   searchParams: Promise<{ legacy?: string }>;
+  titleKey: string;
+  descriptionKey?: string;
   children: (workspace: Awaited<ReturnType<typeof prepareWorkspacePage>>["workspace"]) => ReactNode;
 }) {
   return (
     <PageMain width="wide">
       <Suspense fallback={<WorkspaceSkeleton />}>
         <WorkspaceGate path={path} searchParams={searchParams}>
-          {children}
+          {(workspace) => (
+            <>
+              <PageHeader
+                title={<T k={titleKey} />}
+                description={descriptionKey ? <T k={descriptionKey} /> : undefined}
+              />
+              <div className="mt-6">{children(workspace)}</div>
+            </>
+          )}
         </WorkspaceGate>
       </Suspense>
     </PageMain>

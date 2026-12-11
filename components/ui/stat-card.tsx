@@ -24,14 +24,20 @@ export function StatCard({
   className?: string;
 }) {
   const card = (
-    <Card className={cn("border-border  ring-0", className)}>
-      <CardContent className="flex items-center justify-between gap-3 p-5">
+    <Card className={cn("ring-0", className)}>
+      <CardContent className="flex items-start justify-between gap-3 p-4 sm:p-5">
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
-          {note ? <p className="mt-1 text-xs text-muted-foreground">{note}</p> : null}
+          <p className="text-xs font-medium text-muted-foreground">{label}</p>
+          <p className="mt-1.5 text-[1.75rem] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+            {value}
+          </p>
+          {note ? <p className="mt-2 text-xs text-muted-foreground">{note}</p> : null}
         </div>
-        {Icon ? <Icon className="size-4 shrink-0 text-brand-strong" aria-hidden /> : null}
+        {Icon ? (
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+            <Icon className="size-4" aria-hidden />
+          </span>
+        ) : null}
       </CardContent>
     </Card>
   );

@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 
 import { T } from "@/components/i18n/t";
+import { PageHeader } from "@/components/layout/page-header";
 import { PageMain } from "@/components/layout/page-main";
 
 import { AdminGate } from "./admin-gate";
@@ -17,25 +18,18 @@ function FrameSkeleton() {
 /** Shared shell for every admin page. The role gate stays behind Suspense. */
 export function AdminFrame({
   titleKey,
-  descriptionKey: _descriptionKey,
+  descriptionKey,
   children,
 }: {
   titleKey: string;
   descriptionKey: string;
   children: ReactNode;
 }) {
-  void _descriptionKey;
   return (
     <PageMain width="wide">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0 space-y-1">
-          <h1 className="page-title">
-            <T k={titleKey} />
-          </h1>
-        </div>
-      </div>
+      <PageHeader title={<T k={titleKey} />} description={<T k={descriptionKey} />} />
 
-      <div className="mt-5">
+      <div className="mt-6">
         <Suspense fallback={<FrameSkeleton />}>
           <AdminGate>{children}</AdminGate>
         </Suspense>

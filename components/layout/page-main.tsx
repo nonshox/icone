@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const widths = {
   narrow: "max-w-3xl",
-  default: "max-w-6xl",
+  default: "max-w-7xl",
   wide: "max-w-7xl",
 };
 
@@ -27,7 +27,7 @@ export function PageMain({
     <main
       id={id}
       className={cn(
-        "mx-auto w-full flex-1 px-4 pt-5 pb-10 sm:px-6 sm:pt-6 sm:pb-12",
+        "mx-auto w-full flex-1 px-4 pt-6 pb-12 sm:px-6 sm:pt-8 sm:pb-16 lg:px-8",
         widths[width],
         className,
       )}

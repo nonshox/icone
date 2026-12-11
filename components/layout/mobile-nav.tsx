@@ -34,10 +34,8 @@ function MobileNavInner() {
 
   const tabClass = (active: boolean) =>
     cn(
-      "flex h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-3 transition-[background-color,color] duration-200 focus-visible:ring-2 focus-visible:ring-ring",
-      active
-        ? "flex-[1.35] bg-primary text-primary-foreground"
-        : "flex-1 text-muted-foreground hover:text-foreground",
+      "flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
+      active ? "text-primary" : "text-muted-foreground hover:text-foreground",
     );
 
   return (
@@ -57,7 +55,7 @@ function MobileNavInner() {
                     active={active}
                     align="center"
                     side="top"
-                    showLabel={active}
+                    showLabel
                     triggerClassName={tabClass(active)}
                   />
                 );
@@ -74,11 +72,9 @@ function MobileNavInner() {
                   className={tabClass(active)}
                 >
                   <Icon className="size-[18px] shrink-0" aria-hidden />
-                  {active ? (
-                    <span className="min-w-0 truncate text-[13px] font-medium">
-                      {t(item.labelKey)}
-                    </span>
-                  ) : null}
+                  <span className="min-w-0 max-w-full truncate text-[10px] leading-none">
+                    {t(item.labelKey)}
+                  </span>
                 </Link>
               );
             })}
@@ -93,9 +89,9 @@ function MobileNavInner() {
                 className={tabClass(moreActive)}
               >
                 <MoreHorizontal className="size-[18px] shrink-0" aria-hidden />
-                {moreActive ? (
-                  <span className="min-w-0 truncate text-[13px] font-medium">{t("nav.more")}</span>
-                ) : null}
+                <span className="min-w-0 max-w-full truncate text-[10px] leading-none">
+                  {t("nav.more")}
+                </span>
               </button>
             ) : null}
           </div>

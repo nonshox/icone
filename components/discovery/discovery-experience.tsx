@@ -32,15 +32,15 @@ export function DiscoveryExperience() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8">
-      <section className="py-7 sm:py-10 lg:py-12">
+      <section className="py-8 sm:py-12 lg:py-16">
         <div className="mx-auto max-w-3xl text-center">
           <p className="eyebrow">
             <T k="discovery.eyebrow" />
           </p>
-          <h1 className="editorial-title mt-3 text-balance">
+          <h1 className="editorial-title mt-4 text-balance">
             <T k="discovery.heroTitle" />
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-pretty text-[15px] leading-relaxed text-muted-foreground sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-pretty text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             <T k="discovery.heroSubtitle" />
           </p>
 
@@ -48,7 +48,7 @@ export function DiscoveryExperience() {
             value={value}
             onChange={(patch) => setValue((current) => ({ ...current, ...patch }))}
             onSubmit={(next) => router.push(bookPath(next))}
-            className="mx-auto mt-6 max-w-3xl text-left"
+            className="mx-auto mt-7 max-w-3xl text-left"
           />
 
           <nav
@@ -126,10 +126,10 @@ export function DiscoveryExperience() {
         </div>
       </section>
 
-      <section className="border-t border-border pt-6 sm:pt-8">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      <section className="pt-2 sm:pt-4">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:p-7">
           <div className="max-w-xl">
-            <h2 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+            <h2 className="section-title">
               <T k="discovery.forBarbersTitle" />
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

@@ -1,7 +1,5 @@
 "use client";
 
-import { ChevronLeft } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -119,21 +117,5 @@ export function ProfessionalBookings() {
     ));
   }
 
-  return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-medium">
-          <T k="workspace.nav.appointments" />
-        </h2>
-        <Link
-          href="/workspace"
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ChevronLeft className="size-3.5" aria-hidden />
-          <T k="common.back" />
-        </Link>
-      </div>
-      {body}
-    </div>
-  );
+  return <div className="space-y-5">{body}</div>;
 }

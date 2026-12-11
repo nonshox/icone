@@ -7,7 +7,12 @@ export default function WorkspacePortfolioPage({
   searchParams: Promise<{ legacy?: string }>;
 }) {
   return (
-    <WorkspacePage path="/workspace/portfolio" searchParams={searchParams}>
+    <WorkspacePage
+      path="/workspace/portfolio"
+      searchParams={searchParams}
+      titleKey="workspace.nav.portfolio"
+      descriptionKey="work.portfolio.hint"
+    >
       {() => <BarberPortfolio />}
     </WorkspacePage>
   );

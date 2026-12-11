@@ -7,7 +7,11 @@ export default function WorkspaceAppointmentsPage({
   searchParams: Promise<{ legacy?: string }>;
 }) {
   return (
-    <WorkspacePage path="/workspace/appointments" searchParams={searchParams}>
+    <WorkspacePage
+      path="/workspace/appointments"
+      searchParams={searchParams}
+      titleKey="workspace.nav.appointments"
+    >
       {() => <ProfessionalBookings />}
     </WorkspacePage>
   );

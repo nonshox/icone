@@ -57,7 +57,9 @@ export function NavChildrenMenu({
       >
         <Settings2 className="size-4 shrink-0" aria-hidden />
         {showLabel ? (
-          <span className="min-w-0 truncate text-[13px] font-medium">{label}</span>
+          <span className="min-w-0 max-w-full truncate text-[10px] leading-none font-medium">
+            {label}
+          </span>
         ) : null}
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} side={side} className={contentClassName}>

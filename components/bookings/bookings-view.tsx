@@ -53,7 +53,7 @@ function BookingCard({ booking }: { booking: BookingRow }) {
       </div>
 
       {booking.note ? (
-        <p className="mt-2 line-clamp-1 text-xs text-muted-foreground">?{booking.note}?</p>
+        <p className="mt-2 line-clamp-1 text-xs text-muted-foreground">{booking.note}</p>
       ) : null}
     </Link>
   );
@@ -82,7 +82,7 @@ export function BookingsView() {
               className={cn(
                 "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
                 tab === value
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-card text-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >

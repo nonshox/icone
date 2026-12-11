@@ -60,9 +60,14 @@ export default function BookPage() {
             ],
           }}
         />
-        <h1 className="sr-only">
-          <T k="booking.title" />
-        </h1>
+        <div className="mb-4">
+          <h1 className="page-title">
+            <T k="booking.title" />
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            <T k="booking.subtitle" />
+          </p>
+        </div>
         <Suspense
           fallback={
             <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border/70 bg-card/40 text-sm text-muted-foreground">

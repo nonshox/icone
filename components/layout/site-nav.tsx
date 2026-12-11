@@ -43,7 +43,7 @@ export function SiteNav() {
               triggerClassName={cn(
                 "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm transition-colors",
                 active
-                  ? "bg-accent text-primary"
+                  ? "bg-primary/10 font-medium text-primary"
                   : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
               )}
             />
@@ -59,7 +59,7 @@ export function SiteNav() {
             className={cn(
               "rounded-full px-3 py-1.5 text-sm transition-colors",
               active
-                ? "bg-accent font-medium text-primary"
+                ? "bg-primary/10 font-medium text-primary"
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
             )}
           >

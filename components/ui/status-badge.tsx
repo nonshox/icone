@@ -5,10 +5,13 @@ import { statusLabelKey, type Status } from "@/lib/domain/types";
 /**
  * The one status -> variant mapping in the product.
  */
-const statusVariant: Record<Status, "default" | "secondary" | "outline" | "destructive"> = {
-  confirmed: "default",
-  pending: "outline",
-  cancelled: "secondary",
+const statusVariant: Record<
+  Status,
+  "default" | "secondary" | "outline" | "destructive" | "success" | "warning"
+> = {
+  confirmed: "success",
+  pending: "warning",
+  cancelled: "outline",
   completed: "secondary",
   no_show: "destructive",
 };
