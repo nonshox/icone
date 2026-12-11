@@ -5,12 +5,22 @@ import Link from "next/link";
 import { T } from "@/components/i18n/t";
 import { buttonVariants } from "@/components/ui/button";
 import { useLocaleStore } from "@/lib/store/locale";
-import { BLOG_POSTS, blogText, type BlogPost } from "@/lib/seo/blog";
+import {
+  blogCategoryPath,
+  blogText,
+  categoryLabelKey,
+  readingMinutes,
+  relatedPosts,
+  type BlogPost,
+} from "@/lib/seo/blog";
 import { cn } from "@/lib/utils";
 
 export function BlogPostView({ post }: { post: BlogPost }) {
   const locale = useLocaleStore((s) => s.locale);
-  const related = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 2);
+  const related = relatedPosts(post);
+  const minutes = readingMinutes(post, locale);
+  const showToc = post.sections.length >= 4;
+
   return (
     <article>
       <div className="space-y-3">
@@ -21,14 +31,58 @@ export function BlogPostView({ post }: { post: BlogPost }) {
         <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
           {blogText(post.intro, locale)}
         </p>
-        <p className="text-xs text-muted-foreground">
-          <T k="blog.published" />: {post.published}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">{post.author}</span>
+          <span aria-hidden>·</span>
+          <Link
+            href={blogCategoryPath(post.category)}
+            className="text-brand-strong hover:underline"
+          >
+            <T k={categoryLabelKey(post.category)} />
+          </Link>
+          <span aria-hidden>·</span>
+          <time dateTime={post.published}>{post.published}</time>
+          {post.updated ? (
+            <>
+              <span aria-hidden>·</span>
+              <span>
+                <T k="blog.updated" />: <time dateTime={post.updated}>{post.updated}</time>
+              </span>
+            </>
+          ) : null}
+          <span aria-hidden>·</span>
+          <span>
+            {minutes} <T k="blog.readingTime" />
+          </span>
         </p>
       </div>
 
+      {showToc ? (
+        <nav
+          aria-label="Mundarija"
+          className="mt-8 max-w-3xl rounded-2xl border border-border bg-card p-4"
+        >
+          <h2 className="text-sm font-semibold">
+            <T k="blog.toc" />
+          </h2>
+          <ol className="mt-2 space-y-1 text-sm">
+            {post.sections.map((section, index) => (
+              <li key={index}>
+                <a
+                  href={`#section-${index + 1}`}
+                  className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  {blogText(section.heading, locale)}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      ) : null}
+
       <div className="mt-10 space-y-10">
         {post.sections.map((section, i) => (
-          <section key={i} className="max-w-3xl">
+          <section key={i} className="max-w-3xl scroll-mt-24" id={`section-${i + 1}`}>
             <h2 className="text-xl font-semibold tracking-tight">
               {blogText(section.heading, locale)}
             </h2>

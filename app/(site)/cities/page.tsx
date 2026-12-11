@@ -3,14 +3,15 @@ import Link from "next/link";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageMain } from "@/components/layout/page-main";
-import { CITY_SEOS } from "@/lib/seo/cities";
+import { pageMetadata } from "@/lib/metadata";
+import { CITY_SEOS, cityPath } from "@/lib/seo/cities";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/cities",
   title: "O‘zbekiston shaharlarida sartaroshga yozilish | icone",
   description:
     "icone bilan O‘zbekistonning turli shaharlarida sartaroshlarni toping va onlayn yoziling. Toshkent, Samarqand, Buxoro va boshqa shaharlar uchun qo‘llanma.",
-  alternates: { canonical: "/cities" },
-};
+});
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
@@ -78,7 +79,7 @@ export default function CitiesIndexPage() {
             {CITY_SEOS.map((city) => (
               <Link
                 key={city.slug}
-                href={`/cities/${city.slug}`}
+                href={cityPath(city)}
                 className="rounded-2xl border border-border bg-card p-4 text-sm font-medium transition-colors hover:bg-muted/30"
               >
                 {city.nameUz}

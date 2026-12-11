@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Sartaroshlar uchun icone — ish paneli va boshqaruv",
+  title: { absolute: "Sartaroshlar uchun icone — ish paneli va boshqaruv" },
   description:
     "Sartaroshlar uchun: jadval, xizmatlar, profil, portfolio, mijozlar va analitika. icone ish paneli bilan vaqtni tejang va bronlarni tartiblang.",
   alternates: { canonical: "/features/for-barbers" },

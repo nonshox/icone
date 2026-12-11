@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Check, Copy, Loader2, Send, Share2, X } from "lucide-react";
+import { CalendarDays, Check, Copy, Loader2, MessageCircle, Send, Share2, X } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 
 import { T } from "@/components/i18n/t";
 import { buttonVariants } from "@/components/ui/button";
+import { trackEvent } from "@/lib/analytics";
 import { useT } from "@/lib/i18n/use-t";
 import { bookingHref, type BarberRef } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -128,6 +129,7 @@ export function ShareProfile({
     setCopyState("idle");
     setShareError(false);
     setOpen(true);
+    trackEvent("share_opened", { surface: "profile" });
   }
 
   function flashCopy(state: CopyState) {
@@ -141,6 +143,7 @@ export function ShareProfile({
     try {
       await navigator.clipboard.writeText(url);
       flashCopy("done");
+      trackEvent("share_channel", { channel: "copy" });
     } catch {
       // Clipboard can be unavailable in embedded webviews; fall back to a
       // temporary selection so the action still works there.
@@ -166,6 +169,7 @@ export function ShareProfile({
     setShareError(false);
     try {
       await navigator.share({ title, text: t("share.text"), url });
+      trackEvent("share_channel", { channel: "native" });
     } catch (error) {
       // Dismissing the OS sheet is not a failure.
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -174,6 +178,7 @@ export function ShareProfile({
   }
 
   const telegramHref = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(t("share.text"))}`;
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${t("share.text")} ${url}`)}`;
   const bookHref = barber ? bookingHref(barber) : "";
 
   return (
@@ -304,10 +309,21 @@ export function ShareProfile({
                     href={telegramHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackEvent("share_channel", { channel: "telegram" })}
                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-border px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                   >
                     <Send className="size-4" aria-hidden />
                     <T k="share.telegram" />
+                  </a>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent("share_channel", { channel: "whatsapp" })}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-border px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                  >
+                    <MessageCircle className="size-4" aria-hidden />
+                    <T k="share.whatsapp" />
                   </a>
                 </div>
 

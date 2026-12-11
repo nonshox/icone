@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "icone brendi — nomi va ma'nosi",
+  title: { absolute: "icone brendi — nomi va ma'nosi" },
   description:
     "icone (icon + e) nima? O'zbekistonda yaratilgan minimal va professional sartarosh bron platformasi, uch tilda ishlaydi (o'zbek, rus, ingliz).",
   alternates: { canonical: "/brand" },

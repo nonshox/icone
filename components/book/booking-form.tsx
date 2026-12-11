@@ -13,6 +13,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { SheetFooter } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { trackEvent } from "@/lib/analytics";
 import { api, ApiError } from "@/lib/api/client";
 import {
   availabilityQuery,
@@ -326,6 +327,7 @@ export function BookingForm() {
     }
 
     try {
+      trackEvent("booking_started", { services: servicesInDraft.length });
       const booking = await create.mutateAsync({
         barber: matchedBarber,
         services: servicesInDraft,
@@ -333,6 +335,7 @@ export function BookingForm() {
         start,
         note: note.trim(),
       });
+      trackEvent("booking_completed", { status: booking.status });
 
       toast.success(
         booking.status === "pending" ? t("booking.pendingSuccess") : t("booking.booked"),

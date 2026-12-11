@@ -1,20 +1,43 @@
 export type BlogLocale = "en" | "ru" | "uz";
 type Localized = Record<BlogLocale, string>;
 export type BlogSection = { heading: Localized; paragraphs: Localized[] };
+
+/**
+ * Publication lifecycle. Only `published` is ever rendered publicly.
+ * Unpublished articles live in `lib/seo/blog-drafts.ts`, never in
+ * `BLOG_POSTS`, because the blog index is a client component and anything in
+ * this module ships to the browser.
+ */
+export type BlogStatus = "draft" | "review" | "published" | "archived";
+
+/** The four editorial pillars. */
+export type BlogCategory = "hair" | "beard" | "local" | "business";
+
 export type BlogPost = {
   slug: string;
+  status: BlogStatus;
   published: string; // ISO date
+  updated?: string; // ISO date; omit when unchanged
+  author: string;
+  category: BlogCategory;
+  tags: string[];
   title: Localized;
   description: Localized;
   intro: Localized;
   sections: BlogSection[];
   takeaways: Localized[];
+  /** Explicit related slugs; falls back to the same category. */
+  related?: string[];
 };
 
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "how-to-choose-barber-in-tashkent",
+    status: "published",
     published: "2026-12-06",
+    author: "icone",
+    category: "local",
+    tags: ["Toshkent", "sartarosh tanlash", "bron qilish"],
     title: {
       en: "How to choose a barber in Tashkent: a practical guide",
       ru: "Как выбрать барбера в Ташкенте: практический гид",
@@ -113,7 +136,11 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "how-to-book-barber-online-in-tashkent",
+    status: "published",
     published: "2026-12-06",
+    author: "icone",
+    category: "local",
+    tags: ["onlayn bron", "Telegram", "Toshkent"],
     title: {
       en: "How to book a barber online in Tashkent",
       ru: "Как записаться к барберу онлайн в Ташкенте",
@@ -217,7 +244,11 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "barber-visit-tips-tashkent",
+    status: "published",
     published: "2026-12-06",
+    author: "icone",
+    category: "beard",
+    tags: ["tashrifga tayyorgarlik", "sartarosh", "maslahat"],
     title: {
       en: "What to know before your barber visit in Tashkent",
       ru: "Что учесть перед визитом к барберу в Ташкенте",
@@ -307,7 +338,11 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "tashkentda-sartarosh-narxlari",
+    status: "published",
     published: "2026-12-06",
+    author: "icone",
+    category: "local",
+    tags: ["narxlar", "Toshkent", "solishtirish"],
     title: {
       en: "Barber prices in Tashkent: what to check before booking",
       ru: "Цены барберов в Ташкенте: что проверить перед записью",
@@ -373,8 +408,71 @@ export const BLOG_POSTS: BlogPost[] = [
   },
 ];
 
+export const BLOG_CATEGORIES: readonly { slug: BlogCategory; labelKey: string }[] = [
+  { slug: "hair", labelKey: "blog.category.hair" },
+  { slug: "beard", labelKey: "blog.category.beard" },
+  { slug: "local", labelKey: "blog.category.local" },
+  { slug: "business", labelKey: "blog.category.business" },
+];
+
 export function getBlogPost(slug: string): BlogPost | undefined {
   return BLOG_POSTS.find((post) => post.slug === slug);
+}
+
+/** A public URL for a post. The route is `/blogs`, matching the existing app. */
+export function blogPostPath(slug: string): string {
+  return `/blogs/${encodeURIComponent(slug)}`;
+}
+
+export function blogCategoryPath(slug: string): string {
+  return `/blogs/category/${encodeURIComponent(slug)}`;
+}
+
+/** The publication gate. Only `published` content leaves the server. */
+export function publicPosts(posts: readonly BlogPost[]): BlogPost[] {
+  return posts.filter((post) => post.status === "published");
+}
+
+export function postsInCategory(category: string): BlogPost[] {
+  return BLOG_POSTS.filter((post) => post.category === category);
+}
+
+export function categoryLabelKey(slug: string): string {
+  return BLOG_CATEGORIES.find((category) => category.slug === slug)?.labelKey ?? "blog.title";
+}
+
+/**
+ * Related reading: explicit links first, then the same pillar, then the newest
+ * other posts. Never returns the current post.
+ */
+export function relatedPosts(post: BlogPost, limit = 2): BlogPost[] {
+  const bySlug = new Map(BLOG_POSTS.map((item) => [item.slug, item]));
+  const chosen: BlogPost[] = [];
+  const add = (item: BlogPost | undefined) => {
+    if (!item || item.slug === post.slug || chosen.some((c) => c.slug === item.slug)) return;
+    if (chosen.length < limit) chosen.push(item);
+  };
+  (post.related ?? []).forEach((slug) => add(bySlug.get(slug)));
+  BLOG_POSTS.filter((item) => item.category === post.category).forEach(add);
+  BLOG_POSTS.forEach(add);
+  return chosen;
+}
+
+function postText(post: BlogPost, locale: BlogLocale): string {
+  return [
+    post.intro[locale],
+    ...post.sections.flatMap((section) => [
+      section.heading[locale],
+      ...section.paragraphs.map((paragraph) => paragraph[locale]),
+    ]),
+    ...post.takeaways.map((item) => item[locale]),
+  ].join(" ");
+}
+
+/** Approximate reading time (200 words per minute) for one locale. */
+export function readingMinutes(post: BlogPost, locale: BlogLocale = "uz"): number {
+  const words = postText(post, locale).trim().split(/\s+/u).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
 }
 
 export function blogText(value: Localized, locale: BlogLocale): string {

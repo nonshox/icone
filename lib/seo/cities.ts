@@ -224,3 +224,46 @@ export const CITY_SEOS: CitySeo[] = [
 export function getCitySeo(slug: string): CitySeo | undefined {
   return CITY_SEOS.find((c) => c.slug === slug);
 }
+
+/** Canonical path of a city landing page. */
+export function cityPath(city: CitySeo): string {
+  return `/cities/${city.slug}`;
+}
+
+/**
+ * Fold a place name for comparison: case, apostrophe variants and spacing.
+ * The discovery module has the full Cyrillic transliteration, but it is
+ * server-only and this helper also runs in the sitemap and tests.
+ */
+function foldPlace(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[ʻʼ’‘`´'"]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** True when a stored place name refers to this city (any supported spelling). */
+export function matchesCity(city: CitySeo, place: string): boolean {
+  const haystack = foldPlace(place);
+  if (!haystack) return false;
+  return [city.nameUz, city.nameRu, city.nameEn].some((name) => {
+    const needle = foldPlace(name);
+    return needle.length > 2 && (haystack.includes(needle) || needle.includes(haystack));
+  });
+}
+
+/**
+ * Real professionals whose stored city/region matches this city.
+ *
+ * This is the only signal that makes a location page indexable: an empty city
+ * page is editorial content, not a local landing page.
+ */
+export function barbersInCity<T extends { city: string; region: string }>(
+  city: CitySeo,
+  barbers: T[],
+): T[] {
+  return barbers.filter(
+    (barber) => matchesCity(city, barber.city) || matchesCity(city, barber.region),
+  );
+}

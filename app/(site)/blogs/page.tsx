@@ -5,7 +5,9 @@ import { T } from "@/components/i18n/t";
 import { PageMain } from "@/components/layout/page-main";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
-import { routeMetadata } from "@/lib/metadata";
+import { metaText, routeMetadata } from "@/lib/metadata";
+import { BLOG_CATEGORIES, BLOG_POSTS, blogCategoryPath, blogPostPath } from "@/lib/seo/blog";
+import { SITE_URL } from "@/lib/seo/site";
 import { cn } from "@/lib/utils";
 
 export const metadata = routeMetadata({
@@ -15,7 +17,7 @@ export const metadata = routeMetadata({
 });
 
 export default function BlogsPage() {
-  const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
+  const site = SITE_URL;
   return (
     <div className="flex flex-1 flex-col">
       <JsonLd
@@ -30,41 +32,24 @@ export default function BlogsPage() {
           },
           {
             "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            name: "Blog",
+            "@type": "Blog",
+            name: "icone blogi",
             url: `${site}/blogs`,
+            inLanguage: "uz",
+            publisher: { "@id": `${site}/#organization` },
             description:
-              "icone blogi — Toshkentda sartarosh tanlash, onlayn bron qilish va tashrifga tayyorgarlik haqida foydali maqolalar. icone O‘zbekistonda ishlab chiqilgan, uch tilda (o‘zbek, rus, ingliz) ishlaydi va Telegram orqali oson kirish taklif etadi.",
+              "icone blogi — sartarosh tanlash, onlayn bron qilish, soch va soqol parvarishi hamda barber biznesi haqida amaliy maqolalar. icone O‘zbekistonda ishlab chiqilgan, uch tilda ishlaydi va Telegram orqali oson kirish taklif etadi.",
           },
           {
             "@context": "https://schema.org",
             "@type": "ItemList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                url: `${site}/blogs/how-to-choose-barber-in-tashkent`,
-                name: "Toshkentda sartaroshni qanday tanlash mumkin",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                url: `${site}/blogs/how-to-book-barber-online-in-tashkent`,
-                name: "Toshkentda sartaroshga onlayn qanday yozilish mumkin",
-              },
-              {
-                "@type": "ListItem",
-                position: 3,
-                url: `${site}/blogs/barber-visit-tips-tashkent`,
-                name: "Toshkentda sartaroshga borishdan oldin nimalarni bilish kerak",
-              },
-              {
-                "@type": "ListItem",
-                position: 4,
-                url: `${site}/blogs/tashkentda-sartarosh-narxlari`,
-                name: "Toshkentda sartarosh narxlari: yozilishdan oldin nima tekshirish kerak",
-              },
-            ],
+            name: "Maqolalar",
+            itemListElement: BLOG_POSTS.map((post, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              url: `${site}${blogPostPath(post.slug)}`,
+              name: post.title.uz,
+            })),
           },
         ]}
       />
@@ -79,6 +64,17 @@ export default function BlogsPage() {
           <p className="max-w-2xl text-sm text-muted-foreground">
             <T k="blog.subtitle" />
           </p>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {BLOG_CATEGORIES.map((category) => (
+            <Link
+              key={category.slug}
+              href={blogCategoryPath(category.slug)}
+              className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {metaText(category.labelKey)}
+            </Link>
+          ))}
         </div>
         <div className="mt-8">
           <BlogIndexView />

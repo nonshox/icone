@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Uch tilli interfeys — o‘zbek, rus, ingliz | icone",
+  title: { absolute: "Uch tilli interfeys — o‘zbek, rus, ingliz | icone" },
   description:
     "icone sayti va ilovasi o‘zbek, rus va ingliz tillarida. Tilni menyudan tanlang — barcha asosiy sahifalar tarjima qilingan.",
   alternates: { canonical: "/features/multi-language" },

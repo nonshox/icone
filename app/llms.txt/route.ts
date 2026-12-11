@@ -17,6 +17,7 @@ export async function GET() {
 - [Home](${site}/): Discover barbers, services and live profiles; search + service shortcuts.
 - [Find & book](${site}/book): Full directory with filters, map, real-time availability and booking. Result cards: one Book action + separate public profile.
 - [Services](${site}/services): Public service pages.
+- [Cities](${site}/cities): Location landing pages; a city is indexable only when real professionals are listed there.
 - [About icone](${site}/about): What icone is, how booking works, help, support, contact.
 - [Blog](${site}/blogs): Practical local guides to barber booking in Tashkent.
 - [Become a barber](${site}/become-barber): Signed-in customer creates a pending barber profile for admin approval.
@@ -28,12 +29,12 @@ export async function GET() {
 ${services}
 
 ## Barbers
-Individual barber pages live at ${site}/b/{slug} and include BarberShop schema (name, address, geo, price, opening hours, rating when reviews exist). See ${site}/sitemap.xml for the full indexed list.
+Individual barber pages live at ${site}/b/{slug} and include BarberShop schema (name, geo when known, price range, opening hours, rating when reviews exist). See ${site}/sitemap.xml for the full indexed list.
 
 ## Structured data & machine-readable
 - Sitemap: ${site}/sitemap.xml
 - Robots: ${site}/robots.txt
-- JSON-LD: Organization, WebSite + SearchAction, BarberShop, BreadcrumbList, FAQ/Article where applicable.
+- JSON-LD: Organization, WebSite + SearchAction, BarberShop/ProfilePage, BreadcrumbList, BlogPosting, Service.
 - Dynamic Open Graph images: ${site}/opengraph-image and per-barber ${site}/b/{slug}/opengraph-image.
 - Web app manifest: ${site}/manifest.webmanifest
 

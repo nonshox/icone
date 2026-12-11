@@ -8,6 +8,8 @@ import { SiteBreadcrumbs } from "@/components/layout/site-breadcrumbs";
 import { T } from "@/components/i18n/t";
 import { Providers } from "@/components/providers";
 import { metaText } from "@/lib/metadata";
+import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
+import { SITE_URL } from "@/lib/seo/site";
 
 import "./globals.css";
 
@@ -23,11 +25,23 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
+const appUrl = SITE_URL;
 
 // Static metadata cannot read the browser's locale: Uzbek is the default.
 const siteTitle = metaText("meta.site.title");
 const description = metaText("meta.site.description");
+
+// Search-engine ownership proofs. Values are public identifiers, not secrets;
+// they are omitted entirely when unset. Yandex matters for Uzbekistan.
+const verifications = {
+  google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+  bing: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+  yandex: process.env.NEXT_PUBLIC_YANDEX_SITE_VERIFICATION,
+};
+const otherVerification = {
+  ...(verifications.bing ? { "msvalidate.01": verifications.bing } : {}),
+  ...(verifications.yandex ? { "yandex-verification": verifications.yandex } : {}),
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
@@ -40,6 +54,10 @@ export const metadata: Metadata = {
   creator: "icone",
   publisher: "icone",
   category: "Booking",
+  verification: {
+    ...(verifications.google ? { google: verifications.google } : {}),
+    ...(Object.keys(otherVerification).length > 0 ? { other: otherVerification } : {}),
+  },
   keywords: [
     "icone",
     "barber",
@@ -139,54 +157,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           <T k="nav.skip" />
         </a>
-        <JsonLd
-          data={[
-            {
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              "@id": `${appUrl}/#organization`,
-              name: "icone",
-              alternateName: ["icone.uz", "icone bron", "I'cone", "Icone", "icone.uz booking"],
-              url: appUrl,
-              logo: {
-                "@type": "ImageObject",
-                url: `${appUrl}/logotype/android-chrome-512x512.png`,
-                width: 512,
-                height: 512,
-              },
-              description:
-                "Toshkentda sartarosh toping, xizmatlarni solishtiring va onlayn bron qiling. Barber booking marketplace in Tashkent.",
-              slogan: "Toshkentda sartarosh bron qilish",
-              keywords:
-                "icone, icone bron, sartarosh bron qilish, Toshkent sartarosh, barber booking Tashkent",
-              address: {
-                "@type": "PostalAddress",
-                addressLocality: "Tashkent",
-                addressRegion: "Tashkent",
-                postalCode: "100000",
-                addressCountry: "UZ",
-              },
-              areaServed: [
-                { "@type": "City", name: "Tashkent" },
-                { "@type": "AdministrativeArea", name: "Tashkent viloyati" },
-              ],
-            },
-            {
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              "@id": `${appUrl}/#website`,
-              name: "icone",
-              url: appUrl,
-              inLanguage: ["uz", "ru", "en"],
-              publisher: { "@id": `${appUrl}/#organization` },
-              potentialAction: {
-                "@type": "SearchAction",
-                target: `${appUrl}/book?q={search_term_string}`,
-                "query-input": "required name=search_term_string",
-              },
-            },
-          ]}
-        />
+        <JsonLd data={[organizationSchema(appUrl), websiteSchema(appUrl)]} />
         <Providers>
           {/* Shared chrome is mounted once by app/(site)/layout.tsx. Bare auth
               and redirect routes stay free of the bottom bar and its spacing. */}

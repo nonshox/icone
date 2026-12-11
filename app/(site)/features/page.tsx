@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "icone imkoniyatlari — O‘zbek mahalliy, Telegram, uch til",
+  title: { absolute: "icone imkoniyatlari — O‘zbek mahalliy, Telegram, uch til" },
   description:
     "icone imkoniyatlari: O‘zbekistonda yaratilgan platforma, uch tilda (o‘zbek, rus, ingliz), Telegram orqali oson kirish va onlayn bron, sartaroshlar uchun ish paneli.",
   alternates: { canonical: "/features" },

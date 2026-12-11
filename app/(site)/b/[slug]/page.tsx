@@ -223,7 +223,16 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
     },
     {
       "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "@id": `${url}#profile`,
+      url,
+      isPartOf: { "@id": `${site}/#website` },
+      mainEntity: { "@id": `${url}#barber` },
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "BarberShop",
+      "@id": `${url}#barber`,
       name: barber.name,
       url,
       ...(imageUrl(barber.photo) ? { image: imageUrl(barber.photo) } : {}),
@@ -232,17 +241,40 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
       ...(barber.lat !== 0 || barber.lng !== 0
         ? { geo: { "@type": "GeoCoordinates", latitude: barber.lat, longitude: barber.lng } }
         : {}),
-      ...(menu.length > 0 && Math.min(...menu.map((s) => s.price)) > 0
-        ? { priceRange: `UZS ${Math.min(...menu.map((s) => s.price))}` }
+      ...(menu.some((s) => s.price > 0)
+        ? {
+            priceRange: `UZS ${Math.min(...menu.filter((s) => s.price > 0).map((s) => s.price))}–${Math.max(...menu.map((s) => s.price))}`,
+            hasOfferCatalog: {
+              "@type": "OfferCatalog",
+              name: "Xizmatlar",
+              itemListElement: menu
+                .filter((service) => service.price > 0)
+                .map((service) => ({
+                  "@type": "Offer",
+                  price: service.price,
+                  priceCurrency: "UZS",
+                  itemOffered: {
+                    "@type": "Service",
+                    name: service.name,
+                    url: `${site}${publicServiceHref(barber, service.id)}`,
+                  },
+                })),
+            },
+          }
         : {}),
       ...(openingHours.length > 0 ? { openingHoursSpecification: openingHours } : {}),
       ...(aggregateRating ? { aggregateRating } : {}),
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: barber.city || "Tashkent",
-        ...(barber.region ? { addressRegion: barber.region } : {}),
-        addressCountry: "UZ",
-      },
+      // Only a real known place becomes an address; never a made-up city.
+      ...(barber.city || barber.region
+        ? {
+            address: {
+              "@type": "PostalAddress",
+              ...(barber.city ? { addressLocality: barber.city } : {}),
+              ...(barber.region ? { addressRegion: barber.region } : {}),
+              addressCountry: "UZ",
+            },
+          }
+        : {}),
     },
   ];
   return (

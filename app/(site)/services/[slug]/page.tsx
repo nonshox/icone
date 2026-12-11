@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { T } from "@/components/i18n/t";
 import { PageMain } from "@/components/layout/page-main";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { routeMetadata } from "@/lib/metadata";
+import { BLOG_POSTS, blogPostPath } from "@/lib/seo/blog";
 import { getPublicService, PUBLIC_SERVICES } from "@/lib/seo/services";
 import { cn } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = `${site}/services/${service.slug}`;
   const image = `${site}${service.image}`;
   return {
-    title: service.title,
+    title: { absolute: service.title },
     description: service.description,
     alternates: { canonical },
     robots: {
@@ -73,12 +74,22 @@ export default async function ServicePage({ params }: Props) {
   const service = getPublicService(slug);
   if (!service) {
     const destination = OLD_SERVICE_REDIRECTS[slug];
-    if (destination) redirect(`/services/${destination}`);
+    if (destination) permanentRedirect(`/services/${destination}`);
     notFound();
   }
 
   const url = `${site}/services/${service.slug}`;
   const name = service.name;
+  const categoryMap: Record<string, (typeof BLOG_POSTS)[number]["category"]> = {
+    Hair: "hair",
+    Beard: "beard",
+    Combo: "hair",
+    Styling: "hair",
+  };
+  const preferred = categoryMap[service.category];
+  const relatedArticles = [...BLOG_POSTS]
+    .sort((a, b) => Number(b.category === preferred) - Number(a.category === preferred))
+    .slice(0, 2);
   return (
     <div className="flex flex-1 flex-col">
       <JsonLd
@@ -168,6 +179,34 @@ export default async function ServicePage({ params }: Props) {
                 <p className="font-medium">{item.name}</p>
                 <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
                   {item.description}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-10">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-semibold tracking-tight">
+              <T k="blog.related" />
+            </h2>
+            <Link
+              href="/blogs"
+              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              <T k="nav.blog" />
+            </Link>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {relatedArticles.map((post) => (
+              <Link
+                key={post.slug}
+                href={blogPostPath(post.slug)}
+                className="rounded-2xl border border-border bg-card px-4 py-4 transition-colors hover:bg-muted/30"
+              >
+                <p className="font-medium">{post.title.uz}</p>
+                <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+                  {post.description.uz}
                 </p>
               </Link>
             ))}

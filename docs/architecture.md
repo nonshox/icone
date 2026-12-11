@@ -739,6 +739,24 @@ The remaining parallel structures were removed (ADR 0023):
   through every published review instead of the newest 50.
 - 827 unused dictionary entries were pruned from all three locales.
 
+### SEO pass (2026-12-12)
+
+- `lib/seo/site.ts` owns the absolute URL builder and `lib/metadata.ts` owns the
+  shared metadata builder; hreflang is deliberately absent until locale URLs
+  exist (ADR 0024).
+- Organization JSON-LD no longer claims a physical address; profile JSON-LD
+  emits an address only for a real known place and an offer catalog from the
+  visible menu.
+- City pages are dynamic and coverage-gated: they list matching professionals
+  and are `noindex,follow` when none exist; the sitemap uses the same rule.
+- The sitemap no longer stamps synthetic `lastModified` dates and only lists
+  indexable content.
+- The blog gained a publication status model, categories, author, reading time,
+  table of contents, related posts, `dateModified` structured data and
+  `/blogs/category/[slug]` listings (indexed at two or more articles).
+- Legacy service redirects are permanent; Google/Bing/Yandex verification and
+  coarse booking/share analytics events were added.
+
 Still open by design: reminder uniqueness needs a verified index; the rate
 limiter is not atomic; OTP attempt counting is read-modify-write. A real audit
 store, if wanted later, is a new feature.

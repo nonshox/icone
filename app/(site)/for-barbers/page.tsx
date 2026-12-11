@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Sartaroshlar uchun icone — daromadni oshiring | O‘zbekiston",
+  title: { absolute: "Sartaroshlar uchun icone — daromadni oshiring | O‘zbekiston" },
   description:
     "icone orqali sartarosh sifatida online bron qabul qiling, bo‘sh vaqtni kamaytiring va mijozlar oqimini oshiring. O‘zbekistonda yaratilgan platforma, uch tilda, Telegram integratsiyasi.",
   alternates: { canonical: "/for-barbers" },

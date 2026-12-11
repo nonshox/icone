@@ -5,8 +5,16 @@ import { notFound } from "next/navigation";
 import { BlogPostView } from "@/components/blog/blog-post-view";
 import { PageMain } from "@/components/layout/page-main";
 import { JsonLd } from "@/components/seo/json-ld";
-import { routeMetadata } from "@/lib/metadata";
-import { BLOG_POSTS, getBlogPost } from "@/lib/seo/blog";
+import { metaText, pageMetadata } from "@/lib/metadata";
+import {
+  BLOG_POSTS,
+  blogCategoryPath,
+  blogPostPath,
+  categoryLabelKey,
+  getBlogPost,
+} from "@/lib/seo/blog";
+import { breadcrumbSchema } from "@/lib/seo/schema";
+import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,32 +25,17 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getBlogPost(slug);
-  if (!post)
-    return routeMetadata({
-      path: "/blogs",
-      titleKey: "meta.blog.title",
-      descriptionKey: "meta.blog.description",
-    });
-  const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
-  const url = new URL(`/blogs/${post.slug}`, site);
-  return {
+  if (!post || post.status !== "published")
+    return { title: "Not found", robots: { index: false, follow: false } };
+  return pageMetadata({
+    path: blogPostPath(post.slug),
     title: post.title.uz,
     description: post.description.uz,
-    alternates: { canonical: url },
-    openGraph: {
-      type: "article",
-      url,
-      title: post.title.uz,
-      description: post.description.uz,
-      publishedTime: post.published,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title.uz,
-      description: post.description.uz,
-    },
-    robots: { index: true, follow: true },
-  };
+    type: "article",
+    publishedTime: post.published,
+    modifiedTime: post.updated ?? post.published,
+    image: { ...DEFAULT_OG_IMAGE, url: absoluteUrl(DEFAULT_OG_IMAGE.url) },
+  });
 }
 
 export default function BlogPostPage({ params }: Props) {
@@ -64,36 +57,40 @@ export default function BlogPostPage({ params }: Props) {
 async function BlogContent({ params }: Props) {
   const { slug } = await params;
   const post = getBlogPost(slug);
-  if (!post) notFound();
-  const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
-  const url = `${site}/blogs/${post.slug}`;
+  if (!post || post.status !== "published") notFound();
+
+  const url = absoluteUrl(blogPostPath(post.slug));
+  const categoryName = metaText(categoryLabelKey(post.category));
   return (
     <>
       <JsonLd
         data={[
-          {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "icone", item: site },
-              { "@type": "ListItem", position: 2, name: "Blog", item: `${site}/blogs` },
-              { "@type": "ListItem", position: 3, name: post.title.en, item: url },
-            ],
-          },
+          breadcrumbSchema([
+            { name: "Blog", path: "/blogs" },
+            { name: categoryName, path: blogCategoryPath(post.category) },
+            { name: post.title.uz, path: blogPostPath(post.slug) },
+          ]),
           {
             "@context": "https://schema.org",
             "@type": "BlogPosting",
             headline: post.title.uz,
             description: post.description.uz,
             datePublished: post.published,
-            dateModified: post.published,
+            dateModified: post.updated ?? post.published,
             inLanguage: "uz",
-            mainEntityOfPage: url,
-            author: { "@type": "Organization", name: "icone" },
+            mainEntityOfPage: { "@type": "WebPage", "@id": url },
+            url,
+            image: absoluteUrl(DEFAULT_OG_IMAGE.url),
+            articleSection: categoryName,
+            keywords: post.tags.join(", "),
+            author: { "@type": "Organization", name: "icone", url: SITE_URL },
             publisher: {
               "@type": "Organization",
               name: "icone",
-              logo: { "@type": "ImageObject", url: `${site}/logotype/android-chrome-512x512.png` },
+              logo: {
+                "@type": "ImageObject",
+                url: `${SITE_URL}/logotype/android-chrome-512x512.png`,
+              },
             },
           },
         ]}

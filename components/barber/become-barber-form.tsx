@@ -13,6 +13,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LocationPicker, type LocationValue } from "@/components/location/location-picker";
+import { trackEvent } from "@/lib/analytics";
 import { api } from "@/lib/api/client";
 import { keys } from "@/lib/api/query-keys";
 import { useMe } from "@/lib/api/queries";
@@ -58,6 +59,7 @@ export function BecomeBarberForm() {
         body: JSON.stringify(payload),
       }),
     onSuccess: async (data) => {
+      trackEvent("barber_registered", { created: data.created === true });
       void qc.invalidateQueries({ queryKey: ["barbers", "me"] });
       void qc.invalidateQueries({ queryKey: keys.me });
       const workspace = data.barber;
