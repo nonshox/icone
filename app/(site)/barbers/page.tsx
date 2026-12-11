@@ -42,10 +42,14 @@ export default async function BarbersIndexPage() {
     <div className="flex flex-1 flex-col">
       <JsonLd
         data={[
-          { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-            { "@type": "ListItem", position: 1, name: "icone", item: site },
-            { "@type": "ListItem", position: 2, name: "Barbers", item: `${site}/barbers` },
-          ] },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "icone", item: site },
+              { "@type": "ListItem", position: 2, name: "Barbers", item: `${site}/barbers` },
+            ],
+          },
           itemList,
         ]}
       />
@@ -53,12 +57,17 @@ export default async function BarbersIndexPage() {
         <p className="eyebrow-brand">ICONE</p>
         <h1 className="page-title text-balance">Toshkent sartaroshlari</h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          Ommaviy sartarosh profillari, xizmatlar, narxlar va portfolio. Profilni ko&apos;rib, bo&apos;sh vaqtni tekshirib, onlayn bron qiling.
+          Ommaviy sartarosh profillari, xizmatlar, narxlar va portfolio. Profilni ko&apos;rib,
+          bo&apos;sh vaqtni tekshirib, onlayn bron qiling.
         </p>
         <p className="mt-4 text-sm">
-          <Link href="/book" className="font-medium text-brand-strong hover:underline">Book a barber</Link>
+          <Link href="/book" className="font-medium text-brand-strong hover:underline">
+            Book a barber
+          </Link>
           {" · "}
-          <Link href="/services" className="font-medium text-brand-strong hover:underline">Services</Link>
+          <Link href="/services" className="font-medium text-brand-strong hover:underline">
+            Services
+          </Link>
         </p>
 
         {barbers.length === 0 ? (
@@ -74,26 +83,48 @@ export default async function BarbersIndexPage() {
                     <CardContent className="flex gap-3 p-4">
                       {photo ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={photo} alt={barber.name} className="size-14 shrink-0 rounded-xl object-cover" loading="lazy" decoding="async" />
+                        <img
+                          src={photo}
+                          alt={barber.name}
+                          className="size-14 shrink-0 rounded-xl object-cover"
+                          loading="lazy"
+                          decoding="async"
+                        />
                       ) : null}
                       <div className="min-w-0">
                         <h2 className="truncate font-semibold">
                           {profile ? (
-                            <Link href={profile} className="hover:underline">{barber.name}</Link>
+                            <Link href={profile} className="hover:underline">
+                              {barber.name}
+                            </Link>
                           ) : (
                             barber.name
                           )}
                         </h2>
-                        <p className="truncate text-xs text-muted-foreground">{barber.title || "sartarosh"}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">{[barber.district, barber.city].filter(Boolean).join(", ")}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {barber.title || "sartarosh"}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {[barber.district, barber.city].filter(Boolean).join(", ")}
+                        </p>
                         <p className="mt-2 text-xs">
                           {profile ? (
                             <>
-                              <Link href={publicPortfolioHref(barber)} className="text-brand-strong hover:underline">Portfolio</Link>
+                              <Link
+                                href={publicPortfolioHref(barber)}
+                                className="text-brand-strong hover:underline"
+                              >
+                                Portfolio
+                              </Link>
                               {" · "}
                             </>
                           ) : null}
-                          <Link href={bookingHref(barber)} className="text-brand-strong hover:underline">Bron qilish</Link>
+                          <Link
+                            href={bookingHref(barber)}
+                            className="text-brand-strong hover:underline"
+                          >
+                            Bron qilish
+                          </Link>
                         </p>
                       </div>
                     </CardContent>
@@ -107,4 +138,3 @@ export default async function BarbersIndexPage() {
     </div>
   );
 }
-

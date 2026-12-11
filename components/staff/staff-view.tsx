@@ -285,7 +285,7 @@ export function StaffView() {
                       ) : (
                         rows.map((hour: HourRow) => (
                           <span
-                            key={`${hour.scope}-${hour.day}-${hour.start}-${hour.end}`}
+                            key={`${hour.day}-${hour.start}-${hour.end}`}
                             className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-1 text-xs tabular-nums"
                           >
                             {label(hour.start)}–{label(hour.end)}
@@ -386,7 +386,7 @@ export function StaffView() {
               ) : (
                 breaks.map((item: StaffBreak) => (
                   <div
-                    key={`${item.scope}-${item.day}-${item.start}-${item.end}-${item.id ?? ""}`}
+                    key={`${item.day}-${item.start}-${item.end}-${item.id ?? ""}`}
                     className="flex items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm"
                   >
                     <span className="w-28 shrink-0 font-medium">
@@ -503,7 +503,7 @@ export function StaffView() {
               ) : (
                 days.map((day: DayRow) => (
                   <div
-                    key={`${day.scope}-${day.date}`}
+                    key={`${day.date}`}
                     className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm"
                   >
                     <span className="font-medium">{formatDate(day.date, dateLocale)}</span>

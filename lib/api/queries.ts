@@ -22,7 +22,6 @@ export {
 } from "./discovery-queries";
 export {
   bookingKeys,
-  useAgenda,
   useBooking,
   useCancelBooking,
   useCreateBooking,

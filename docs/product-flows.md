@@ -15,10 +15,10 @@ There is no password and no email login. All identity comes from Telegram.
 1. A guest opens `/sign-in` (`app/sign-in/page.tsx`, `PhoneSignInForm`).
 2. They press "share phone". The client calls
    `POST /api/auth/phone/start` with the current UI language.
-3. The server creates a temporary Appwrite user `otp_<nonce>`, stores an
-   expiry in its preferences, sets a signed HttpOnly `icone_otp` cookie and
-   returns a `https://t.me/<bot>?start=phone_<nonce>` link. The client opens it
-   in a new tab.
+3. The server creates a temporary Appwrite user `otp_<nonce>`, sets a signed
+   HttpOnly `icone_otp` cookie and returns a
+   `https://t.me/<bot>?start=phone_<nonce>` link. The client opens it in a new
+   tab.
 4. In the bot, `/start phone_<nonce>` makes the bot ask for the phone with a
    one-tap contact button (`app/api/telegram/webhook/route.ts`).
 5. The shared contact links the phone to the pending request, generates a
@@ -39,19 +39,12 @@ unreachable (502).
 loads `telegram-web-app.js` if needed, and posts `WebApp.initData` to
 `POST /api/auth/telegram/mini`. The server verifies the HMAC signature and
 freshness (`lib/auth/telegram.ts`), creates/uses `tg_<id>`, syncs the product
-profile and optional barber profile, mints a web login ticket, and sets the
-session cookie. The client refreshes once.
+profile and sets the session cookie. The client refreshes once.
 
 If the account has no phone yet, a banner offers a one-tap contact share
 (`POST /api/auth/telegram/phone`) in the Mini App.
 
-### 1c. Bot-to-browser login
-
-Sending `/start` to the bot creates a signed, single-use 5-minute link to
-`/api/auth/ticket?ticket=…`, sent as a Mini App button. Redeeming it burns the
-ticket, creates a session and redirects to `/start`.
-
-### 1d. Redirect after sign-in
+### 1c. Redirect after sign-in
 
 `/start` (`app/start/page.tsx`) resolves the profile and sends
 barbers to `/workspace`, admins to `/admin`, everyone else to `/account`.
@@ -76,11 +69,8 @@ missing.
    `icone_location` cookie by `saveLocationPreference`.
 6. A result opens either the canonical public profile (`/b/<slug>`) or the
    booking sheet. The profile shows services, reviews, portfolio, hours, a map,
-   and the next available slots.
-
-**Known issue:** rating is always 0 on barber rows and review counts in search
-use a state reviews never get, so rating-based ordering and badges have no
-real signal.
+   and the next available slots. Ratings and review counts come from published
+   reviews, so rating-based ordering and badges have a real signal.
 
 ### 2b. Canonical public profile and booking entry
 
@@ -130,8 +120,7 @@ redirect is gone; an old link lands on the profile, which offers booking.
   `confirmed` (walk-ins are forced `confirmed`);
 - resolves insert races by keeping the earliest row and deleting the loser
   with an `events` entry;
-- links a CRM contact best-effort;
-- sends in-app/Telegram notifications best-effort.
+- queues reminders; the route sends in-app/Telegram notifications best-effort.
 
 The API returns 201 with the enriched booking, then the client resets the
 draft and navigates to `/bookings/<id>`.
@@ -163,8 +152,8 @@ the customer can:
 - **Review** a completed visit once: 1–5 stars + note → `POST /api/reviews`.
   The server verifies the booking belongs to the caller and is completed.
 
-**Known issue:** the detail view reads the first page of the bookings list
-instead of `GET /api/bookings/[id]`; older visits show "not found".
+The detail page reads `GET /api/bookings/:id`, so a deep link works for any
+visit, not only the ones on the first list page.
 
 ### 3c. State machine
 
@@ -187,10 +176,7 @@ confirm, complete, mark no-show or cancel. Every transition appends an
    `/admin/barbers` (or sets it active). Once active/verified, the workspace
    link appears.
 
-**Known issue:** a second, parallel onboarding system exists in
-`lib/domain/application.ts` + `/api/applications` + `/api/admin/applications`
-(+ the Appwrite hook). It can also approve applications and publish profiles,
-but no current admin page links to it.
+This is the only onboarding path (ADR 0023).
 
 ## 5. Professional workspace (solo barber)
 
@@ -209,11 +195,9 @@ approved barber profile; admins are allowed too).
   (`pending → confirmed/cancelled`, `confirmed → completed/no_show/cancelled`);
 - "+ Register visit" opens the walk-in editor.
 
-Agenda data: `GET /api/bookings?date=` for staff. Status changes:
-`PATCH /api/bookings/<id>`.
-
-**Known issue:** the reschedule sheet's time validation regex is malformed, so
-its save button returns early.
+Agenda data: `GET /api/barber/agenda?date=` for the workspace day (bookings with
+their allowed transitions, working windows, breaks, free slots and summary).
+Status changes: `PATCH /api/bookings/<id>`.
 
 ### 5b. Walk-in / phone / manual visit
 
@@ -221,10 +205,11 @@ its save button returns early.
 a real slot from `/api/availability`, and the customer (anonymous walk-in,
 existing customer or new name), then calls `POST /api/walkins`.
 
-`/api/walkins` finds/creates a `contacts` row and calls `bookWalkin()`, which
-books with `forceStatus: "confirmed"` and `source: walkin|phone|manual`. The
-slot is immediately blocked for online bookings. Notifications go to the barber
-owner.
+`/api/walkins` resolves the optional member account, keeps the entered name and
+phone as the booking snapshot when there is none, and calls `bookWalkin()`,
+which books with `forceStatus: "confirmed"` and
+`source: walkin|phone|manual`. The slot is immediately blocked for online
+bookings. Notifications go to the barber owner.
 
 ### 5c. Barber workspace
 
@@ -259,9 +244,7 @@ The old `/settings` path is a redirect shim, not the workspace settings page.
 
 All pages are behind `AdminGate` (role must be `admin`).
 
-- **Dashboard** (`/admin`): platform counts, status/day/service charts, recent
-  activity. **Known issue:** activity comes from the disabled audit log, so it
-  is always empty.
+- **Dashboard** (`/admin`): platform counts and status/day/service charts.
 - **Users** (`/admin/users`): search/filter; change role; link/unlink a chair;
   suspend/restore an account (also suspends the barber row). Last-admin and
   self-change protections exist.
@@ -271,46 +254,44 @@ All pages are behind `AdminGate` (role must be `admin`).
   displays a verified badge on their workspace and public profile.
 - **Appointments** (`/admin/appointments`): filter by status/date/barber,
   change status, open an investigation panel with the customer's recent visits.
-  **Known issue:** the barber filter queries the legacy column.
-- **Support** (`/admin/support`): read messages, reply in Telegram, close or
-  reopen.
+- **Support** (`/admin/support`): read messages, reply through the notification
+  pipeline, close or reopen.
 - **Settings** (`/admin/settings`): featured listings and booking policies.
 - **Moderation** redirects to support.
-- **Applications** queue is reachable only through the API/hook, not the UI.
 
 ## 7. Telegram bot flows
 
 `app/api/telegram/webhook/route.ts` (secret header required):
 
-- `/start` → ensure `tg_<chat>` user + profile, create a web login link and
-  send it as a Mini App button; ask for a phone if missing.
+- `/start` → ensure `tg_<chat>` user + profile, greet with a link to the site;
+  ask for a phone if missing.
 - `/start phone_<nonce>` → remember the nonce for this chat and show the
   one-tap phone button.
 - Contact share → if a pending nonce exists, send the OTP; otherwise save the
   phone to the `tg_` profile.
-- `/start otp_<nonce>_<phone>` → send the pending OTP to this chat.
 - Anything else → ignored (200 always, to avoid Telegram retries).
 
 ## 8. Notifications and reminders
 
 - In-app inbox: `/notifications` for customers; workspace notification data is served via `/api/barber/notifications` for professionals.
 - Telegram delivery happens for `tg_` accounts if the category is enabled.
-- Reminders: a GitHub Actions workflow posts to `/api/cron/reminders` daily at
-  06:00 UTC. The job queues tomorrow's reminders for `tg_` accounts, sends
-  everything pending due on/before tomorrow, marks rows sent, and reconciles
-  booking races. Only one run per minute per instance is allowed.
+- Reminders: a GitHub Actions workflow posts to `/api/cron/reminders` every
+  15 minutes (with a daily 06:00 UTC run that also reconciles booking races).
+  The job queues today/tomorrow's reminders for `tg_` accounts, delivers rows
+  whose `due_at` (start minus 120 minutes) has passed and still matches the
+  booking, marks them sent, and resyncs moved visits.
 
-**Known issue:** non-Telegram accounts never get reminders; delivery is daily,
-not exactly two hours before the visit; the unique index assumed by
-`ensureReminder` is not documented in the repo.
+**Known issue:** non-Telegram accounts never get reminders; `ensureReminder`
+assumes a unique index whose existence is not documented in the repo; a
+delayed GitHub run can deliver late (delivery is at-most-once).
 
 ## 9. Support
 
 - Guest: `/support` shows sign-in and public channels (Telegram bot, email).
 - Member: a short form → `POST /api/support` → a `support` row.
-- Admin: `/admin/support` reads the queue; a reply is sent directly through the
-  Telegram bot and the row is closed.
-- **Known issue:** support replies bypass the notification/inbox pipeline.
+- Admin: `/admin/support` reads the queue; a reply goes through the same
+  notification pipeline as every other message (inbox row plus Telegram when
+  available) and the ticket is closed.
 
 ## 10. Account settings
 

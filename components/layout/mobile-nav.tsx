@@ -1,22 +1,9 @@
 "use client";
 
-import {
-  CalendarClock,
-  CalendarDays,
-  Home,
-  Images,
-  LayoutDashboard,
-  LifeBuoy,
-  MoreHorizontal,
-  Scissors,
-  Settings,
-  Store,
-  Users,
-} from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { usePathname } from "next/navigation";
-import type { ComponentType } from "react";
 
 import { T } from "@/components/i18n/t";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -27,25 +14,7 @@ import { cn } from "@/lib/utils";
 import { effectiveContext } from "@/lib/workspace";
 
 import { NavChildrenMenu } from "./nav-children-menu";
-
-type Icon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-
-const ICONS: Record<string, Icon> = {
-  home: Home,
-  book: Scissors,
-  visits: CalendarClock,
-  overview: LayoutDashboard,
-  appointments: CalendarClock,
-  schedule: CalendarDays,
-  services: Scissors,
-  customers: Users,
-  portfolio: Images,
-  settings: Settings,
-  dashboard: LayoutDashboard,
-  users: Users,
-  barbers: Store,
-  support: LifeBuoy,
-};
+import { NAV_ICONS } from "./nav-icons";
 
 /** Mobile bottom tabs for the active context, with a More sheet for the rest. */
 function MobileNavInner() {
@@ -77,7 +46,7 @@ function MobileNavInner() {
         <div className="border-t border-border bg-background">
           <div className="mx-auto flex max-w-lg items-stretch gap-1 px-3 pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
             {mobile.map((item) => {
-              const Icon = ICONS[item.key] ?? Home;
+              const Icon = NAV_ICONS[item.key] ?? NAV_ICONS.home;
               const active = isNavItemActive(pathname, item);
 
               if (item.children?.length) {
@@ -143,7 +112,7 @@ function MobileNavInner() {
           <nav aria-label={t("nav.more")} className="flex-1 overflow-y-auto px-3 py-3">
             <ul className="space-y-0.5">
               {more.map((item) => {
-                const Icon = ICONS[item.key] ?? Home;
+                const Icon = NAV_ICONS[item.key] ?? NAV_ICONS.home;
                 const active = isNavItemActive(pathname, item);
                 return (
                   <li key={item.key}>

@@ -90,12 +90,29 @@ export async function updatePortfolioItem(
   patch: Partial<PortfolioItem>,
 ): Promise<PortfolioItem> {
   const data: Record<string, unknown> = {};
-  if (typeof patch.url === "string" || typeof patch.fileId === "string") { const v=clean(patch.fileId ?? patch.url ?? "", SIZES.url); data.file_id=v; data.url=v; }
-  if (typeof patch.note === "string") { data.caption = clean(patch.note, SIZES.note); data.note = clean(patch.note, SIZES.note); }
-  if (typeof patch.group === "string") { data.category = clean(patch.group, SIZES.group); data.group = clean(patch.group, SIZES.group); }
-  if (typeof patch.sort === "number") { const v=Math.min(999, Math.max(0, patch.sort)); data.sort_order=v; data.sort=v; }
+  if (typeof patch.url === "string" || typeof patch.fileId === "string") {
+    const v = clean(patch.fileId ?? patch.url ?? "", SIZES.url);
+    data.file_id = v;
+    data.url = v;
+  }
+  if (typeof patch.note === "string") {
+    data.caption = clean(patch.note, SIZES.note);
+    data.note = clean(patch.note, SIZES.note);
+  }
+  if (typeof patch.group === "string") {
+    data.category = clean(patch.group, SIZES.group);
+    data.group = clean(patch.group, SIZES.group);
+  }
+  if (typeof patch.sort === "number") {
+    const v = Math.min(999, Math.max(0, patch.sort));
+    data.sort_order = v;
+    data.sort = v;
+  }
   if (typeof patch.featured === "boolean") data.featured = patch.featured;
-  if (typeof patch.public === "boolean") { data.visible = patch.public; data.public = patch.public; }
+  if (typeof patch.public === "boolean") {
+    data.visible = patch.public;
+    data.public = patch.public;
+  }
   const row = await update(TABLES.portfolio, id, data);
   return toPortfolioItem(row);
 }
@@ -130,7 +147,7 @@ export async function coverImage(barberId: string): Promise<string> {
     Query.orderAsc("sort_order"),
     Query.limit(1),
   ]);
-  return rows.length > 0 ? (str(rows[0].file_id) || str(rows[0].url)) : "";
+  return rows.length > 0 ? str(rows[0].file_id) || str(rows[0].url) : "";
 }
 
 export async function hasPortfolio(barberId: string): Promise<boolean> {

@@ -6,25 +6,20 @@ import { TABLES } from "@/lib/appwrite/db";
 
 import { count, first, getMany, list, num, str, update, type Row } from "./crud";
 import { toBooking, logStatus, getBooking } from "./booking";
-import { customerFor, upsertCustomer, type CustomerRecord } from "./customers";
 import { getBarbers } from "./professional";
 import { canCustomerCancelAt, shopClock } from "./time";
-import { isCancellable, isHolding, type Booking, type BookingRow, type Status } from "./types";
+import {
+  canTransition,
+  isCancellable,
+  isHolding,
+  type Booking,
+  type BookingRow,
+  type Status,
+} from "./types";
 import { cancelReminders } from "./reminders";
 
-/** Statuses a transition may start from. */
-const FROM: Record<Status, readonly Status[]> = {
-  pending: ["confirmed", "cancelled", "no_show"],
-  confirmed: ["completed", "cancelled", "no_show"],
-  completed: [],
-  cancelled: [],
-  no_show: [],
-};
-
-/** The single state-machine rule, exported so it can be tested directly. */
-export function canTransition(from: Status, to: Status): boolean {
-  return FROM[from].includes(to);
-}
+/** Re-exported from the shared state machine so server callers keep one import. */
+export { allowedTransitions, canTransition } from "./types";
 
 export type TransitionFailure = {
   ok: false;
@@ -196,150 +191,58 @@ export async function cancelByCustomer(
   return transition({ booking, to: "cancelled", by, kind: "customer" });
 }
 
-/* ------------------------------------------------------------- walk-in CRM */
-
-export type ClientRow = {
-  id: string;
-  business: string;
-  barber: string;
-  user: string;
-  name: string;
-  phone: string;
-  note: string;
-  active: boolean;
-};
-
-export function toClient(row: Row): ClientRow {
-  return {
-    id: row.$id,
-    business: str(row.barber_id) || str(row.owner),
-    barber: str(row.barber_id) || str(row.owner),
-    user: str(row.user_id) || str(row.user),
-    name: str(row.name),
-    phone: str(row.phone),
-    note: str(row.note),
-    active: str(row.status, str(row.state, "active")) !== "archived",
-  };
-}
-
-function fromCustomer(record: CustomerRecord): ClientRow {
-  return {
-    id: record.id,
-    business: record.business,
-    barber: record.business,
-    user: record.user,
-    name: record.name,
-    phone: record.phone,
-    note: record.note,
-    active: record.active,
-  };
-}
-
-/**
- * Find the customer record a staff member should attach a walk-in to.
- *
- * Delegates to the one CRM resolver (`customers.findCustomerRow`): same
- * workspace, account first, then normalized phone. Two unrelated barbershops
- * never share a customer just because the person used the same number.
- */
-export async function findClient(input: {
-  business: string;
-  phone: string;
-  user?: string;
-}): Promise<ClientRow | null> {
-  const found = await customerFor({
-    business: input.business,
-    user: input.user,
-    phone: input.phone,
-  });
-  return found ? fromCustomer(found) : null;
-}
-
-/**
- * Create or reuse a CRM contact. Returns null when the deployed
- * `(barber_id, phone)` unique index leaves no safe key (no phone and no
- * existing account row): callers must keep the booking without a CRM link.
- */
-export async function createClient(input: {
-  business: string;
-  barber?: string;
-  user?: string;
-  name: string;
-  phone?: string;
-  note?: string;
-}): Promise<ClientRow | null> {
-  const record = await upsertCustomer({
-    business: input.business,
-    user: input.user,
-    phone: input.phone,
-    name: input.name,
-    note: input.note,
-  });
-  return record ? fromCustomer(record) : null;
-}
-
 /* ---------------------------------------------------------------- reads */
 
 /** Resolve a booking into everything the calendar and inbox need to render. */
 export async function toBookingRow(booking: Booking): Promise<BookingRow> {
-  const [barbers, customers] = await Promise.all([
-    getBarbers([booking.barber]),
-    booking.user || booking.contact
-      ? getMany(booking.user ? TABLES.users : TABLES.contacts, [booking.user || booking.contact])
-      : Promise.resolve([]),
-  ]);
-
-  const customer = customers[0];
-  const barber = barbers.get(booking.barber);
-
-  return {
-    ...booking,
-    barberName: barber?.name ?? "Barber",
-    serviceName: "",
-    serviceTime: 0,
-    customerName: booking.customerName || (customer
-      ? str(customer.name, booking.user ? "Customer" : "Walk-in")
-      : booking.user
-        ? "Customer"
-        : "Walk-in"),
-    customerPhone: booking.customerPhone || (customer ? str(customer.phone) : ""),
-  };
+  const [row] = await toBookingRows([booking]);
+  return row;
 }
 
 /** Resolve a batch of bookings in a handful of requests. */
 export async function toBookingRows(bookings: Booking[]): Promise<BookingRow[]> {
   const barberIds = [...new Set(bookings.map((row) => row.barber))];
-  const [barbers, userRows, clientRows, serviceRows] = await Promise.all([
+  const [barbers, userRows, serviceRows] = await Promise.all([
     getBarbers(barberIds),
     getMany(
       TABLES.users,
       bookings.filter((row) => row.user).map((row) => row.user),
     ),
-    getMany(
-      TABLES.contacts,
-      bookings.filter((row) => !row.user && row.contact).map((row) => row.contact),
-    ),
     getMany(TABLES.services, bookings.map((row) => row.service).filter(Boolean)),
   ]);
 
   const usersById = new Map(userRows.map((row) => [row.$id, row]));
-  const clientsById = new Map(clientRows.map((row) => [row.$id, row]));
   const servicesById = new Map(serviceRows.map((row) => [row.$id, row]));
 
   return bookings.map((booking) => {
-    const customer = booking.user ? usersById.get(booking.user) : clientsById.get(booking.contact);
+    const customer = booking.user ? usersById.get(booking.user) : undefined;
     const service = servicesById.get(booking.service);
+    // A visit can hold several services. The stored snapshot is the truth for
+    // its names and durations; the catalog row is only the fallback.
+    const items = booking.itemDetails;
+    const itemTime = items.reduce((total, item) => total + Math.max(0, item.time), 0);
 
     return {
       ...booking,
       barberName: barbers.get(booking.barber)?.name ?? "Barber",
-      serviceName: service ? str(service.name) : "",
-      serviceTime: service ? num(service.duration_min ?? service.time) : 0,
-      customerName: booking.customerName || (customer
-        ? str(customer.name, booking.user ? "Customer" : "Walk-in")
-        : booking.user
-          ? "Customer"
-          : "Walk-in"),
+      serviceName:
+        items.length > 0
+          ? items
+              .map((item) => item.name)
+              .filter(Boolean)
+              .join(" + ")
+          : service
+            ? str(service.name)
+            : "",
+      serviceTime:
+        itemTime > 0 ? itemTime : service ? num(service.duration_min ?? service.time) : 0,
+      customerName:
+        booking.customerName ||
+        (customer
+          ? str(customer.name, booking.user ? "Customer" : "Walk-in")
+          : booking.user
+            ? "Customer"
+            : "Walk-in"),
       customerPhone: booking.customerPhone || (customer ? str(customer.phone) : ""),
     };
   });

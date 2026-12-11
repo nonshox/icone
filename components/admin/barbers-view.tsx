@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { T } from "@/components/i18n/t";
+import { LocationPicker } from "@/components/location/location-picker";
 import { imageUrl } from "@/lib/client/files";
 import { useT } from "@/lib/i18n/use-t";
 import {
@@ -50,10 +51,10 @@ type Draft = {
   name: string;
   title: string;
   bio: string;
-  city: string;
-  address: string;
+  placeId: string;
+  lat: number;
+  lng: number;
   phone: string;
-  years: string;
   photo: string;
   social: string;
   policy: string;
@@ -65,10 +66,10 @@ function draftFor(barber: AdminBarber): Draft {
     name: barber.name,
     title: barber.title,
     bio: barber.bio,
-    city: barber.city,
-    address: barber.address,
+    placeId: barber.placeId,
+    lat: barber.lat,
+    lng: barber.lng,
     phone: barber.phone,
-    years: String(barber.years ?? 0),
     photo: barber.photo,
     social: barber.social,
     policy: barber.policy,
@@ -96,7 +97,7 @@ function ProfessionalVerification() {
     return matchesVerified && matchesQuery;
   });
 
-  function patch(id: string, input: ProfessionalUpdate) {
+  function patch(input: ProfessionalUpdate) {
     update.mutate(input, {
       onSuccess: () => toast.success(t("padmin.verify.updated")),
       onError: (cause) => toast.error(message(cause, t("admin.saveError"))),
@@ -116,7 +117,11 @@ function ProfessionalVerification() {
           >
             <SelectTrigger id="verify-filter" className="h-9 w-full">
               <SelectValue>
-                {verified === "all" ? t("padmin.verify.all") : verified === "true" ? t("padmin.verify.verified") : t("padmin.verify.unverified")}
+                {verified === "all"
+                  ? t("padmin.verify.all")
+                  : verified === "true"
+                    ? t("padmin.verify.verified")
+                    : t("padmin.verify.unverified")}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -214,7 +219,7 @@ function ProfessionalVerification() {
                         onClick={() => {
                           if (row.verified && !window.confirm(t("padmin.verify.confirmUnverify")))
                             return;
-                          patch(row.id, { id: row.id, kind: "barber", verified: !row.verified });
+                          patch({ id: row.id, kind: "barber", verified: !row.verified });
                         }}
                       >
                         {row.verified ? t("padmin.verify.unverify") : t("padmin.verify.verify")}
@@ -228,7 +233,7 @@ function ProfessionalVerification() {
                             !window.confirm(t("padmin.verify.confirmSuspend"))
                           )
                             return;
-                          patch(row.id, { id: row.id, kind: "barber", state });
+                          patch({ id: row.id, kind: "barber", state });
                         }}
                       >
                         <SelectTrigger
@@ -298,10 +303,10 @@ export function BarbersView() {
         name: draft.name,
         title: draft.title,
         bio: draft.bio,
-        city: draft.city,
-        address: draft.address,
+        placeId: draft.placeId,
+        lat: draft.lat,
+        lng: draft.lng,
         phone: draft.phone,
-        years: Number(draft.years) || 0,
         photo: draft.photo,
         social: draft.social,
         policy: draft.policy,
@@ -480,18 +485,20 @@ export function BarbersView() {
                               />
                             </Field>
 
-                            <Field label={<T k="admin.city" />}>
-                              <Input
-                                value={draft.city}
-                                maxLength={64}
-                                onChange={(event) => patch("city", event.target.value)}
-                              />
-                            </Field>
-                            <Field label={<T k="admin.address" />}>
-                              <Input
-                                value={draft.address}
-                                maxLength={160}
-                                onChange={(event) => patch("address", event.target.value)}
+                            <Field label={<T k="work.settings.location" />}>
+                              <LocationPicker
+                                compact
+                                value={{
+                                  placeId: draft.placeId,
+                                  lat: draft.lat,
+                                  lng: draft.lng,
+                                }}
+                                onChange={(patchValue) => {
+                                  if (patchValue.placeId !== undefined)
+                                    patch("placeId", patchValue.placeId);
+                                  if (patchValue.lat !== undefined) patch("lat", patchValue.lat);
+                                  if (patchValue.lng !== undefined) patch("lng", patchValue.lng);
+                                }}
                               />
                             </Field>
                             <Field label={<T k="common.phone" />}>
@@ -499,15 +506,6 @@ export function BarbersView() {
                                 value={draft.phone}
                                 maxLength={32}
                                 onChange={(event) => patch("phone", event.target.value)}
-                              />
-                            </Field>
-                            <Field label={<T k="admin.years" />}>
-                              <Input
-                                type="number"
-                                min={0}
-                                max={80}
-                                value={draft.years}
-                                onChange={(event) => patch("years", event.target.value)}
                               />
                             </Field>
                             <Field label={<T k="admin.photoUrl" />}>

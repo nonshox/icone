@@ -14,9 +14,7 @@ export type WalkinInput = {
   services: string[];
   date: string;
   start: number;
-  /** Existing client record id (or a member id without a CRM row). */
-  client?: string;
-  /** Signed-in member id, when booking for a real account. */
+  /** Signed-in member id, when booking for an account. */
   user?: string;
   name?: string;
   phone?: string;
@@ -59,7 +57,6 @@ export function useCreateWalkin() {
         ["barber"],
         keys.bookingsRoot,
         ["barber", "customers"],
-        ["customers"],
         ["analytics"],
         ["admin", "dashboard"],
       ]) {

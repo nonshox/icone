@@ -349,3 +349,36 @@ identity reconciliation, single CRM resolver with the phoneless-contact rule,
 events log lookup, and discovery's name fallback for absent place ids.
 
 No database attribute, index or document was changed.
+
+## 17. Maintenance pass recommendations (2026-12-11, not executed)
+
+The code now matches both field generations and normalizes review/notification
+state in memory. These database-side follow-ups would let it use one indexed
+branch again. None of them is required for the current code to work, and none
+was applied.
+
+1. `notifications`: backfill `user → user_id` and `readat → read_at`, then rely
+   on one canonical pair. Verify the existing `user_read`/`inbox` indexes cover
+   `user_id, read_at`; after the backfill the `Query.or` owner/unread filters
+   can become simple equality queries.
+2. `reviews`: choose one state vocabulary (`published`, `hidden`, `pending`).
+   `open` is the legacy default and is currently treated as not visible. The
+   `barber_status` index already supports per-chair counts; verify a key index on
+   `barber_id` for the v2 owner filter.
+3. `services`: no new index is needed. `barber_active_sort` covers the v2 read
+   and the legacy `barber` index covers the fallback read.
+4. `bookings`: the §15 composite indexes remain the right proposal.
+   `Query.or(user, customer_id)` cannot use one index for both branches, so
+   backfilling `user` into `customer_id` is the durable fix.
+5. `barbers`: keep the unique `slug` index. Do not add `years`/`cover` columns
+   unless a product surface needs them: experience is now derived from
+   `started`, and the cover editor that could not persist was removed.
+6. `users`: the `updates` notification toggle has no column. Either add an
+   `updates` boolean or store it in the `preferences` JSON; today the toggle
+   cannot be persisted. This is a product decision, not a code bug to guess at.
+7. Legacy `working_hours`, `day_overrides` and `booking_items` are still
+   migration inputs. Do not drop them until the backfill and verification in
+   §6–§7 are complete.
+8. `contacts` and `applications` are no longer read or written by the code
+   (ADR 0023). Keep the documents until a verified export exists, then archive
+   or delete them in a separate, reversible migration. No code depends on them.

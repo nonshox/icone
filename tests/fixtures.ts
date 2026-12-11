@@ -1,11 +1,5 @@
 import type { Actor } from "@/lib/domain/access";
-import type {
-  Application,
-  Barber,
-  BookingRow,
-  Profile,
-  Review,
-} from "@/lib/domain/types";
+import type { Barber, BookingRow, Profile, Review } from "@/lib/domain/types";
 
 /** Minimal complete rows for the boundary tests. Override only what matters. */
 
@@ -18,17 +12,19 @@ export function makeProfile(overrides: Partial<Profile> = {}): Profile {
     role: "client",
     locale: "uz",
     state: "active",
-    prefs: { booking: true, reminder: true, business: true, phoneVerified: true },
+    prefs: { booking: true, reminder: true, updates: true, phoneVerified: true },
     ...overrides,
   };
 }
 
-export function makeActor(input: {
-  userId?: string;
-  role?: Profile["role"];
-  barberId?: string;
-  staff?: boolean;
-} = {}): Actor {
+export function makeActor(
+  input: {
+    userId?: string;
+    role?: Profile["role"];
+    barberId?: string;
+    staff?: boolean;
+  } = {},
+): Actor {
   const role = input.role ?? "client";
   const barber = input.barberId ? makeBarber({ id: input.barberId }) : null;
   return {
@@ -60,13 +56,11 @@ export function makeBarber(overrides: Partial<Barber> = {}): Barber {
     verified: true,
     approved: true,
     featured: false,
-    address: "1 Main street",
+    placeId: "chilonzor",
+    region: "Toshkent shahri",
     entrance: "Second floor",
     city: "Tashkent",
     district: "Chilonzor",
-    cityId: "toshkent",
-    districtId: "chilonzor",
-    regionId: "toshkent-shahri",
     lat: 41.3,
     lng: 69.2,
     started: "2020-01",
@@ -92,7 +86,6 @@ export function makeBookingRow(overrides: Partial<BookingRow> = {}): BookingRow 
   return {
     id: "bk1",
     user: "tg_1",
-    contact: "contact-1",
     barber: "b1",
     service: "s1",
     items: ["s1"],
@@ -130,32 +123,6 @@ export function makeReview(overrides: Partial<Review> = {}): Review {
     created: "2026-12-02T10:00:00.000Z",
     userName: "Reviewer Two",
     repliedAt: 0,
-    ...overrides,
-  };
-}
-
-export function makeApplication(overrides: Partial<Application> = {}): Application {
-  return {
-    id: "app1",
-    user: "tg_1",
-    model: "a",
-    state: "submitted",
-    consoleProcessed: false,
-    target: "b1",
-    name: "Ali",
-    city: "Tashkent",
-    district: "Chilonzor",
-    address: "1 Main street",
-    phone: "+998901112233",
-    bio: "Barber",
-    photo: "photo-1",
-    portfolio: ["p1"],
-    lat: 41.3,
-    lng: 69.2,
-    note: "Looks good",
-    reason: "",
-    history: [{ state: "submitted", at: "2026-12-01", by: "tg_admin", note: "internal" }],
-    created: "2026-12-01T10:00:00.000Z",
     ...overrides,
   };
 }

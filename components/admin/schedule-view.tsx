@@ -167,7 +167,10 @@ export function ScheduleView() {
     <div className="space-y-6">
       <Section title={<T k="admin.schedule.selectBarber" />}>
         <Select value={selected} onValueChange={(value) => value && setBarber(value)}>
-          <SelectTrigger className="h-9 w-full sm:w-72" aria-label={t("admin.schedule.selectBarber")}>
+          <SelectTrigger
+            className="h-9 w-full sm:w-72"
+            aria-label={t("admin.schedule.selectBarber")}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -183,10 +186,7 @@ export function ScheduleView() {
         </p>
       </Section>
 
-      <Section
-        title={<T k="work.staff.weekly" />}
-        description={<T k="work.staff.weeklyHint" />}
-      >
+      <Section title={<T k="work.staff.weekly" />} description={<T k="work.staff.weeklyHint" />}>
         {hoursQuery.isPending ? (
           <LoadingRows />
         ) : hours.length === 0 ? (
@@ -214,7 +214,8 @@ export function ScheduleView() {
                   onClick={() =>
                     deleteHour.mutate(row.id, {
                       onSuccess: () => toast.success(t("work.toast.removed")),
-                      onError: (error) => toast.error(t("work.toast.failed"), { description: error.message }),
+                      onError: (error) =>
+                        toast.error(t("work.toast.failed"), { description: error.message }),
                     })
                   }
                 >
@@ -225,27 +226,55 @@ export function ScheduleView() {
           </ul>
         )}
 
-        <form onSubmit={submitHour} className="mt-4 flex flex-wrap items-end gap-2 border-t border-border/60 pt-4">
+        <form
+          onSubmit={submitHour}
+          className="mt-4 flex flex-wrap items-end gap-2 border-t border-border/60 pt-4"
+        >
           <div className="space-y-1">
-            <Label className="text-xs"><T k="work.staff.day" /></Label>
+            <Label className="text-xs">
+              <T k="work.staff.day" />
+            </Label>
             <Select value={hourDay} onValueChange={(value) => value && setHourDay(value)}>
-              <SelectTrigger className="h-9 w-36"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 w-36">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {DAYS.map((day) => (
-                  <SelectItem key={day} value={String(day)}>{t(`day.${day}`)}</SelectItem>
+                  <SelectItem key={day} value={String(day)}>
+                    {t(`day.${day}`)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs"><T k="work.staff.opens" /></Label>
-            <Input type="time" value={hourStart} onChange={(event) => setHourStart(event.target.value)} className="h-9 w-32" />
+            <Label className="text-xs">
+              <T k="work.staff.opens" />
+            </Label>
+            <Input
+              type="time"
+              value={hourStart}
+              onChange={(event) => setHourStart(event.target.value)}
+              className="h-9 w-32"
+            />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs"><T k="work.staff.closes" /></Label>
-            <Input type="time" value={hourEnd} onChange={(event) => setHourEnd(event.target.value)} className="h-9 w-32" />
+            <Label className="text-xs">
+              <T k="work.staff.closes" />
+            </Label>
+            <Input
+              type="time"
+              value={hourEnd}
+              onChange={(event) => setHourEnd(event.target.value)}
+              className="h-9 w-32"
+            />
           </div>
-          <Button type="submit" size="sm" className="h-9" disabled={createHour.isPending || !selected}>
+          <Button
+            type="submit"
+            size="sm"
+            className="h-9"
+            disabled={createHour.isPending || !selected}
+          >
             <Plus className="size-4" aria-hidden />
             <T k="work.staff.addHour" />
           </Button>
@@ -257,7 +286,9 @@ export function ScheduleView() {
         {breaksQuery.isPending ? (
           <LoadingRows />
         ) : breaks.length === 0 ? (
-          <p className="text-sm text-muted-foreground"><T k="work.staff.breaksEmpty" /></p>
+          <p className="text-sm text-muted-foreground">
+            <T k="work.staff.breaksEmpty" />
+          </p>
         ) : (
           <ul className="space-y-1.5">
             {breaks.map((row) => (
@@ -265,11 +296,15 @@ export function ScheduleView() {
                 key={row.id}
                 className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm"
               >
-                <span className="w-24 shrink-0 font-medium"><T k={`day.${row.day}`} /></span>
+                <span className="w-24 shrink-0 font-medium">
+                  <T k={`day.${row.day}`} />
+                </span>
                 <span className="tabular-nums text-muted-foreground">
                   {label(row.start)}–{label(row.end)}
                 </span>
-                {row.note ? <span className="min-w-0 truncate text-muted-foreground">· {row.note}</span> : null}
+                {row.note ? (
+                  <span className="min-w-0 truncate text-muted-foreground">· {row.note}</span>
+                ) : null}
                 <button
                   type="button"
                   aria-label={t("common.remove")}
@@ -278,7 +313,8 @@ export function ScheduleView() {
                   onClick={() =>
                     deleteBreak.mutate(row.id, {
                       onSuccess: () => toast.success(t("work.toast.removed")),
-                      onError: (error) => toast.error(t("work.toast.failed"), { description: error.message }),
+                      onError: (error) =>
+                        toast.error(t("work.toast.failed"), { description: error.message }),
                     })
                   }
                 >
@@ -289,32 +325,68 @@ export function ScheduleView() {
           </ul>
         )}
 
-        <form onSubmit={submitBreak} className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2">
+        <form
+          onSubmit={submitBreak}
+          className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2"
+        >
           <div className="space-y-1">
-            <Label className="text-xs"><T k="work.staff.day" /></Label>
+            <Label className="text-xs">
+              <T k="work.staff.day" />
+            </Label>
             <Select value={breakDay} onValueChange={(value) => value && setBreakDay(value)}>
-              <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 w-full">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {DAYS.map((day) => (
-                  <SelectItem key={day} value={String(day)}>{t(`day.${day}`)}</SelectItem>
+                  <SelectItem key={day} value={String(day)}>
+                    {t(`day.${day}`)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs"><T k="common.note" /></Label>
-            <Input value={breakNote} maxLength={64} onChange={(event) => setBreakNote(event.target.value)} className="h-9" placeholder={t("work.staff.noteHint")} />
+            <Label className="text-xs">
+              <T k="common.note" />
+            </Label>
+            <Input
+              value={breakNote}
+              maxLength={64}
+              onChange={(event) => setBreakNote(event.target.value)}
+              className="h-9"
+              placeholder={t("work.staff.noteHint")}
+            />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs"><T k="work.staff.opens" /></Label>
-            <Input type="time" value={breakStart} onChange={(event) => setBreakStart(event.target.value)} className="h-9" />
+            <Label className="text-xs">
+              <T k="work.staff.opens" />
+            </Label>
+            <Input
+              type="time"
+              value={breakStart}
+              onChange={(event) => setBreakStart(event.target.value)}
+              className="h-9"
+            />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs"><T k="work.staff.closes" /></Label>
-            <Input type="time" value={breakEnd} onChange={(event) => setBreakEnd(event.target.value)} className="h-9" />
+            <Label className="text-xs">
+              <T k="work.staff.closes" />
+            </Label>
+            <Input
+              type="time"
+              value={breakEnd}
+              onChange={(event) => setBreakEnd(event.target.value)}
+              className="h-9"
+            />
           </div>
           <div className="flex items-center gap-2 sm:col-span-2">
-            <Button type="submit" size="sm" className="h-9" disabled={createBreak.isPending || !selected}>
+            <Button
+              type="submit"
+              size="sm"
+              className="h-9"
+              disabled={createBreak.isPending || !selected}
+            >
               <Plus className="size-4" aria-hidden />
               <T k="work.staff.addBreak" />
             </Button>
@@ -323,11 +395,16 @@ export function ScheduleView() {
         </form>
       </Section>
 
-      <Section title={<T k="work.staff.overrides" />} description={<T k="work.staff.overridesHint" />}>
+      <Section
+        title={<T k="work.staff.overrides" />}
+        description={<T k="work.staff.overridesHint" />}
+      >
         {daysQuery.isPending ? (
           <LoadingRows />
         ) : days.length === 0 ? (
-          <p className="text-sm text-muted-foreground"><T k="work.staff.daysEmpty" /></p>
+          <p className="text-sm text-muted-foreground">
+            <T k="work.staff.daysEmpty" />
+          </p>
         ) : (
           <ul className="space-y-1.5">
             {days.map((row) => (
@@ -342,7 +419,9 @@ export function ScheduleView() {
                 <span className="tabular-nums text-muted-foreground">
                   {row.open ? `${label(row.start)}–${label(row.end)}` : "—"}
                 </span>
-                {row.note ? <span className="min-w-0 truncate text-muted-foreground">· {row.note}</span> : null}
+                {row.note ? (
+                  <span className="min-w-0 truncate text-muted-foreground">· {row.note}</span>
+                ) : null}
                 <button
                   type="button"
                   aria-label={t("common.remove")}
@@ -351,7 +430,8 @@ export function ScheduleView() {
                   onClick={() =>
                     deleteDay.mutate(row.id, {
                       onSuccess: () => toast.success(t("work.toast.removed")),
-                      onError: (error) => toast.error(t("work.toast.failed"), { description: error.message }),
+                      onError: (error) =>
+                        toast.error(t("work.toast.failed"), { description: error.message }),
                     })
                   }
                 >
@@ -362,15 +442,29 @@ export function ScheduleView() {
           </ul>
         )}
 
-        <form onSubmit={submitDay} className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2">
+        <form
+          onSubmit={submitDay}
+          className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2"
+        >
           <div className="space-y-1">
-            <Label className="text-xs"><T k="common.date" /></Label>
-            <DatePicker value={dayDate} onChange={setDayDate} className="h-9" placeholder={t("common.date")} />
+            <Label className="text-xs">
+              <T k="common.date" />
+            </Label>
+            <DatePicker
+              value={dayDate}
+              onChange={setDayDate}
+              className="h-9"
+              placeholder={t("common.date")}
+            />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs"><T k="common.status" /></Label>
+            <Label className="text-xs">
+              <T k="common.status" />
+            </Label>
             <Select value={dayOpen} onValueChange={(value) => value && setDayOpen(value)}>
-              <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 w-full">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="closed">{t("work.staff.closed")}</SelectItem>
                 <SelectItem value="open">{t("common.open")}</SelectItem>
@@ -378,19 +472,48 @@ export function ScheduleView() {
             </Select>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs"><T k="work.staff.opens" /></Label>
-            <Input type="time" value={dayStart} disabled={dayOpen !== "open"} onChange={(event) => setDayStart(event.target.value)} className="h-9" />
+            <Label className="text-xs">
+              <T k="work.staff.opens" />
+            </Label>
+            <Input
+              type="time"
+              value={dayStart}
+              disabled={dayOpen !== "open"}
+              onChange={(event) => setDayStart(event.target.value)}
+              className="h-9"
+            />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs"><T k="work.staff.closes" /></Label>
-            <Input type="time" value={dayEnd} disabled={dayOpen !== "open"} onChange={(event) => setDayEnd(event.target.value)} className="h-9" />
+            <Label className="text-xs">
+              <T k="work.staff.closes" />
+            </Label>
+            <Input
+              type="time"
+              value={dayEnd}
+              disabled={dayOpen !== "open"}
+              onChange={(event) => setDayEnd(event.target.value)}
+              className="h-9"
+            />
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <Label className="text-xs"><T k="common.note" /></Label>
-            <Input value={dayNote} maxLength={128} onChange={(event) => setDayNote(event.target.value)} className="h-9" placeholder={t("work.staff.noteHint")} />
+            <Label className="text-xs">
+              <T k="common.note" />
+            </Label>
+            <Input
+              value={dayNote}
+              maxLength={128}
+              onChange={(event) => setDayNote(event.target.value)}
+              className="h-9"
+              placeholder={t("work.staff.noteHint")}
+            />
           </div>
           <div className="flex items-center gap-2 sm:col-span-2">
-            <Button type="submit" size="sm" className="h-9" disabled={saveDay.isPending || !selected}>
+            <Button
+              type="submit"
+              size="sm"
+              className="h-9"
+              disabled={saveDay.isPending || !selected}
+            >
               <Plus className="size-4" aria-hidden />
               <T k="work.staff.saveDay" />
             </Button>

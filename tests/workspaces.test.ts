@@ -47,12 +47,14 @@ beforeEach(() => {
   for (const mock of Object.values(mocks)) mock.mockReset();
   mocks.list.mockResolvedValue([]);
   mocks.get.mockResolvedValue(null);
-  mocks.update.mockImplementation(async (_table: string, id: string, data: Record<string, unknown>) => ({
-    $id: id,
-    status: "active",
-    name: "Ali Barber",
-    ...data,
-  }));
+  mocks.update.mockImplementation(
+    async (_table: string, id: string, data: Record<string, unknown>) => ({
+      $id: id,
+      status: "active",
+      name: "Ali Barber",
+      ...data,
+    }),
+  );
   mocks.count.mockResolvedValue(0);
   mocks.getProfile.mockResolvedValue(makeProfile());
 });
@@ -97,22 +99,27 @@ describe("workspace resolution", () => {
     expect(toBarber({ $id: "ws1", user: "", status: "active" } as never).user).toBe("");
   });
 
-  it("does not write place ids that have no deployed columns", async () => {
+  it("writes the single place id, never the retired columns", async () => {
     mocks.create.mockResolvedValue({ $id: "ws-new", status: "pending", name: "Ali", slug: "ali" });
 
-    await createBarber({ user: "u-new", name: "Ali", cityId: "c1", districtId: "d1", regionId: "r1" });
+    await createBarber({ user: "u-new", name: "Ali", placeId: "toshkent-shahri" });
 
     const data = mocks.create.mock.calls[0][1] as Record<string, unknown>;
+    expect(data.placeId).toBe("toshkent-shahri");
     expect(data).not.toHaveProperty("cityId");
     expect(data).not.toHaveProperty("districtId");
     expect(data).not.toHaveProperty("regionId");
+    expect(data).not.toHaveProperty("address");
   });
 
   it("resolves a public slug collision with a suffix", async () => {
-    mocks.list
-      .mockResolvedValueOnce([{ $id: "other", slug: "ali" }])
-      .mockResolvedValueOnce([]);
-    mocks.create.mockResolvedValue({ $id: "ws-new", status: "pending", name: "Ali", slug: "ali-2" });
+    mocks.list.mockResolvedValueOnce([{ $id: "other", slug: "ali" }]).mockResolvedValueOnce([]);
+    mocks.create.mockResolvedValue({
+      $id: "ws-new",
+      status: "pending",
+      name: "Ali",
+      slug: "ali-2",
+    });
 
     await createBarber({ user: "u-new", name: "Ali" });
 
@@ -122,7 +129,12 @@ describe("workspace resolution", () => {
 
   it("never reuses an existing workspace document id", async () => {
     mocks.get.mockResolvedValue({ $id: "u-new" });
-    mocks.create.mockResolvedValue({ $id: "generated", status: "pending", name: "Ali", slug: "ali" });
+    mocks.create.mockResolvedValue({
+      $id: "generated",
+      status: "pending",
+      name: "Ali",
+      slug: "ali",
+    });
 
     await createBarber({ user: "u-new", name: "Ali" });
 
@@ -130,7 +142,8 @@ describe("workspace resolution", () => {
   });
 });
 
-describe("linkBarberOwner", () => {  it("rejects a missing workspace", async () => {
+describe("linkBarberOwner", () => {
+  it("rejects a missing workspace", async () => {
     await expect(linkBarberOwner({ barber: "b-missing", user: "u1" })).resolves.toMatchObject({
       ok: false,
       code: "no_barber",
@@ -156,9 +169,10 @@ describe("linkBarberOwner", () => {  it("rejects a missing workspace", async () 
 
     mocks.get.mockResolvedValue({ $id: "b-suspended-ws", status: "suspended" });
     mocks.getProfile.mockResolvedValue(makeProfile());
-    await expect(
-      linkBarberOwner({ barber: "b-suspended-ws", user: "u1" }),
-    ).resolves.toMatchObject({ ok: false, code: "suspended" });
+    await expect(linkBarberOwner({ barber: "b-suspended-ws", user: "u1" })).resolves.toMatchObject({
+      ok: false,
+      code: "suspended",
+    });
   });
 
   it("is idempotent for the same owner", async () => {
@@ -182,9 +196,10 @@ describe("linkBarberOwner", () => {  it("rejects a missing workspace", async () 
   it("requires an explicit transfer when another account owns the workspace", async () => {
     mocks.get.mockResolvedValue(activeBarber("b-transfer", "u1"));
 
-    await expect(
-      linkBarberOwner({ barber: "b-transfer", user: "u2" }),
-    ).resolves.toMatchObject({ ok: false, code: "reassign_required" });
+    await expect(linkBarberOwner({ barber: "b-transfer", user: "u2" })).resolves.toMatchObject({
+      ok: false,
+      code: "reassign_required",
+    });
     expect(mocks.update).not.toHaveBeenCalled();
   });
 

@@ -95,7 +95,9 @@ beforeEach(() => {
   mocks.appointmentDetail.mockReset();
   mocks.reviewForBooking.mockReset();
   mocks.toBooking.mockImplementation((row: unknown) => row);
-  mocks.list.mockImplementation(async (table: string) => (table === "reviews" ? [] : [{ id: "raw" }]));
+  mocks.list.mockImplementation(async (table: string) =>
+    table === "reviews" ? [] : [{ id: "raw" }],
+  );
 });
 
 describe("GET /api/bookings (customer scopes)", () => {
@@ -113,6 +115,13 @@ describe("GET /api/bookings (customer scopes)", () => {
     expect(body.bookings[0]).not.toHaveProperty("createdby");
     expect(json).not.toContain("staff-only note");
     expect(json).not.toContain("contact-1");
+
+    // Both schema generations: a legacy row may only carry `user`.
+    const bookingQuery = mocks.list.mock.calls
+      .find((call) => call[0] === "bookings")?.[1]
+      .join(" ");
+    expect(bookingQuery).toContain("customer_id");
+    expect(bookingQuery).toContain("user");
   });
 
   it("rejects an anonymous caller", async () => {
@@ -195,7 +204,10 @@ describe("GET /api/bookings/:id", () => {
     });
     mocks.reviewForBooking.mockResolvedValue(null);
 
-    const response = await getBooking(new NextRequest("http://localhost/api/bookings/bk1"), context());
+    const response = await getBooking(
+      new NextRequest("http://localhost/api/bookings/bk1"),
+      context(),
+    );
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -210,7 +222,10 @@ describe("GET /api/bookings/:id", () => {
       history: [],
     });
 
-    const response = await getBooking(new NextRequest("http://localhost/api/bookings/bk1"), context());
+    const response = await getBooking(
+      new NextRequest("http://localhost/api/bookings/bk1"),
+      context(),
+    );
     expect(response.status).toBe(403);
   });
 
@@ -222,7 +237,10 @@ describe("GET /api/bookings/:id", () => {
     });
     mocks.reviewForBooking.mockResolvedValue(null);
 
-    const response = await getBooking(new NextRequest("http://localhost/api/bookings/bk1"), context());
+    const response = await getBooking(
+      new NextRequest("http://localhost/api/bookings/bk1"),
+      context(),
+    );
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -238,7 +256,10 @@ describe("GET /api/bookings/:id", () => {
     });
     mocks.reviewForBooking.mockResolvedValue(null);
 
-    const response = await getBooking(new NextRequest("http://localhost/api/bookings/bk1"), context());
+    const response = await getBooking(
+      new NextRequest("http://localhost/api/bookings/bk1"),
+      context(),
+    );
     expect(response.status).toBe(200);
   });
 });

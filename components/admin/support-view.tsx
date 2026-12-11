@@ -14,7 +14,14 @@ import { useT } from "@/lib/i18n/use-t";
 import { Empty, ErrorState, LoadingRows } from "./admin-ui";
 
 type SupportMessage = {
-  id: string; user: string; name: string; phone: string; message: string; status: "open" | "closed"; note: string; created: string;
+  id: string;
+  user: string;
+  name: string;
+  phone: string;
+  message: string;
+  status: "open" | "closed";
+  note: string;
+  created: string;
 };
 
 export function SupportView() {
@@ -31,15 +38,29 @@ export function SupportView() {
       if (!res.ok || !body?.ok) throw new Error(body?.error?.message || "Failed");
       return (body.messages ?? []) as SupportMessage[];
     },
+    staleTime: 10_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 
   const m = useMutation({
-    mutationFn: async (input: { id: string; status?: "open" | "closed"; reply?: string; userId?: string; note?: string }) => {
-      const res = await fetch("/api/admin/support", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+    mutationFn: async (input: {
+      id: string;
+      status?: "open" | "closed";
+      reply?: string;
+      note?: string;
+    }) => {
+      const res = await fetch("/api/admin/support", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      });
       const body = await res.json().catch(() => null);
       if (!res.ok || !body?.ok) throw new Error(body?.error?.message || "Failed");
     },
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["admin", "support"] }); },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["admin", "support"] });
+    },
     onError: (e) => toast.error(e instanceof Error ? e.message : t("admin.saveError")),
   });
 
@@ -49,7 +70,13 @@ export function SupportView() {
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
         {(["open", "closed"] as const).map((v) => (
-          <Button key={v} type="button" size="sm" variant={filter === v ? "default" : "outline"} onClick={() => setFilter(v)}>
+          <Button
+            key={v}
+            type="button"
+            size="sm"
+            variant={filter === v ? "default" : "outline"}
+            onClick={() => setFilter(v)}
+          >
             {v === "open" ? t("admin.filter.open") : t("admin.filter.closed")}
           </Button>
         ))}
@@ -57,48 +84,63 @@ export function SupportView() {
 
       {q.isPending ? <LoadingRows /> : null}
       {q.isError ? (
-        <ErrorState error={q.error} fallback={t("admin.loadError")} onRetry={() => void q.refetch()} />
+        <ErrorState
+          error={q.error}
+          fallback={t("admin.loadError")}
+          onRetry={() => void q.refetch()}
+        />
       ) : null}
 
       <div className="grid gap-3">
         {rows.map((row) => {
           const reply = drafts[row.id] ?? "";
-          const canReply = row.user.startsWith("tg_");
           return (
             <Card key={row.id} className="border-border/70 ">
               <CardHeader className="space-y-2 pb-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <CardTitle className="text-sm font-medium">{row.name || t("common.user")}</CardTitle>
+                    <CardTitle className="text-sm font-medium">
+                      {row.name || t("common.user")}
+                    </CardTitle>
                     <p className="text-xs text-muted-foreground">{row.phone || row.user}</p>
                   </div>
-                  <Badge variant={row.status === "open" ? "default" : "secondary"}>{row.status}</Badge>
+                  <Badge variant={row.status === "open" ? "default" : "secondary"}>
+                    {row.status}
+                  </Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
                 <p className="text-sm whitespace-pre-wrap break-words">{row.message}</p>
-                {row.note ? <p className="text-xs text-muted-foreground">Note: {row.note}</p> : null}
-                <p className="text-xs text-muted-foreground">{new Date(row.created).toLocaleString()}</p>
+                {row.note ? (
+                  <p className="text-xs text-muted-foreground">Note: {row.note}</p>
+                ) : null}
+                <p className="text-xs text-muted-foreground">
+                  {new Date(row.created).toLocaleString()}
+                </p>
 
                 {row.status === "open" ? (
                   <div className="space-y-2">
                     <Textarea
                       value={reply}
                       onChange={(e) => setDrafts((d) => ({ ...d, [row.id]: e.target.value }))}
-                      placeholder={canReply ? "Reply to user in Telegram..." : "User has no Telegram chat id"}
+                      placeholder="Reply to the user..."
                       rows={3}
                       maxLength={1000}
-                      disabled={!canReply}
                     />
                     <div className="flex flex-wrap gap-2">
                       <Button
                         type="button"
                         size="sm"
-                        disabled={m.isPending || !canReply || !reply.trim()}
+                        disabled={m.isPending || !reply.trim()}
                         onClick={() =>
                           m.mutate(
-                            { id: row.id, reply: reply.trim(), userId: row.user, status: "closed" },
-                            { onSuccess: () => { setDrafts((d) => ({ ...d, [row.id]: "" })); toast.success(t("padmin.tickets.replied")); } },
+                            { id: row.id, reply: reply.trim(), status: "closed" },
+                            {
+                              onSuccess: () => {
+                                setDrafts((d) => ({ ...d, [row.id]: "" }));
+                                toast.success(t("padmin.tickets.replied"));
+                              },
+                            },
                           )
                         }
                       >
@@ -135,4 +177,3 @@ export function SupportView() {
     </div>
   );
 }
-

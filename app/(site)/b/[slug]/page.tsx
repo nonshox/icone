@@ -96,7 +96,7 @@ export async function generateMetadata({
 
 const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/** Minutes since midnight â†’ schema.org HH:MM. */
+/** Minutes since midnight → schema.org HH:MM. */
 function hm(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
@@ -207,6 +207,10 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
   const url = profileUrl(site, barber.slug);
   const openingHours = buildOpeningHours(hours);
   const aggregateRating = buildAggregateRating(reviews);
+  // The barber row has no stored rating; the visible score is the same
+  // published-review average used for the JSON-LD aggregate.
+  const averageRating =
+    typeof aggregateRating?.ratingValue === "number" ? aggregateRating.ratingValue : 0;
   const jsonLd: Record<string, unknown>[] = [
     {
       "@context": "https://schema.org",
@@ -236,8 +240,7 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
       address: {
         "@type": "PostalAddress",
         addressLocality: barber.city || "Tashkent",
-        ...(barber.district ? { addressRegion: barber.district } : {}),
-        ...(barber.address ? { streetAddress: barber.address } : {}),
+        ...(barber.region ? { addressRegion: barber.region } : {}),
         addressCountry: "UZ",
       },
     },
@@ -282,11 +285,11 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
                     <p className="text-sm text-brand-strong">{barber.title}</p>
                   ) : null}
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    {barber.rating > 0 ? (
+                    {averageRating > 0 ? (
                       <span className="flex items-center gap-1.5">
-                        <Stars rate={barber.rating} />
+                        <Stars rate={averageRating} />
                         <span className="font-medium tabular-nums text-foreground">
-                          {barber.rating.toFixed(1)}
+                          {averageRating.toFixed(1)}
                         </span>
                         <span>({reviews.length})</span>
                       </span>
@@ -313,11 +316,17 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
               </div>
             </div>
 
-            {barber.address || displayPlaceName(barber.city) || barber.lat || barber.lng ? (
+            {displayPlaceName(barber.city) || barber.lat || barber.lng ? (
               <div className="mt-4 space-y-2">
                 <p className="flex items-start gap-2 text-sm text-muted-foreground">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
-                  {["", barber.address, barber.city].filter(Boolean).join(" · ")}
+                  {[
+                    displayPlaceName(barber.district),
+                    displayPlaceName(barber.city),
+                    displayPlaceName(barber.region),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                   {barber.entrance ? (
                     <span className="mt-1 block text-muted-foreground">
                       <span className="font-medium text-foreground/80">
@@ -330,9 +339,9 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
                 <div className="flex flex-wrap items-center gap-4 pl-6 text-xs">
                   {(() => {
                     const q = [
-                      barber.address,
                       displayPlaceName(barber.district),
                       displayPlaceName(barber.city),
+                      displayPlaceName(barber.region),
                     ]
                       .filter(Boolean)
                       .join(", ");
@@ -387,7 +396,7 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
                             lat: barber.lat,
                             lng: barber.lng,
                             label: barber.name,
-                            subtitle: [barber.address, barber.city].filter(Boolean).join(", "),
+                            subtitle: [barber.city, barber.region].filter(Boolean).join(", "),
                             photos: barber.photo ? [imageUrl(barber.photo)] : [],
                             slug: barber.slug,
                           },
@@ -399,9 +408,9 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                       <span className="font-medium text-foreground">
                         {[
-                          barber.address,
                           displayPlaceName(barber.district),
                           displayPlaceName(barber.city),
+                          displayPlaceName(barber.region),
                         ]
                           .filter(Boolean)
                           .join(", ") || barber.name}

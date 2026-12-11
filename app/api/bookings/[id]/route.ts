@@ -114,10 +114,7 @@ export async function POST(request: NextRequest, context: Context) {
       return apiError("This booking is not yours.", 403, "forbidden");
     }
     const manager = audience === "staff" || audience === "admin";
-    if (
-      audience === "staff" &&
-      !can(actor, "appointment.manage", { barber: booking.barber })
-    ) {
+    if (audience === "staff" && !can(actor, "appointment.manage", { barber: booking.barber })) {
       return apiError("You cannot change this booking.", 403, "forbidden");
     }
     if (!CANCELLABLE.includes(booking.status)) {
@@ -147,18 +144,28 @@ export async function POST(request: NextRequest, context: Context) {
     const row = await toBookingRow(result.booking);
     const review = await reviewForBooking(id);
 
+    const params = appointmentParams({
+      date: row.date,
+      start: row.start,
+      barber: row.barberName,
+    });
     if (booking.user) {
-      const params = appointmentParams({
-        date: row.date,
-        start: row.start,
-        barber: row.barberName,
-      });
       await notify({
         userId: booking.user,
         key: "rescheduled",
         params,
         link: `/bookings/${row.id}`,
       }).catch((error) => console.error("[booking] reschedule notice failed", error));
+    }
+
+    // The chair also needs to know when somebody moves a visit.
+    const chair = await getBarber(booking.barber).catch(() => null);
+    if (chair?.user && chair.user !== actor.userId) {
+      await notifyMany([chair.user], {
+        key: "rescheduled",
+        params,
+        link: "/workspace",
+      }).catch((error) => console.error("[booking] chair reschedule notice failed", error));
     }
 
     return apiOk({
@@ -215,10 +222,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     if (!manager && target !== "cancelled") {
       return apiError("You can only cancel your own booking.", 403, "forbidden");
     }
-    if (
-      audience === "staff" &&
-      !can(actor, "appointment.manage", { barber: booking.barber })
-    ) {
+    if (audience === "staff" && !can(actor, "appointment.manage", { barber: booking.barber })) {
       return apiError("You cannot change this booking.", 403, "forbidden");
     }
 
@@ -241,11 +245,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     const link = `/bookings/${row.id}`;
 
     const customerKey =
-      target === "cancelled"
-        ? "cancelled"
-        : target === "confirmed"
-          ? "confirmed"
-          : null;
+      target === "cancelled" ? "cancelled" : target === "confirmed" ? "confirmed" : null;
     if (customerKey && booking.user) {
       await notify({
         userId: booking.user,

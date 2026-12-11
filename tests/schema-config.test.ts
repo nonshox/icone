@@ -14,7 +14,6 @@ describe("schema config", () => {
       "days",
       "reviews",
       "notifications",
-      "applications",
       "settings",
     ]) {
       expect(src).toContain(key);

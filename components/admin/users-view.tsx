@@ -295,60 +295,63 @@ export function UsersView() {
                     </TableCell>
                     <TableCell className="align-top">
                       {chairs.isPending ? (
-                        <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />
+                        <Loader2
+                          className="size-4 animate-spin text-muted-foreground"
+                          aria-hidden
+                        />
                       ) : (
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap gap-1.5">
-                          {(chairsByUser.get(user.id) ?? []).length === 0 ? (
-                            <span className="text-xs text-muted-foreground">
-                              <T k="admin.noChair" />
-                            </span>
-                          ) : (
-                            (chairsByUser.get(user.id) ?? []).map((chair) => (
-                              <span
-                                key={chair.id}
-                                className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs"
-                              >
-                                <span className="max-w-28 truncate">{chair.name}</span>
-                                <button
-                                  type="button"
-                                  disabled={busy}
-                                  onClick={() => unlinkChair(chair)}
-                                  aria-label={`${t("admin.unlinkChair")}: ${chair.name}`}
-                                  className="rounded p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-50"
-                                >
-                                  <X className="size-3" aria-hidden />
-                                </button>
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {(chairsByUser.get(user.id) ?? []).length === 0 ? (
+                              <span className="text-xs text-muted-foreground">
+                                <T k="admin.noChair" />
                               </span>
-                            ))
-                          )}
-                        </div>
-                        <Select
-                          value="none"
-                          disabled={busy}
-                          onValueChange={(value) => linkChair(user, String(value))}
-                        >
-                          <SelectTrigger
-                            aria-label={`${t("admin.linkChair")}: ${user.name || user.phone}`}
-                            className="h-8 w-44"
+                            ) : (
+                              (chairsByUser.get(user.id) ?? []).map((chair) => (
+                                <span
+                                  key={chair.id}
+                                  className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs"
+                                >
+                                  <span className="max-w-28 truncate">{chair.name}</span>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => unlinkChair(chair)}
+                                    aria-label={`${t("admin.unlinkChair")}: ${chair.name}`}
+                                    className="rounded p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-50"
+                                  >
+                                    <X className="size-3" aria-hidden />
+                                  </button>
+                                </span>
+                              ))
+                            )}
+                          </div>
+                          <Select
+                            value="none"
+                            disabled={busy}
+                            onValueChange={(value) => linkChair(user, String(value))}
                           >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">
-                              <T k="admin.linkChair" />
-                            </SelectItem>
-                            {(chairs.data ?? []).map((chair) => (
-                              <SelectItem key={chair.id} value={chair.id}>
-                                {chair.name}
-                                {chair.user && chair.user !== user.id
-                                  ? ` · ${t("admin.linkedElsewhere")}`
-                                  : ""}
+                            <SelectTrigger
+                              aria-label={`${t("admin.linkChair")}: ${user.name || user.phone}`}
+                              className="h-8 w-44"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">
+                                <T k="admin.linkChair" />
                               </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                              {(chairs.data ?? []).map((chair) => (
+                                <SelectItem key={chair.id} value={chair.id}>
+                                  {chair.name}
+                                  {chair.user && chair.user !== user.id
+                                    ? ` · ${t("admin.linkedElsewhere")}`
+                                    : ""}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
                       )}
                     </TableCell>
                     <TableCell>

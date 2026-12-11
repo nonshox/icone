@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import {
-  businessFailure,
+  requestFailure,
   firstIssue,
   readJson,
   requireWorkspace,
@@ -38,10 +38,14 @@ export async function GET() {
     const stored = await hoursWithIds(owner);
     const ids = new Map(stored.map((row) => [key(row.day, row.start, row.end), row.id]));
     return apiOk({
-      hours: rows.map((row) => ({ ...row, id: ids.get(key(row.day, row.start, row.end)) ?? "", barber: owner })),
+      hours: rows.map((row) => ({
+        ...row,
+        id: ids.get(key(row.day, row.start, row.end)) ?? "",
+        barber: owner,
+      })),
     });
   } catch (error) {
-    return businessFailure(error, "Could not load the opening hours.", "hours_failed");
+    return requestFailure(error, "Could not load the opening hours.", "hours_failed");
   }
 }
 
@@ -53,17 +57,24 @@ export async function POST(request: NextRequest) {
   const json = await readJson(request);
   if (!json.ok) return json.response;
   const parsed = createSchema.safeParse(json.value);
-  if (!parsed.success) return apiError(firstIssue(parsed.error, "Check the opening hours."), 400, "invalid_hours");
+  if (!parsed.success)
+    return apiError(firstIssue(parsed.error, "Check the opening hours."), 400, "invalid_hours");
   try {
     const owner = guarded.workspace.barber;
     const current = await getHours(owner);
     await setHours(owner, [...current, parsed.data]);
     const stored = (await hoursWithIds(owner)).find(
-      (row) => row.day === parsed.data.day && row.start === parsed.data.start && row.end === parsed.data.end,
+      (row) =>
+        row.day === parsed.data.day &&
+        row.start === parsed.data.start &&
+        row.end === parsed.data.end,
     );
-    return NextResponse.json({ ok: true as const, hour: { id: stored?.id ?? "", barber: owner, ...parsed.data } }, { status: 201 });
+    return NextResponse.json(
+      { ok: true as const, hour: { id: stored?.id ?? "", barber: owner, ...parsed.data } },
+      { status: 201 },
+    );
   } catch (error) {
-    return businessFailure(error, "Could not save the opening hours.", "hours_failed");
+    return requestFailure(error, "Could not save the opening hours.", "hours_failed");
   }
 }
 
@@ -76,7 +87,8 @@ export async function DELETE(request: NextRequest) {
   let body: Record<string, unknown> = {};
   if (!idParam) {
     const json = await readJson(request);
-    if (json.ok && typeof json.value === "object" && json.value) body = json.value as Record<string, unknown>;
+    if (json.ok && typeof json.value === "object" && json.value)
+      body = json.value as Record<string, unknown>;
   }
   const id = idParam || (typeof body.id === "string" ? body.id : "");
   const day = typeof body.day === "number" ? body.day : undefined;
@@ -85,12 +97,17 @@ export async function DELETE(request: NextRequest) {
   try {
     const owner = guarded.workspace.barber;
     const stored = await hoursWithIds(owner);
-    const row = id ? stored.find((r) => r.id === id) : stored.find((r) => r.day === day && r.start === start);
+    const row = id
+      ? stored.find((r) => r.id === id)
+      : stored.find((r) => r.day === day && r.start === start);
     if (!row) return apiError("Those opening hours no longer exist.", 404, "not_found");
     const current = await getHours(owner);
-    await setHours(owner, current.filter((w) => !(w.day === row.day && w.start === row.start && w.end === row.end)));
+    await setHours(
+      owner,
+      current.filter((w) => !(w.day === row.day && w.start === row.start && w.end === row.end)),
+    );
     return apiOk();
   } catch (error) {
-    return businessFailure(error, "Could not remove the opening hours.", "hours_failed");
+    return requestFailure(error, "Could not remove the opening hours.", "hours_failed");
   }
 }

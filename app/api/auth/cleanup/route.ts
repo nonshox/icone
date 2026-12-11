@@ -5,11 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { createSessionClient } from "@/lib/appwrite/server";
 import { SESSION_COOKIE, clearSessionCookieOptions } from "@/lib/auth/cookies";
-import {
-  CONTEXT_COOKIE,
-  WORKSPACE_COOKIE,
-  preferenceCookieOptions,
-} from "@/lib/workspace";
+import { CONTEXT_COOKIE, WORKSPACE_COOKIE, preferenceCookieOptions } from "@/lib/workspace";
 
 function safeNext(value: string | null): string {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/sign-in";

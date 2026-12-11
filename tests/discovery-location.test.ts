@@ -24,9 +24,17 @@ describe("matchesLocation", () => {
   it("falls back to names when the id columns are absent", () => {
     const candidate = { city: "Tashkent", district: "Chilonzor" };
 
-    expect(matchesLocation(candidate, filter({ cityId: "toshkent", locationNames: new Set(["Tashkent"]) }))).toBe(true);
     expect(
-      matchesLocation(candidate, filter({ districtId: "chilonzor", districtNames: new Set(["Chilonzor"]) })),
+      matchesLocation(
+        candidate,
+        filter({ cityId: "toshkent", locationNames: new Set(["Tashkent"]) }),
+      ),
+    ).toBe(true);
+    expect(
+      matchesLocation(
+        candidate,
+        filter({ districtId: "chilonzor", districtNames: new Set(["Chilonzor"]) }),
+      ),
     ).toBe(true);
   });
 
@@ -43,7 +51,10 @@ describe("matchesLocation", () => {
     expect(
       matchesLocation(
         { city: "Tashkent", district: "Yunusobod" },
-        filter({ regionId: "toshkent-shahri", regionNames: new Set(["Toshkent shahri", "Tashkent"]) }),
+        filter({
+          regionId: "toshkent-shahri",
+          regionNames: new Set(["Toshkent shahri", "Tashkent"]),
+        }),
       ),
     ).toBe(true);
   });

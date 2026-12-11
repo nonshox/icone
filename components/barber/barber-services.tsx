@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Clock3, Eye, EyeOff, Loader2, Pencil, Plus, Scissors, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -9,7 +9,6 @@ import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -21,15 +20,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { imageUrl } from "@/lib/client/files";
 import { formatPrice } from "@/lib/domain/time";
 import {
   useBarberServices,
@@ -40,7 +32,7 @@ import {
   type ServiceInput,
 } from "@/lib/api/barber-queries";
 
-import { Empty, FormError, LoadingRows, message, panelClass, ToggleRow } from "./barber-ui";
+import { Empty, FormError, LoadingRows, message, ToggleRow } from "./barber-ui";
 
 const BLANK = {
   name: "",
@@ -141,72 +133,98 @@ export function BarberServices() {
   }
 
   const pending = create.isPending || update.isPending;
+  const activeCount = services.data?.filter((service) => service.active).length ?? 0;
+  const hiddenCount = (services.data?.length ?? 0) - activeCount;
 
   return (
-    <div className="space-y-6">
-      <Card className={panelClass}>
-        <CardHeader className="flex-row items-start justify-between gap-3">
-          <div className="space-y-1">
-            <CardTitle>
-              <T k="work.services.menu" />
-            </CardTitle>
-            <CardDescription>
-              {services.data?.length ?? 0} <T k="barber.services" />
-            </CardDescription>
-          </div>
-          <Button type="button" size="sm" onClick={openCreate}>
-            <Plus className="size-4" aria-hidden />
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold tracking-tight">
+            <T k="work.services.menu" />
+          </h2>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {services.data?.length ?? 0} <T k="barber.services" />
+            {activeCount > 0 ? (
+              <>
+                {" · "}
+                {activeCount} <T k="common.open" />
+              </>
+            ) : null}
+            {hiddenCount > 0 ? (
+              <>
+                {" · "}
+                {hiddenCount} <T k="work.services.hidden" />
+              </>
+            ) : null}
+          </p>
+        </div>
+        <Button type="button" size="sm" className="shrink-0" onClick={openCreate}>
+          <Plus className="size-4" aria-hidden />
+          <span className="hidden sm:inline">
             <T k="work.services.addAction" />
-          </Button>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          {services.isPending ? (
-            <LoadingRows />
-          ) : services.isError ? (
-            <FormError text={message(services.error, t("work.loadError"))} />
-          ) : !services.data || services.data.length === 0 ? (
-            <Empty>{t("work.services.empty")}</Empty>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <T k="common.name" />
-                  </TableHead>
-                  <TableHead className="text-right">
-                    <T k="common.price" />
-                  </TableHead>
-                  <TableHead className="text-right">
-                    <T k="common.time" />
-                  </TableHead>
-                  <TableHead>
-                    <T k="common.status" />
-                  </TableHead>
-                  <TableHead className="text-right">
-                    <T k="work.agenda.actions" />
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {services.data.map((service) => (
-                  <TableRow key={service.id}>
-                    <TableCell className="font-medium">{service.name}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatPrice(service.price)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {service.time} {t("common.minutes")}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={service.active ? "secondary" : "outline"}>
-                        <T k={service.active ? "common.open" : "work.services.hidden"} />
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
+          </span>
+          <span className="sm:hidden">
+            <T k="common.add" />
+          </span>
+        </Button>
+      </div>
+
+      <div className="overflow-x-auto">
+        {services.isPending ? (
+          <LoadingRows />
+        ) : services.isError ? (
+          <FormError text={message(services.error, t("work.loadError"))} />
+        ) : !services.data || services.data.length === 0 ? (
+          <Empty>{t("work.services.empty")}</Empty>
+        ) : (
+          <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+            {services.data.map((service) => {
+              const photo = imageUrl(service.image);
+              return (
+                <li
+                  key={service.id}
+                  className="group overflow-hidden rounded-xl border border-border bg-card"
+                >
+                  <div className="relative h-28 overflow-hidden bg-muted">
+                    {photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={photo}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        onError={(event) => {
+                          event.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <span className="grid size-full place-items-center text-muted-foreground/60">
+                        <Scissors className="size-7" aria-hidden />
+                      </span>
+                    )}
+                    <Badge
+                      variant={service.active ? "secondary" : "outline"}
+                      className="absolute top-2 left-2 bg-card/90 backdrop-blur-sm"
+                    >
+                      <T k={service.active ? "common.open" : "work.services.hidden"} />
+                    </Badge>
+                  </div>
+
+                  <div className="space-y-2 p-3">
+                    {/* Actions sit on the title line, not in a separate column. */}
+                    <div className="flex items-start justify-between gap-1.5">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">{service.name}</p>
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {service.category}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-0.5">
                         <Button
                           type="button"
-                          size="icon-sm"
+                          size="icon-xs"
                           variant="ghost"
                           aria-label={`${t("common.edit")} ${service.name}`}
                           onClick={() => edit(service)}
@@ -215,8 +233,9 @@ export function BarberServices() {
                         </Button>
                         <Button
                           type="button"
-                          size="sm"
-                          variant="outline"
+                          size="icon-xs"
+                          variant="ghost"
+                          aria-label={`${t(service.active ? "work.services.hide" : "work.services.show")} ${service.name}`}
                           disabled={update.isPending}
                           onClick={() =>
                             update.mutate(
@@ -229,12 +248,13 @@ export function BarberServices() {
                             )
                           }
                         >
-                          <T k={service.active ? "work.services.hide" : "work.services.show"} />
+                          {service.active ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
                         </Button>
                         <Button
                           type="button"
-                          size="icon-sm"
-                          variant="destructive"
+                          size="icon-xs"
+                          variant="ghost"
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                           aria-label={`${t("common.remove")} ${service.name}`}
                           disabled={remove.isPending}
                           onClick={() =>
@@ -248,14 +268,29 @@ export function BarberServices() {
                           <Trash2 aria-hidden />
                         </Button>
                       </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+                    </div>
+
+                    {service.note ? (
+                      <p className="line-clamp-2 text-xs text-muted-foreground">{service.note}</p>
+                    ) : null}
+
+                    <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-2">
+                      <span className="text-sm font-semibold tabular-nums">
+                        {formatPrice(service.price)}
+                      </span>
+                      <span className="flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
+                        <Clock3 className="size-3" aria-hidden />
+                        {service.time} {t("common.minutes")}
+                        {service.buffer > 0 ? ` · +${service.buffer}` : ""}
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
 
       <Sheet
         open={open}

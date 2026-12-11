@@ -18,4 +18,15 @@ describe("i18n dictionaries", () => {
       }
     }
   });
+
+  it("keeps {placeholders} identical across locales", () => {
+    const placeholders = (value: string) =>
+      [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+
+    for (const key of Object.keys(dictionaries.uz)) {
+      const expected = placeholders(dictionaries.uz[key]);
+      expect(placeholders(dictionaries.ru[key]), `ru:${key}`).toEqual(expected);
+      expect(placeholders(dictionaries.en[key]), `en:${key}`).toEqual(expected);
+    }
+  });
 });

@@ -7,7 +7,7 @@ import { TABLES } from "@/lib/appwrite/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { WORKSPACE_COOKIE, pickActiveWorkspace } from "@/lib/workspace";
 
-import { get, list } from "./crud";
+import { list } from "./crud";
 import { ensureProfile, getProfile } from "./account";
 import { barbersForUser, type BarberRow } from "./professional";
 import type { Profile } from "./types";
@@ -56,18 +56,11 @@ export const getActor = cache(async (): Promise<Actor | null> => {
 
   let profile = await getProfile(user.id);
   if (!profile) {
-    profile = await ensureProfile({ $id: user.id, name: String(user.name ?? "Member"), phone: String(user.phone ?? "") });
-  } else if (profile.role !== "admin") {
-    // Repair: if v2 profile was auto-created as client before migration, preserve legacy admin role.
-    try {
-      const legacy = await get("users", user.id);
-      const legacyRole = typeof legacy?.role === "string" ? legacy.role : "";
-      if (legacyRole === "admin") {
-        const { update } = await import("./crud");
-        await update(TABLES.users, user.id, { role: "admin" });
-        profile = { ...profile, role: "admin" };
-      }
-    } catch {}
+    profile = await ensureProfile({
+      $id: user.id,
+      name: String(user.name ?? "Member"),
+      phone: String(user.phone ?? ""),
+    });
   }
   if (profile.state === "suspended") return null;
 
@@ -112,7 +105,7 @@ export function onBarber(actor: Actor | null, barberId: string): boolean {
 /** Professionals this actor may open in the calendar. */
 export async function readableBarbers(actor: Actor): Promise<string[]> {
   if (actor.profile.role === "admin") {
-    const rows = await list(TABLES.barbers, [Query.equal("status", "active"), Query.limit(100)]);
+    const rows = await list(TABLES.barbers, [Query.equal("state", "active"), Query.limit(100)]);
     return rows.map((row) => row.$id);
   }
   return actor.workspaces

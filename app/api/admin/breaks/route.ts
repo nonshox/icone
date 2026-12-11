@@ -5,10 +5,9 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
-import { audit } from "@/lib/domain/audit";
 import { get } from "@/lib/domain/crud";
 import { getBarber } from "@/lib/domain/professional";
-import { addBreak, allBreaks, ownedBreak, removeBreak } from "@/lib/domain/schedule";
+import { addBreak, allBreaks, removeBreak } from "@/lib/domain/schedule";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -40,7 +39,6 @@ export async function GET() {
       breaks: rows.map((row) => ({
         id: row.id,
         barber: row.owner,
-        scope: "barber",
         day: row.day,
         start: row.start,
         end: row.end,
@@ -55,22 +53,28 @@ export async function GET() {
 
 /** POST /api/admin/breaks — add a break inside the barber's working hours. */
 export async function POST(request: NextRequest) {
-  if (!isSameOrigin(request)) return apiError("This request came from an unexpected origin.", 403, "bad_origin");
+  if (!isSameOrigin(request))
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
   const limit = await rateLimit(`admin:breaks:${guard.actor.userId}`, 60, 10 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   let body: unknown;
-  try { body = await request.json(); } catch { return apiError("Invalid request body.", 400, "invalid_body"); }
+  try {
+    body = await request.json();
+  } catch {
+    return apiError("Invalid request body.", 400, "invalid_body");
+  }
   const parsed = createSchema.safeParse(body);
-  if (!parsed.success) return apiError(firstIssue(parsed.error, "Check the break details."), 400, "invalid_break");
+  if (!parsed.success)
+    return apiError(firstIssue(parsed.error, "Check the break details."), 400, "invalid_break");
 
   try {
     const barber = await getBarber(parsed.data.barber);
     if (!barber) return apiError("That barber does not exist.", 404, "no_barber");
 
-    const result = await addBreak({ owner: barber.id, scope: "barber", ...parsed.data });
+    const result = await addBreak({ owner: barber.id, ...parsed.data });
     if (!result.ok) {
       const message =
         result.code === "overlap"
@@ -81,7 +85,6 @@ export async function POST(request: NextRequest) {
       return apiError(message, 400, result.code);
     }
 
-    await audit({ actor: guard.actor.userId, action: "schedule.change", kind: "break", target: barber.id, detail: String(parsed.data.day) });
     return NextResponse.json({ ok: true as const, id: result.id }, { status: 201 });
   } catch (error) {
     console.error("[admin] break create failed", error);
@@ -91,7 +94,8 @@ export async function POST(request: NextRequest) {
 
 /** DELETE /api/admin/breaks?id=… */
 export async function DELETE(request: NextRequest) {
-  if (!isSameOrigin(request)) return apiError("This request came from an unexpected origin.", 403, "bad_origin");
+  if (!isSameOrigin(request))
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
 
@@ -101,9 +105,7 @@ export async function DELETE(request: NextRequest) {
   try {
     const row = await get(TABLES.breaks, id);
     if (!row) return apiError("That break no longer exists.", 404, "not_found");
-    const owned = ownedBreak(row);
     await removeBreak(id);
-    await audit({ actor: guard.actor.userId, action: "schedule.change", kind: "break", target: owned.owner, detail: "delete" });
     return apiOk();
   } catch (error) {
     console.error("[admin] break delete failed", error);

@@ -33,7 +33,12 @@ export default function FeatureOnlineBookingPage() {
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "icone", item: site },
               { "@type": "ListItem", position: 2, name: "Imkoniyatlar", item: `${site}/features` },
-              { "@type": "ListItem", position: 3, name: "Onlayn bron", item: `${site}/features/online-booking` },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: "Onlayn bron",
+                item: `${site}/features/online-booking`,
+              },
             ],
           },
         ]}
@@ -43,8 +48,9 @@ export default function FeatureOnlineBookingPage() {
           <p className="eyebrow-brand">Imkoniyat</p>
           <h1 className="page-title text-balance">Onlayn sartarosh bron qilish</h1>
           <p className="text-muted-foreground leading-relaxed">
-            icone’da mijozlar Toshkentdagi sartaroshlarni ko‘radi, xizmat narxi va davomiyligini solishtiradi, bo‘sh vaqtlarni
-            real vaqtda ko‘rib bron qiladi. Ro‘yxatdan o‘tish jarayoni Telegram orqali tez va oddiy.
+            icone’da mijozlar Toshkentdagi sartaroshlarni ko‘radi, xizmat narxi va davomiyligini
+            solishtiradi, bo‘sh vaqtlarni real vaqtda ko‘rib bron qiladi. Ro‘yxatdan o‘tish jarayoni
+            Telegram orqali tez va oddiy.
           </p>
           <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>Sartarosh profili, xizmatlar va jadvalni ko‘rish</li>
@@ -56,7 +62,10 @@ export default function FeatureOnlineBookingPage() {
             <Link href="/book" className={cn(buttonVariants({ size: "lg" }), "rounded-xl")}>
               Hozir bron qilish
             </Link>
-            <Link href="/features" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}>
+            <Link
+              href="/features"
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}
+            >
               Barcha imkoniyatlar
             </Link>
           </div>

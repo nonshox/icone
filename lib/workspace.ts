@@ -18,6 +18,7 @@ export const PREFERENCE_MAX_AGE = 60 * 60 * 24 * 365;
  * instead of resolving as a workspace slug.
  */
 export const WORKSPACE_TABS = [
+  "analytics",
   "appointments",
   "schedule",
   "services",

@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  bookingContactQuery,
   bookingCustomerQuery,
   bookingOwnerQuery,
   bookingTime,
@@ -43,8 +42,6 @@ describe("booking time representation", () => {
     expect(bookingOwnerQuery("b1")).toContain("barber");
     expect(bookingCustomerQuery("tg_1")).toContain("customer_id");
     expect(bookingCustomerQuery("tg_1")).toContain("user");
-    expect(bookingContactQuery("c1")).toContain("contact_id");
-    expect(bookingContactQuery("c1")).toContain("contact");
   });
 });
 
@@ -75,7 +72,6 @@ describe("toBooking", () => {
     );
 
     expect(booking.user).toBe("tg_1");
-    expect(booking.contact).toBe("c1");
     expect(booking.barber).toBe("b1");
     expect(booking.start).toBe(600);
     expect(booking.end).toBe(665);

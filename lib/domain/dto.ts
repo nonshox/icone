@@ -1,8 +1,6 @@
 import "server-only";
 
 import type {
-  Application,
-  AppState,
   Barber,
   BookingItemSnapshot,
   BookingRow,
@@ -55,13 +53,11 @@ export function publicBarber(barber: Barber): PublicBarber {
     verified: barber.verified,
     approved: barber.approved,
     featured: barber.featured,
-    address: barber.address,
+    placeId: barber.placeId,
+    region: barber.region,
     entrance: barber.entrance,
     city: barber.city,
     district: barber.district,
-    cityId: barber.cityId,
-    districtId: barber.districtId,
-    regionId: barber.regionId,
     lat: barber.lat,
     lng: barber.lng,
     started: barber.started,
@@ -176,7 +172,6 @@ export function customerBooking(row: BookingRow): CustomerBooking {
 
 export type StaffBooking = CustomerBooking & {
   user: string;
-  contact: string;
   source: Source;
   /** Internal note written by the professional; never sent to the customer. */
   private: string;
@@ -187,63 +182,8 @@ export function staffBooking(row: BookingRow): StaffBooking {
   return {
     ...customerBooking(row),
     user: row.user,
-    contact: row.contact,
     source: row.source,
     private: row.private,
-  };
-}
-
-/* ------------------------------------------------------------- application */
-
-export type CustomerApplication = {
-  id: string;
-  state: "approved" | "rejected" | "pending";
-  appState: AppState;
-  name: string;
-  city: string;
-  district: string;
-  address: string;
-  phone: string;
-  bio: string;
-  photo: string;
-  portfolio: string[];
-  lat: number;
-  lng: number;
-  note: string;
-  reason: string;
-  created: string;
-};
-
-/**
- * An application as its applicant may see it: the canonical state plus the
- * three labels the customer form understands. The review history (admin ids and
- * internal notes) and the published target stay on the admin side.
- */
-export function customerApplication(application: Application): CustomerApplication {
-  const state =
-    application.state === "approved"
-      ? "approved"
-      : application.state === "rejected" || application.state === "suspended"
-        ? "rejected"
-        : "pending";
-
-  return {
-    id: application.id,
-    state,
-    appState: application.state,
-    name: application.name,
-    city: application.city,
-    district: application.district,
-    address: application.address,
-    phone: application.phone,
-    bio: application.bio,
-    photo: application.photo,
-    portfolio: application.portfolio,
-    lat: application.lat,
-    lng: application.lng,
-    note: application.note || application.reason,
-    reason: application.reason,
-    created: application.created,
   };
 }
 

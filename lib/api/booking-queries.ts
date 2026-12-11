@@ -36,24 +36,8 @@ export function useBookings(options?: { scope?: "upcoming" | "past"; from?: stri
 }
 
 /**
- * One day of the staff calendar. An empty `barber` lets the server scope the
- * agenda to the signed-in professional (or every chair for an admin).
+ * One visit. The detail route already resolves its `reviewed` flag.
  */
-export function useAgenda(date: string, barber = "") {
-  return useQuery({
-    queryKey: keys.agenda(date, barber),
-    queryFn: () =>
-      api<{ bookings: BookingRow[] }>(
-        `/api/bookings?date=${date}${barber ? `&barber=${barber}` : ""}`,
-      ).then((r) => r.bookings),
-    enabled: Boolean(date),
-    staleTime: 5_000,
-    refetchInterval: 10_000,
-    refetchOnWindowFocus: true,
-  });
-}
-
-/** One visit. The detail route already resolves its `reviewed` flag. */
 export function useBooking(id: string) {
   return useQuery({
     queryKey: bookingKeys.detail(id),

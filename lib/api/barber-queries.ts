@@ -3,30 +3,50 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
 import type {
+  AgendaResponse,
   Barber,
   BookingRow,
-  Client,
   Notification,
   NotificationPrefs,
   PortfolioItem,
   Service,
+  Status,
 } from "@/lib/domain/types";
+import type { Stats } from "@/lib/domain/stats";
 
 import { optimizeImageFile } from "@/lib/client/image";
 
 import { api, ApiError } from "./client";
 
-export type { Barber, BookingRow, Client, Notification, NotificationPrefs, PortfolioItem, Service };
+export type { Barber, BookingRow, Notification, NotificationPrefs, PortfolioItem, Service };
 
-export type Customer = Client & { visits: number; last: string; name: string };
-export type CustomerDetail = Customer & {
+export type Customer = {
+  id: string;
+  /** Account id when this person has one, otherwise "". */
+  user: string;
+  barber: string;
+  name: string;
+  phone: string;
+  telegram: string;
+  avatar: string;
   visits: number;
   completed: number;
+  spend: number;
   last: string;
   services: string[];
+};
+export type CustomerDetail = Customer & {
+  customer: Customer;
+  bookings: CustomerBookingRow[];
+};
+export type CustomerBookingRow = {
+  id: string;
+  date: string;
+  time: string;
+  service: string;
+  status: Status;
+  price: number;
   note: string;
-  noteId: string;
-  bookings: BookingRow[];
 };
 export type NotificationRow = Notification;
 export type PortfolioInput = {
@@ -63,6 +83,8 @@ export const barberKeys = {
   portfolio: ["barber", "portfolio"] as const,
   notifications: ["barber", "notifications"] as const,
   settings: ["barber", "settings"] as const,
+  agenda: (workspace: string, date: string) => ["agenda", workspace, date, "day"] as const,
+  analytics: (range: number) => ["barber", "analytics", range] as const,
 };
 
 function refresh(client: QueryClient, catalogue = false) {
@@ -75,6 +97,33 @@ function refresh(client: QueryClient, catalogue = false) {
 
 /* ------------------------------------------------------------------ reads */
 
+/**
+ * The workspace day read model. Keyed by workspace so switching chairs can
+ * never show another workspace's cached agenda.
+ */
+export function useAgendaDay(date: string, workspace: string) {
+  return useQuery({
+    queryKey: barberKeys.agenda(workspace, date),
+    queryFn: () => api<AgendaResponse>(`/api/barber/agenda?date=${encodeURIComponent(date)}`),
+    enabled: Boolean(date && workspace),
+    staleTime: 5_000,
+    refetchInterval: 10_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+/** Real workspace aggregates for the selected window. */
+export function useBarberAnalytics(range: 7 | 30 | 90) {
+  return useQuery({
+    queryKey: barberKeys.analytics(range),
+    queryFn: () =>
+      api<{ stats: Stats; range: number }>(`/api/barber/analytics?range=${range}`).then(
+        (response) => response.stats,
+      ),
+    staleTime: 60_000,
+  });
+}
+
 export function useBarberServices() {
   return useQuery({
     queryKey: barberKeys.services,
@@ -86,6 +135,9 @@ export function useBarberCustomers() {
   return useQuery({
     queryKey: barberKeys.customers,
     queryFn: () => api<{ customers: Customer[] }>("/api/barber/customers").then((r) => r.customers),
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -97,6 +149,9 @@ export function useBarberCustomer(id: string) {
         (r) => r.customer,
       ),
     enabled: Boolean(id),
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -162,18 +217,6 @@ export function useDeleteBarberService() {
         method: "DELETE",
       }),
     onSuccess: () => refresh(client, true),
-  });
-}
-
-export function useSaveBarberNote() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (input: { client: string; note: string }) =>
-      api<{ client: Client }>("/api/barber/customers", {
-        method: "PATCH",
-        body: JSON.stringify(input),
-      }).then((r) => r.client),
-    onSuccess: () => refresh(client),
   });
 }
 

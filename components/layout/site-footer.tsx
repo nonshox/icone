@@ -41,7 +41,11 @@ export function SiteFooter() {
             {footerSections.map((section) => {
               const headingId = `footer-${section.title.replace(/\./g, "-")}`;
               return (
-                <section key={section.title} aria-labelledby={headingId} className="flex h-full flex-col">
+                <section
+                  key={section.title}
+                  aria-labelledby={headingId}
+                  className="flex h-full flex-col"
+                >
                   <h2
                     id={headingId}
                     className="mb-2 text-xs font-semibold tracking-[0.04em] text-foreground"

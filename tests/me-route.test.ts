@@ -9,9 +9,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) =>
-      name === "icone_context" && mocks.context.value
-        ? { value: mocks.context.value }
-        : undefined,
+      name === "icone_context" && mocks.context.value ? { value: mocks.context.value } : undefined,
   }),
 }));
 
@@ -73,17 +71,10 @@ describe("GET /api/me", () => {
     expect(body.capabilities).toEqual(["admin"]);
     expect(body.context).toBe("admin");
     expect(body.home).toBe("/admin");
-    expect(body.workspaces).toEqual([
-      { id: "b1", slug: "ali", name: "Ali", state: "active" },
-    ]);
+    expect(body.workspaces).toEqual([{ id: "b1", slug: "ali", name: "Ali", state: "active" }]);
     expect(body.activeWorkspace).toEqual({ id: "b1", slug: "ali", name: "Ali" });
     // No account id or contact data in the workspace summary.
-    expect(Object.keys(body.workspaces[0]).sort()).toEqual([
-      "id",
-      "name",
-      "slug",
-      "state",
-    ]);
+    expect(Object.keys(body.workspaces[0]).sort()).toEqual(["id", "name", "slug", "state"]);
   });
 
   it("lists multiple workspaces with the route-selected one active", async () => {
@@ -98,10 +89,7 @@ describe("GET /api/me", () => {
 
     const body = await (await GET()).json();
 
-    expect(body.workspaces.map((workspace: { id: string }) => workspace.id)).toEqual([
-      "b1",
-      "b2",
-    ]);
+    expect(body.workspaces.map((workspace: { id: string }) => workspace.id)).toEqual(["b1", "b2"]);
     expect(body.activeWorkspace.id).toBe("b2");
     expect(body.capabilities).toEqual([]);
     expect(body.context).toBe("barber");

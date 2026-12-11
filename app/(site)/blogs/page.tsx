@@ -70,20 +70,39 @@ export default function BlogsPage() {
       />
       <PageMain width="wide">
         <div className="max-w-3xl space-y-3">
-          <p className="eyebrow-brand"><T k="blog.eyebrow" /></p>
-          <h1 className="page-title"><T k="blog.title" /></h1>
-          <p className="max-w-2xl text-sm text-muted-foreground"><T k="blog.subtitle" /></p>
+          <p className="eyebrow-brand">
+            <T k="blog.eyebrow" />
+          </p>
+          <h1 className="page-title">
+            <T k="blog.title" />
+          </h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            <T k="blog.subtitle" />
+          </p>
         </div>
         <div className="mt-8">
           <BlogIndexView />
         </div>
         <section className="mt-12 rounded-2xl border border-border bg-card p-6 sm:p-8">
-          <h2 className="text-2xl font-semibold tracking-tight"><T k="blog.cta.title" /></h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground"><T k="blog.cta.body" /></p>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            <T k="blog.cta.title" />
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            <T k="blog.cta.body" />
+          </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/book" className={cn(buttonVariants(), "rounded-xl")}><T k="nav.book" /></Link>
-            <Link href="/services" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}><T k="nav.services" /></Link>
-            <Link href="/about" className={cn(buttonVariants({ variant: "ghost" }), "rounded-xl")}><T k="nav.about" /></Link>
+            <Link href="/book" className={cn(buttonVariants(), "rounded-xl")}>
+              <T k="nav.book" />
+            </Link>
+            <Link
+              href="/services"
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}
+            >
+              <T k="nav.services" />
+            </Link>
+            <Link href="/about" className={cn(buttonVariants({ variant: "ghost" }), "rounded-xl")}>
+              <T k="nav.about" />
+            </Link>
           </div>
         </section>
       </PageMain>

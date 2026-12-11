@@ -7,9 +7,12 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
 import { transition, toBookingRow, toBookingRows } from "@/lib/domain/appointment";
-import { audit } from "@/lib/domain/audit";
 import { getBooking, normalizeStatus, toBooking } from "@/lib/domain/booking";
+import { bookingOwnerQuery } from "@/lib/domain/booking-record";
 import { list } from "@/lib/domain/crud";
+import { appointmentParams, notify, notifyMany } from "@/lib/domain/notify";
+import { getBarber } from "@/lib/domain/professional";
+import { signalUser } from "@/lib/signals";
 import { isDate } from "@/lib/domain/time";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
@@ -55,7 +58,7 @@ export async function GET(request: NextRequest) {
   try {
     const queries: string[] = [Query.orderDesc("$createdAt"), Query.limit(200)];
     if (date) queries.unshift(Query.equal("date", date));
-    if (barber) queries.unshift(Query.equal("barber", barber));
+    if (barber) queries.unshift(bookingOwnerQuery(barber));
 
     const rows = await list(TABLES.bookings, queries);
     const bookings = rows.map(toBooking).filter((booking) => !wanted || booking.status === wanted);
@@ -115,15 +118,39 @@ export async function PATCH(request: NextRequest) {
       return apiError(result.message, result.status, result.code);
     }
 
-    await audit({
-      actor: guard.actor.userId,
-      action: "appointment.status",
-      kind: "booking",
-      target: booking.id,
-      detail: result.booking.status,
-    });
-
     const row = await toBookingRow(result.booking);
+
+    // An admin change is still a change the customer and the chair must see.
+    const params = appointmentParams({
+      date: row.date,
+      start: row.start,
+      barber: row.barberName,
+    });
+    const key =
+      result.booking.status === "cancelled"
+        ? "cancelled"
+        : result.booking.status === "confirmed"
+          ? "confirmed"
+          : null;
+    const chair = await getBarber(booking.barber).catch(() => null);
+    if (key && booking.user) {
+      await notify({
+        userId: booking.user,
+        key,
+        params,
+        link: `/bookings/${row.id}`,
+      }).catch((error) => console.error("[admin] customer notice failed", error));
+    }
+    if (key && chair?.user) {
+      await notifyMany([chair.user], { key, params, link: "/workspace" }).catch((error) =>
+        console.error("[admin] chair notice failed", error),
+      );
+    }
+
+    // The status changed even when no message was sent (completed, no-show).
+    await signalUser(booking.user, "booking");
+    if (chair?.user) await signalUser(chair.user, "booking");
+
     return apiOk({ booking: { ...row, userName: row.customerName } });
   } catch (error) {
     console.error("[admin] appointment update failed", error);

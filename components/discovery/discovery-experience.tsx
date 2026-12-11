@@ -1,20 +1,19 @@
 "use client";
 
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 
 import { T } from "@/components/i18n/t";
 import { ErrorState, LoadingRows } from "@/components/ui/app-state";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/use-t";
 import { useBookingSearch } from "@/lib/api/queries";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { ResultCard } from "@/components/book/result-card";
 
+import { DiscoverySearch, EMPTY_DISCOVERY } from "./discovery-search";
 import { bookPath } from "./query";
 
 const SERVICES = [
@@ -28,13 +27,8 @@ const SERVICES = [
 export function DiscoveryExperience() {
   const router = useRouter();
   const t = useT();
-  const [query, setQuery] = useState("");
+  const [value, setValue] = useState(EMPTY_DISCOVERY);
   const featured = useBookingSearch("/api/search?limit=3");
-
-  function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    router.push(bookPath(query));
-  }
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8">
@@ -50,34 +44,12 @@ export function DiscoveryExperience() {
             <T k="discovery.heroSubtitle" />
           </p>
 
-          <form
-            onSubmit={search}
-            className="mx-auto mt-6 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-card p-1.5 focus-within:border-primary/50 sm:flex-row sm:items-center"
-          >
-            <div className="relative min-w-0 flex-1">
-              <Label htmlFor="discovery-query" className="sr-only">
-                <T k="discovery.searchLabel" />
-              </Label>
-              <Search
-                className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <Input
-                id="discovery-query"
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t("discovery.servicePlaceholder")}
-                className="h-11 rounded-lg border-0 bg-transparent pr-4 pl-11 text-[15px] focus-visible:ring-0 sm:h-12"
-              />
-            </div>
-            <Button
-              type="submit"
-              className="h-11 w-full shrink-0 rounded-lg px-6 text-sm font-medium sm:h-12 sm:w-auto"
-            >
-              <T k="common.search" />
-            </Button>
-          </form>
+          <DiscoverySearch
+            value={value}
+            onChange={(patch) => setValue((current) => ({ ...current, ...patch }))}
+            onSubmit={(next) => router.push(bookPath(next))}
+            className="mx-auto mt-6 max-w-3xl text-left"
+          />
 
           <nav
             aria-label={t("discovery.browseServices")}

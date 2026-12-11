@@ -6,7 +6,11 @@ const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
 type Frequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
 
-function route(path: string, changeFrequency: Frequency, priority: number): MetadataRoute.Sitemap[number] {
+function route(
+  path: string,
+  changeFrequency: Frequency,
+  priority: number,
+): MetadataRoute.Sitemap[number] {
   return {
     url: `${site}${path}`,
     lastModified: new Date(),
@@ -63,7 +67,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as Frequency,
       priority: 0.7,
     }));
-    return [...staticRoutes, ...serviceRoutes, ...blogRoutes, ...cityRoutes, ...(await barberRoutes())];
+    return [
+      ...staticRoutes,
+      ...serviceRoutes,
+      ...blogRoutes,
+      ...cityRoutes,
+      ...(await barberRoutes()),
+    ];
   } catch {
     return [...staticRoutes, ...(await barberRoutes())];
   }
@@ -96,6 +106,3 @@ async function barberRoutes(): Promise<MetadataRoute.Sitemap> {
     return [];
   }
 }
-
-
-

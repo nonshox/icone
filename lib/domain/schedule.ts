@@ -47,10 +47,7 @@ function firstNum(row: Row, keys: string[]): number {
 function toHour(row: Row): HourRow {
   const legacyWeekday = num(row.weekday, 0);
   return {
-    day:
-      row.day !== undefined
-        ? num(row.day)
-        : Math.max(0, Math.min(6, (legacyWeekday || 1) - 1)),
+    day: row.day !== undefined ? num(row.day) : Math.max(0, Math.min(6, (legacyWeekday || 1) - 1)),
     start: firstNum(row, ["start", "start_minute"]),
     end: firstNum(row, ["end", "end_minute"]),
   };
@@ -88,7 +85,11 @@ export function normalizeWeeklyHours(
   const byDay = new Map<number, Array<{ start: number; end: number }>>();
 
   for (const window of windows) {
-    if (!Number.isFinite(window.day) || !Number.isFinite(window.start) || !Number.isFinite(window.end)) {
+    if (
+      !Number.isFinite(window.day) ||
+      !Number.isFinite(window.start) ||
+      !Number.isFinite(window.end)
+    ) {
       continue;
     }
     const day = Math.round(window.day);
@@ -116,22 +117,23 @@ export function normalizeWeeklyHours(
   return out;
 }
 
-export async function getHours(owner: string, _scope?: string): Promise<HourRow[]> {
-  void _scope;
+export async function getHours(owner: string): Promise<HourRow[]> {
   const rows = await list(TABLES.hours, [...ownerQueries(owner), Query.limit(MAX_ROWS)]);
   return rows.map(toHour).sort((a, b) => a.day - b.day || a.start - b.start);
 }
 
-export async function getBreaks(owner: string, _scope?: string): Promise<BreakRow[]> {
-  void _scope;
+export async function getBreaks(owner: string): Promise<BreakRow[]> {
   const rows = await list(TABLES.breaks, [...ownerQueries(owner), Query.limit(MAX_ROWS)]);
   return rows.map(toBreak).sort((a, b) => a.day - b.day || a.start - b.start);
 }
 
-export async function getDay(owner: string, date: string, _scope?: string): Promise<DayRow | null> {
-  void _scope;
+export async function getDay(owner: string, date: string): Promise<DayRow | null> {
   if (!isDate(date)) return null;
-  const rows = await list(TABLES.days, [...ownerQueries(owner), Query.equal("date", date), Query.limit(1)]);
+  const rows = await list(TABLES.days, [
+    ...ownerQueries(owner),
+    Query.equal("date", date),
+    Query.limit(1),
+  ]);
   return rows[0] ? toDay(rows[0]) : null;
 }
 
@@ -150,10 +152,8 @@ export function hourKey(window: { day: number; start: number; end: number }): st
  */
 export async function setHours(
   owner: string,
-  scopeOrWindows: string | Array<{ day: number; start: number; end: number }>,
-  windowsMaybe?: Array<{ day: number; start: number; end: number }>,
+  windows: Array<{ day: number; start: number; end: number }>,
 ): Promise<void> {
-  const windows = Array.isArray(scopeOrWindows) ? scopeOrWindows : (windowsMaybe ?? []);
   const desired = normalizeWeeklyHours(windows);
   const desiredKeys = new Set(desired.map(hourKey));
 
@@ -188,11 +188,13 @@ export async function listDays(owner: string, from = shopClock().date): Promise<
 /* -------------------------------------------------------------------- breaks */
 
 export type BreakWrite =
-  | { ok: true; id: string }
-  | { ok: false; code: "invalid" | "overlap" | "outside_hours" };
+  { ok: true; id: string } | { ok: false; code: "invalid" | "overlap" | "outside_hours" };
 
 /** Weekly windows for one weekday, applying the default when none exist. */
-async function windowsForDay(owner: string, day: number): Promise<Array<{ start: number; end: number }>> {
+async function windowsForDay(
+  owner: string,
+  day: number,
+): Promise<Array<{ start: number; end: number }>> {
   const hours = await getHours(owner);
   if (hours.length === 0) {
     return day >= 1 && day <= 6 ? [DEFAULT_WEEKDAY_WINDOW] : [];
@@ -210,7 +212,6 @@ async function windowsForDay(owner: string, day: number): Promise<Array<{ start:
  */
 export async function addBreak(input: {
   owner: string;
-  scope?: string;
   day: number;
   start: number;
   end: number;
@@ -255,7 +256,12 @@ export async function removeBreak(id: string): Promise<void> {
   await remove(TABLES.breaks, id);
 }
 
-export async function removeBreakForDay(owner: string, day: number, start: number, end: number): Promise<void> {
+export async function removeBreakForDay(
+  owner: string,
+  day: number,
+  start: number,
+  end: number,
+): Promise<void> {
   const rows = await list(TABLES.breaks, [
     ...ownerQueries(owner),
     Query.equal("day", Math.max(0, Math.min(6, day))),
@@ -304,7 +310,6 @@ export async function removeBreakForOwner(owner: string, id: string): Promise<bo
 
 export async function setDay(input: {
   owner: string;
-  scope?: string;
   date: string;
   open: boolean;
   start?: number;
@@ -344,14 +349,22 @@ export async function setDay(input: {
   await create(TABLES.days, data);
 }
 
-export async function clearDay(owner: string, scopeOrDate: string, dateMaybe?: string): Promise<void> {
-  const date = isDate(scopeOrDate) ? scopeOrDate : (dateMaybe ?? "");
+export async function clearDay(owner: string, date: string): Promise<void> {
   if (!isDate(date)) return;
-  const rows = await list(TABLES.days, [...ownerQueries(owner), Query.equal("date", date), Query.limit(10)]);
+  const rows = await list(TABLES.days, [
+    ...ownerQueries(owner),
+    Query.equal("date", date),
+    Query.limit(10),
+  ]);
   await Promise.all(rows.map((row) => remove(TABLES.days, row.$id)));
 }
 
-export async function closeRange(input: { owner: string; scope?: string; from: string; to: string; note?: string }): Promise<void> {
+export async function closeRange(input: {
+  owner: string;
+  from: string;
+  to: string;
+  note?: string;
+}): Promise<void> {
   if (!isDate(input.from) || !isDate(input.to)) return;
   let cur = input.from;
   let guard = 0;
@@ -406,6 +419,12 @@ export async function daysWithIds(owner: string): Promise<OwnedDay[]> {
   return rows.map(ownedDay);
 }
 
-export async function getBarberHours(owner: string) { return getHours(owner); }
-export async function getBarberBreaks(owner: string) { return getBreaks(owner); }
-export async function getBarberDays(owner: string, from?: string) { return listDays(owner, from); }
+export async function getBarberHours(owner: string) {
+  return getHours(owner);
+}
+export async function getBarberBreaks(owner: string) {
+  return getBreaks(owner);
+}
+export async function getBarberDays(owner: string, from?: string) {
+  return listDays(owner, from);
+}

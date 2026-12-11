@@ -10,37 +10,17 @@ import { EmptyState, ErrorState, LoadingRows, message } from "@/components/ui/ap
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDate, label } from "@/lib/domain/time";
-import { statusLabelKey, type BookingRow, type Status } from "@/lib/domain/types";
+import {
+  allowedTransitions,
+  statusActionKey,
+  type BookingRow,
+  type Status,
+} from "@/lib/domain/types";
 import { useT } from "@/lib/i18n/use-t";
 import { useSetStatus, useWorkspaceBookings } from "@/lib/api/queries";
 import { useLocaleStore } from "@/lib/store/locale";
 
-/** Only the transitions the domain accepts (mirrors the calendar actions). */
-const NEXT: Record<Status, Status[]> = {
-  pending: ["confirmed", "cancelled"],
-  confirmed: ["completed", "no_show", "cancelled"],
-  cancelled: [],
-  completed: [],
-  no_show: [],
-};
-
 const DATE_LOCALE = { uz: "uz-UZ", ru: "ru-RU", en: "en-GB" } as const;
-
-/** A button says what it will do, not the state it leads to. */
-function actionLabelKey(status: Status): string {
-  switch (status) {
-    case "confirmed":
-      return "work.agenda.accept";
-    case "completed":
-      return "work.agenda.done";
-    case "no_show":
-      return "work.agenda.noshow";
-    case "cancelled":
-      return "work.agenda.cancel";
-    default:
-      return statusLabelKey(status);
-  }
-}
 
 function serviceNames(row: BookingRow): string {
   const names = (row.itemDetails ?? []).map((item) => item.name).filter(Boolean);
@@ -67,14 +47,12 @@ export function ProfessionalBookings() {
   const bookings = useWorkspaceBookings();
   const setStatus = useSetStatus();
 
-  function change(id: string, status: Status) {
+  function change(id: string, status: Status, from: Status) {
     setStatus.mutate(
       { id, status },
       {
         onSuccess: () =>
-          toast.success(
-            `${t("work.agenda.toastStatus")}: ${t(actionLabelKey(status))}`,
-          ),
+          toast.success(`${t("work.agenda.toastStatus")}: ${t(statusActionKey(status, from))}`),
         onError: (error) =>
           toast.error(t("work.toast.failed"), {
             description: message(error, t("common.tryAgain")),
@@ -95,7 +73,12 @@ export function ProfessionalBookings() {
       />
     );
   } else if ((bookings.data ?? []).length === 0) {
-    body = <EmptyState title={<T k="workspace.nav.appointments" />} description={<T k="visits.empty" />} />;
+    body = (
+      <EmptyState
+        title={<T k="workspace.nav.appointments" />}
+        description={<T k="visits.empty" />}
+      />
+    );
   } else {
     body = group(bookings.data ?? []).map(([date, list]) => (
       <section key={date}>
@@ -116,16 +99,16 @@ export function ProfessionalBookings() {
               </span>
               <StatusBadge status={row.status} />
               <span className="flex flex-wrap gap-1">
-                {NEXT[row.status].map((status) => (
+                {allowedTransitions(row.status).map((status) => (
                   <Button
                     key={status}
                     type="button"
                     size="xs"
                     variant="outline"
                     disabled={setStatus.isPending}
-                    onClick={() => change(row.id, status)}
+                    onClick={() => change(row.id, status, row.status)}
                   >
-                    {t(actionLabelKey(status))}
+                    {t(statusActionKey(status, row.status))}
                   </Button>
                 ))}
               </span>

@@ -8,7 +8,6 @@ import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
 import { createService, getService, toService, updateService } from "@/lib/domain/catalog";
 import { getBarber, getBarbers } from "@/lib/domain/professional";
-import { audit } from "@/lib/domain/audit";
 import { list } from "@/lib/domain/crud";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
@@ -112,7 +111,7 @@ export async function POST(request: NextRequest) {
   try {
     const data = parsed.data;
     const barber = await getBarber(data.barber);
-    if (!barber || "") {
+    if (!barber) {
       return apiError("Choose a solo barber.", 400, "invalid_barber");
     }
     const service = await createService({
@@ -121,13 +120,6 @@ export async function POST(request: NextRequest) {
       price: data.price,
       time: data.time,
       barber: data.barber,
-    });
-    await audit({
-      actor: guard.actor.userId,
-      action: "settings.change",
-      kind: "service",
-      target: service.id,
-      detail: "created",
     });
     return NextResponse.json({ ok: true as const, service }, { status: 201 });
   } catch (error) {
@@ -164,7 +156,7 @@ export async function PATCH(request: NextRequest) {
     const data = parsed.data;
     const existing = await getService(data.id);
     const barber = existing?.barber ? await getBarber(existing.barber) : null;
-    if (!existing || "" || !barber || "") {
+    if (!existing || !barber) {
       return apiError("Service not found.", 404, "not_found");
     }
 
@@ -178,13 +170,6 @@ export async function PATCH(request: NextRequest) {
             time: data.time,
           });
 
-    await audit({
-      actor: guard.actor.userId,
-      action: "settings.change",
-      kind: "service",
-      target: data.id,
-      detail: data.op,
-    });
     return apiOk({ service });
   } catch (error) {
     console.error("[admin] service update failed", error);

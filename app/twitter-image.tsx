@@ -16,30 +16,30 @@ export default function TwitterImage() {
   const description = metaText("meta.site.description");
 
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "72px",
-          background: BG,
-          color: FG,
-          fontFamily: "sans-serif",
-        }}
-      >
-        <div style={{ fontSize: "34px", fontWeight: 700, letterSpacing: "-0.02em" }}>icone</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "18px", maxWidth: "900px" }}>
-          <div style={{ fontSize: "62px", fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.03em" }}>
-            {title}
-          </div>
-          <div style={{ fontSize: "28px", color: MUTED, lineHeight: 1.3 }}>{description}</div>
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: "72px",
+        background: BG,
+        color: FG,
+        fontFamily: "sans-serif",
+      }}
+    >
+      <div style={{ fontSize: "34px", fontWeight: 700, letterSpacing: "-0.02em" }}>icone</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "18px", maxWidth: "900px" }}>
+        <div
+          style={{ fontSize: "62px", fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.03em" }}
+        >
+          {title}
         </div>
-        <div style={{ fontSize: "24px", color: MUTED }}>icone.uz</div>
+        <div style={{ fontSize: "28px", color: MUTED, lineHeight: 1.3 }}>{description}</div>
       </div>
-    ),
+      <div style={{ fontSize: "24px", color: MUTED }}>icone.uz</div>
+    </div>,
     { ...size },
   );
 }

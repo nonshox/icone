@@ -29,7 +29,9 @@ export function AdminFrame({
     <PageMain width="wide">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 space-y-1">
-          <h1 className="page-title"><T k={titleKey} /></h1>
+          <h1 className="page-title">
+            <T k={titleKey} />
+          </h1>
         </div>
       </div>
 

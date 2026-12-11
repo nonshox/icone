@@ -12,6 +12,8 @@ import {
 import { useT } from "@/lib/i18n/use-t";
 import type { NavItem } from "@/lib/navigation-context";
 
+import { NAV_ICONS } from "./nav-icons";
+
 /**
  * One icon that opens a group of related destinations.
  *
@@ -59,11 +61,19 @@ export function NavChildrenMenu({
         ) : null}
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} side={side} className={contentClassName}>
-        {item.children?.map((child) => (
-          <DropdownMenuItem key={child.key} render={child.href ? <Link href={child.href} /> : undefined}>
-            {t(child.labelKey)}
-          </DropdownMenuItem>
-        ))}
+        {item.children?.map((child) => {
+          const Icon = NAV_ICONS[child.key];
+          return (
+            <DropdownMenuItem
+              key={child.key}
+              render={child.href ? <Link href={child.href} /> : undefined}
+              className="gap-2"
+            >
+              {Icon ? <Icon className="size-4 text-muted-foreground" aria-hidden /> : null}
+              {t(child.labelKey)}
+            </DropdownMenuItem>
+          );
+        })}
       </DropdownMenuContent>
     </DropdownMenu>
   );

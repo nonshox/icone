@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
 import { EmptyState, ErrorState, LoadingRows, message } from "@/components/ui/app-state";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,7 @@ import {
   type AvailabilityQuote,
 } from "@/lib/api/queries";
 import { useShopDate } from "@/lib/client/date";
+import { imageUrl } from "@/lib/client/files";
 import { priceOf, visitPrice } from "@/lib/domain/pricing";
 import { addDays, formatDate, formatPrice, label, weekday } from "@/lib/domain/time";
 import type { Barber, Service } from "@/lib/domain/types";
@@ -41,6 +43,16 @@ const RECOVERY_DAYS = 14;
 const OTHER_BARBER_DAYS = 7;
 /** Draft params own the sign-in round trip; discovery filters ride along. */
 const DRAFT_PARAMS = new Set(["barber", "services", "service", "date", "start", "note"]);
+
+/**
+ * Display grouping only: slot starts are shop-local minutes from midnight.
+ * No availability decision is made here.
+ */
+const SLOT_GROUPS = [
+  { key: "booking.morning", from: 0, to: 12 * 60 },
+  { key: "booking.afternoon", from: 12 * 60, to: 17 * 60 },
+  { key: "booking.evening", from: 17 * 60, to: 24 * 60 },
+] as const;
 
 function Section({
   title,
@@ -153,6 +165,23 @@ export function BookingForm() {
         .map((id) => services.data?.find((item) => item.id === id))
         .filter((item): item is Service => !!item),
     );
+  const totalTime =
+    quote.data?.time ??
+    servicesInDraft.reduce((sum, id) => {
+      const item = services.data?.find((service) => service.id === id);
+      return sum + (item?.time ?? 0);
+    }, 0);
+  const reviewServices = resolved.length
+    ? resolved
+    : servicesInDraft.map((id) => {
+        const item = services.data?.find((service) => service.id === id);
+        return {
+          id,
+          name: item?.name ?? id,
+          price: item ? priceOf(item) : 0,
+          time: item?.time ?? 0,
+        };
+      });
   const slotValid = quote.data?.slots?.some((slot) => slot.start === start) ?? false;
   const ready =
     servicesInDraft.length > 0 && Boolean(matchedBarber && date && start !== null) && slotValid;
@@ -337,6 +366,7 @@ export function BookingForm() {
           {steps.map((key, index) => {
             const available = availableSteps[index];
             const active = activeStep === index;
+            const done = index < activeStep;
             return (
               <li key={key} className="min-w-0">
                 <button
@@ -345,7 +375,7 @@ export function BookingForm() {
                   disabled={!available}
                   onClick={() => setActiveStep(index)}
                   className={cn(
-                    "flex h-9 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-center transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
+                    "flex h-10 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
                     active
                       ? "bg-primary/10 text-primary"
                       : available
@@ -355,13 +385,15 @@ export function BookingForm() {
                 >
                   <span
                     className={cn(
-                      "grid size-4 place-items-center rounded-full text-[10px] font-medium",
+                      "grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold tabular-nums",
                       active
                         ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground",
+                        : done
+                          ? "bg-primary/15 text-primary"
+                          : "bg-muted text-muted-foreground",
                     )}
                   >
-                    {index + 1}
+                    {done ? <Check className="size-3" aria-hidden /> : index + 1}
                   </span>
                   <span className="truncate text-[11px] font-medium sm:text-xs">
                     <T k={key} />
@@ -376,7 +408,19 @@ export function BookingForm() {
       <div className="space-y-5 px-4 py-3">
         {activeStep === 0 ? (
           <Section
-            title={<T k="booking.services" />}
+            title={
+              <span className="flex items-center gap-2">
+                <T k="booking.services" />
+                {servicesInDraft.length > 0 ? (
+                  <Badge
+                    variant="secondary"
+                    className="h-5 rounded-full px-1.5 text-[10px] tabular-nums"
+                  >
+                    {servicesInDraft.length}
+                  </Badge>
+                ) : null}
+              </span>
+            }
             action={
               servicesInDraft.length > 0 ? (
                 <Button
@@ -405,34 +449,77 @@ export function BookingForm() {
                 {visibleServices.map((item) => {
                   const selected = servicesInDraft.includes(item.id);
                   const offer = resolved.find((entry) => entry.id === item.id);
+                  const minutes = offer?.time ?? item.time;
                   return (
-                    <Button
+                    <button
                       key={item.id}
                       type="button"
-                      variant={selected ? "default" : "outline"}
-                      size="sm"
                       aria-pressed={selected}
                       onClick={() => toggleService(item.id)}
-                      className="h-auto min-h-9 w-full justify-start gap-2 rounded-lg py-1.5 font-normal"
+                      className={cn(
+                        "flex min-h-11 w-full items-start gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                        selected
+                          ? "border-primary/60 bg-primary/5"
+                          : "border-border bg-card hover:bg-muted/40",
+                      )}
                     >
                       <span
                         aria-hidden
-                        className={cn(
-                          "grid size-4 shrink-0 place-items-center rounded border",
-                          selected ? "border-primary bg-primary/20" : "border-muted-foreground/30",
-                        )}
+                        className="relative mt-0.5 size-9 shrink-0 overflow-hidden rounded-lg bg-muted"
                       >
-                        {selected ? <Check className="size-3" aria-hidden /> : null}
+                        {item.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={imageUrl(item.image)}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="size-full object-cover"
+                            onError={(event) => {
+                              event.currentTarget.style.display = "none";
+                            }}
+                          />
+                        ) : (
+                          <span className="grid size-full place-items-center text-muted-foreground">
+                            <Scissors className="size-4" aria-hidden />
+                          </span>
+                        )}
+                        {selected ? (
+                          <span className="absolute inset-0 grid place-items-center bg-primary/55 text-primary-foreground">
+                            <Check className="size-4" aria-hidden />
+                          </span>
+                        ) : null}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-left">{item.name}</span>
-                      <span className="shrink-0 text-xs tabular-nums">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">{item.name}</span>
+                        <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                          <Clock3 className="size-3" aria-hidden />
+                          {minutes} {t("common.minutes")}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-sm font-semibold tabular-nums">
                         {formatPrice(priceOf(offer ?? item))}
                       </span>
-                    </Button>
+                    </button>
                   );
                 })}
               </div>
             )}
+
+            {servicesInDraft.length > 0 ? (
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs">
+                <span className="text-muted-foreground">
+                  {t("booking.selectedCount").replace("{n}", String(servicesInDraft.length))}
+                </span>
+                <span className="flex items-center gap-3 font-medium tabular-nums">
+                  <span className="flex items-center gap-1 text-muted-foreground">
+                    <Clock3 className="size-3" aria-hidden />
+                    {totalTime} {t("common.minutes")}
+                  </span>
+                  <span>{formatPrice(totalPrice)}</span>
+                </span>
+              </div>
+            ) : null}
           </Section>
         ) : null}
 
@@ -441,39 +528,63 @@ export function BookingForm() {
             <Section
               title={<T k="booking.date" />}
               action={
-                <span className="text-xs text-muted-foreground">{t("booking.timezone")}</span>
+                <span className="text-[11px] text-muted-foreground">{t("booking.timezone")}</span>
               }
             >
-              <div className="flex flex-wrap gap-2">
-                {days.map((day) => (
-                  <Button
-                    key={day}
-                    type="button"
-                    size="sm"
-                    variant={date === day ? "default" : "outline"}
-                    aria-pressed={date === day}
-                    aria-label={`${t(`day.${weekday(day)}`)} · ${formatDate(day)}`}
-                    onClick={() => setDate(day)}
-                    className="h-8 flex-col gap-0 rounded-lg px-2 py-1"
-                  >
-                    <span className="text-[10px] opacity-80">
-                      {t(`day.${weekday(day)}`).slice(0, 3)}
-                    </span>
-                    <span className="text-xs font-medium tabular-nums">{Number(day.slice(8))}</span>
-                  </Button>
-                ))}
+              <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {days.map((day) => {
+                  const selected = date === day;
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      aria-pressed={selected}
+                      aria-label={`${t(`day.${weekday(day)}`)} · ${formatDate(day)}`}
+                      onClick={() => setDate(day)}
+                      className={cn(
+                        "flex h-14 w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                        selected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-card hover:bg-muted",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "text-[10px] font-medium uppercase",
+                          selected ? "opacity-90" : "text-muted-foreground",
+                        )}
+                      >
+                        {day === shopDate
+                          ? t("common.today")
+                          : t(`day.${weekday(day)}`).slice(0, 3)}
+                      </span>
+                      <span className="text-sm font-semibold tabular-nums">
+                        {Number(day.slice(8))}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               <DatePicker
                 value={date}
                 min={shopDate}
                 max={maxDate}
                 onChange={setDate}
-                className="h-9 w-52"
+                className="h-9 w-full sm:w-52"
                 placeholder={t("booking.orPickDate")}
               />
             </Section>
 
-            <Section title={<T k="booking.time" />}>
+            <Section
+              title={<T k="booking.time" />}
+              action={
+                quote.data ? (
+                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                    {quote.data.time} {t("common.minutes")}
+                  </span>
+                ) : undefined
+              }
+            >
               {servicesInDraft.length === 0 || !matchedBarber ? (
                 <EmptyState description={<T k="booking.pickServiceBarber" />} />
               ) : quote.isPending ? (
@@ -484,30 +595,52 @@ export function BookingForm() {
                   onRetry={() => void quote.refetch()}
                 />
               ) : quote.data && quote.data.slots.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {quote.data.slots.map((slot) => (
-                    <Button
-                      key={slot.start}
-                      type="button"
-                      size="sm"
-                      variant={start === slot.start ? "default" : "outline"}
-                      aria-pressed={start === slot.start}
-                      className="w-16 tabular-nums"
-                      onClick={() => setStart(slot.start)}
-                    >
-                      {slot.label}
-                    </Button>
-                  ))}
+                <div className="space-y-3">
+                  {SLOT_GROUPS.map((group) => {
+                    const slots =
+                      quote.data?.slots.filter(
+                        (slot) => slot.start >= group.from && slot.start < group.to,
+                      ) ?? [];
+                    if (slots.length === 0) return null;
+                    return (
+                      <div key={group.key} className="space-y-1.5">
+                        <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                          {t(group.key)}
+                        </p>
+                        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+                          {slots.map((slot) => (
+                            <Button
+                              key={slot.start}
+                              type="button"
+                              size="sm"
+                              variant={start === slot.start ? "default" : "outline"}
+                              aria-pressed={start === slot.start}
+                              className="h-9 rounded-lg px-0 tabular-nums"
+                              onClick={() => setStart(slot.start)}
+                            >
+                              {slot.label}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : start !== null && quote.data ? (
                 <p role="status" className="text-sm text-destructive">
                   <T k="booking.slotTaken" />
                 </p>
               ) : (
-                <div className="space-y-3 rounded-lg border border-border p-3">
-                  <p className="text-sm text-muted-foreground">
-                    <T k="booking.noTimes" />
-                  </p>
+                <div className="space-y-3 rounded-xl border border-dashed border-border bg-muted/20 p-3">
+                  <div className="flex items-start gap-2">
+                    <CalendarDays
+                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
+                    <p className="text-sm text-muted-foreground">
+                      <T k="booking.noTimes" />
+                    </p>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
@@ -542,123 +675,150 @@ export function BookingForm() {
         {activeStep === reviewStep ? (
           <div className="space-y-4">
             <Section title={<T k="booking.details" />}>
-              <div className="space-y-2">
-                <Label htmlFor="booking-note">
-                  <T k="booking.noteOptional" />
-                </Label>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="booking-note">
+                    <T k="booking.noteOptional" />
+                  </Label>
+                  <span className="text-[10px] tabular-nums text-muted-foreground">
+                    {note.length}/200
+                  </span>
+                </div>
                 <Textarea
                   id="booking-note"
                   value={note}
                   maxLength={200}
+                  rows={3}
                   placeholder={t("booking.notePlaceholder")}
                   onChange={(event) => setNote(event.target.value)}
                 />
               </div>
             </Section>
-            <dl className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm">
-              <div>
-                <dt className="text-xs text-muted-foreground">
-                  <T k="booking.services" />
-                </dt>
-                <dd className="break-words font-medium">{selectedNames.join(" + ")}</dd>
+
+            <div className="overflow-hidden rounded-xl border border-border bg-card">
+              <div className="flex items-center gap-3 border-b border-border px-3 py-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                  <Scissors className="size-4" aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{summaryBarber}</p>
+                  <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground tabular-nums">
+                    <CalendarDays className="size-3" aria-hidden />
+                    {formatDate(date)} · {start !== null ? label(start) : "—"}
+                  </p>
+                </div>
               </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">
-                  <T k="booking.barber" />
-                </dt>
-                <dd className="font-medium">{summaryBarber}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">
-                  <T k="booking.dateTime" />
-                </dt>
-                <dd className="font-medium tabular-nums">
-                  {formatDate(date)} · {start !== null ? label(start) : "—"}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3 border-t border-border pt-2">
-                <dt className="text-xs text-muted-foreground">
+              <ul className="divide-y divide-border">
+                {reviewServices.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
+                  >
+                    <span className="min-w-0 truncate">{item.name}</span>
+                    <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                      {item.time} {t("common.minutes")}
+                    </span>
+                    <span className="shrink-0 font-medium tabular-nums">
+                      {formatPrice(item.price)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-3 py-2.5">
+                <span className="text-xs text-muted-foreground">
                   <T k="common.price" />
-                </dt>
-                <dd className="font-semibold tabular-nums">{formatPrice(totalPrice)}</dd>
+                </span>
+                <span className="text-sm font-semibold tabular-nums">
+                  {formatPrice(totalPrice)}
+                </span>
               </div>
-            </dl>
+            </div>
+
+            <p className="text-[11px] text-muted-foreground">{t("booking.cancelPolicy")}</p>
           </div>
         ) : null}
       </div>
 
       <SheetFooter className="sticky bottom-0 z-10">
-        <div className="space-y-2 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
-              <Scissors className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">
-                {selectedNames.length > 0 ? selectedNames.join(" + ") : t("booking.noService")}
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">
+              {selectedNames.length > 0 ? selectedNames.join(" + ") : t("booking.noService")}
+            </p>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground tabular-nums">
+              <span className="flex items-center gap-1">
+                <Clock3 className="size-3" aria-hidden />
+                {quote.data ? `${quote.data.time} ${t("common.minutes")}` : "—"}
               </span>
-            </span>
-            <span className="font-medium tabular-nums">{formatPrice(totalPrice)}</span>
+              <span className="flex items-center gap-1">
+                <CalendarDays className="size-3" aria-hidden />
+                {date ? formatDate(date) : "—"}
+                {start !== null ? ` · ${label(start)}` : ""}
+              </span>
+            </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-2">
-              <Clock3 className="size-3.5" aria-hidden />
-              {t("booking.visitTime")}:{" "}
-              {quote.data ? `${quote.data.time} ${t("common.minutes")}` : "—"}
-            </span>
-            <span className="flex items-center gap-2">
-              <CalendarDays className="size-3.5" aria-hidden />
-              {date ? formatDate(date) : "—"}
-              {start !== null ? ` · ${label(start)}` : ""}
-            </span>
-          </div>
-          {activeStep === steps.length - 1 ? (
-            <p className="text-xs text-muted-foreground">{t("booking.cancelPolicy")}</p>
-          ) : null}
-          {authUnavailable ? (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center gap-2 text-xs text-destructive"
-            >
-              <span>{t("booking.authUnavailable")}</span>
-              <Button type="button" size="xs" variant="outline" onClick={() => void me.refetch()}>
-                <T k="common.tryAgain" />
-              </Button>
-            </div>
-          ) : null}
+          <span className="shrink-0 text-base font-semibold tabular-nums">
+            {formatPrice(totalPrice)}
+          </span>
         </div>
+
+        {authUnavailable ? (
+          <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive">
+            <span>{t("booking.authUnavailable")}</span>
+            <Button type="button" size="xs" variant="outline" onClick={() => void me.refetch()}>
+              <T k="common.tryAgain" />
+            </Button>
+          </div>
+        ) : null}
+
         {activeStep === steps.length - 1 ? (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {t("booking.cutoffHint").replace(
               "{minutes}",
               String((selectedBarber as { cutoff?: number } | undefined)?.cutoff ?? 120),
             )}
           </p>
         ) : null}
-        {activeStep < steps.length - 1 ? (
-          <Button
-            className="w-full"
-            size="lg"
-            disabled={!canContinue}
-            onClick={() => setActiveStep((step) => step + 1)}
-          >
-            <T k="common.continue" />
-          </Button>
-        ) : (
-          <Button
-            className="w-full"
-            size="lg"
-            disabled={!ready || create.isPending || me.isPending || authUnavailable}
-            onClick={submit}
-          >
-            {create.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-            {create.isPending ? (
-              <T k="common.loading" />
-            ) : guest ? (
-              <T k="booking.signInToConfirm" />
-            ) : (
-              <T k="booking.confirm" />
-            )}
-          </Button>
-        )}
+
+        <div className="flex gap-2">
+          {activeStep > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="flex-1"
+              onClick={() => setActiveStep((step) => step - 1)}
+            >
+              <T k="common.back" />
+            </Button>
+          ) : null}
+          {activeStep < steps.length - 1 ? (
+            <Button
+              className="flex-1"
+              size="lg"
+              disabled={!canContinue}
+              onClick={() => setActiveStep((step) => step + 1)}
+            >
+              <T k="common.continue" />
+            </Button>
+          ) : (
+            <Button
+              className="flex-1"
+              size="lg"
+              disabled={!ready || create.isPending || me.isPending || authUnavailable}
+              onClick={submit}
+            >
+              {create.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+              {create.isPending ? (
+                <T k="common.loading" />
+              ) : guest ? (
+                <T k="booking.signInToConfirm" />
+              ) : (
+                <T k="booking.confirm" />
+              )}
+            </Button>
+          )}
+        </div>
       </SheetFooter>
     </>
   );

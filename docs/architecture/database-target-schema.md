@@ -58,22 +58,26 @@ Other collection ids are already clear enough (`bookings`, `services`,
 - Purpose: professional profile and workspace.
 - Canonical attributes: `user` (owner account, non-unique key), `name`,
   `title`, `slug` (unique), `bio`, `photo`, `phone`, `telegram`, `social`,
-  `address`, `entrance`, `city`, `district`, `city_id`, `district_id`,
-  `region_id`, `location` (point), `timezone`, `status`
-  (`pending|active|suspended`), `verified`, `featured`, `confirm`, `step`,
-  `buffer`, `cutoff`, `showPhone`, `showTelegram`, `started`, timestamps.
-- Remove after backfill: `state` (use `status`), `rating` (derive from published
-  reviews), `views` (analytics only if ever implemented).
-- Add only if the product needs them: `city_id`, `district_id`, `region_id`
-  (the code already sends them and the schema rejects them), `cover` (the
-  discovery card reads it; either add it or remove the read).
-- Derive: `years` from `started`; keep `slug` permanent.
-- Indexes: `slug` unique, `user` **key (not unique)**, `status`, `city`,
-  `district`, `featured`, `browse(status,city,district,featured)`.
-- Why: `user` unique blocks multiple workspaces and unlinked rows; `state` and
-  `status` disagree; location ids cannot be stored today.
-- Modules: `professional.ts`, `access.ts`, `public-profile.ts`, discovery,
-  booking, admin.
+  `placeId` (the one address key, most specific places row), `entrance`,
+  `location` (point), `timezone`, `state` (`pending|active|suspended`),
+  `verified`, `featured`, `confirm`, `step`, `buffer`, `cutoff`, `showPhone`,
+  `showTelegram`, `started`, timestamps.
+- Removed: `address`, `city`, `district` (backfilled into `placeId`),
+  `status` (duplicate of `state`), together with the `city`, `district` and
+  `browse(status,city,district,featured)` indexes. `scripts/barbers-location-schema.mjs`
+  performs the backfill and the drop.
+- Remove after backfill: `rating` (derive from published reviews), `views`
+  (analytics only if ever implemented).
+- Add only if the product needs them: `cover` (the discovery card reads it;
+  either add it or remove the read).
+- Derive: `region`/`city`/`district` names from `placeId` (`placeNames()`);
+  `years` from `started`; keep `slug` permanent.
+- Indexes: `slug` unique, `user` **key (not unique)**, `state`, `featured`.
+- Why: `user` unique blocks multiple workspaces and unlinked rows; one address
+  key plus one map point replaces the string columns; `state` and `status`
+  disagreed.
+- Modules: `professional.ts`, `directory.ts`, `access.ts`, `public-profile.ts`,
+  discovery, booking, admin.
 - Data affected: all barber rows; the `user` index must be recreated
   non-unique, which requires a schema operation and a rollback point.
 
@@ -219,8 +223,8 @@ Other collection ids are already clear enough (`bookings`, `services`,
 | --- | --- | --- |
 | Account identity | `users.$id` (auth id) | — |
 | Workspace owner | `barbers.user` | `$id` legacy assumption |
-| Workspace state | `barbers.status` | `state` |
-| Workspace location | `location` (point) + place ids | `lat`/`lng` code fields |
+| Workspace state | `barbers.state` | `status` |
+| Workspace location | `placeId` + `location` (point) | `address`/`city`/`district`, `lat`/`lng` code fields |
 | Service | `services.barber_id` + v2 fields | six v1 pairs |
 | Weekly schedule | `hours` | `working_hours` |
 | Breaks | `breaks` | `working_hours.breaks`, `day_overrides.breaks` |
@@ -257,7 +261,7 @@ Required indexes (minimum):
 
 ```
 users(role), users(state)
-barbers(slug) unique, barbers(user), barbers(status), barbers(city,district)
+barbers(slug) unique, barbers(user), barbers(state), barbers(placeId)
 services(barber_id, active, sort_order)
 hours(owner, day), breaks(owner, day), days(owner, date) unique
 bookings(barber_id, date, status, start_minute)
@@ -279,7 +283,7 @@ support(status), support(sender_id)
 | --- | --- | --- | --- | --- |
 | `barbers.user` unique → key | multi-workspace, unlink | unique index | A6 model | index rebuild; duplicate check |
 | Drop `barbers.state` | one state | `state` | backfill | every barber row |
-| Add place ids or remove writes | code/schema mismatch | `cityId` writes | product choice | location edits |
+| One `barbers.placeId` | code/schema mismatch | `cityId`/`districtId`/`regionId` writes | done | location edits |
 | Canonical service v2 fields | six duplicates | v1 fields | backfill | all services |
 | Merge `working_hours` | legacy schedule | `working_hours` | weekday convention | legacy rows |
 | Merge `day_overrides` | legacy exceptions | `day_overrides` | dual rows | legacy rows |

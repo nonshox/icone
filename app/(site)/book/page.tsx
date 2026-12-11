@@ -28,13 +28,21 @@ export async function generateMetadata({
     return value !== "";
   });
 
-  const base = routeMetadata({ path: "/book", titleKey: "booking.title", descriptionKey: "booking.subtitle" });
+  const base = routeMetadata({
+    path: "/book",
+    titleKey: "booking.title",
+    descriptionKey: "booking.subtitle",
+  });
   return {
     ...base,
     alternates: { canonical: `${site}/book` },
     robots: hasQuery
       ? { index: false, follow: true }
-      : { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } },
+      : {
+          index: true,
+          follow: true,
+          googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
+        },
   };
 }
 
@@ -42,7 +50,16 @@ export default function BookPage() {
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="wide" className="pt-3 sm:pt-4">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: "icone", item: site }, { "@type": "ListItem", position: 2, name: "Book", item: `${site}/book` } ] }} />
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "icone", item: site },
+              { "@type": "ListItem", position: 2, name: "Book", item: `${site}/book` },
+            ],
+          }}
+        />
         <h1 className="sr-only">
           <T k="booking.title" />
         </h1>

@@ -32,16 +32,34 @@ export default function LegalPage() {
         <div className="mt-6 space-y-3">
           <div className="rounded-2xl border border-border bg-card p-5">
             <h2 className="font-semibold">Terms</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Booking, barber and platform rules.</p>
-            <Link href="/legal/terms" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">Read terms</Link>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Booking, barber and platform rules.
+            </p>
+            <Link
+              href="/legal/terms"
+              className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
+            >
+              Read terms
+            </Link>
           </div>
           <div className="rounded-2xl border border-border bg-card p-5">
             <h2 className="font-semibold">Privacy</h2>
-            <p className="mt-1 text-sm text-muted-foreground">What data is collected and how it is used.</p>
-            <Link href="/legal/privacy" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">Read privacy</Link>
+            <p className="mt-1 text-sm text-muted-foreground">
+              What data is collected and how it is used.
+            </p>
+            <Link
+              href="/legal/privacy"
+              className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
+            >
+              Read privacy
+            </Link>
           </div>
         </div>
-        <p className="mt-6 text-sm"><Link href="/" className="text-primary hover:underline">Back to icone</Link></p>
+        <p className="mt-6 text-sm">
+          <Link href="/" className="text-primary hover:underline">
+            Back to icone
+          </Link>
+        </p>
       </PageMain>
     </div>
   );

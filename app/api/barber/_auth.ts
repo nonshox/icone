@@ -78,7 +78,7 @@ export function firstIssue(error: z.ZodError, fallback: string): string {
 }
 
 /** Stable, non-leaking fallback for a failed domain call. */
-export function businessFailure(error: unknown, fallback: string, code: string): NextResponse {
+export function requestFailure(error: unknown, fallback: string, code: string): NextResponse {
   console.error("[barber] request failed", error);
   return apiError(fallback, 502, code);
 }

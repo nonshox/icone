@@ -13,23 +13,25 @@ export type Role = "client" | "barber" | "admin";
 
 export type Locale = "uz" | "ru" | "en";
 
-/** Business membership roles, most privileged first. */
-export const TEAM_ROLES = ["owner", "manager", "reception", "barber"] as const;
-export type TeamRole = (typeof TEAM_ROLES)[number];
-
 /** Canonical booking states (v2). Legacy values are normalized on read. */
-export const STATUSES = [
-  "pending",
-  "confirmed",
-  "completed",
-  "cancelled",
-  "no_show",
-] as const;
+export const STATUSES = ["pending", "confirmed", "completed", "cancelled", "no_show"] as const;
 export type Status = (typeof STATUSES)[number];
 
 /** Statuses that hold a slot open on the calendar. */
 export const HOLDING_STATUSES: readonly Status[] = ["pending", "confirmed"];
 export const BUSY_STATUSES: readonly Status[] = HOLDING_STATUSES;
+
+/**
+ * Every stored spelling that normalizes to a holding status. Raw Appwrite
+ * queries must match all of them; domain logic compares the canonical values
+ * above after `normalizeStatus()`.
+ */
+export const HOLDING_STATUS_VALUES: readonly string[] = [
+  "pending",
+  "confirmed",
+  "booked",
+  "accepted",
+];
 
 export function isHolding(status: Status): boolean {
   return HOLDING_STATUSES.includes(status);
@@ -40,6 +42,27 @@ export const CANCELLABLE: readonly Status[] = HOLDING_STATUSES;
 
 export function isCancellable(status: Status): boolean {
   return CANCELLABLE.includes(status);
+}
+
+/**
+ * The one appointment state machine, shared by the server transition and the
+ * client action buttons so they can never disagree.
+ */
+const TRANSITIONS: Record<Status, readonly Status[]> = {
+  pending: ["confirmed", "cancelled", "no_show"],
+  confirmed: ["completed", "cancelled", "no_show"],
+  completed: [],
+  cancelled: [],
+  no_show: [],
+};
+
+export function canTransition(from: Status, to: Status): boolean {
+  return TRANSITIONS[from].includes(to);
+}
+
+/** Every status this one may move to; the UI renders actions from it. */
+export function allowedTransitions(from: Status): Status[] {
+  return [...TRANSITIONS[from]];
 }
 
 /** Statuses that count as a visit in CRM/history. */
@@ -80,6 +103,22 @@ export function statusLabelKey(status: Status): string {
   return `status.${status}`;
 }
 
+/** Dictionary key for the action that moves `source` to `target`. */
+export function statusActionKey(target: Status, source: Status): string {
+  switch (target) {
+    case "confirmed":
+      return "work.agenda.accept";
+    case "completed":
+      return "work.agenda.done";
+    case "no_show":
+      return "work.agenda.noshow";
+    case "cancelled":
+      return source === "pending" ? "work.agenda.reject" : "work.agenda.cancel";
+    default:
+      return statusLabelKey(target);
+  }
+}
+
 /** Where an appointment came from (v2). */
 export type Source = "online" | "staff" | "admin";
 
@@ -101,13 +140,13 @@ export type Profile = {
 export const DEFAULT_PREFS = {
   booking: true,
   reminder: true,
-  business: true,
+  updates: true,
 } as const;
 
 export type NotificationPrefs = {
   booking: boolean;
   reminder: boolean;
-  business: boolean;
+  updates: boolean;
   phoneVerified: boolean;
 };
 
@@ -120,7 +159,7 @@ export type SessionUser = {
 
 /* ------------------------------------------------------ professional side */
 
-/** Lifecycle of a professional or business account. */
+/** Lifecycle of a professional account. */
 export const PRO_STATES = ["pending", "active", "suspended", "draft"] as const;
 export type ProState = (typeof PRO_STATES)[number];
 
@@ -142,14 +181,13 @@ export type Barber = {
   verified: boolean;
   approved: boolean;
   featured: boolean;
-  address: string;
-  entrance: string;
+  /** The one stored address key: the most specific place id. */
+  placeId: string;
+  /** Names resolved from `placeId` for display; never columns. */
+  region: string;
   city: string;
   district: string;
-  /** Structured place ids (optional, for hierarchy filtering/SEO). */
-  cityId?: string;
-  districtId?: string;
-  regionId?: string;
+  entrance: string;
   lat: number;
   lng: number;
   started: string;
@@ -171,80 +209,6 @@ export type Barber = {
   views: number;
 };
 
-export type Business = {
-  id: string;
-  owner: string;
-  name: string;
-  slug: string;
-  logo: string;
-  cover: string;
-  about: string;
-  phone: string;
-  city: string;
-  district: string;
-  address: string;
-  lat: number;
-  lng: number;
-  facilities: string;
-  policy: string;
-  web: string;
-  confirm: boolean;
-  state: "draft" | "review" | "active" | "suspended";
-  verified: boolean;
-  active: boolean;
-  plan: string;
-  rating: number;
-  seats: number;
-  buffer: number;
-  step: number;
-  views: number;
-};
-
-export type Branch = {
-  id: string;
-  business: string;
-  name: string;
-  slug: string;
-  phone: string;
-  city: string;
-  district: string;
-  address: string;
-  lat: number;
-  lng: number;
-  note: string;
-  active: boolean;
-  primary: boolean;
-  sort: number;
-};
-
-export type Membership = {
-  id: string;
-  business: string;
-  user: string;
-  barber: string;
-  branch: string;
-  role: TeamRole;
-  state: "invited" | "active" | "suspended" | "removed";
-  perms: Record<string, boolean>;
-  active: boolean;
-};
-
-export type Invite = {
-  id: string;
-  business: string;
-  role: TeamRole;
-  to: string;
-  phone: string;
-  name: string;
-  token: string;
-  by: string;
-  branch: string;
-  state: "pending" | "accepted" | "declined" | "revoked" | "expired";
-  expires: string;
-};
-
-/* --------------------------------------------------------------- services */
-
 export type Service = {
   id: string;
   barber: string;
@@ -262,18 +226,6 @@ export type Service = {
   sort: number;
 };
 
-/** A shared service as one employee offers it. -1 means "inherit". */
-export type EmployeeService = {
-  id: string;
-  business: string;
-  barber: string;
-  service: string;
-  price: number;
-  time: number;
-  active: boolean;
-  sort: number;
-};
-
 /** A service resolved to what one specific employee actually charges. */
 export type OfferedService = Service & {
   /** The employee-specific price, or the catalogue price when not overridden. */
@@ -282,34 +234,18 @@ export type OfferedService = Service & {
   assigned: boolean;
 };
 
-/** Flat offer shape used when a booking item is stored with its own details. */
-export type Offer = {
-  id: string;
-  barber: string;
-  service: string;
-  business: string;
-  price: number;
-  time: number;
-  active: boolean;
-  sort: number;
-};
-
 /* --------------------------------------------------------------- schedule */
-
-/** Who a schedule row belongs to. */
-export type Scope = "barber" | "branch";
 
 export type Window = { start: number; end: number };
 
-export type HourRow = Window & { day: number; scope?: string };
+export type HourRow = Window & { day: number };
 
-export type BreakRow = Window & { day: number; note: string; scope?: string; id?: string };
+export type BreakRow = Window & { day: number; note: string; id?: string };
 
 export type DayRow = Window & {
   date: string;
   open: boolean;
   note: string;
-  scope?: string;
 };
 
 /* ---------------------------------------------------------- appointments */
@@ -318,7 +254,6 @@ export type Booking = {
   id: string;
   /** Customer auth id. */
   user: string;
-  contact: string;
   barber: string;
   /** Primary service id (denormalized). */
   service: string;
@@ -352,6 +287,49 @@ export type BookingRow = Booking & {
   reviewed?: boolean;
 };
 
+/** One barber agenda row with the rules and derived timing the UI needs. */
+export type AgendaBooking = BookingRow & {
+  /** Transitions this status permits, from the domain state machine. */
+  allowedTransitions: Status[];
+  /** End of the services themselves, before the trailing buffer. */
+  serviceEnd: number;
+  /** Minutes between the service end and the booked end. */
+  bufferMinutes: number;
+  /** Minutes the visit is already past its end (0 when on time). */
+  overrunMinutes: number;
+  /** True when the next holding visit starts before this one ends. */
+  conflictsWithNext: boolean;
+};
+
+export type AgendaSummary = {
+  bookedMinutes: number;
+  workingMinutes: number;
+  utilizationPct: number;
+  revenueUzs: number;
+  completed: number;
+  pending: number;
+  confirmed: number;
+  cancelled: number;
+  noShow: number;
+  next: {
+    id: string;
+    start: number;
+    customerName: string;
+    serviceName: string;
+  } | null;
+};
+
+/** Full day read model for the barber workspace. */
+export type AgendaResponse = {
+  date: string;
+  nowMinutes: number;
+  workspace: { id: string; name: string; step: number; buffer: number; cutoff: number };
+  windows: Window[];
+  breaks: BreakRow[];
+  bookings: AgendaBooking[];
+  summary: AgendaSummary;
+};
+
 export type AppointmentLogEntry = {
   id: string;
   booking: string;
@@ -372,43 +350,6 @@ export type BookingItemSnapshot = {
   name: string;
   price: number;
   time: number;
-};
-
-/** A customer without an account — walk-ins and phone bookings. */
-export type Client = {
-  id: string;
-  business: string;
-  barber: string;
-  user: string;
-  name: string;
-  phone: string;
-  note: string;
-  active: boolean;
-};
-
-/** CRM view of one customer, with the account ids that resolve to them. */
-export type CustomerRecord = {
-  id: string;
-  business: string;
-  user: string;
-  phone: string;
-  name: string;
-  note: string;
-  active: boolean;
-  aliases: string[];
-};
-
-/** A direct-message thread between two accounts. */
-export type ConversationRecord = {
-  id: string;
-  pair: string;
-  id1: string;
-  id2: string;
-  last: string;
-  /** Epoch milliseconds in Appwrite; ISO string only in the public DTO. */
-  lastAt: string | number;
-  unread1: number;
-  unread2: number;
 };
 
 /* -------------------------------------------------------------- discovery */
@@ -460,61 +401,7 @@ export type Place = {
   active: boolean;
 };
 
-/* ------------------------------------------------------------- onboarding */
-
-export const APP_STATES = [
-  "draft",
-  "submitted",
-  "review",
-  "info",
-  "approved",
-  "rejected",
-  "suspended",
-] as const;
-export type AppState = (typeof APP_STATES)[number];
-
-export type Application = {
-  id: string;
-  user: string;
-  /** Applications create one solo barber profile. */
-  model: "a";
-  state: AppState;
-  consoleProcessed: boolean;
-  target: string;
-  name: string;
-  city: string;
-  district: string;
-  address: string;
-  phone: string;
-  bio: string;
-  photo: string;
-  portfolio: string[];
-  lat: number;
-  lng: number;
-  note: string;
-  reason: string;
-  history: ApplicationStep[];
-  created: string;
-};
-
-export type ApplicationStep = {
-  state: AppState;
-  at: string;
-  by: string;
-  note: string;
-};
-
 /* --------------------------------------------------------------- platform */
-
-export type AuditEntry = {
-  id: string;
-  actor: string;
-  action: string;
-  kind: string;
-  target: string;
-  detail: string;
-  at: string;
-};
 
 export type Notification = {
   id: string;
@@ -529,14 +416,4 @@ export type Notification = {
   target: string;
   readat: number;
   created: string;
-};
-
-
-export type Report = {
-  id: string; reporter: string; kind: string; target: string; note: string; detail: string;
-  state: "open" | "review" | "resolved" | "rejected"; actor: string; created: string;
-};
-export type Ticket = {
-  id: string; user: string; topic: string; body: string; reply: string;
-  state: "open" | "answered" | "closed"; actor: string; created: string;
 };

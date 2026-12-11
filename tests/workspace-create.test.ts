@@ -45,7 +45,7 @@ describe("POST /api/barbers", () => {
     mocks.requireUser.mockResolvedValue({ ok: true, actor });
 
     const response = await POST(
-      request({ name: "Second", city: "Tashkent", lat: 41.31, lng: 69.24 }),
+      request({ name: "Second", placeId: "toshkent", lat: 41.31, lng: 69.24 }),
     );
     const body = await response.json();
 
@@ -59,7 +59,7 @@ describe("POST /api/barbers", () => {
     mocks.requireUser.mockResolvedValue({ ok: true, actor });
 
     const response = await POST(
-      request({ city: "Tashkent", lat: 41.31, lng: 69.24, createNew: true }),
+      request({ placeId: "toshkent", lat: 41.31, lng: 69.24, createNew: true }),
     );
 
     expect(response.status).toBe(201);
@@ -81,7 +81,7 @@ describe("POST /api/barbers", () => {
       request({
         name: "Attacker",
         user: "attacker",
-        city: "Tashkent",
+        placeId: "toshkent",
         lat: 41.31,
         lng: 69.24,
         createNew: true,
@@ -100,7 +100,7 @@ describe("POST /api/barbers", () => {
     const actor = makeActor({ userId: "tg_1" });
     mocks.requireUser.mockResolvedValue({ ok: true, actor });
 
-    const response = await POST(request({ city: "Tashkent", lat: 41.31, lng: 69.24 }));
+    const response = await POST(request({ placeId: "toshkent", lat: 41.31, lng: 69.24 }));
 
     expect(response.status).toBe(201);
     expect(mocks.setRole).toHaveBeenCalledWith("tg_1", "barber");

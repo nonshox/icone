@@ -31,7 +31,7 @@ vi.mock("@/lib/domain/crud", () => ({
   str: vi.fn(),
 }));
 
-import { canTransition, transition } from "@/lib/domain/appointment";
+import { allowedTransitions, canTransition, transition } from "@/lib/domain/appointment";
 
 import { makeBookingRow } from "./fixtures";
 
@@ -57,6 +57,15 @@ describe("canTransition", () => {
     expect(canTransition("pending", "completed")).toBe(false);
     expect(canTransition("cancelled", "confirmed")).toBe(false);
     expect(canTransition("completed", "cancelled")).toBe(false);
+  });
+
+  it("exposes exactly the edges the machine accepts", () => {
+    const statuses = ["pending", "confirmed", "completed", "cancelled", "no_show"] as const;
+    for (const from of statuses) {
+      for (const to of statuses) {
+        expect(allowedTransitions(from).includes(to)).toBe(canTransition(from, to));
+      }
+    }
   });
 });
 

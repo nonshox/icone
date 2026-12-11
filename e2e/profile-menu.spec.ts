@@ -252,10 +252,7 @@ test("context switcher lists authorized contexts in one row", async ({ page }) =
 
   const menu = content(page);
   await expect(menu.getByText("Akkauntlar")).toBeVisible();
-  await expect(menu.getByRole("button", { name: "Mijoz" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(menu.getByRole("button", { name: "Mijoz" })).toHaveAttribute("aria-pressed", "true");
   await expect(menu.getByRole("button", { name: "Sartarosh" })).toHaveAttribute(
     "aria-pressed",
     "false",
@@ -281,6 +278,7 @@ test("keeps the selected barber context on the public home", async ({ page }) =>
 
   const nav = headerNav(page);
   await expect(nav.getByRole("link", { name: "Bronlar" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Statistika" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Portfolio" })).toBeVisible();
   await expect(nav.getByRole("button", { name: "Boshqarish" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Xizmatlar" })).toHaveCount(0);
@@ -292,15 +290,11 @@ test("keeps the selected barber context on the public home", async ({ page }) =>
     "aria-pressed",
     "true",
   );
-  const account = await content(page).getByRole("menuitem", { name: "Akkaunt" }).boundingBox();
-  const settings = await content(page)
-    .getByRole("menuitem", { name: "Sozlamalar" })
-    .boundingBox();
-  const customers = await content(page)
-    .getByRole("menuitem", { name: "Mijozlar" })
-    .boundingBox();
-  expect(settings!.y).toBeGreaterThan(account!.y);
+  const settings = await content(page).getByRole("menuitem", { name: "Sozlamalar" }).boundingBox();
+  const customers = await content(page).getByRole("menuitem", { name: "Mijozlar" }).boundingBox();
   expect(customers!.y).toBeGreaterThan(settings!.y);
+  // Account belongs to the customer context only.
+  await expect(content(page).locator('a[href="/account"]')).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });
@@ -315,7 +309,7 @@ test("switching context changes the interface in place", async ({ page }) => {
   await expect(headerNav(page).getByRole("link", { name: "Bronlar" })).toBeVisible();
 
   await switchContext(page, "Mijoz");
-  await expect(page).toHaveURL("http://127.0.0.1:3000/");
+  await expect(page).toHaveURL(/\/$/);
   await expect(headerNav(page).getByRole("link", { name: "Bron qilish" })).toBeVisible();
   await expect(headerNav(page).getByRole("link", { name: "Bronlar" })).toHaveCount(0);
 
@@ -324,7 +318,7 @@ test("switching context changes the interface in place", async ({ page }) => {
 
   await switchContext(page, "Admin");
   await expect(headerNav(page).getByRole("link", { name: "Foydalanuvchilar" })).toBeVisible();
-  await expect(page).toHaveURL("http://127.0.0.1:3000/");
+  await expect(page).toHaveURL(/\/$/);
 
   expect(errors).toEqual([]);
 });
@@ -353,7 +347,7 @@ test("language stays in one row and changes the locale", async ({ page }) => {
   await page.goto("/");
   await trigger(page).click();
 
-  const buttons = content(page).locator('button[aria-pressed]', { hasText: /^(UZ|RU|EN)$/ });
+  const buttons = content(page).locator("button[aria-pressed]", { hasText: /^(UZ|RU|EN)$/ });
   await expect(buttons).toHaveCount(3);
   const tops = await buttons.evaluateAll((nodes) =>
     nodes.map((node) => node.getBoundingClientRect().top),
@@ -382,9 +376,7 @@ test("theme icon toggles light and dark", async ({ page }) => {
     .toBe(true);
 
   if ((await content(page).count()) === 0) await trigger(page).click();
-  await content(page)
-    .getByRole("button", { name: "Yorug'lik rejimini almashtirish" })
-    .click();
+  await content(page).getByRole("button", { name: "Yorug'lik rejimini almashtirish" }).click();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.classList.contains("dark")))
     .toBe(false);
@@ -405,7 +397,7 @@ test("notification bell opens a blurred panel instead of navigating, and marks a
   const bell = page.getByRole("button", { name: "Bildirishnomalar" });
   await bell.click();
 
-  await expect(page).toHaveURL("http://127.0.0.1:3000/");
+  await expect(page).toHaveURL(/\/$/);
   await expect(page.getByText("New booking")).toBeVisible();
   await expect(bell.getByText("1", { exact: true })).toBeVisible();
 
@@ -449,7 +441,7 @@ test("clicking a notification opens its destination and marks it read", async ({
   await page.getByRole("button", { name: "Bildirishnomalar" }).click();
   await page.getByText("New booking").click();
 
-  await expect(page).toHaveURL("http://127.0.0.1:3000/book");
+  await expect(page).toHaveURL(/\/book$/);
   await expect.poll(() => patched.some((body) => body.id === "n1")).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -490,11 +482,13 @@ test("customer desktop and mobile navigation stay customer-only", async ({ page 
   await expect(nav.getByRole("link", { name: "Bron qilish" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Tashriflarim" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Mijoz" })).toHaveCount(0);
-  expect(
-    await page
-      .locator("#discovery-query")
-      .evaluate((element) => getComputedStyle(element.closest("form")!).borderTopWidth),
-  ).not.toBe("0px");
+  const search = page.getByRole("search");
+  await expect(search).toBeVisible();
+  expect(await search.evaluate((element) => getComputedStyle(element).borderTopWidth)).not.toBe(
+    "0px",
+  );
+  const submit = await search.getByRole("button", { name: "Qidirish" }).boundingBox();
+  expect(Math.round(submit!.width)).toBe(Math.round(submit!.height));
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = page.locator("nav.fixed");
@@ -512,6 +506,7 @@ test("barber mobile navigation stays compact", async ({ page }) => {
 
   const mobile = page.locator("nav.fixed");
   await expect(mobile.getByRole("link", { name: "Bronlar" })).toBeVisible();
+  await expect(mobile.getByRole("link", { name: "Statistika" })).toBeVisible();
   await expect(mobile.getByRole("link", { name: "Portfolio" })).toBeVisible();
   await expect(mobile.getByRole("button", { name: "Boshqarish" })).toHaveCount(0);
   await expect(mobile.getByRole("link", { name: "Mijozlar" })).toHaveCount(0);
@@ -535,8 +530,13 @@ test("admin mobile navigation includes Barbers", async ({ page }) => {
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("link", { name: "Foydalanuvchilar" })).toBeVisible();
   await expect(sheet.getByRole("link", { name: "Jadval" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Support" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Sozlamalar" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Secondary admin destinations live in the profile dropdown.
+  await trigger(page).click();
+  await expect(content(page).getByRole("menuitem", { name: "Support" })).toBeVisible();
+  await expect(content(page).getByRole("menuitem", { name: "Sozlamalar" })).toBeVisible();
+  await expect(content(page).locator('a[href="/account"]')).toHaveCount(0);
 });
 
 test("logs out through the single logout action", async ({ page }) => {
@@ -580,9 +580,7 @@ test("fits the mobile viewport and keeps the guest menu grouped", async ({ page 
 
   await expect(menu.getByText("Til")).toBeVisible();
   await expect(menu.getByRole("button", { name: "O‘zbekcha" })).toBeVisible();
-  await expect(
-    menu.getByRole("button", { name: "Yorug'lik rejimini almashtirish" }),
-  ).toBeVisible();
+  await expect(menu.getByRole("button", { name: "Yorug'lik rejimini almashtirish" })).toBeVisible();
 
   expect(errors).toEqual([]);
 });

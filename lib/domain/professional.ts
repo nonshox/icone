@@ -5,24 +5,12 @@ import { cache } from "react";
 
 import { TABLES } from "@/lib/appwrite/db";
 
-import {
-  bool,
-  clean,
-  count,
-  create,
-  get,
-  getMany,
-  json,
-  list,
-  num,
-  str,
-  update,
-  type Row,
-} from "./crud";
+import { bool, clean, count, create, get, getMany, list, num, str, update, type Row } from "./crud";
 import { getProfile } from "./account";
 import { bookingOwnerQuery } from "./booking-record";
+import { placeNames } from "./directory";
 import { today } from "./time";
-import { HOLDING_STATUSES, type Barber, type Locale, type ProState } from "./types";
+import { HOLDING_STATUS_VALUES, type Barber, type ProState } from "./types";
 
 export type BarberRow = Barber;
 
@@ -32,10 +20,8 @@ const SIZES = {
   slug: 80,
   bio: 1024,
   photo: 512,
-  address: 160,
   entrance: 160,
-  city: 64,
-  district: 64,
+  placeId: 64,
   skills: 48,
   phone: 24,
   social: 255,
@@ -53,14 +39,33 @@ function toPoint(row: Row): { lat: number; lng: number } {
 }
 
 function toSkills(value: unknown): string {
-  if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean).join(", ");
+  if (Array.isArray(value))
+    return value
+      .map((v) => String(v).trim())
+      .filter(Boolean)
+      .join(", ");
   return str(value);
 }
 
+/** Whole years of experience derived from a stored `YYYY-MM` start. */
+export function yearsSince(started: string): number {
+  const match = /^(\d{4})-(\d{2})$/.exec(started.trim());
+  if (!match) return 0;
+  const now = new Date();
+  const months =
+    (now.getUTCFullYear() - Number(match[1])) * 12 + (now.getUTCMonth() + 1 - Number(match[2]));
+  return Math.max(0, Math.floor(months / 12));
+}
+
 export function toBarber(row: Row): BarberRow {
-  const status = str(row.status, "pending");
+  // `state` is canonical; `status` is the retired duplicate kept only for rows
+  // written before the cleanup.
+  const status = str(row.state) || str(row.status) || "pending";
   const state = (status === "active" || status === "suspended" ? status : "pending") as ProState;
   const { lat, lng } = toPoint(row);
+  const placeId = str(row.placeId);
+  const place = placeNames(placeId);
+  const started = str(row.started);
   return {
     id: row.$id,
     // The workspace id is the document id; the owner is `user`. Legacy rows
@@ -73,21 +78,22 @@ export function toBarber(row: Row): BarberRow {
     bio: str(row.bio),
     photo: str(row.photo),
     photoId: str(row.photo),
-    rating: 0,
+    // Stored snapshot when the schema has one; discovery/profile replace it
+    // with the live average of published reviews.
+    rating: Math.min(5, Math.max(0, num(row.rating))),
     state,
     verified: bool(row.verified),
     approved: state === "active",
     featured: bool(row.featured),
-    address: str(row.address),
+    placeId,
+    region: place.region,
+    city: place.city || place.region,
+    district: place.district,
     entrance: str(row.entrance),
-    city: str(row.city) || "Tashkent",
-    district: str(row.district),
-    cityId: str(row.cityId) || undefined,
-    districtId: str(row.districtId) || undefined,
-    regionId: str(row.regionId) || undefined,
     lat,
     lng,
-    started: str(row.started),
+    started,
+    years: num(row.years) || yearsSince(started),
     skills: toSkills(row.skills),
     phone: str(row.phone),
     telegram: str(row.telegram),
@@ -160,10 +166,7 @@ export async function getCanonicalBarber(): Promise<BarberRow | null> {
 }
 
 export async function listBarbers(queries: string[] = [], limit = 100): Promise<BarberRow[]> {
-  const rows = await list(TABLES.barbers, [
-    ...queries,
-    Query.limit(Math.max(limit, 100)),
-  ]);
+  const rows = await list(TABLES.barbers, [...queries, Query.limit(Math.max(limit, 100))]);
   return rows.map(toBarber).filter(isBookable).slice(0, limit);
 }
 
@@ -231,9 +234,17 @@ export async function ensureBarberSlug(
 }
 
 function skillsArray(value: unknown): string[] {
-  if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean).slice(0, 20);
+  if (Array.isArray(value))
+    return value
+      .map((v) => String(v).trim())
+      .filter(Boolean)
+      .slice(0, 20);
   if (typeof value !== "string") return [];
-  return value.split(",").map((v) => v.trim()).filter(Boolean).slice(0, 20);
+  return value
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean)
+    .slice(0, 20);
 }
 
 export async function createBarber(data: BarberSeed): Promise<BarberRow> {
@@ -245,37 +256,36 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
   // a second workspace for the same account.
   const preferredId =
     data.user && !(await get(TABLES.barbers, data.user)) ? data.user : ID.unique();
-  const row = await create(TABLES.barbers, {
-    user: data.user,
-    name,
-    slug,
-    title: clean(data.title, SIZES.title),
-    bio: clean(data.bio, SIZES.bio),
-    photo: clean(data.photo ?? data.photoId, SIZES.photo) || "",
-    phone: clean(data.phone, SIZES.phone),
-    telegram: clean(data.telegram, 64).replace(/^@/, ""),
-    social: clean(data.social, SIZES.social),
-    address: clean(data.address, SIZES.address),
-    city: clean(data.city, SIZES.city) || "Tashkent",
-    district: clean(data.district, SIZES.district),
-    // cityId/districtId/regionId are not deployed attributes yet; the names
-    // above are the persisted location until a schema migration adds them.
-    location: lat !== 0 || lng !== 0 ? [lng, lat] : null,
-    skills: typeof data.skills === "string" ? data.skills : skillsArray(data.skills).join(", "),
-    policy: clean(data.policy, SIZES.policy),
-    entrance: clean(data.entrance, SIZES.entrance),
-    timezone: "Asia/Tashkent",
-    state: data.state === "active" ? "active" : "pending",
-    status: data.state === "active" ? "active" : "pending",
-    featured: !!data.featured,
-    confirm: !!(data.confirm ?? false),
-    step: Math.min(60, Math.max(5, Math.round(data.step ?? 15))),
-    buffer: Math.min(120, Math.max(0, Math.round(data.buffer ?? 0))),
-    cutoff: Math.min(1440, Math.max(0, Math.round(data.cutoff ?? 120))),
-    showPhone: data.showPhone !== false,
-    showTelegram: data.showTelegram !== false,
-    verified: !!data.verified,
-  }, preferredId);
+  const row = await create(
+    TABLES.barbers,
+    {
+      user: data.user,
+      name,
+      slug,
+      title: clean(data.title, SIZES.title),
+      bio: clean(data.bio, SIZES.bio),
+      photo: clean(data.photo ?? data.photoId, SIZES.photo) || "",
+      phone: clean(data.phone, SIZES.phone),
+      telegram: clean(data.telegram, 64).replace(/^@/, ""),
+      social: clean(data.social, SIZES.social),
+      placeId: clean(data.placeId, SIZES.placeId),
+      location: lat !== 0 || lng !== 0 ? [lng, lat] : null,
+      skills: typeof data.skills === "string" ? data.skills : skillsArray(data.skills).join(", "),
+      policy: clean(data.policy, SIZES.policy),
+      entrance: clean(data.entrance, SIZES.entrance),
+      timezone: "Asia/Tashkent",
+      state: data.state === "active" ? "active" : "pending",
+      featured: !!data.featured,
+      confirm: !!(data.confirm ?? false),
+      step: Math.min(60, Math.max(5, Math.round(data.step ?? 15))),
+      buffer: Math.min(120, Math.max(0, Math.round(data.buffer ?? 0))),
+      cutoff: Math.min(1440, Math.max(0, Math.round(data.cutoff ?? 120))),
+      showPhone: data.showPhone !== false,
+      showTelegram: data.showTelegram !== false,
+      verified: !!data.verified,
+    },
+    preferredId,
+  );
   return toBarber(row);
 }
 
@@ -289,16 +299,21 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
   setText("name", "name", SIZES.name);
   setText("title", "title", SIZES.title);
   setText("bio", "bio", SIZES.bio);
-  if (typeof patch.photo === "string") { const p = clean(patch.photo, SIZES.photo); data.photo = p; }
-  setText("address", "address", SIZES.address);
+  if (typeof patch.photo === "string") {
+    const p = clean(patch.photo, SIZES.photo);
+    data.photo = p;
+  }
   setText("entrance", "entrance", SIZES.entrance);
-  setText("city", "city", SIZES.city);
-  setText("district", "district", SIZES.district);
-  // cityId/districtId/regionId have no deployed columns; do not send them.
+  setText("placeId", "placeId", SIZES.placeId);
   setText("phone", "phone", SIZES.phone);
-  if (typeof patch.social === "string") { const v = clean(patch.social, SIZES.social); data.social = v; }
+  if (typeof patch.social === "string") {
+    const v = clean(patch.social, SIZES.social);
+    data.social = v;
+  }
   setText("policy", "policy", SIZES.policy);
-  if (typeof patch.started === "string") { data.started = clean(patch.started, 7); }
+  if (typeof patch.started === "string") {
+    data.started = clean(patch.started, 7);
+  }
 
   if (typeof patch.slug === "string") {
     data.slug = await uniqueSlug(clean(patch.slug, SIZES.slug) || "barber", id);
@@ -307,9 +322,15 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
     const v = clean(patch.telegram, 64).replace(/^@/, "");
     data.telegram = v;
   }
-  if (typeof patch.showPhone === "boolean") { data.showPhone = patch.showPhone; }
-  if (typeof patch.showTelegram === "boolean") { data.showTelegram = patch.showTelegram; }
-  if (typeof patch.skills === "string") { data.skills = patch.skills; }
+  if (typeof patch.showPhone === "boolean") {
+    data.showPhone = patch.showPhone;
+  }
+  if (typeof patch.showTelegram === "boolean") {
+    data.showTelegram = patch.showTelegram;
+  }
+  if (typeof patch.skills === "string") {
+    data.skills = patch.skills;
+  }
   if (typeof patch.lat === "number" && typeof patch.lng === "number") {
     data.location = patch.lat !== 0 || patch.lng !== 0 ? [patch.lng, patch.lat] : null;
   } else if (typeof patch.lat === "number" || typeof patch.lng === "number") {
@@ -318,7 +339,9 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
     const lng = typeof patch.lng === "number" ? patch.lng : (current?.lng ?? 0);
     data.location = lat !== 0 || lng !== 0 ? [lng, lat] : null;
   }
-  if (typeof patch.confirm === "boolean") { data.confirm = patch.confirm; }
+  if (typeof patch.confirm === "boolean") {
+    data.confirm = patch.confirm;
+  }
   if (typeof patch.verified === "boolean") data.verified = patch.verified;
   if (typeof patch.featured === "boolean") data.featured = patch.featured;
   if (typeof patch.buffer === "number") {
@@ -333,7 +356,7 @@ export async function updateBarber(id: string, patch: Partial<Barber>): Promise<
     const v = Math.min(1440, Math.max(0, Math.round(patch.cutoff)));
     data.cutoff = v;
   }
-  if (typeof patch.state === "string") { data.status = patch.state; data.state = patch.state; }
+  if (typeof patch.state === "string") data.state = patch.state;
 
   if (Object.keys(data).length === 0) {
     const current = await getBarber(id);
@@ -432,7 +455,7 @@ export async function unlinkBarberOwner(barberId: string): Promise<WorkspaceUnli
   const upcoming = await count(TABLES.bookings, [
     bookingOwnerQuery(barberId),
     Query.greaterThanEqual("date", today()),
-    Query.equal("status", [...HOLDING_STATUSES]),
+    Query.equal("status", [...HOLDING_STATUS_VALUES]),
   ]);
   if (upcoming > 0) {
     return {
@@ -445,31 +468,6 @@ export async function unlinkBarberOwner(barberId: string): Promise<WorkspaceUnli
 
   const row = await update(TABLES.barbers, barberId, { user: "" });
   return { ok: true, barber: toBarber(row) };
-}
-
-export async function countView(id: string): Promise<void> {
-  void id;
-  // v2 schema does not store view counters.
-}
-
-export async function setRating(id: string, rating: number): Promise<void> {
-  void id;
-  void rating;
-  // v2 schema derives rating from published reviews.
-}
-
-export function parsedSkills(barber: BarberRow): string[] {
-  const fromJson = json<string[] | string>(barber.skills, []);
-  if (Array.isArray(fromJson)) return fromJson.map((item) => String(item).trim()).filter(Boolean);
-  return barber.skills
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
-export function parsedLangs(barber: BarberRow): Locale[] {
-  void barber;
-  return [];
 }
 
 export async function getBarberByUser(userId: string): Promise<Barber | null> {

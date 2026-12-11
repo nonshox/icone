@@ -51,15 +51,11 @@ describe("shop time", () => {
   it("turns a shop date and minute into an instant", () => {
     // Tashkent midnight is 19:00 UTC on the previous day.
     expect(new Date(shopInstant("2026-12-11", 0)).toISOString()).toBe("2026-12-10T19:00:00.000Z");
-    expect(new Date(shopInstant("2026-12-11", 600)).toISOString()).toBe(
-      "2026-12-11T05:00:00.000Z",
-    );
+    expect(new Date(shopInstant("2026-12-11", 600)).toISOString()).toBe("2026-12-11T05:00:00.000Z");
   });
 
   it("rolls negative minutes into the previous day", () => {
-    expect(new Date(shopInstant("2026-12-11", -90)).toISOString()).toBe(
-      "2026-12-10T17:30:00.000Z",
-    );
+    expect(new Date(shopInstant("2026-12-11", -90)).toISOString()).toBe("2026-12-10T17:30:00.000Z");
   });
 });
 

@@ -16,7 +16,10 @@ vi.mock("@/lib/domain/crud", () => ({
   get: mocks.get,
   num: (value: unknown, fallback = 0) => (typeof value === "number" ? value : fallback),
   str: (value: unknown, fallback = "") => (typeof value === "string" ? value : fallback),
-  clean: (value: unknown, size = 64) => String(value ?? "").trim().slice(0, size),
+  clean: (value: unknown, size = 64) =>
+    String(value ?? "")
+      .trim()
+      .slice(0, size),
 }));
 
 import {
@@ -143,7 +146,14 @@ describe("breaks and date overrides", () => {
         { $id: "br1", barber_id: "b1", day: 1, start_minute: 600, end_minute: 630, note: "lunch" },
       ])
       .mockResolvedValueOnce([
-        { $id: "d1", barber_id: "b1", date: "2026-12-10", is_open: false, start_minute: 0, end_minute: 0 },
+        {
+          $id: "d1",
+          barber_id: "b1",
+          date: "2026-12-10",
+          is_open: false,
+          start_minute: 0,
+          end_minute: 0,
+        },
       ]);
 
     expect(await getBreaks("b1")).toEqual([
@@ -159,50 +169,52 @@ describe("breaks and date overrides", () => {
   });
 
   it("rejects an impossible break", async () => {
-    await expect(
-      addBreak({ owner: "b1", day: 1, start: 660, end: 600 }),
-    ).resolves.toEqual({ ok: false, code: "invalid" });
+    await expect(addBreak({ owner: "b1", day: 1, start: 660, end: 600 })).resolves.toEqual({
+      ok: false,
+      code: "invalid",
+    });
   });
 
   it("rejects a break overlapping another one", async () => {
     mocks.list.mockResolvedValueOnce([{ $id: "br1", day: 1, start: 600, end: 660 }]);
 
-    await expect(
-      addBreak({ owner: "b1", day: 1, start: 630, end: 690 }),
-    ).resolves.toEqual({ ok: false, code: "overlap" });
+    await expect(addBreak({ owner: "b1", day: 1, start: 630, end: 690 })).resolves.toEqual({
+      ok: false,
+      code: "overlap",
+    });
   });
 
   it("rejects a break outside the working hours", async () => {
-    mocks.list
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ day: 1, start: 600, end: 720 }]);
+    mocks.list.mockResolvedValueOnce([]).mockResolvedValueOnce([{ day: 1, start: 600, end: 720 }]);
 
-    await expect(
-      addBreak({ owner: "b1", day: 1, start: 540, end: 600 }),
-    ).resolves.toEqual({ ok: false, code: "outside_hours" });
+    await expect(addBreak({ owner: "b1", day: 1, start: 540, end: 600 })).resolves.toEqual({
+      ok: false,
+      code: "outside_hours",
+    });
   });
 
   it("accepts a break inside a window", async () => {
-    mocks.list
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ day: 1, start: 600, end: 720 }]);
+    mocks.list.mockResolvedValueOnce([]).mockResolvedValueOnce([{ day: 1, start: 600, end: 720 }]);
 
-    await expect(
-      addBreak({ owner: "b1", day: 1, start: 630, end: 660 }),
-    ).resolves.toEqual({ ok: true, id: "new-row" });
+    await expect(addBreak({ owner: "b1", day: 1, start: 630, end: 660 })).resolves.toEqual({
+      ok: true,
+      id: "new-row",
+    });
   });
 
   it("applies the default week when no hours were configured", async () => {
     mocks.list.mockResolvedValue([]);
 
-    await expect(
-      addBreak({ owner: "b1", day: 1, start: 600, end: 660 }),
-    ).resolves.toEqual({ ok: true, id: "new-row" });
+    await expect(addBreak({ owner: "b1", day: 1, start: 600, end: 660 })).resolves.toEqual({
+      ok: true,
+      id: "new-row",
+    });
 
     mocks.create.mockClear();
-    await expect(
-      addBreak({ owner: "b1", day: 0, start: 600, end: 660 }),
-    ).resolves.toEqual({ ok: false, code: "outside_hours" });
+    await expect(addBreak({ owner: "b1", day: 0, start: 600, end: 660 })).resolves.toEqual({
+      ok: false,
+      code: "outside_hours",
+    });
     expect(mocks.create).not.toHaveBeenCalled();
   });
 

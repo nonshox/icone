@@ -5,7 +5,6 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/api/guard";
 import { listProfessionals, verifyProfessional } from "@/lib/domain/admin";
-import { audit } from "@/lib/domain/audit";
 import { getBarber, updateBarber } from "@/lib/domain/professional";
 import type { ProState } from "@/lib/domain/types";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
@@ -88,25 +87,17 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
-    const actor = guard.actor.userId;
     const barber = await getBarber(data.id);
     if (!barber) {
       return apiError("Professional not found.", 404, "not_found");
     }
 
     if (data.verified !== undefined) {
-      await verifyProfessional(data.id, data.verified, actor);
+      await verifyProfessional(data.id, data.verified);
     }
     if (data.state !== undefined) {
       const nextState = (data.state === "draft" ? "pending" : data.state) as ProState;
       await updateBarber(data.id, { state: nextState });
-      await audit({
-        actor,
-        action: nextState === "active" ? "user.restore" : "business.suspend",
-        kind: "barber",
-        target: data.id,
-        detail: nextState,
-      });
     }
 
     return apiOk();

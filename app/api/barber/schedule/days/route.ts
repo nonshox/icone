@@ -4,7 +4,7 @@ import { type NextRequest } from "next/server";
 import { z } from "zod";
 
 import {
-  businessFailure,
+  requestFailure,
   firstIssue,
   readJson,
   requireWorkspace,
@@ -16,13 +16,19 @@ import { apiError, apiOk } from "@/lib/http";
 
 const createSchema = z
   .object({
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date as YYYY-MM-DD.").refine(isDate, "Pick a real date."),
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date as YYYY-MM-DD.")
+      .refine(isDate, "Pick a real date."),
     open: z.boolean(),
     start: z.number().int().min(0).max(1440),
     end: z.number().int().min(0).max(1440),
     note: z.string().trim().max(64, "Keep the note under 64 characters.").default(""),
   })
-  .refine((value) => !value.open || value.end > value.start, { message: "Closing time must be after opening time.", path: ["end"] });
+  .refine((value) => !value.open || value.end > value.start, {
+    message: "Closing time must be after opening time.",
+    path: ["end"],
+  });
 
 export async function GET() {
   const guarded = await requireWorkspace("calendar.read");
@@ -32,9 +38,11 @@ export async function GET() {
     const rows = await listDays(owner);
     const stored = await daysWithIds(owner);
     const ids = new Map(stored.map((row) => [row.date, row.id]));
-    return apiOk({ days: rows.map((row) => ({ ...row, id: ids.get(row.date) ?? "", barber: owner })) });
+    return apiOk({
+      days: rows.map((row) => ({ ...row, id: ids.get(row.date) ?? "", barber: owner })),
+    });
   } catch (error) {
-    return businessFailure(error, "Could not load the date overrides.", "days_failed");
+    return requestFailure(error, "Could not load the date overrides.", "days_failed");
   }
 }
 
@@ -46,7 +54,8 @@ export async function POST(request: NextRequest) {
   const json = await readJson(request);
   if (!json.ok) return json.response;
   const parsed = createSchema.safeParse(json.value);
-  if (!parsed.success) return apiError(firstIssue(parsed.error, "Check the date override."), 400, "invalid_day");
+  if (!parsed.success)
+    return apiError(firstIssue(parsed.error, "Check the date override."), 400, "invalid_day");
   try {
     const owner = guarded.workspace.barber;
     await setDay({ owner, ...parsed.data });
@@ -54,7 +63,7 @@ export async function POST(request: NextRequest) {
     const row = rows.find((r) => r.date === parsed.data.date);
     return apiOk({ day: { id: row?.id ?? "", barber: owner, ...parsed.data } });
   } catch (error) {
-    return businessFailure(error, "Could not save the date override.", "days_failed");
+    return requestFailure(error, "Could not save the date override.", "days_failed");
   }
 }
 
@@ -67,7 +76,8 @@ export async function DELETE(request: NextRequest) {
   let body: Record<string, unknown> = {};
   if (!idParam) {
     const json = await readJson(request);
-    if (json.ok && typeof json.value === "object" && json.value) body = json.value as Record<string, unknown>;
+    if (json.ok && typeof json.value === "object" && json.value)
+      body = json.value as Record<string, unknown>;
   }
   const id = idParam || (typeof body.id === "string" ? body.id : "");
   const date = typeof body.date === "string" ? body.date : "";
@@ -80,6 +90,6 @@ export async function DELETE(request: NextRequest) {
     await clearDay(owner, row.date);
     return apiOk();
   } catch (error) {
-    return businessFailure(error, "Could not remove the date override.", "days_failed");
+    return requestFailure(error, "Could not remove the date override.", "days_failed");
   }
 }

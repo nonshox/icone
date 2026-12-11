@@ -7,12 +7,12 @@ import { requireUser } from "@/lib/api/guard";
 import { createBarber } from "@/lib/domain/professional";
 import { setRole } from "@/lib/domain/account";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { publicBarber } from "@/lib/domain/dto";
+import { notifyAdmins } from "@/lib/domain/notify";
 
 const schema = z.object({
-  city: z.string().trim().min(1).max(64),
-  district: z.string().trim().max(64).optional().default(""),
+  placeId: z.string().trim().min(1).max(64),
   lat: z
     .number()
     .min(-90)
@@ -30,7 +30,7 @@ const schema = z.object({
 /** GET /api/barbers - the active chair list. */
 export async function GET(request: NextRequest) {
   const { listBarbers } = await import("@/lib/domain/professional");
-  const ip = request.headers.get("x-forwarded-for") ?? "local";
+  const ip = clientIp(request);
   const limited = await rateLimit(`barbers:${ip}`, 60, 60000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
   try {
@@ -73,9 +73,7 @@ export async function POST(request: NextRequest) {
       user: guarded.actor.userId,
       name: guarded.actor.profile.name.trim() || "Barber",
       phone: guarded.actor.profile.phone,
-      city: parsed.data.city,
-      district: parsed.data.district || "",
-      address: "",
+      placeId: parsed.data.placeId,
       bio: "",
       telegram: guarded.actor.profile.username,
       lat: parsed.data.lat,
@@ -86,6 +84,13 @@ export async function POST(request: NextRequest) {
     if (guarded.actor.profile.role === "client") {
       await setRole(guarded.actor.userId, "barber").catch(() => undefined);
     }
+
+    // Admins own the verification queue, so they hear about a new workspace.
+    await notifyAdmins(
+      { key: "workspace.new", params: { name: barber.name }, link: "/admin/barbers" },
+      guarded.actor.userId,
+    ).catch((error) => console.error("[api] admin workspace notice failed", error));
+
     return NextResponse.json({ ok: true as const, barber, created: true }, { status: 201 });
   } catch (error) {
     console.error("[api] barber create failed", error);

@@ -1,22 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
+import { MapPin, Scissors, SlidersHorizontal, Star, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { T } from "@/components/i18n/t";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Sheet,
   SheetClose,
@@ -36,23 +29,23 @@ import {
 import { api } from "@/lib/api/client";
 import { saveLocationPreference } from "@/lib/client/location-preference";
 import { useBookingSearch } from "@/lib/api/queries";
-import { useShopDate } from "@/lib/client/date";
 import type { SearchResult } from "@/lib/domain/discovery";
-import { addDays, formatPrice, weekday } from "@/lib/domain/time";
+import { formatPrice } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
 import { useBookingDraft } from "@/lib/store/booking-draft";
+import { cn } from "@/lib/utils";
 
 import { BookingForm } from "./booking-form";
 import { DraftSync } from "./draft-sync";
+import { DiscoverySearch, type DiscoveryValue } from "@/components/discovery/discovery-search";
 import { ResultCard } from "./result-card";
 import type { MapPoint } from "@/components/map/map-canvas";
 import dynamic from "next/dynamic";
 import { imageUrl } from "@/lib/client/files";
 
-const MapCanvas = dynamic(
-  () => import("@/components/map/map-canvas").then((m) => m.MapCanvas),
-  { ssr: false },
-);
+const MapCanvas = dynamic(() => import("@/components/map/map-canvas").then((m) => m.MapCanvas), {
+  ssr: false,
+});
 
 /** Keep the public search URL focused on the choices exposed by /book. */
 const SEARCH_PARAMS = [
@@ -108,13 +101,6 @@ const FILTER_PARAMS = [
 ] as const;
 
 const SORTS = ["recommended", "soonest", "rating", "price"] as const;
-/** Minute-of-day windows sent as /api/search `from` and `to`. */
-const TIME_WINDOWS = [
-  { value: "480-720", key: "discovery.morning" },
-  { value: "720-1020", key: "discovery.dayWindow" },
-  { value: "1020-1320", key: "discovery.evening" },
-] as const;
-const ALL = "__all__";
 /** Seed category names are English; show them in the visitor's language. */
 const CATEGORY_KEYS: Record<string, string> = {
   Hair: "category.Hair",
@@ -138,56 +124,43 @@ export function BookExperience() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [activeResult, setActiveResult] = useState<SearchResult | null>(null);
-  const [queryDraft, setQueryDraft] = useState<string | null>(null);
   const [maxPriceDraft, setMaxPriceDraft] = useState<string | null>(null);
-  const regionIdParam = params.get("regionId") ?? "";
-  const cityIdParam = params.get("cityId") ?? "";
-  const regionsQ = useQuery({ queryKey: ["places","regions"], queryFn: () => api<{places:Array<{id:string;name:string;ru?:string;en?:string}>}>("/api/places?kind=region").then(r=>r.places) });
-  const citiesQ = useQuery({ queryKey: ["places","children",regionIdParam], queryFn: () => api<{places:Array<{id:string;name:string}>}>(`/api/places?parent=${encodeURIComponent(regionIdParam)}`).then(r=>r.places), enabled: !!regionIdParam });
-  const cityIdParam2 = cityIdParam;
-  const districtsQ = useQuery({ queryKey: ["places","children",cityIdParam2], queryFn: () => api<{places:Array<{id:string;name:string}>}>(`/api/places?parent=${encodeURIComponent(cityIdParam2)}`).then(r=>r.places), enabled: !!cityIdParam2 });
   const opened = useRef(false);
+  const askedLocation = useRef(false);
 
   const qParam = params.get("q") ?? "";
   const sort = SORTS.includes(params.get("sort") as (typeof SORTS)[number])
     ? (params.get("sort") as (typeof SORTS)[number])
     : "recommended";
   const dateParam = params.get("date") ?? "";
-  const fromParam = params.get("from") ?? "";
-  const toParam = params.get("to") ?? "";
-  const timeWindow = fromParam && toParam ? `${fromParam}-${toParam}` : "";
+  const latParam = Number(params.get("lat")) || 0;
+  const lngParam = Number(params.get("lng")) || 0;
 
-  const shopDate = useShopDate();
-  const days = useMemo(
-    () => (shopDate ? Array.from({ length: 14 }, (_, index) => addDays(shopDate, index)) : []),
-    [shopDate],
+  const smartValue: DiscoveryValue = {
+    q: qParam,
+    regionId: params.get("regionId") ?? "",
+    cityId: params.get("cityId") ?? "",
+    districtId: params.get("districtId") ?? "",
+    city: params.get("city") ?? "",
+    date: dateParam,
+    lat: latParam || undefined,
+    lng: lngParam || undefined,
+  };
+
+  // Cards first on desktop, map first on phones (the Fresha default).
+  const isMobile = useSyncExternalStore(
+    (notify) => {
+      const media = window.matchMedia("(max-width: 1023px)");
+      media.addEventListener("change", notify);
+      return () => media.removeEventListener("change", notify);
+    },
+    () => window.matchMedia("(max-width: 1023px)").matches,
+    () => false,
   );
-  const daysRef = useRef<HTMLDivElement | null>(null);
-  function scrollDays() {
-    daysRef.current?.scrollBy({ left: 220, behavior: "smooth" });
-  }
+  const [mapChoice, setMapChoice] = useState<boolean | null>(null);
+  const showMap = mapChoice ?? isMobile;
 
-  const queryValue = queryDraft ?? qParam;
-  const serviceParam = params.get("service");
-  const serviceLabel = serviceParam
-    ? CATEGORY_KEYS[serviceParam]
-      ? t(CATEGORY_KEYS[serviceParam])
-      : serviceParam
-    : t("map.allServices");
-  const selectedTimeWindow = TIME_WINDOWS.find((window) => window.value === timeWindow);
-  const timeWindowLabel = selectedTimeWindow ? t(selectedTimeWindow.key) : t("map.timeWindow.any");
-
-  // Debounce text and price input; selection filters write immediately.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const next = queryValue.trim();
-      if (next !== qParam) patchParams({ q: next || null });
-      setQueryDraft(null);
-    }, 250);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queryValue, qParam]);
-
+  // Debounce the price input; selection filters write immediately.
   useEffect(() => {
     if (maxPriceDraft === null) return;
     const timer = setTimeout(() => {
@@ -218,6 +191,52 @@ export function BookExperience() {
     }
   }
 
+  /** One patch from the smart search mapped onto the URL grammar. */
+  function applyDiscovery(patch: Partial<DiscoveryValue>) {
+    const next: Record<string, string | null> = {};
+    if (patch.q !== undefined) next.q = patch.q.trim() || null;
+    if (patch.date !== undefined) {
+      next.date = patch.date || null;
+      useBookingDraft.getState().setDate(patch.date);
+    }
+    if (
+      patch.regionId !== undefined ||
+      patch.cityId !== undefined ||
+      patch.districtId !== undefined ||
+      patch.city !== undefined
+    ) {
+      next.regionId = patch.regionId || null;
+      next.cityId = patch.cityId || null;
+      next.districtId = patch.districtId || null;
+      next.city = patch.city || null;
+      next.district = null;
+      next.locality = null;
+    }
+    if (patch.lat !== undefined || patch.lng !== undefined) {
+      next.lat = patch.lat ? String(patch.lat) : null;
+      next.lng = patch.lng ? String(patch.lng) : null;
+    }
+    patchParams(next);
+  }
+
+  // Ask for the visitor's position once so the map opens where they are.
+  useEffect(() => {
+    if (askedLocation.current) return;
+    askedLocation.current = true;
+    if (latParam || lngParam || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        patchParams({
+          lat: coords.latitude.toFixed(5),
+          lng: coords.longitude.toFixed(5),
+        });
+      },
+      () => {},
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /** One fully whitelisted /api/search URL; draft params never leak into it. */
   const searchQuery = useMemo(() => {
     const next = new URLSearchParams();
@@ -233,7 +252,6 @@ export function BookExperience() {
   const resultsQuery = useBookingSearch(searchQuery);
   const results = useMemo(() => resultsQuery.data ?? [], [resultsQuery.data]);
   const [selectedPoint, setSelectedPoint] = useState<string | null>(null);
-  const [showMap, setShowMap] = useState(false);
   const [pendingBounds, setPendingBounds] = useState<{
     north: number;
     south: number;
@@ -314,28 +332,23 @@ export function BookExperience() {
           .filter((v): v is string => Boolean(v)),
         slug: r.slug,
         entrance: r.entrance || undefined,
+        services: r.services,
+        openNow: r.openNow,
+        next: r.next,
+        distance: r.distance,
       }));
   }, [results]);
 
   const mapCenter = useMemo(() => {
     if (mapCenterOverride) return mapCenterOverride;
-    const latParam = Number(params.get("lat"));
-    const lngParam = Number(params.get("lng"));
-    if (
-      Number.isFinite(latParam) &&
-      Number.isFinite(lngParam) &&
-      latParam !== 0 &&
-      lngParam !== 0
-    ) {
-      return { lat: latParam, lng: lngParam };
-    }
+    if (latParam && lngParam) return { lat: latParam, lng: lngParam };
     if (mapPoints.length > 0) {
       const lat = mapPoints.reduce((s, p) => s + p.lat, 0) / mapPoints.length;
       const lng = mapPoints.reduce((s, p) => s + p.lng, 0) / mapPoints.length;
       return { lat, lng };
     }
     return { lat: 41.311, lng: 69.279 };
-  }, [mapCenterOverride, params, mapPoints]);
+  }, [mapCenterOverride, latParam, lngParam, mapPoints]);
 
   const places = useQuery({
     queryKey: ["booking-places"],
@@ -361,8 +374,6 @@ export function BookExperience() {
     const next = new URLSearchParams(params.toString());
     const target = result.slug || result.id;
     const sameTarget = next.get("barber") === target;
-    next.delete("business");
-    next.delete("branch");
     next.delete("any");
     next.set("barber", target);
     if (!sameTarget) {
@@ -380,28 +391,16 @@ export function BookExperience() {
     setSheetOpen(true);
   }
 
-  function chooseDate(value: string) {
-    patchParams({ date: value || null });
-    useBookingDraft.getState().setDate(value);
-  }
-
   function resetFilters() {
     const next = new URLSearchParams(params.toString());
     for (const key of FILTER_PARAMS) next.delete(key);
     next.delete("sort");
-    setQueryDraft("");
     setMaxPriceDraft(null);
     router.replace(next.toString() ? `/book?${next.toString()}` : "/book", { scroll: false });
   }
 
   const chips: Array<{ id: string; label: string; clear: () => void }> = [];
   const chip = (id: string, label: string, clear: () => void) => chips.push({ id, label, clear });
-  if (params.get("city")) {
-  }
-  if (params.get("district")) {
-  }
-  if (params.get("locality")) {
-  }
   if (params.get("maxPrice")) {
     chip("price", `${t("common.price")} ≤ ${formatPrice(Number(params.get("maxPrice")))}`, () => {
       setMaxPriceDraft(null);
@@ -424,58 +423,43 @@ export function BookExperience() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <div className="min-w-0 space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="relative min-w-0 flex-1">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <Input
-                id="book-q"
-                type="text"
-                inputMode="search"
-                autoComplete="off"
-                value={queryValue}
-                onChange={(event) => setQueryDraft(event.target.value)}
-                placeholder={t("discovery.searchPlaceholder")}
-                aria-label={t("discovery.searchLabel")}
-                className="h-10 rounded-xl border-border/80 bg-card pr-9 pl-9 text-sm "
-              />
-              {queryValue ? (
-                <Button
-                  type="button"
-                  size="icon-xs"
-                  variant="ghost"
-                  aria-label={t("common.remove")}
-                  onClick={() => setQueryDraft("")}
-                  className="absolute top-1/2 right-1.5 size-7 -translate-y-1/2 rounded-full"
-                >
-                  <X aria-hidden />
-                </Button>
-              ) : null}
-            </div>
+          <DiscoverySearch
+            value={smartValue}
+            onChange={applyDiscovery}
+            live
+            onSubmit={() =>
+              document.getElementById("book-results")?.scrollIntoView({ behavior: "smooth" })
+            }
+          />
+
+          <div className="flex flex-wrap items-center gap-1.5">
             <Button
               type="button"
               size="sm"
               variant={chips.length > 0 ? "secondary" : "outline"}
               aria-label={t("map.filters").replace("{n}", String(chips.length))}
               onClick={() => setFiltersOpen(true)}
-              className="h-10 shrink-0 gap-1.5 rounded-xl px-3"
+              className="h-8 gap-1.5 rounded-lg px-2.5 text-xs"
             >
-              <SlidersHorizontal className="size-4" aria-hidden />
-              <span className="hidden sm:inline">
-                {t("map.filters").replace("{n}", String(chips.length))}
-              </span>
-              {chips.length > 0 ? (
-                <span className="tabular-nums text-xs">{chips.length}</span>
-              ) : null}
+              <SlidersHorizontal className="size-3.5" aria-hidden />
+              {t("map.filters").replace("{n}", String(chips.length))}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={params.get("open") === "1" ? "secondary" : "outline"}
+              aria-pressed={params.get("open") === "1"}
+              onClick={() => patchParams({ open: params.get("open") === "1" ? null : "1" })}
+              className="h-8 rounded-lg px-2.5 text-xs"
+            >
+              <T k="map.openNow" />
             </Button>
             <Button
               type="button"
               size="sm"
               variant={showMap ? "secondary" : "outline"}
-              onClick={() => setShowMap((v) => !v)}
-              className="h-10 shrink-0 rounded-xl px-3 lg:hidden"
+              onClick={() => setMapChoice(!showMap)}
+              className="h-8 rounded-lg px-2.5 text-xs lg:hidden"
             >
               <T k={showMap ? "map.hideMap" : "map.showMap"} />
             </Button>
@@ -507,120 +491,38 @@ export function BookExperience() {
                 </DialogClose>
               </DialogHeader>
               <div className="max-h-[60vh] space-y-4 overflow-y-auto px-5 py-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="book-region">{t("location.regionLabel")}</Label>
-                  <Select
-                    value={regionIdParam || ALL}
-                    onValueChange={(value) => {
-                      if (value === ALL) patchParams({ regionId: null, cityId: null, districtId: null, city: null, district: null });
-                      else patchParams({ regionId: value, cityId: null, districtId: null, city: null, district: null });
-                    }}
-                  >
-                    <SelectTrigger id="book-region" className="h-9 w-full">
-                      <SelectValue>{regionIdParam ? (regionsQ.data?.find((r) => r.id === regionIdParam)?.name ?? t("discovery.anyCity")) : t("discovery.anyCity")}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>{t("discovery.anyCity")}</SelectItem>
-                      {(regionsQ.data ?? []).map((r) => (
-                        <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="book-city">{t("discovery.city")}</Label>
-                  <Select
-                    value={cityIdParam || ALL}
-                    onValueChange={(value) => {
-                      if (value === ALL) patchParams({ cityId: null, districtId: null, city: null, district: null });
-                      else patchParams({ cityId: value, districtId: null, city: null, district: null });
-                    }}
-                    disabled={!regionIdParam}
-                  >
-                    <SelectTrigger id="book-city" className="h-9 w-full">
-                      <SelectValue>{cityIdParam ? (citiesQ.data?.find((c) => c.id === cityIdParam)?.name ?? t("discovery.anyCity")) : t("discovery.anyCity")}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>{t("discovery.anyCity")}</SelectItem>
-                      {(citiesQ.data ?? []).map((c) => (
-                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="book-district">{t("location.districtLabel")}</Label>
-                  <Select
-                    value={params.get("districtId") || ALL}
-                    onValueChange={(value) => {
-                      if (value === ALL) patchParams({ districtId: null, district: null });
-                      else patchParams({ districtId: value, district: null });
-                    }}
-                    disabled={!cityIdParam}
-                  >
-                    <SelectTrigger id="book-district" className="h-9 w-full">
-                      <SelectValue>{params.get("districtId") ? (districtsQ.data?.find((d) => d.id === params.get("districtId"))?.name ?? t("discovery.anyDistrict")) : t("discovery.anyDistrict")}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>{t("discovery.anyDistrict")}</SelectItem>
-                      {(districtsQ.data ?? []).map((d) => (
-                        <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="book-service">
-                    <T k="map.allServices" />
-                  </Label>
-                  <Select
-                    value={params.get("service") || ALL}
-                    onValueChange={(value) =>
-                      patchParams({ service: value === ALL ? null : value })
-                    }
-                  >
-                    <SelectTrigger id="book-service" className="h-9 w-full">
-                      <SelectValue>{serviceLabel}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>{t("map.allServices")}</SelectItem>
-                      {(places.data?.categories ?? []).map((category) => (
-                        <SelectItem key={category.id} value={category.name}>
-                          {CATEGORY_KEYS[category.name]
-                            ? t(CATEGORY_KEYS[category.name])
-                            : category.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="book-time">
-                    <T k="map.timeWindow" />
-                  </Label>
-                  <Select
-                    value={timeWindow || ALL}
-                    onValueChange={(value) => {
-                      if (value === ALL) patchParams({ from: null, to: null });
-                      else {
-                        const [from, to] = String(value).split("-");
-                        patchParams({ from, to });
-                      }
-                    }}
-                  >
-                    <SelectTrigger id="book-time" className="h-9 w-full">
-                      <SelectValue>{timeWindowLabel}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>{t("map.timeWindow.any")}</SelectItem>
-                      {TIME_WINDOWS.map((window) => (
-                        <SelectItem key={window.value} value={window.value}>
-                          {t(window.key)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                {(places.data?.categories ?? []).length > 0 ? (
+                  <div className="space-y-2">
+                    <Label>
+                      <T k="map.allServices" />
+                    </Label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(places.data?.categories ?? []).map((category) => {
+                        const selected = params.get("service") === category.name;
+                        return (
+                          <button
+                            key={category.id}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() =>
+                              patchParams({ service: selected ? null : category.name })
+                            }
+                            className={cn(
+                              "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                              selected
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
+                            )}
+                          >
+                            {CATEGORY_KEYS[category.name]
+                              ? t(CATEGORY_KEYS[category.name])
+                              : category.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
                 <div className="space-y-1.5">
                   <Label htmlFor="book-price">
                     <T k="map.maxPrice" />
@@ -635,116 +537,76 @@ export function BookExperience() {
                     placeholder={t("map.maxPricePlaceholder")}
                     className="h-9"
                   />
+                  <div className="flex flex-wrap gap-1">
+                    {[50000, 100000, 150000, 200000].map((amount) => (
+                      <button
+                        key={amount}
+                        type="button"
+                        aria-pressed={params.get("maxPrice") === String(amount)}
+                        onClick={() => {
+                          setMaxPriceDraft(null);
+                          patchParams({
+                            maxPrice:
+                              params.get("maxPrice") === String(amount) ? null : String(amount),
+                          });
+                        }}
+                        className={cn(
+                          "rounded-full border px-2.5 py-1 text-[11px] tabular-nums transition-colors",
+                          params.get("maxPrice") === String(amount)
+                            ? "border-primary bg-primary/5 text-primary"
+                            : "border-border text-muted-foreground hover:bg-muted",
+                        )}
+                      >
+                        {formatPrice(amount)}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="book-sort">
+                <div className="space-y-2">
+                  <Label>
                     <T k="map.sort" />
                   </Label>
-                  <Select
-                    value={sort}
-                    onValueChange={(value) =>
-                      patchParams({ sort: value === "recommended" ? null : value })
-                    }
-                  >
-                    <SelectTrigger id="book-sort" className="h-9 w-full">
-                      <SelectValue>{t(`map.sort.${sort}`)}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SORTS.map((key) => (
-                        <SelectItem key={key} value={key}>
-                          {t(`map.sort.${key}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {SORTS.map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={sort === key}
+                        onClick={() => patchParams({ sort: key === "recommended" ? null : key })}
+                        className={cn(
+                          "rounded-lg border px-3 py-2 text-left text-sm transition-colors",
+                          sort === key
+                            ? "border-primary bg-primary/5 font-medium text-primary"
+                            : "border-border hover:bg-muted",
+                        )}
+                      >
+                        {t(`map.sort.${key}`)}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+                <label className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5 text-sm">
+                  <span>
+                    <T k="map.openNow" />
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={params.get("open") === "1"}
+                    onChange={(event) => patchParams({ open: event.target.checked ? "1" : null })}
+                    className="size-4 accent-primary"
+                  />
+                </label>
               </div>
-              {chips.length > 0 ? (
-                <div className="border-t border-border px-5 py-3">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="w-full rounded-xl"
-                    onClick={() => {
-                      resetFilters();
-                      setFiltersOpen(false);
-                    }}
-                  >
-                    <T k="map.reset" />
-                  </Button>
-                </div>
-              ) : null}
+              <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-3">
+                <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
+                  <T k="map.reset" />
+                </Button>
+                <Button type="button" size="sm" onClick={() => setFiltersOpen(false)}>
+                  <T k="map.showResults" />
+                </Button>
+              </div>
             </DialogContent>
           </Dialog>
-
-          <div className="flex items-center gap-2">
-            <div
-              ref={daysRef}
-              className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              aria-live="polite"
-            >
-              <Button
-                type="button"
-                size="sm"
-                variant={dateParam ? "outline" : "secondary"}
-                aria-pressed={!dateParam}
-                onClick={() => chooseDate("")}
-                className="h-8 shrink-0 rounded-lg px-2.5"
-              >
-                <T k="common.all" />
-              </Button>
-              {days.map((day, index) => {
-                const visible =
-                  index === 0
-                    ? t("common.today")
-                    : index === 1
-                      ? t("common.tomorrow")
-                      : `${t(`day.${weekday(day)}`).slice(0, 3)} ${Number(day.slice(8))}`;
-                const full = `${t(`day.${weekday(day)}`)} ${day}`;
-                return (
-                  <div key={day} className="contents">
-                    {index === 7 ? (
-                      <span className="shrink-0 px-1 text-[11px] font-medium text-muted-foreground">
-                        {t("common.nextWeek")}
-                      </span>
-                    ) : null}
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={dateParam === day ? "secondary" : "ghost"}
-                      aria-pressed={dateParam === day}
-                      aria-label={`${visible} · ${full}`}
-                      onClick={() => chooseDate(day)}
-                      className="h-8 shrink-0 rounded-lg px-2.5 text-xs tabular-nums"
-                    >
-                      {visible}
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              aria-label={t("common.nextWeek")}
-              onClick={scrollDays}
-              className="h-8 w-8 shrink-0 rounded-lg"
-            >
-              <ChevronRight className="size-4" aria-hidden />
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={params.get("open") === "1" ? "secondary" : "ghost"}
-              aria-pressed={params.get("open") === "1"}
-              onClick={() => patchParams({ open: params.get("open") === "1" ? null : "1" })}
-              className="h-8 shrink-0 rounded-lg px-2.5 text-xs"
-            >
-              <T k="map.openNow" />
-            </Button>
-          </div>
 
           {chips.length > 0 ? (
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5" aria-live="polite">
@@ -774,7 +636,7 @@ export function BookExperience() {
             </div>
           ) : null}
 
-          <div className="space-y-3">
+          <div id="book-results" className="space-y-3">
             {!showMap ? (
               <p className="text-xs text-muted-foreground tabular-nums">
                 {resultsQuery.isLoading ? "" : `${results.length}`}
@@ -824,48 +686,89 @@ export function BookExperience() {
           </div>
         </div>
 
-        <div className="hidden lg:block">
-          <div className="sticky top-20">
-            {mapPoints.length === 0 ? (
-              <div className="grid aspect-square max-h-[calc(100dvh-8rem)] min-h-[420px] w-full place-items-center rounded-2xl border border-border bg-muted/20 px-6 text-center">
-                <div>
-                  <p className="text-sm font-medium"><T k="search.noMapTitle" /></p>
-                  <p className="mt-1 text-sm text-muted-foreground"><T k="search.noMapBody" /></p>
+        {!isMobile ? (
+          <div className="hidden lg:block">
+            <div className="sticky top-20">
+              {mapPoints.length === 0 ? (
+                <div className="grid aspect-square max-h-[calc(100dvh-8rem)] min-h-[420px] w-full place-items-center rounded-2xl border border-border bg-muted/20 px-6 text-center">
+                  <div>
+                    <p className="text-sm font-medium">
+                      <T k="search.noMapTitle" />
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      <T k="search.noMapBody" />
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <MapCanvas
-                center={mapCenter}
-                points={mapPoints}
-                selected={selectedPoint}
-                onSelect={(id) => setSelectedPoint(id)}
-                onDeselect={() => setSelectedPoint(null)}
-                onMove={setPendingBounds}
-                onSearchArea={applySearchArea}
-                canSearchArea={canSearchArea}
-                searchAreaActive={Boolean(appliedBounds)}
-                onLocate={locateMe}
-                onBook={(point) => {
-                  const row = results.find((r) => r.id === point.id);
-                  if (row) openBooking(row);
-                }}
-                className="aspect-square h-auto max-h-[calc(100dvh-8rem)] min-h-[420px] w-full"
-              />
-            )}
+              ) : (
+                <MapCanvas
+                  center={mapCenter}
+                  points={mapPoints}
+                  selected={selectedPoint}
+                  onSelect={(id) => setSelectedPoint(id)}
+                  onDeselect={() => setSelectedPoint(null)}
+                  onMove={setPendingBounds}
+                  onSearchArea={applySearchArea}
+                  canSearchArea={canSearchArea}
+                  searchAreaActive={Boolean(appliedBounds)}
+                  onLocate={locateMe}
+                  onBook={(point) => {
+                    const row = results.find((r) => r.id === point.id);
+                    if (row) openBooking(row);
+                  }}
+                  className="aspect-square h-auto max-h-[calc(100dvh-8rem)] min-h-[420px] w-full"
+                />
+              )}
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent className="flex w-full max-w-[560px] flex-col gap-0 p-0">
           <SheetHeader>
-            <div className="min-w-0">
-              <SheetTitle className="truncate">
-                {activeResult?.name ?? <T k="booking.title" />}
-              </SheetTitle>
-              <SheetDescription>
-                <T k="booking.subtitle" />
-              </SheetDescription>
+            <div className="flex min-w-0 items-center gap-2.5">
+              {activeResult ? (
+                imageUrl(activeResult.photo || activeResult.cover) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={imageUrl(activeResult.photo || activeResult.cover)}
+                    alt=""
+                    className="size-10 shrink-0 rounded-full bg-muted object-cover"
+                  />
+                ) : (
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
+                    <Scissors className="size-4" aria-hidden />
+                  </span>
+                )
+              ) : null}
+              <div className="min-w-0">
+                <SheetTitle className="truncate">
+                  {activeResult?.name ?? <T k="booking.title" />}
+                </SheetTitle>
+                <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                  {activeResult ? (
+                    <>
+                      {activeResult.rating > 0 ? (
+                        <span className="inline-flex items-center gap-1 tabular-nums">
+                          <Star className="size-3 fill-brand text-brand" aria-hidden />
+                          {activeResult.rating.toFixed(1)}
+                        </span>
+                      ) : null}
+                      {[activeResult.district, activeResult.city].filter(Boolean).length > 0 ? (
+                        <span className="inline-flex min-w-0 items-center gap-1">
+                          <MapPin className="size-3 shrink-0" aria-hidden />
+                          <span className="truncate">
+                            {[activeResult.district, activeResult.city].filter(Boolean).join(", ")}
+                          </span>
+                        </span>
+                      ) : null}
+                    </>
+                  ) : (
+                    <T k="booking.subtitle" />
+                  )}
+                </SheetDescription>
+              </div>
             </div>
             <SheetClose
               render={

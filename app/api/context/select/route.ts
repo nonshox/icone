@@ -72,9 +72,7 @@ export async function POST(request: NextRequest) {
 
   const response = apiOk({
     context,
-    workspace: workspace
-      ? { id: workspace.id, slug: workspace.slug, name: workspace.name }
-      : null,
+    workspace: workspace ? { id: workspace.id, slug: workspace.slug, name: workspace.name } : null,
   });
   const options = preferenceCookieOptions();
   response.cookies.set(CONTEXT_COOKIE, context, options);

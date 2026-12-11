@@ -41,7 +41,9 @@ if (requested) {
     config.database === process.env.APPWRITE_DATABASE_ID ||
     config.project === process.env.APPWRITE_PROJECT_ID
   ) {
-    throw new Error("Refusing to run integration tests against the production Appwrite project/database.");
+    throw new Error(
+      "Refusing to run integration tests against the production Appwrite project/database.",
+    );
   }
 }
 

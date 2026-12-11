@@ -4,6 +4,7 @@ import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
 import { serverEnv } from "@/lib/env";
+import { signalUser } from "@/lib/signals";
 import { sendTelegramMessage } from "@/lib/telegram/notify";
 
 import { getProfiles } from "./account";
@@ -27,12 +28,12 @@ export type NotifyKey =
   | "cancelled"
   | "rescheduled"
   | "reminder"
-  | "application.approved"
-  | "application.rejected"
-  | "application.info"
   | "verified"
-  | "invite"
-  | "team.joined"
+  | "review.new"
+  | "support.new"
+  | "workspace.new"
+  | "account.suspended"
+  | "account.restored"
   | "message"
   | "welcome";
 
@@ -48,12 +49,12 @@ const PREF_OF: Record<NotifyKey, keyof NotificationPrefs> = {
   cancelled: "booking",
   rescheduled: "booking",
   reminder: "reminder",
-  "application.approved": "business",
-  "application.rejected": "business",
-  "application.info": "business",
-  verified: "business",
-  invite: "business",
-  "team.joined": "business",
+  verified: "updates",
+  "review.new": "updates",
+  "support.new": "updates",
+  "workspace.new": "updates",
+  "account.suspended": "updates",
+  "account.restored": "updates",
   message: "booking",
   welcome: "booking",
 };
@@ -76,12 +77,15 @@ const TEMPLATES: Record<Locale, Record<NotifyKey, Copy>> = {
     cancelled: { title: "Bekor qilindi", body: "{date} {time} · {barber}" },
     rescheduled: { title: "Vaqt o'zgardi", body: "{date} {time} · {barber}" },
     reminder: { title: "Eslatma", body: "{date} {time} · {barber}" },
-    "application.approved": { title: "Tasdiqlandi", body: "Profilingiz tayyor." },
-    "application.rejected": { title: "Rad etildi", body: "{reason}" },
-    "application.info": { title: "Ma'lumot kerak", body: "{note}" },
-    invite: { title: "Taklif", body: "{business} · {role}" },
-    "team.joined": { title: "Jamoaga qo'shildingiz", body: "{business}" },
-    message: { title: "Yangi xabar", body: "Yangi xabar keldi." },
+    message: { title: "Yangi xabar", body: "{note}" },
+    "review.new": { title: "Yangi sharh", body: "{rate}/5 baho" },
+    "support.new": { title: "Yangi yordam so'rovi", body: "{name}" },
+    "workspace.new": { title: "Yangi ish maydoni", body: "{name}" },
+    "account.suspended": {
+      title: "Hisob to'xtatildi",
+      body: "Xato bo'lsa, qo'llab-quvvatlashga yozing.",
+    },
+    "account.restored": { title: "Hisob tiklandi", body: "Qaytganingizdan xursandmiz." },
     welcome: { title: "Xush kelibsiz", body: "Profil va xizmatlarni sozlang." },
   },
 
@@ -96,12 +100,15 @@ const TEMPLATES: Record<Locale, Record<NotifyKey, Copy>> = {
     cancelled: { title: "Отменено", body: "{date} {time} · {barber}" },
     rescheduled: { title: "Время изменено", body: "{date} {time} · {barber}" },
     reminder: { title: "Напоминание", body: "{date} {time} · {barber}" },
-    "application.approved": { title: "Одобрено", body: "Ваш профиль готов." },
-    "application.rejected": { title: "Отклонено", body: "{reason}" },
-    "application.info": { title: "Нужна информация", body: "{note}" },
-    invite: { title: "Приглашение", body: "{business} · {role}" },
-    "team.joined": { title: "Вы в команде", body: "{business}" },
-    message: { title: "Новое сообщение", body: "У вас новое сообщение." },
+    message: { title: "Новое сообщение", body: "{note}" },
+    "review.new": { title: "Новый отзыв", body: "Оценка {rate}/5" },
+    "support.new": { title: "Новый запрос в поддержку", body: "{name}" },
+    "workspace.new": { title: "Новое рабочее пространство", body: "{name}" },
+    "account.suspended": {
+      title: "Аккаунт приостановлен",
+      body: "Если это ошибка, напишите в поддержку.",
+    },
+    "account.restored": { title: "Аккаунт восстановлен", body: "С возвращением." },
     welcome: { title: "Добро пожаловать", body: "Настройте профиль и услуги." },
   },
 
@@ -116,12 +123,15 @@ const TEMPLATES: Record<Locale, Record<NotifyKey, Copy>> = {
     cancelled: { title: "Cancelled", body: "{date} {time} · {barber}" },
     rescheduled: { title: "Time changed", body: "{date} {time} · {barber}" },
     reminder: { title: "Reminder", body: "{date} {time} · {barber}" },
-    "application.approved": { title: "Approved", body: "Your profile is ready." },
-    "application.rejected": { title: "Declined", body: "{reason}" },
-    "application.info": { title: "Info needed", body: "{note}" },
-    invite: { title: "Invite", body: "{business} · {role}" },
-    "team.joined": { title: "Joined team", body: "{business}" },
-    message: { title: "New message", body: "You have a new message." },
+    message: { title: "New message", body: "{note}" },
+    "review.new": { title: "New review", body: "{rate}/5 rating" },
+    "support.new": { title: "New support request", body: "{name}" },
+    "workspace.new": { title: "New workspace", body: "{name}" },
+    "account.suspended": {
+      title: "Account suspended",
+      body: "Contact support if this is a mistake.",
+    },
+    "account.restored": { title: "Account restored", body: "Welcome back." },
     welcome: { title: "Welcome", body: "Set up your profile and services." },
   },
 };
@@ -148,12 +158,22 @@ export function toNotification(row: Row): Notification {
   };
 }
 
+/** One owner filter that matches both notification schema generations. */
+function ownerQuery(userId: string): string {
+  return Query.or([Query.equal("user_id", userId), Query.equal("user", userId)]);
+}
+
+/** Unread in either generation: a read timestamp or the legacy state. */
+function unreadQuery(): string {
+  return Query.or([Query.equal("read_at", 0), Query.equal("state", "new")]);
+}
+
 export async function listNotifications(
   userId: string,
   options: { unreadOnly?: boolean; limit?: number } = {},
 ): Promise<Notification[]> {
-  const queries = [Query.equal("user_id", userId)];
-  if (options.unreadOnly) queries.push(Query.equal("read_at", 0));
+  const queries = [ownerQuery(userId)];
+  if (options.unreadOnly) queries.push(unreadQuery());
 
   const rows = await list(TABLES.notifications, [
     ...queries,
@@ -164,43 +184,24 @@ export async function listNotifications(
 }
 
 export async function unreadCount(userId: string): Promise<number> {
-  return countRows(TABLES.notifications, [
-    Query.equal("user_id", userId),
-    Query.equal("read_at", 0),
-  ]);
+  return countRows(TABLES.notifications, [ownerQuery(userId), unreadQuery()]);
 }
 
 export async function markRead(userId: string, id?: string): Promise<void> {
   const now = Date.now();
+  const data = { read_at: now, readat: now, state: "read" };
   if (id) {
-    const row =
-      (await first(TABLES.notifications, [
-        Query.equal("$id", id),
-        Query.equal("user_id", userId),
-      ])) ??
-      (await first(TABLES.notifications, [Query.equal("$id", id), Query.equal("user", userId)]));
+    const row = await first(TABLES.notifications, [Query.equal("$id", id), ownerQuery(userId)]);
     if (!row) return;
-    await update(TABLES.notifications, id, { read_at: now, readat: now, state: "read" });
+    await update(TABLES.notifications, id, data);
     return;
   }
   const rows = await list(TABLES.notifications, [
-    Query.equal("user_id", userId),
-    Query.equal("read_at", 0),
+    ownerQuery(userId),
+    unreadQuery(),
     Query.limit(100),
   ]);
-  const legacy =
-    rows.length === 0
-      ? await list(TABLES.notifications, [
-          Query.equal("user", userId),
-          Query.equal("state", "new"),
-          Query.limit(100),
-        ])
-      : [];
-  await Promise.all(
-    [...rows, ...legacy].map((row) =>
-      update(TABLES.notifications, row.$id, { read_at: now, readat: now, state: "read" }),
-    ),
-  );
+  await Promise.all(rows.map((row) => update(TABLES.notifications, row.$id, data)));
 }
 
 /* -------------------------------------------------------------- telegram */
@@ -262,7 +263,7 @@ export async function notify(input: NotifyInput): Promise<boolean> {
   const prefs: NotificationPrefs = profile?.prefs ?? {
     booking: true,
     reminder: true,
-    business: true,
+    updates: true,
     phoneVerified: false,
   };
 
@@ -290,8 +291,12 @@ export async function notify(input: NotifyInput): Promise<boolean> {
     console.error("[notify] inbox write failed", error);
   }
 
-  // Keep chat activity in the in-app inbox; Telegram stays for actionable alerts.
-  if (!allowed || input.key === "message") return stored;
+  // Nudge this account's Appwrite Realtime subscribers (no-op without a
+  // SIGNAL_SECRET or the signals collection). The inbox row already exists.
+  await signalUser(input.userId, input.key);
+
+  // Telegram is optional: accounts without a tg_ chat still get the inbox row.
+  if (!allowed) return stored;
 
   const chatId = chatOf(input.userId);
   if (chatId === null) return stored;
@@ -317,10 +322,19 @@ export async function notifyMany(
   return results.filter(Boolean).length;
 }
 
-/** Legacy marketplace helper removed (solo barber). */
-export async function businessAudience(..._args: unknown[]): Promise<string[]> {
-  void _args;
-  return [];
+/**
+ * Deliver one operational notification to every platform admin.
+ * `except` keeps the acting admin from notifying themselves.
+ */
+export async function notifyAdmins(
+  input: Omit<NotifyInput, "userId">,
+  except = "",
+): Promise<number> {
+  const rows = await list(TABLES.users, [Query.equal("role", "admin"), Query.limit(50)]);
+  return notifyMany(
+    rows.map((row) => row.$id).filter((id) => id !== except),
+    input,
+  );
 }
 
 /* --------------------------------------------------------------- helpers */

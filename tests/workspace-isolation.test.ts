@@ -16,7 +16,10 @@ vi.mock("@/lib/domain/crud", () => ({
   update: mocks.update,
   num: (value: unknown, fallback = 0) => (typeof value === "number" ? value : fallback),
   str: (value: unknown, fallback = "") => (typeof value === "string" ? value : fallback),
-  clean: (value: unknown, size = 64) => String(value ?? "").trim().slice(0, size),
+  clean: (value: unknown, size = 64) =>
+    String(value ?? "")
+      .trim()
+      .slice(0, size),
   phone: (value: unknown) => {
     const digits = String(value ?? "").replace(/[^\d]/g, "");
     if (digits.startsWith("998") && digits.length === 12) return digits;
@@ -26,7 +29,6 @@ vi.mock("@/lib/domain/crud", () => ({
 }));
 
 import { createService, listBarberServices } from "@/lib/domain/catalog";
-import { upsertCustomer } from "@/lib/domain/customers";
 
 beforeEach(() => {
   for (const mock of Object.values(mocks)) mock.mockReset();
@@ -60,35 +62,5 @@ describe("workspace data isolation", () => {
     const query = mocks.list.mock.calls[0][1].join(" ");
     expect(query).toContain("barber_id");
     expect(query).toContain("workspace-b");
-  });
-
-  it("keeps CRM contacts per workspace even for the same phone", async () => {
-    mocks.create
-      .mockResolvedValueOnce({
-        $id: "c-a",
-        barber_id: "workspace-a",
-        owner: "workspace-a",
-        phone: "998901112233",
-        name: "Ali",
-        state: "active",
-        status: "active",
-      })
-      .mockResolvedValueOnce({
-        $id: "c-b",
-        barber_id: "workspace-b",
-        owner: "workspace-b",
-        phone: "998901112233",
-        name: "Ali",
-        state: "active",
-        status: "active",
-      });
-
-    const a = await upsertCustomer({ business: "workspace-a", phone: "+998901112233", name: "Ali" });
-    const b = await upsertCustomer({ business: "workspace-b", phone: "+998901112233", name: "Ali" });
-
-    expect(a?.business).toBe("workspace-a");
-    expect(b?.business).toBe("workspace-b");
-    expect(mocks.create.mock.calls[0][1]).toMatchObject({ barber_id: "workspace-a" });
-    expect(mocks.create.mock.calls[1][1]).toMatchObject({ barber_id: "workspace-b" });
   });
 });

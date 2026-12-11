@@ -1,6 +1,11 @@
 import { type NextRequest } from "next/server";
 
-import { loadPlaces, loadPlacesByParent, loadRegions } from "@/lib/domain/directory";
+import {
+  loadCategories,
+  loadPlaces,
+  loadPlacesByParent,
+  loadRegions,
+} from "@/lib/domain/directory";
 import { apiError, apiOk, tooManyRequests } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -22,7 +27,13 @@ export async function GET(request: NextRequest) {
     }
     // default: return all grouped (small dataset)
     const all = await loadPlaces();
-    return apiOk({ regions: all.regions, cities: all.cities, districts: all.districts });
+    const categories = await loadCategories().catch(() => []);
+    return apiOk({
+      regions: all.regions,
+      cities: all.cities,
+      districts: all.districts,
+      categories,
+    });
   } catch (error) {
     console.error("[api] places failed", error);
     return apiError("Could not load places.", 502, "places_failed");

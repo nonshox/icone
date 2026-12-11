@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Users } from "node-appwrite";
+import { Query, Users } from "node-appwrite";
 import { NextResponse } from "next/server";
 
 import { TABLES } from "@/lib/appwrite/db";
@@ -24,8 +24,9 @@ export async function GET() {
   }
 
   const [users, database] = await Promise.allSettled([
-    new Users(createAdminClient()).list({ queries: [], total: true }),
-    list(TABLES.users, []),
+    // One row is enough to prove the service responds; never page the account list.
+    new Users(createAdminClient()).list({ queries: [Query.limit(1)], total: true }),
+    list(TABLES.users, [Query.limit(1)]),
   ]);
 
   const checks = {

@@ -28,8 +28,9 @@ describe("proxy context and workspace preferences", () => {
   });
 
   it("does not redirect a reserved tab name", () => {
-    const response = proxy(request("/workspace/settings"));
-    expect(response.status).toBe(200);
+    for (const tab of ["profile", "analytics", "schedule"]) {
+      expect(proxy(request(`/workspace/${tab}`)).status).toBe(200);
+    }
   });
 
   it("records a barber context on the stable workspace route", () => {

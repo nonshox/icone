@@ -25,14 +25,23 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const service = getPublicService(slug);
-  if (!service) return routeMetadata({ path: "/services", titleKey: "meta.services.title", descriptionKey: "meta.services.description" });
+  if (!service)
+    return routeMetadata({
+      path: "/services",
+      titleKey: "meta.services.title",
+      descriptionKey: "meta.services.description",
+    });
   const canonical = `${site}/services/${service.slug}`;
   const image = `${site}${service.image}`;
   return {
     title: service.title,
     description: service.description,
     alternates: { canonical },
-    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
+    },
     openGraph: {
       type: "website",
       title: service.title,
@@ -41,7 +50,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "icone",
       images: [{ url: image, width: 1200, height: 630, alt: service.imageAlt }],
     },
-    twitter: { card: "summary_large_image", title: service.title, description: service.description, images: [image] },
+    twitter: {
+      card: "summary_large_image",
+      title: service.title,
+      description: service.description,
+      images: [image],
+    },
   };
 }
 
@@ -105,7 +119,9 @@ export default async function ServicePage({ params }: Props) {
           className="mb-6 aspect-[1200/630] w-full rounded-2xl border border-border object-cover"
         />
         <div className="space-y-2">
-          <p className="eyebrow-brand"><T k="services.eyebrow" /></p>
+          <p className="eyebrow-brand">
+            <T k="services.eyebrow" />
+          </p>
           <h1 className="page-title">{name}</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">{service.intro}</p>
           <div className="pt-2">
@@ -116,11 +132,15 @@ export default async function ServicePage({ params }: Props) {
         </div>
 
         <section className="mt-10">
-          <h2 className="text-xl font-semibold tracking-tight"><T k="services.whatToExpect" /></h2>
+          <h2 className="text-xl font-semibold tracking-tight">
+            <T k="services.whatToExpect" />
+          </h2>
           <Card className="mt-4 border-border/70 ">
             <CardContent className="divide-y divide-border/60 p-0">
               {service.details.map((detail) => (
-                <div key={detail} className="px-5 py-4 text-sm text-muted-foreground">{detail}</div>
+                <div key={detail} className="px-5 py-4 text-sm text-muted-foreground">
+                  {detail}
+                </div>
               ))}
             </CardContent>
           </Card>
@@ -128,27 +148,49 @@ export default async function ServicePage({ params }: Props) {
 
         <section className="mt-10">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold tracking-tight"><T k="services.viewAll" /></h2>
-            <Link href="/services" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            <h2 className="text-xl font-semibold tracking-tight">
+              <T k="services.viewAll" />
+            </h2>
+            <Link
+              href="/services"
+              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
               <T k="services.browse" />
             </Link>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {PUBLIC_SERVICES.filter((item) => item.slug !== service.slug).map((item) => (
-              <Link key={item.slug} href={`/services/${item.slug}`} className="rounded-2xl border border-border bg-card px-4 py-4 transition-colors hover:bg-muted/30">
+              <Link
+                key={item.slug}
+                href={`/services/${item.slug}`}
+                className="rounded-2xl border border-border bg-card px-4 py-4 transition-colors hover:bg-muted/30"
+              >
                 <p className="font-medium">{item.name}</p>
-                <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{item.description}</p>
+                <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+                  {item.description}
+                </p>
               </Link>
             ))}
           </div>
         </section>
 
         <section className="mt-10 rounded-2xl border border-border bg-card p-5 sm:p-6">
-          <h2 className="text-xl font-semibold tracking-tight"><T k="services.ctaTitle" /></h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground"><T k="services.ctaBody" /></p>
+          <h2 className="text-xl font-semibold tracking-tight">
+            <T k="services.ctaTitle" />
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            <T k="services.ctaBody" />
+          </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/book" className={cn(buttonVariants(), "rounded-xl")}><T k="nav.book" /></Link>
-            <Link href="/services" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}><T k="services.viewAll" /></Link>
+            <Link href="/book" className={cn(buttonVariants(), "rounded-xl")}>
+              <T k="nav.book" />
+            </Link>
+            <Link
+              href="/services"
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}
+            >
+              <T k="services.viewAll" />
+            </Link>
           </div>
         </section>
       </PageMain>

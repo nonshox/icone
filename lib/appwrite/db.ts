@@ -16,13 +16,7 @@ export const TABLES = {
   breaks: "breaks",
   days: "days",
   bookings: "bookings",
-  bookingItems: "bookings", // v1 stored items in booking row
   events: "events",
-  contacts: "contacts",
-  /** Solo-barber onboarding queue (legacy; become-barber no longer writes here). */
-  applications: "applications",
-  /** Compat alias. */
-  customers: "contacts",
   ratelimit: "ratelimit",
   reviews: "reviews",
   portfolio: "portfolio",
@@ -30,6 +24,8 @@ export const TABLES = {
   notifications: "notifications",
   settings: "settings",
   support: "support",
+  /** Opaque per-account change signals for Appwrite Realtime (no PII). */
+  signals: "signals",
 } as const;
 
 export type Table = (typeof TABLES)[keyof typeof TABLES];

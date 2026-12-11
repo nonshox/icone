@@ -4,18 +4,16 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { requireAdmin } from "@/lib/api/guard";
-import { listSupportMessages, setSupportStatus } from "@/lib/domain/support";
-import { serverEnv } from "@/lib/env";
+import { notify } from "@/lib/domain/notify";
+import { getSupportMessage, listSupportMessages, setSupportStatus } from "@/lib/domain/support";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
-import { sendTelegramMessage } from "@/lib/telegram/notify";
 
 const patchSchema = z.object({
   id: z.string().trim().min(1).max(36),
   status: z.enum(["open", "closed"]).optional(),
   note: z.string().trim().max(1000).optional(),
   reply: z.string().trim().max(1000).optional(),
-  userId: z.string().trim().max(64).optional(),
 });
 
 export async function GET() {
@@ -30,29 +28,37 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!isSameOrigin(request)) return apiError("This request came from an unexpected origin.", 403, "bad_origin");
+  if (!isSameOrigin(request))
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
   const limit = await rateLimit(`admin:support:${guard.actor.userId}`, 60, 10 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   let body: unknown;
-  try { body = await request.json(); } catch { return apiError("Invalid request body.", 400, "invalid_body"); }
+  try {
+    body = await request.json();
+  } catch {
+    return apiError("Invalid request body.", 400, "invalid_body");
+  }
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) return apiError("Check the request.", 400, "invalid_support");
 
   try {
-    const { id, status, note, reply, userId } = parsed.data;
+    const { id, status, note, reply } = parsed.data;
+    const target = await getSupportMessage(id);
+    if (!target) return apiError("That message no longer exists.", 404, "no_support");
 
     if (reply) {
-      const targetId = userId ?? "";
-      const chatId = targetId.startsWith("tg_") ? Number(targetId.slice(3)) : NaN;
-      if (!Number.isFinite(chatId) || chatId <= 0) {
-        return apiError("This user cannot be messaged by Telegram.", 400, "no_telegram_chat");
-      }
-      const token = serverEnv().TELEGRAM_BOT_TOKEN;
-      if (!token) return apiError("Telegram bot is not configured.", 502, "telegram_not_configured");
-      await sendTelegramMessage(token, chatId, reply, serverEnv().NEXT_PUBLIC_APP_URL);
+      // One delivery path: the inbox row always, Telegram when the account has
+      // a chat and has not turned the category off. The recipient comes from
+      // the stored message, never from the request body.
+      await notify({
+        userId: target.user,
+        key: "message",
+        params: { note: reply },
+        link: "/notifications",
+      });
     }
 
     if (status) {

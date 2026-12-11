@@ -4,7 +4,7 @@ import { type NextRequest } from "next/server";
 import { z } from "zod";
 
 import {
-  businessFailure,
+  requestFailure,
   firstIssue,
   readJson,
   requireWorkspace,
@@ -32,7 +32,7 @@ export async function GET() {
       notifications: await listNotifications(guarded.actor.userId),
     });
   } catch (error) {
-    return businessFailure(error, "Could not load your inbox.", "inbox_failed");
+    return requestFailure(error, "Could not load your inbox.", "inbox_failed");
   }
 }
 
@@ -69,6 +69,6 @@ export async function PATCH(request: NextRequest) {
     await markRead(userId, id);
     return apiOk({ notification: { ...found, state: "read" as const } });
   } catch (error) {
-    return businessFailure(error, "Could not update your inbox.", "inbox_failed");
+    return requestFailure(error, "Could not update your inbox.", "inbox_failed");
   }
 }

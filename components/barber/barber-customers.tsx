@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -16,99 +14,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
 import {
   useBarberCustomer,
   useBarberCustomers,
-  useSaveBarberNote,
-  type BookingRow,
+  type CustomerBookingRow,
   type CustomerDetail,
 } from "@/lib/api/barber-queries";
-import { formatDate, formatPrice, label } from "@/lib/domain/time";
+import { formatDate, formatPrice } from "@/lib/domain/time";
 
 import { Empty, FormError, LoadingRows, message, panelClass, StatusBadge } from "./barber-ui";
 
-function NoteForm({ detail }: { detail: CustomerDetail }) {
-  const save = useSaveBarberNote();
-  const t = useT();
-  const [note, setNote] = useState(detail.note);
-  const [formError, setFormError] = useState<string | null>(null);
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFormError(null);
-    save.mutate(
-      { client: detail.id, note },
-      {
-        onSuccess: () => toast.success(t("work.customers.noteSaved")),
-        onError: (error) => {
-          const text = message(error, t("work.toast.failed"));
-          setFormError(text);
-          toast.error(text);
-        },
-      },
-    );
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-2">
-      <Label htmlFor="customer-note">
-        <T k="common.note" />
-      </Label>
-      <Textarea
-        id="customer-note"
-        value={note}
-        maxLength={512}
-        placeholder={t("work.customers.noteHint")}
-        onChange={(event) => setNote(event.target.value)}
-      />
-      <p className="text-xs text-muted-foreground">
-        <T k="work.customers.notePrivate" />
-      </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="sm" disabled={save.isPending}>
-          {save.isPending ? <T k="common.loading" /> : <T k="work.customers.saveNote" />}
-        </Button>
-        <FormError text={formError} />
-      </div>
-    </form>
-  );
-}
-
-type HistoryRow = {
-  id: string;
-  date: string;
-  time: string;
-  service: string;
-  status: BookingRow["status"];
-  price: number;
-};
-
-/** Accept both the enriched booking rows and the compact history view. */
-function historyOf(detail: CustomerDetail): HistoryRow[] {
-  const raw = detail as unknown as {
-    visits?: unknown;
-    bookings?: unknown;
-  };
-  const source = Array.isArray(raw.visits) ? raw.visits : raw.bookings;
-  if (!Array.isArray(source)) return [];
-
-  return (source as BookingRow[]).map((row) => {
-    const compact = row as unknown as { time?: string; service?: string };
-    return {
-      id: row.id,
-      date: row.date,
-      time: compact.time || label(row.start),
-      service: compact.service || row.serviceName || "—",
-      status: row.status,
-      price: row.price,
-    };
-  });
-}
-
 function Detail({ detail }: { detail: CustomerDetail }) {
   const t = useT();
-  const rows = historyOf(detail);
+  const rows: CustomerBookingRow[] = detail.bookings ?? [];
 
   return (
     <div className="space-y-6">
@@ -169,8 +87,6 @@ function Detail({ detail }: { detail: CustomerDetail }) {
           </Table>
         </div>
       )}
-
-      <NoteForm key={`${detail.id}-${detail.note}`} detail={detail} />
     </div>
   );
 }
@@ -199,17 +115,13 @@ export function BarberCustomers() {
                     <T k="common.member" />
                   </TableHead>
                   <TableHead>
-                    <T k="profile.telegram" />
+                    <T k="settings.telegram" />
                   </TableHead>
-
                   <TableHead className="text-right">
                     <T k="work.customers.visits" />
                   </TableHead>
                   <TableHead>
                     <T k="work.customers.last" />
-                  </TableHead>
-                  <TableHead className="max-w-52">
-                    <T k="common.note" />
                   </TableHead>
                   <TableHead className="text-right">
                     <T k="work.agenda.actions" />
@@ -222,23 +134,29 @@ export function BarberCustomers() {
                     <TableCell className="font-medium">{customer.name}</TableCell>
                     <TableCell className="text-muted-foreground">
                       <div className="flex items-center gap-2">
-                        {(customer as { telegram?: string }).telegram ? (
-                          <a href={(customer as { telegram?: string }).telegram} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">Telegram</a>
+                        {customer.telegram ? (
+                          <a
+                            href={customer.telegram}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary underline-offset-4 hover:underline"
+                          >
+                            Telegram
+                          </a>
                         ) : null}
-                        {(customer as { phone?: string }).phone ? (
-                          <a href={`tel:${String((customer as { phone?: string }).phone).replace(/[^\d+]/g, "")}`} className="inline-flex items-center rounded-md border border-input px-2 py-1 text-xs font-medium text-foreground hover:bg-muted">
+                        {customer.phone ? (
+                          <a
+                            href={`tel:${customer.phone.replace(/[^\d+]/g, "")}`}
+                            className="inline-flex items-center rounded-md border border-input px-2 py-1 text-xs font-medium text-foreground hover:bg-muted"
+                          >
                             {t("booking.call")}
                           </a>
                         ) : null}
-                        {!(customer as { telegram?: string; phone?: string }).telegram && !(customer as { phone?: string }).phone ? "—" : null}
+                        {!customer.telegram && !customer.phone ? "—" : null}
                       </div>
                     </TableCell>
-
                     <TableCell className="text-right tabular-nums">{customer.visits}</TableCell>
                     <TableCell>{customer.last ? formatDate(customer.last) : "—"}</TableCell>
-                    <TableCell className="max-w-52 truncate text-muted-foreground">
-                      {customer.note || "—"}
-                    </TableCell>
                     <TableCell className="text-right">
                       <Button
                         type="button"

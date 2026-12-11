@@ -11,9 +11,7 @@ import {
 describe("navigation", () => {
   it("builds canonical public profile hrefs from the slug", () => {
     expect(publicProfileHref({ id: "abc", slug: "ali-barber" })).toBe("/b/ali-barber");
-    expect(publicPortfolioHref({ id: "abc", slug: "ali-barber" })).toBe(
-      "/b/ali-barber/portfolio",
-    );
+    expect(publicPortfolioHref({ id: "abc", slug: "ali-barber" })).toBe("/b/ali-barber/portfolio");
     expect(publicServiceHref({ id: "abc", slug: "ali-barber" }, "s1")).toBe(
       "/b/ali-barber/services/s1",
     );

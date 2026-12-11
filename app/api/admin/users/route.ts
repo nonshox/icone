@@ -7,7 +7,6 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
 import { listUsers, setUserState } from "@/lib/domain/admin";
-import { audit } from "@/lib/domain/audit";
 import { list, update } from "@/lib/domain/crud";
 import { linkBarberOwner, unlinkBarberOwner } from "@/lib/domain/professional";
 import { withBookingLeases } from "@/lib/domain/booking-lock";
@@ -33,7 +32,14 @@ const patchSchema = z.preprocess(
         role: z.enum(["client", "barber", "admin"]),
       })
       .strict(),
-    z.object({ op: z.literal("barber"), userId, barber: z.string().trim().max(36), reassign: z.boolean().optional() }).strict(),
+    z
+      .object({
+        op: z.literal("barber"),
+        userId,
+        barber: z.string().trim().max(36),
+        reassign: z.boolean().optional(),
+      })
+      .strict(),
     z.object({ op: z.literal("status"), userId, active: z.boolean() }).strict(),
   ]),
 );
@@ -116,13 +122,6 @@ export async function PATCH(request: NextRequest) {
         }
       }
       await update(TABLES.users, data.userId, { role: data.role });
-      await audit({
-        actor: guard.actor.userId,
-        action: "role.change",
-        kind: "user",
-        target: data.userId,
-        detail: data.role,
-      });
     } else if (data.op === "barber") {
       if (!data.barber) return apiError("Pick a workspace.", 400, "invalid_barber");
 
@@ -145,14 +144,6 @@ export async function PATCH(request: NextRequest) {
         const status = linked.code === "no_barber" || linked.code === "no_user" ? 404 : 409;
         return apiError(linked.message, status, linked.code);
       }
-
-      await audit({
-        actor: guard.actor.userId,
-        action: "role.change",
-        kind: "user",
-        target: data.userId,
-        detail: `chair:${data.barber}`,
-      });
     } else {
       if (data.userId === guard.actor.userId) {
         return apiError("You cannot change your own account status.", 400, "self_status");
@@ -170,7 +161,7 @@ export async function PATCH(request: NextRequest) {
         }
       }
       // setUserState also suspends or restores every chair the account holds.
-      await setUserState(data.userId, data.active ? "active" : "suspended", guard.actor.userId);
+      await setUserState(data.userId, data.active ? "active" : "suspended");
     }
 
     return apiOk();
@@ -214,13 +205,6 @@ export async function DELETE(request: NextRequest) {
       return apiError(unlinked.message, unlinked.code === "no_barber" ? 404 : 409, unlinked.code);
     }
 
-    await audit({
-      actor: guard.actor.userId,
-      action: "role.change",
-      kind: "user",
-      target: barberId,
-      detail: "chair:unlink",
-    });
     return apiOk();
   } catch (error) {
     console.error("[admin] workspace unlink failed", error);

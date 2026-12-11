@@ -4,16 +4,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { OTP_COOKIE, otpCookieOptions } from "@/lib/auth/cookies";
-import { makeOtpCookie, normalizePhone, startPhoneLogin } from "@/lib/auth/phone";
+import { makeOtpCookie, startPhoneLogin } from "@/lib/auth/phone";
 import { apiError, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
-  phone: z.string().trim().max(32).optional(),
   lang: z.enum(["uz", "ru", "en"]).optional(),
 });
 
-/** POST /api/auth/phone/start — one-tap Telegram share, or manual fallback. */
+/** POST /api/auth/phone/start — one-tap Telegram phone share. */
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) {
     return apiError("This request came from an unexpected origin.", 403, "bad_origin");
@@ -30,19 +29,12 @@ export async function POST(request: NextRequest) {
   }
 
   const parsed = schema.safeParse(body);
-  if (!parsed.success) return apiError("Invalid phone number.", 400, "bad_phone");
-
-  const raw = parsed.data.phone;
-  const normalized = raw ? normalizePhone(raw) : null;
-  const phone = normalized ?? undefined;
-  if (raw && !normalized) {
-    return apiError("Invalid phone number.", 400, "bad_phone");
-  }
+  if (!parsed.success) return apiError("Invalid language.", 400, "bad_lang");
 
   try {
-    const { nonce, botLink } = await startPhoneLogin(phone, parsed.data.lang ?? "uz");
+    const { nonce, botLink } = await startPhoneLogin(parsed.data.lang ?? "uz");
     const response = NextResponse.json({ ok: true as const, botLink });
-    response.cookies.set(OTP_COOKIE, makeOtpCookie(nonce, phone ?? ""), otpCookieOptions());
+    response.cookies.set(OTP_COOKIE, makeOtpCookie(nonce), otpCookieOptions());
     return response;
   } catch (error) {
     console.error("[auth] phone code start failed", error);

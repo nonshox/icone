@@ -1,310 +1,228 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CalendarClock,
   Check,
   ChevronLeft,
   ChevronRight,
-  Loader2,
+  Clock,
+  MoreVertical,
   Phone,
   Plus,
+  Wallet,
   X,
   XCircle,
 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 
 import { AppointmentEditor } from "@/components/barber/appointment-editor";
+import { BookingDetailSheet } from "@/components/barber/booking-detail-sheet";
+import { MoveSheet } from "@/components/barber/move-sheet";
 import { T } from "@/components/i18n/t";
 import { NavChildrenMenu } from "@/components/layout/nav-children-menu";
-import { message } from "@/components/ui/app-state";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { useAgenda, useWorkspaceBookings, useSetStatus } from "@/lib/api/queries";
-import { useRescheduleBooking } from "@/lib/api/booking-queries";
-import { reschedulePoint } from "@/lib/client/reschedule";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { useAgendaDay } from "@/lib/api/barber-queries";
+import { useSetStatus } from "@/lib/api/queries";
+import { haptic } from "@/lib/client/haptic";
 import { useShopDate } from "@/lib/client/date";
-import { formatDate, label } from "@/lib/domain/time";
-import type { BookingRow, Status } from "@/lib/domain/types";
+import { addDays, formatPrice, label, weekday } from "@/lib/domain/time";
+import {
+  isHolding,
+  statusActionKey,
+  type AgendaBooking,
+  type BookingRow,
+  type Status,
+} from "@/lib/domain/types";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
-const NEXT: Record<Status, Status[]> = {
-  pending: ["confirmed", "cancelled"],
-  confirmed: ["completed", "no_show", "cancelled"],
-  cancelled: [],
-  completed: [],
-  no_show: [],
-};
-
-function addDays(iso: string, days: number) {
-  const d = new Date(`${iso}T00:00:00`);
-  d.setDate(d.getDate() + days);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+function compactDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest}m`;
+  return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
 }
 
-function actionLabel(target: Status, source: Status, t: (key: string) => string): string {
-  switch (target) {
-    case "confirmed":
-      return t("work.agenda.accept");
-    case "cancelled":
-      return source === "pending" ? t("work.agenda.reject") : t("work.agenda.cancel");
-    case "completed":
-      return t("work.agenda.done");
-    case "no_show":
-      return t("work.agenda.noshow");
-    default:
-      return t(`status.${target}`);
-  }
-}
-
-function statusTone(status: Status) {
-  if (status === "pending") return "border-border bg-muted text-foreground";
-  if (status === "confirmed") return "border-border bg-foreground text-background";
-  return "border-border bg-muted/60 text-muted-foreground";
-}
-
-function ActionIcon({ status }: { status: Status }) {
-  if (status === "confirmed") return <Check className="size-3.5" aria-hidden />;
-  if (status === "cancelled")
-    return <XCircle className="size-3.5" aria-hidden />;
-  return null;
-}
-
-function MoveSheet({ booking, onClose }: { booking: BookingRow; onClose: () => void }) {
-  const t = useT();
-  const move = useRescheduleBooking();
-  const [date, setDate] = useState(booking.date);
-  const [time, setTime] = useState(() => {
-    const h = Math.floor(booking.start / 60);
-    const m = booking.start % 60;
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-  });
-  const point = reschedulePoint(date, time);
-
-  function submit() {
-    if (!point) return;
-    move.mutate(
-      { id: booking.id, ...point },
-      {
-        onSuccess: () => {
-          toast.success(t("booking.rescheduled"));
-          onClose();
-        },
-        onError: (err) =>
-          toast.error(t("work.toast.failed"), { description: message(err, t("common.tryAgain")) }),
-      },
-    );
-  }
-
+function Metric({
+  labelKey,
+  value,
+  icon: Icon,
+}: {
+  labelKey: string;
+  value: string;
+  icon: typeof Clock;
+}) {
   return (
-    <Sheet
-      open
-      onOpenChange={(o) => {
-        if (!o) onClose();
-      }}
-    >
-      <SheetContent className="max-w-[420px]">
-        <SheetHeader>
-          <div className="min-w-0">
-            <SheetTitle>
-              <T k="booking.reschedule" />
-            </SheetTitle>
-            <p className="mt-1 text-sm text-muted-foreground truncate">
-              {booking.customerName} ? {booking.serviceName}
-            </p>
-          </div>
-          <SheetClose
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t("common.close")}
-                className="shrink-0"
-              />
-            }
-          >
-            <X className="size-4" aria-hidden />
-          </SheetClose>
-        </SheetHeader>
-        <div className="space-y-4 px-4 py-5">
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium" htmlFor="move-date">
-              <T k="common.date" />
-            </label>
-            <DatePicker value={date} onChange={setDate} placeholder={t("common.date")} />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium" htmlFor="move-time">
-              <T k="booking.time" />
-            </label>
-            <Input
-              id="move-time"
-              type="time"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
-            />
-          </div>
-          {booking.note ? (
-            <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-              <span className="font-medium text-foreground/80">{t("common.note")}: </span>
-              {booking.note}
-            </p>
-          ) : null}
-          <p className="text-xs text-muted-foreground">
-            <T k="booking.rescheduleHint" />
-          </p>
-          <Button
-            type="button"
-            className="h-10 w-full"
-            onClick={submit}
-            disabled={move.isPending || !point}
-          >
-            {move.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-            <T k="common.save" />
-          </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
+    <div className="rounded-lg border border-border bg-card px-3 py-2">
+      <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+        <Icon className="size-3" aria-hidden />
+        <T k={labelKey} />
+      </p>
+      <p className="mt-1 text-sm font-semibold tabular-nums">{value}</p>
+    </div>
   );
 }
 
-export function BarberDashboard({ workspaceId }: { workspaceId?: string } = {}) {
+/** All the less-used row actions live behind one icon menu. */
+function RowMenu({
+  booking,
+  onChange,
+  onMove,
+}: {
+  booking: AgendaBooking;
+  onChange: (booking: AgendaBooking, status: Status) => void;
+  onMove: (booking: BookingRow) => void;
+}) {
+  const t = useT();
+  const movable = isHolding(booking.status);
+  if (booking.allowedTransitions.length === 0 && !movable) return null;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("common.open")}
+            className="shrink-0"
+          />
+        }
+      >
+        <MoreVertical className="size-4" aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        {booking.allowedTransitions.map((status) => (
+          <DropdownMenuItem
+            key={status}
+            onClick={() => onChange(booking, status)}
+            className="gap-2"
+          >
+            {status === "confirmed" ? (
+              <Check className="size-4 text-muted-foreground" aria-hidden />
+            ) : status === "cancelled" ? (
+              <XCircle className="size-4 text-muted-foreground" aria-hidden />
+            ) : (
+              <CalendarClock className="size-4 text-muted-foreground" aria-hidden />
+            )}
+            {t(statusActionKey(status, booking.status))}
+          </DropdownMenuItem>
+        ))}
+        {movable ? (
+          <DropdownMenuItem onClick={() => onMove(booking)} className="gap-2">
+            <CalendarClock className="size-4 text-muted-foreground" aria-hidden />
+            <T k="booking.reschedule" />
+          </DropdownMenuItem>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
   const t = useT();
   const today = useShopDate();
   const [date, setDate] = useState("");
   const day = date || today;
-  const agenda = useAgenda(day);
-  const all = useWorkspaceBookings();
+
+  const agenda = useAgendaDay(day, workspaceId);
   const setStatus = useSetStatus();
+
+  const [selected, setSelected] = useState<AgendaBooking | null>(null);
   const [move, setMove] = useState<BookingRow | null>(null);
   const [openNew, setOpenNew] = useState(false);
+  const [draftStart, setDraftStart] = useState<number | undefined>();
 
+  const data = agenda.data;
   const bookings = useMemo(
-    () => [...(agenda.data ?? [])].sort((a, b) => a.start - b.start),
-    [agenda.data],
+    () => [...(data?.bookings ?? [])].sort((a, b) => a.start - b.start),
+    [data],
   );
-  const pending = bookings.filter((b) => b.status === "pending");
-  const active = bookings.filter((b) => b.status === "confirmed");
-  const rest = bookings.filter((b) => !["pending", "confirmed"].includes(b.status));
+  const summary = data?.summary;
+  const next = summary?.next ? (bookings.find((b) => b.id === summary.next!.id) ?? null) : null;
+  const remaining = bookings.filter((booking) => isHolding(booking.status)).length;
+  const isToday = Boolean(today) && day === today;
 
-  const bookedDays = useMemo(() => {
-    const set = new Set<string>();
-    for (const b of all.data ?? [])
-      if (b.status === "pending" || b.status === "confirmed") set.add(b.date);
-    return [...set].sort();
-  }, [all.data]);
+  function shiftDay(delta: number) {
+    const base = day;
+    if (!base) return;
+    setDate(addDays(base, delta));
+  }
 
-  const nextBooked = bookedDays.find((d) => d > day) ?? null;
-  const prevBooked = [...bookedDays].reverse().find((d) => d < day) ?? null;
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (selected || move || openNew) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
 
-  function change(id: string, status: Status) {
+      if (event.key === "n" || event.key === "N") {
+        event.preventDefault();
+        setDraftStart(undefined);
+        setOpenNew(true);
+      } else if (event.key === "t" || event.key === "T") {
+        event.preventDefault();
+        if (today) setDate(today);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        shiftDay(-1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        shiftDay(1);
+      }
+    }
+
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, move, openNew, selected, today]);
+
+  function change(booking: AgendaBooking, status: Status) {
+    if (status === "cancelled" && !window.confirm(t("visits.cancelAsk"))) return;
     setStatus.mutate(
-      { id, status },
+      { id: booking.id, status },
       {
-        onSuccess: () => toast.success(`${t("work.agenda.toastStatus")}: ${t(`status.${status}`)}`),
-        onError: (error) =>
+        onSuccess: () => {
+          haptic("success");
+          toast.success(
+            `${t("work.agenda.toastStatus")}: ${t(statusActionKey(status, booking.status))}`,
+          );
+        },
+        onError: (error) => {
+          haptic("error");
           toast.error(t("work.toast.failed"), {
-            description: message(error, t("common.tryAgain")),
-          }),
+            description: error instanceof Error ? error.message : t("common.tryAgain"),
+          });
+        },
       },
     );
   }
 
-  function Row({ booking, showDate }: { booking: BookingRow; showDate?: boolean }) {
-    const actions = NEXT[booking.status];
-    const phone = booking.customerPhone?.trim();
-    const note = booking.note?.trim();
-    return (
-      <li className="px-3 py-3">
-        <div className="flex items-start gap-3">
-          <div className="w-11 shrink-0 pt-0.5 text-sm font-semibold tabular-nums text-foreground">
-            {label(booking.start)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="truncate text-sm font-medium">
-                    {booking.customerName || "?"}
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className={cn("h-5 px-1.5 text-[10px] font-medium", statusTone(booking.status))}
-                  >
-                    {t(`status.${booking.status}`)}
-                  </Badge>
-                </div>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                  {[booking.serviceName, showDate ? formatDate(booking.date) : null]
-                    .filter(Boolean)
-                    .join(" ? ")}
-                </p>
-                {note ? (
-                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground/90">
-                    <span className="font-medium text-foreground/70">{t("common.note")}:</span>{" "}
-                    {note}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="flex shrink-0 items-center gap-1">
-                {phone ? (
-                  <a
-                    href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                    aria-label={t("booking.call")}
-                    title={t("booking.call")}
-                    className="inline-flex size-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground  transition-colors hover:bg-muted hover:text-foreground"
-                  >
-                    <Phone className="size-3.5" aria-hidden />
-                  </a>
-                ) : null}
-                {booking.status === "pending" || booking.status === "confirmed" ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    className="size-8"
-                    onClick={() => setMove(booking)}
-                    aria-label={t("booking.reschedule")}
-                    title={t("booking.reschedule")}
-                  >
-                    <CalendarClock className="size-3.5" aria-hidden />
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-
-            {actions.length > 0 ? (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {actions.map((status) => (
-                  <Button
-                    key={status}
-                    type="button"
-                    size="sm"
-                    variant={status === "confirmed" || status === "completed" ? "default" : "outline"}
-                    className="h-8 px-2.5 text-xs"
-                    disabled={setStatus.isPending}
-                    onClick={() => change(booking.id, status)}
-                  >
-                    <ActionIcon status={status} />
-                    {actionLabel(status, booking.status, t)}
-                  </Button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </li>
-    );
+  function openWalkIn(start?: number) {
+    setDraftStart(start);
+    setOpenNew(true);
   }
+
+  const minutesToNext = next && data ? next.start - data.nowMinutes : 0;
+  const nextWhen = !next
+    ? ""
+    : !isToday
+      ? `${t(`day.${weekday(day)}`)} · ${label(next.start)}`
+      : minutesToNext > 0
+        ? t("work.dashboard.inMinutes").replace("{minutes}", String(minutesToNext))
+        : t("work.dashboard.now");
 
   return (
     <div className="space-y-4">
@@ -314,26 +232,26 @@ export function BarberDashboard({ workspaceId }: { workspaceId?: string } = {}) 
             type="button"
             variant="outline"
             size="icon"
-            className="size-9 shrink-0"
+            className="shrink-0"
             aria-label={t("common.previous")}
-            onClick={() => setDate((d) => addDays(d || today, -1))}
+            onClick={() => shiftDay(-1)}
           >
             <ChevronLeft className="size-4" aria-hidden />
           </Button>
-          <div className="flex h-9 min-w-0 flex-1 items-center rounded-md border border-input bg-background ">
+          <div className="flex h-9 min-w-0 flex-1 items-center rounded-md border border-input bg-background">
             <DatePicker
               value={day}
-              onChange={(v) => setDate(v || today)}
-              className="h-full min-w-0 flex-1 overflow-hidden border-0 bg-transparent px-2.5 "
+              onChange={(value) => setDate(value || today)}
+              className="h-full min-w-0 flex-1 overflow-hidden border-0 bg-transparent px-2.5"
             />
           </div>
           <Button
             type="button"
             variant="outline"
             size="icon"
-            className="size-9 shrink-0"
+            className="shrink-0"
             aria-label={t("common.next")}
-            onClick={() => setDate((d) => addDays(d || today, 1))}
+            onClick={() => shiftDay(1)}
           >
             <ChevronRight className="size-4" aria-hidden />
           </Button>
@@ -345,15 +263,26 @@ export function BarberDashboard({ workspaceId }: { workspaceId?: string } = {}) 
               key: "manage",
               labelKey: "workspace.nav.manage",
               children: [
-                { key: "schedule", href: "/workspace/schedule", labelKey: "workspace.nav.schedule" },
-                { key: "services", href: "/workspace/services", labelKey: "workspace.nav.services" },
-                { key: "appointments", href: "/workspace/appointments", labelKey: "workspace.nav.appointments" },
+                {
+                  key: "schedule",
+                  href: "/workspace/schedule",
+                  labelKey: "workspace.nav.schedule",
+                },
+                {
+                  key: "services",
+                  href: "/workspace/services",
+                  labelKey: "workspace.nav.services",
+                },
+                {
+                  key: "appointments",
+                  href: "/workspace/appointments",
+                  labelKey: "workspace.nav.appointments",
+                },
               ],
             }}
             active={false}
             align="end"
-            showLabel
-            triggerClassName="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-sm font-medium transition-colors hover:bg-muted sm:flex-none"
+            triggerClassName="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-sm font-medium transition-colors hover:bg-muted"
             contentClassName="min-w-44"
           />
 
@@ -361,7 +290,7 @@ export function BarberDashboard({ workspaceId }: { workspaceId?: string } = {}) 
             type="button"
             size="sm"
             className="h-9 flex-1 justify-center px-2.5 sm:flex-none"
-            onClick={() => setOpenNew(true)}
+            onClick={() => openWalkIn()}
           >
             <Plus className="size-4" aria-hidden />
             <span className="hidden sm:inline">
@@ -374,86 +303,156 @@ export function BarberDashboard({ workspaceId }: { workspaceId?: string } = {}) 
         </div>
       </div>
 
-      {pending.length > 0 ? (
-        <section className="rounded-xl border border-border bg-card">
-          <div className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border/70">
-            <h2 className="text-sm font-medium">
-              <T k="work.dashboard.pendingTitle" />
-            </h2>
-            <Badge
-              variant="outline"
-              className="border-border bg-muted text-foreground"
-            >
-              {pending.length}
-            </Badge>
-          </div>
-          <ul className="divide-y divide-border">
-            {pending.map((b) => (
-              <Row key={b.id} booking={b} />
-            ))}
-          </ul>
-        </section>
+      {agenda.isPending ? (
+        <div className="space-y-3" aria-hidden>
+          <div className="h-20 animate-pulse rounded-xl bg-muted" />
+          <div className="h-64 animate-pulse rounded-xl bg-muted" />
+        </div>
+      ) : agenda.isError ? (
+        <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-8 text-center">
+          <p className="text-sm text-destructive">{t("work.agenda.loadError")}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-3"
+            onClick={() => void agenda.refetch()}
+          >
+            <T k="common.tryAgain" />
+          </Button>
+        </div>
+      ) : data ? (
+        <>
+          {next ? (
+            <section className="rounded-xl border border-border bg-card p-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                    <T k="work.dashboard.nextTitle" />
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-primary tabular-nums">{nextWhen}</p>
+                  <p className="mt-2 truncate text-base font-semibold">
+                    {next.customerName || "?"}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">{next.serviceName}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                    <span className="flex items-center gap-1 font-medium text-foreground">
+                      <Clock className="size-3" aria-hidden />
+                      {label(next.start)}
+                    </span>
+                    <span>{compactDuration(next.end - next.start)}</span>
+                    <span aria-hidden>·</span>
+                    <span>{formatPrice(next.price)}</span>
+                    <StatusBadge status={next.status} />
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                  {next.customerPhone ? (
+                    <a
+                      href={`tel:${next.customerPhone.replace(/[^\d+]/g, "")}`}
+                      aria-label={t("booking.call")}
+                      title={t("booking.call")}
+                      className="inline-flex size-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <Phone className="size-3.5" aria-hidden />
+                    </a>
+                  ) : null}
+                  <Button type="button" size="sm" onClick={() => setSelected(next)}>
+                    <T k="common.open" />
+                  </Button>
+                </div>
+              </div>
+            </section>
+          ) : null}
+
+          {summary ? (
+            <div className="grid grid-cols-3 gap-2">
+              <Metric
+                labelKey="work.dashboard.todayCount"
+                value={String(bookings.length)}
+                icon={CalendarClock}
+              />
+              <Metric labelKey="work.dashboard.remaining" value={String(remaining)} icon={Clock} />
+              <Metric
+                labelKey="work.dashboard.revenue"
+                value={formatPrice(summary.revenueUzs)}
+                icon={Wallet}
+              />
+            </div>
+          ) : null}
+
+          <section className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-medium">
+                <T k="work.dashboard.todaySchedule" />
+              </h2>
+              <Link
+                href="/workspace/appointments"
+                className="inline-flex items-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <T k="work.dashboard.viewCalendar" />
+                <ChevronRight className="size-3.5" aria-hidden />
+              </Link>
+            </div>
+
+            {bookings.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border bg-card/50 px-4 py-10 text-center text-sm text-muted-foreground">
+                <T k="work.agenda.noBookings" />
+              </div>
+            ) : (
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                {bookings.map((booking) => {
+                  const isNext = next?.id === booking.id;
+                  return (
+                    <li
+                      key={booking.id}
+                      className={cn("flex items-center gap-2 px-3 py-2", isNext && "bg-primary/5")}
+                    >
+                      <span className="w-11 shrink-0 text-xs font-semibold tabular-nums">
+                        {label(booking.start)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelected(booking)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className="truncate text-sm font-medium">
+                            {booking.customerName || "?"}
+                          </span>
+                          {isNext ? (
+                            <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[9px] font-semibold uppercase text-primary-foreground">
+                              <T k="work.dashboard.nextBadge" />
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                          <span className="truncate">{booking.serviceName}</span>
+                          <span aria-hidden>·</span>
+                          <span className="shrink-0 tabular-nums">
+                            {formatPrice(booking.price)}
+                          </span>
+                        </span>
+                      </button>
+                      <StatusBadge status={booking.status} className="shrink-0" />
+                      <RowMenu booking={booking} onChange={change} onMove={setMove} />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </>
       ) : null}
 
-      <section className="rounded-xl border border-border bg-card">
-        <div className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border/70">
-          <div className="min-w-0">
-            <h2 className="text-sm font-medium truncate">{formatDate(day)}</h2>
-            <p className="text-xs text-muted-foreground">{bookings.length}</p>
-          </div>
-          <div className="flex items-center gap-1">
-            {prevBooked ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                onClick={() => setDate(prevBooked)}
-                aria-label={t("common.previous")}
-                title={t("common.previous")}
-              >
-                <ChevronLeft className="size-4" aria-hidden />
-              </Button>
-            ) : null}
-            {nextBooked ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                onClick={() => setDate(nextBooked)}
-                aria-label={t("common.next")}
-                title={t("common.next")}
-              >
-                <ChevronRight className="size-4" aria-hidden />
-              </Button>
-            ) : null}
-          </div>
-        </div>
-
-        {agenda.isPending ? (
-          <div className="px-3 py-8 text-sm text-muted-foreground">
-            <T k="common.loading" />
-          </div>
-        ) : agenda.isError ? (
-          <div className="px-3 py-8 text-sm text-destructive">
-            {message(agenda.error, t("work.agenda.loadError"))}
-          </div>
-        ) : bookings.length === 0 ? (
-          <div className="px-3 py-10 text-center text-sm text-muted-foreground">
-            <T k="work.agenda.noBookings" />
-          </div>
-        ) : (
-          <ul className="divide-y divide-border/70">
-            {active.map((b) => (
-              <Row key={b.id} booking={b} />
-            ))}
-            {rest.map((b) => (
-              <Row key={b.id} booking={b} />
-            ))}
-          </ul>
-        )}
-      </section>
+      <BookingDetailSheet
+        booking={selected}
+        onClose={() => setSelected(null)}
+        onMove={(booking) => {
+          setSelected(null);
+          setMove(booking);
+        }}
+      />
 
       {move ? <MoveSheet booking={move} onClose={() => setMove(null)} /> : null}
 
@@ -473,10 +472,13 @@ export function BarberDashboard({ workspaceId }: { workspaceId?: string } = {}) 
           </SheetHeader>
           <div className="min-h-0 flex-1 overflow-y-auto">
             <AppointmentEditor
-              draft={{ date: day }}
+              draft={{ date: day, ...(draftStart !== undefined ? { start: draftStart } : {}) }}
               lockedBarber={workspaceId}
               onClose={() => setOpenNew(false)}
-              onSaved={() => setOpenNew(false)}
+              onSaved={() => {
+                setOpenNew(false);
+                setDraftStart(undefined);
+              }}
             />
           </div>
         </SheetContent>

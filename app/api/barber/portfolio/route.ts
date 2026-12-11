@@ -4,7 +4,7 @@ import { type NextRequest } from "next/server";
 import { z } from "zod";
 
 import {
-  businessFailure,
+  requestFailure,
   firstIssue,
   idSchema,
   readJson,
@@ -58,7 +58,7 @@ export async function GET() {
   try {
     return apiOk({ items: await allPortfolio(barber) });
   } catch (error) {
-    return businessFailure(error, "Could not load your portfolio.", "portfolio_failed");
+    return requestFailure(error, "Could not load your portfolio.", "portfolio_failed");
   }
 }
 
@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
     }
     return apiOk({ item });
   } catch (error) {
-    return businessFailure(error, "Could not add the photo.", "photo_failed");
+    return requestFailure(error, "Could not add the photo.", "photo_failed");
   }
 }
 
@@ -135,7 +135,7 @@ export async function PATCH(request: NextRequest) {
       await reorderPortfolio(barber, order.data.order);
       return apiOk({ items: await allPortfolio(barber) });
     } catch (error) {
-      return businessFailure(error, "Could not reorder photos.", "portfolio_failed");
+      return requestFailure(error, "Could not reorder photos.", "portfolio_failed");
     }
   }
 
@@ -160,7 +160,7 @@ export async function PATCH(request: NextRequest) {
     }
     return apiOk({ item });
   } catch (error) {
-    return businessFailure(error, "Could not update the photo.", "photo_failed");
+    return requestFailure(error, "Could not update the photo.", "photo_failed");
   }
 }
 
@@ -192,6 +192,6 @@ export async function DELETE(request: NextRequest) {
     await deleteImage(current.url).catch(() => undefined);
     return apiOk();
   } catch (error) {
-    return businessFailure(error, "Could not remove the photo.", "photo_failed");
+    return requestFailure(error, "Could not remove the photo.", "photo_failed");
   }
 }

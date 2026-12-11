@@ -4,7 +4,7 @@ import { type NextRequest } from "next/server";
 import { z } from "zod";
 
 import {
-  businessFailure,
+  requestFailure,
   firstIssue,
   idSchema,
   readJson,
@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
       services: own.length > 0 ? own : await servicesFor(target.barber),
     });
   } catch (error) {
-    return businessFailure(error, "Could not load your services.", "services_failed");
+    return requestFailure(error, "Could not load your services.", "services_failed");
   }
 }
 
@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
     }
     return apiOk({ service });
   } catch (error) {
-    return businessFailure(error, "Could not add the service.", "service_failed");
+    return requestFailure(error, "Could not add the service.", "service_failed");
   }
 }
 
@@ -164,7 +164,7 @@ export async function PATCH(request: NextRequest) {
     }
     return apiOk({ service: updated });
   } catch (error) {
-    return businessFailure(error, "Could not update the service.", "service_failed");
+    return requestFailure(error, "Could not update the service.", "service_failed");
   }
 }
 
@@ -192,6 +192,6 @@ export async function DELETE(request: NextRequest) {
     await retireService(parsed.data);
     return apiOk();
   } catch (error) {
-    return businessFailure(error, "Could not remove the service.", "service_failed");
+    return requestFailure(error, "Could not remove the service.", "service_failed");
   }
 }

@@ -89,7 +89,7 @@ export async function PATCH(request: NextRequest) {
         ...current,
         booking: input.booking ?? current.booking,
         reminder: input.reminder ?? current.reminder,
-        business: current.business,
+        updates: current.updates,
       };
       profile = await setPrefs(userId, next);
     }

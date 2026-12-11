@@ -5,7 +5,9 @@ import { z } from "zod";
 
 import { requireUser } from "@/lib/api/guard";
 import { publicReview } from "@/lib/domain/dto";
-import { createReview, ratingSummary, reviewsWithAuthors } from "@/lib/domain/review";
+import { notify } from "@/lib/domain/notify";
+import { getBarber } from "@/lib/domain/professional";
+import { createReview, refreshBarberRating, reviewsWithAuthors } from "@/lib/domain/review";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -65,7 +67,19 @@ export async function POST(request: NextRequest) {
       return apiError(result.message, result.status, result.code);
     }
 
-    const rating = (await ratingSummary(result.review.barber)).average;
+    const rating = await refreshBarberRating(result.review.barber);
+
+    // The professional hears about a new review; the customer already knows.
+    const chair = await getBarber(result.review.barber).catch(() => null);
+    if (chair?.user) {
+      await notify({
+        userId: chair.user,
+        key: "review.new",
+        params: { rate: String(result.review.rate) },
+        link: "/workspace",
+      }).catch((error) => console.error("[review] barber notice failed", error));
+    }
+
     return apiOk({ review: result.review, rating });
   } catch (error) {
     console.error("[api] review failed", error);

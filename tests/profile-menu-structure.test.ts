@@ -12,8 +12,8 @@ describe("profile menu composition", () => {
   const source = fs.readFileSync("components/layout/profile-menu.tsx", "utf8");
 
   it("places workspace customers below settings in the profile dropdown", () => {
-    const settings = source.indexOf('href={workspaceHref("/settings")}');
-    const customers = source.indexOf('href={workspaceHref("/customers")}');
+    const settings = source.indexOf('workspaceHref("/settings")');
+    const customers = source.indexOf('workspaceHref("/customers")');
 
     expect(settings).toBeGreaterThanOrEqual(0);
     expect(customers).toBeGreaterThan(settings);
@@ -43,7 +43,10 @@ describe("profile menu composition", () => {
       const [, closing, name] = match;
       if (name === "DropdownMenuRadioGroup") radios += closing ? -1 : 1;
       if (name === "DropdownMenuRadioItem" && !closing) {
-        expect(radios, "DropdownMenuRadioItem rendered outside DropdownMenuRadioGroup").toBeGreaterThan(0);
+        expect(
+          radios,
+          "DropdownMenuRadioItem rendered outside DropdownMenuRadioGroup",
+        ).toBeGreaterThan(0);
       }
     }
 

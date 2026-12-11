@@ -120,7 +120,7 @@ export function useDeleteMyDay() {
   });
 }
 
-/** Add a recurring break on the actor's own chair or branch. */
+/** Add a recurring break on the actor's own chair. */
 export function useCreateMyBreak() {
   const client = useQueryClient();
   return useMutation({

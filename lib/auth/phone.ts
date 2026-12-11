@@ -36,10 +36,7 @@ function normalizeOtpLang(value: unknown): OtpLang {
 }
 
 function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
 function formatOtpMessage(code: string, lang: OtpLang): string {
@@ -75,16 +72,14 @@ function sign(payload: string): string {
 }
 
 /** The cookie holds only a signed request id — never the code. */
-export function makeOtpCookie(nonce: string, phone = ""): string {
-  const payload = Buffer.from(
-    JSON.stringify({ nonce, phone, exp: Date.now() + OTP_TTL_MS }),
-  ).toString("base64url");
+export function makeOtpCookie(nonce: string): string {
+  const payload = Buffer.from(JSON.stringify({ nonce, exp: Date.now() + OTP_TTL_MS })).toString(
+    "base64url",
+  );
   return `${payload}.${sign(payload)}`;
 }
 
-export function readOtpCookie(
-  token: string | undefined,
-): { nonce: string; phone: string; exp: number } | null {
+export function readOtpCookie(token: string | undefined): { nonce: string; exp: number } | null {
   if (!token) return null;
   const [payload, signature, extra] = token.split(".");
   if (!payload || !signature || extra) return null;
@@ -98,11 +93,10 @@ export function readOtpCookie(
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
       nonce?: string;
-      phone?: string;
       exp?: number;
     };
     if (!data.nonce || !data.exp || data.exp <= Date.now()) return null;
-    return { nonce: data.nonce, phone: data.phone ?? "", exp: data.exp };
+    return { nonce: data.nonce, exp: data.exp };
   } catch {
     return null;
   }
@@ -124,13 +118,10 @@ async function ensureUser(
 }
 
 /**
- * Start a login. With no phone, the bot asks for it with a one-tap contact
- * button; with a phone typed manually, the code is created immediately.
+ * Start a login: the bot asks for the phone with a one-tap contact button and
+ * sends the code to the same chat.
  */
-export async function startPhoneLogin(
-  phone?: string,
-  lang: OtpLang = "uz",
-): Promise<{
+export async function startPhoneLogin(lang: OtpLang = "uz"): Promise<{
   nonce: string;
   botLink: string;
 }> {
@@ -139,16 +130,13 @@ export async function startPhoneLogin(
   const userId = pendingUserId(nonce);
   await ensureUser(userId);
 
-  const prefs: Prefs = { phone: phone ?? "", otpTries: 0, otpLang: normalizeOtpLang(lang) };
-  if (phone) {
-    prefs.otpCode = String(randomInt(0, 10_000)).padStart(4, "0");
-    prefs.otpExp = Date.now() + OTP_TTL_MS;
-  }
-  await users.updatePrefs({ userId, prefs });
+  await users.updatePrefs({
+    userId,
+    prefs: { phone: "", otpTries: 0, otpLang: normalizeOtpLang(lang) },
+  });
 
   const bot = `https://t.me/${publicConfig.telegramBotUsername}`;
-  const payload = phone ? `otp_${nonce}_${phone}` : `phone_${nonce}`;
-  return { nonce, botLink: `${bot}?start=${payload}` };
+  return { nonce, botLink: `${bot}?start=phone_${nonce}` };
 }
 
 /** Bot received a shared contact for a pending web request. */
@@ -182,7 +170,7 @@ export async function linkTelegramPhone(
 }
 
 /** Send the pending code to the Telegram chat that owns the request. */
-export async function sendCode(nonce: string, chatId: number): Promise<boolean> {
+async function sendCode(nonce: string, chatId: number): Promise<boolean> {
   const users = new Users(createAdminClient());
   const userId = pendingUserId(nonce);
   let user: Models.User<Models.Preferences>;
@@ -210,7 +198,7 @@ export async function sendCode(nonce: string, chatId: number): Promise<boolean> 
 /** Remember which chat owes a phone number for a one-tap share. */
 export async function markPhoneRequest(chatId: number, nonce: string): Promise<void> {
   const users = new Users(createAdminClient());
-  const userId = `chat_${chatId}`;
+  const userId = telegramUserId(chatId);
   const user = await ensureUser(userId, "Telegram member");
   await users.updatePrefs({
     userId: user.$id,
@@ -221,7 +209,7 @@ export async function markPhoneRequest(chatId: number, nonce: string): Promise<v
 /** Read the pending request created by `/start phone_<nonce>`. */
 export async function pendingNonceForChat(chatId: number): Promise<string | null> {
   try {
-    const user = await new Users(createAdminClient()).get({ userId: `chat_${chatId}` });
+    const user = await new Users(createAdminClient()).get({ userId: telegramUserId(chatId) });
     const nonce = String((user.prefs as Prefs).pendingNonce ?? "");
     return nonce || null;
   } catch {
@@ -266,25 +254,27 @@ export async function verifyPhoneLogin(
 
   const phone = String(prefs.phone ?? "");
   const chatId = Number(prefs.telegramChat ?? 0);
-  const canonicalId =
-    Number.isSafeInteger(chatId) && chatId > 0 ? telegramUserId(chatId) : pendingId;
-
-  if (canonicalId !== pendingId) {
-    const canonical = await ensureUser(canonicalId);
-    await users.updatePrefs({
-      userId: canonicalId,
-      prefs: {
-        ...(canonical.prefs ?? {}),
-        phone,
-        telegramId: String(chatId),
-        otpCode: "",
-        otpExp: 0,
-        otpTries: 0,
-      },
-    });
+  // The code is only ever delivered through Telegram, so a verified request
+  // without a chat id is not a valid identity and must not create a session.
+  if (!Number.isSafeInteger(chatId) || chatId <= 0) {
+    return { session: null, userId: "", phone: "", triesLeft: 0 };
   }
+  const canonicalId = telegramUserId(chatId);
+
+  const canonical = await ensureUser(canonicalId);
+  await users.updatePrefs({
+    userId: canonicalId,
+    prefs: {
+      ...(canonical.prefs ?? {}),
+      phone,
+      telegramId: String(chatId),
+      pendingNonce: "",
+      otpCode: "",
+      otpExp: 0,
+      otpTries: 0,
+    },
+  });
   await users.delete({ userId: pendingId }).catch(() => {});
-  if (chatId > 0) await users.delete({ userId: `chat_${chatId}` }).catch(() => {});
 
   const token = await users.createToken({ userId: canonicalId, length: 64, expire: 120 });
   const session = await new Account(createAdminClient()).createSession({

@@ -17,20 +17,11 @@ import { useT } from "@/lib/i18n/use-t";
 import { Bars, Section } from "./admin-ui";
 
 type HistogramPoint = { label: string; value: number };
-type Activity = {
-  id: string;
-  kind: string;
-  title: string;
-  detail: string;
-  at: string;
-};
 
-/** The dashboard endpoint returns counts plus small histograms and audit rows. */
+/** The dashboard endpoint returns counts plus small histograms. */
 type DashboardSnapshot = {
   users?: number;
   barbers?: number;
-  applications?: number;
-  pendingApplications?: number;
   bookings?: number;
   todayBookings?: number;
   reviews?: number;
@@ -41,20 +32,10 @@ type DashboardSnapshot = {
   byStatus?: HistogramPoint[];
   byDay?: HistogramPoint[];
   byService?: HistogramPoint[];
-  recent?: Activity[];
 };
 
 function count(value: number | undefined): string {
   return String(value ?? 0);
-}
-
-function ActivityMark({ kind }: { kind: string }) {
-  const label = kind.slice(0, 1).toUpperCase();
-  return (
-    <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
-      {label}
-    </span>
-  );
 }
 
 export function DashboardView() {
@@ -85,7 +66,6 @@ export function DashboardView() {
 
   const stats = query.data as unknown as DashboardSnapshot;
   const statusRows = stats.byStatus ?? [];
-  const recent = stats.recent ?? [];
   const services = stats.byService ?? [];
   const days = stats.byDay ?? [];
 
@@ -134,30 +114,6 @@ export function DashboardView() {
           )}
         </Section>
 
-        <Section title={<T k="admin.recentActivity" />}>
-          {recent.length === 0 ? (
-            <EmptyState>
-              <T k="admin.noActivity" />
-            </EmptyState>
-          ) : (
-            <ul className="divide-y">
-              {recent.map((item) => (
-                <li key={item.id} className="flex gap-3 py-2">
-                  <ActivityMark kind={item.kind} />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{item.title}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {item.detail} · {item.at.slice(0, 10)}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Section>
-      </div>
-
-      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
         <Section title={<T k="admin.popularServices" />}>
           {services.length === 0 ? (
             <EmptyState>
@@ -167,6 +123,7 @@ export function DashboardView() {
             <Bars points={services} />
           )}
         </Section>
+
         <Section title={<T k="admin.bookingsByDay" />}>
           {days.length === 0 ? (
             <EmptyState>

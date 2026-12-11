@@ -60,7 +60,8 @@ export function TelegramAutoSignIn() {
 
     // Only attempt Telegram WebApp init inside Telegram (avoids loading the script for normal web visitors).
     const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-    const inTelegram = /Telegram/i.test(ua) || (typeof window !== "undefined" && "TelegramWebview" in window);
+    const inTelegram =
+      /Telegram/i.test(ua) || (typeof window !== "undefined" && "TelegramWebview" in window);
     if (!inTelegram && !window.Telegram?.WebApp) {
       return () => {
         cancelled = true;

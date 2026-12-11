@@ -6,7 +6,6 @@ import { z } from "zod";
 import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/cookies";
 import { signInWithTelegram, verifyWebAppInitData } from "@/lib/auth/telegram";
 import { toSessionUser } from "@/lib/auth/user";
-import { createWebLoginTicket } from "@/lib/auth/web-login";
 import { serverEnv } from "@/lib/env";
 import { apiError, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -54,15 +53,9 @@ export async function POST(request: NextRequest) {
   try {
     const { session, user } = await signInWithTelegram(telegramUser);
 
-    const webLoginUrl = await createWebLoginTicket(user.$id).catch((error) => {
-      console.error("[auth] could not create website login link", error);
-      return null;
-    });
-
     const response = NextResponse.json({
       ok: true as const,
       user: toSessionUser(user),
-      webLoginUrl,
     });
     response.cookies.set(SESSION_COOKIE, session.secret, sessionCookieOptions(session.expire));
     return response;

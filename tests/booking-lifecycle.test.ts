@@ -11,9 +11,6 @@ const mocks = vi.hoisted(() => ({
   resolveOffer: vi.fn(),
   resolveOffers: vi.fn(),
   servicesFor: vi.fn(),
-  attachCustomer: vi.fn(),
-  customerFor: vi.fn(),
-  upsertCustomer: vi.fn(),
   syncReminders: vi.fn(),
   create: vi.fn(),
   list: vi.fn(),
@@ -46,12 +43,6 @@ vi.mock("@/lib/domain/catalog", () => ({
 vi.mock("@/lib/domain/professional", () => ({
   getBarber: mocks.getBarber,
   isBookable: mocks.isBookable,
-}));
-
-vi.mock("@/lib/domain/customers", () => ({
-  attachCustomer: mocks.attachCustomer,
-  customerFor: mocks.customerFor,
-  upsertCustomer: mocks.upsertCustomer,
 }));
 
 vi.mock("@/lib/domain/reminders", () => ({
@@ -122,7 +113,6 @@ const existingRow = {
 const booking: Booking = {
   id: "bk-old",
   user: "tg_1",
-  contact: "",
   barber: "b1",
   service: "s1",
   items: ["s1"],
@@ -162,7 +152,10 @@ const bookingRow = {
 beforeEach(() => {
   for (const mock of Object.values(mocks)) mock.mockReset();
   mocks.withLocks.mockImplementation(
-    async (keys: string[], fn: (guard: { keys: string[]; assert: () => Promise<void> }) => Promise<unknown>) => ({
+    async (
+      keys: string[],
+      fn: (guard: { keys: string[]; assert: () => Promise<void> }) => Promise<unknown>,
+    ) => ({
       ok: true,
       value: await fn({ keys, assert: async () => undefined }),
     }),
@@ -176,12 +169,15 @@ beforeEach(() => {
   mocks.resolveOffer.mockResolvedValue(offer);
   mocks.resolveOffers.mockResolvedValue([offer]);
   mocks.servicesFor.mockResolvedValue([offer]);
-  mocks.attachCustomer.mockResolvedValue(true);
-  mocks.customerFor.mockResolvedValue(null);
-  mocks.upsertCustomer.mockResolvedValue({ id: "c1" });
   mocks.syncReminders.mockResolvedValue(undefined);
   mocks.create.mockResolvedValue(createdRow);
-  mocks.update.mockResolvedValue({ ...createdRow, start: 660, end: 730, start_minute: 660, end_minute: 730 });
+  mocks.update.mockResolvedValue({
+    ...createdRow,
+    start: 660,
+    end: 730,
+    start_minute: 660,
+    end_minute: 730,
+  });
 });
 
 describe("book", () => {

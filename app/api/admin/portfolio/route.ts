@@ -6,7 +6,6 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
-import { audit } from "@/lib/domain/audit";
 import { list } from "@/lib/domain/crud";
 import { allPortfolio, deletePortfolioItem, toPortfolioItem } from "@/lib/domain/portfolio";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
@@ -56,13 +55,6 @@ export async function DELETE(request: NextRequest) {
 
   try {
     await deletePortfolioItem(parsed.data.id);
-    await audit({
-      actor: guard.actor.userId,
-      action: "settings.change",
-      kind: "portfolio",
-      target: parsed.data.id,
-      detail: "removed",
-    });
     return apiOk();
   } catch (error) {
     console.error("[admin] portfolio delete failed", error);

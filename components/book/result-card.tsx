@@ -11,10 +11,29 @@ import { formatDate, formatPrice, label as timeLabel } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
+/** Join address parts once: a typed city inside the street line is not repeated. */
+function addressParts(parts: Array<string | undefined>): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of parts) {
+    const text = (part ?? "").trim();
+    if (!text) continue;
+    const key = text
+      .toLowerCase()
+      .replace(/\s+(shahri|shahar|tumani|tuman|viloyati|viloyat)$/i, "")
+      .trim();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(text);
+  }
+  return out;
+}
+
 export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: () => void }) {
   const t = useT();
   const photo = imageUrl(result.photo || result.cover);
-  const address = [result.district, result.city, result.address].filter(Boolean).join(" · ");
+  const address = addressParts([result.address, result.district, result.city]).join(" · ");
+  const services = [...new Set(result.services)].slice(0, 4);
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:bg-muted/20">
@@ -73,10 +92,28 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
           </div>
 
           {address ? (
-            <p className="mt-1.5 flex items-start gap-1 text-[11px] text-muted-foreground">
+            <div className="mt-1.5 flex items-start gap-1 text-[11px] text-muted-foreground">
               <MapPin className="mt-0.5 size-3 shrink-0 text-brand-strong" aria-hidden />
-              <span className="line-clamp-1">{address}</span>
-            </p>
+              <span className="line-clamp-1 min-w-0 flex-1">{address}</span>
+              {result.distance > 0 ? (
+                <span className="shrink-0 tabular-nums">
+                  {result.distance.toFixed(1)} {t("discovery.km")}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+
+          {services.length > 0 ? (
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {services.map((service) => (
+                <span
+                  key={service}
+                  className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground"
+                >
+                  {service}
+                </span>
+              ))}
+            </div>
           ) : null}
 
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
@@ -97,7 +134,7 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
           <div className="mt-2 flex items-center justify-end gap-2">
             <Link
               href={publicProfileHref(result)}
-              className="mr-auto text-xs text-muted-foreground hover:text-foreground"
+              className="mr-auto text-xs font-medium text-foreground hover:underline"
             >
               {t("map.profile")}
             </Link>

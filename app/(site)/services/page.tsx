@@ -60,9 +60,15 @@ export default function ServicesPage() {
       />
       <PageMain width="default">
         <div className="space-y-2">
-          <p className="eyebrow-brand"><T k="services.eyebrow" /></p>
-          <h1 className="page-title"><T k="services.title" /></h1>
-          <p className="max-w-2xl text-sm text-muted-foreground"><T k="services.subtitle" /></p>
+          <p className="eyebrow-brand">
+            <T k="services.eyebrow" />
+          </p>
+          <h1 className="page-title">
+            <T k="services.title" />
+          </h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            <T k="services.subtitle" />
+          </p>
         </div>
 
         <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Services">
@@ -79,15 +85,23 @@ export default function ServicesPage() {
                 className="aspect-[1200/630] w-full border-b border-border object-cover"
               />
               <CardHeader>
-                <p className="text-xs font-medium text-muted-foreground"><T k="services.available" /></p>
+                <p className="text-xs font-medium text-muted-foreground">
+                  <T k="services.available" />
+                </p>
                 <CardTitle className="text-lg">{service.name}</CardTitle>
                 <CardDescription>{service.intro}</CardDescription>
               </CardHeader>
               <CardContent className="flex items-center justify-between gap-3">
-                <Link href={`/services/${service.slug}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "rounded-xl")}>
+                <Link
+                  href={`/services/${service.slug}`}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "rounded-xl")}
+                >
                   <T k="services.browse" />
                 </Link>
-                <Link href="/book" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                <Link
+                  href="/book"
+                  className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
                   <T k="nav.book" />
                 </Link>
               </CardContent>
@@ -96,22 +110,33 @@ export default function ServicesPage() {
         </section>
 
         <section className="mt-10 space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight"><T k="services.faqTitle" /></h2>
+          <h2 className="text-xl font-semibold tracking-tight">
+            <T k="services.faqTitle" />
+          </h2>
           <div className="space-y-2">
             {faqs.map((item) => (
-              <details key={item.q} className="group rounded-2xl border border-border/70 bg-card/60 px-4 py-3">
+              <details
+                key={item.q}
+                className="group rounded-2xl border border-border/70 bg-card/60 px-4 py-3"
+              >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium">
                   <T k={item.q} />
                 </summary>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground"><T k={item.a} /></p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  <T k={item.a} />
+                </p>
               </details>
             ))}
           </div>
         </section>
 
         <section className="mt-10 rounded-2xl border border-border bg-card p-5 sm:p-6">
-          <h2 className="text-xl font-semibold tracking-tight"><T k="services.ctaTitle" /></h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground"><T k="services.ctaBody" /></p>
+          <h2 className="text-xl font-semibold tracking-tight">
+            <T k="services.ctaTitle" />
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            <T k="services.ctaBody" />
+          </p>
           <div className="mt-4">
             <Link href="/book" className={cn(buttonVariants(), "rounded-xl")}>
               <T k="nav.book" />
@@ -122,4 +147,3 @@ export default function ServicesPage() {
     </div>
   );
 }
-

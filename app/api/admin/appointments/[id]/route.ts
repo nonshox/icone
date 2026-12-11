@@ -7,13 +7,14 @@ import { requireAdmin } from "@/lib/api/guard";
 import { appointmentDetail, toBookingRows } from "@/lib/domain/appointment";
 import { TABLES } from "@/lib/appwrite/db";
 import { toBooking } from "@/lib/domain/booking";
+import { bookingCustomerQuery } from "@/lib/domain/booking-record";
 import { list } from "@/lib/domain/crud";
 import { reviewForBooking } from "@/lib/domain/review";
 import { apiError, apiOk } from "@/lib/http";
 
 type Context = { params: Promise<{ id: string }> };
 
-/** GET /api/admin/appointments/:id — booking, review and member history. */
+/** GET /api/admin/appointments/:id → booking, review and member history. */
 export async function GET(_request: NextRequest, context: Context) {
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
@@ -28,14 +29,13 @@ export async function GET(_request: NextRequest, context: Context) {
     if (!detail) return apiError("Appointment not found.", 404, "not_found");
 
     const booking = detail.booking;
-    const customer = booking.user || booking.contact;
-    const customerKey = booking.user ? "customer_id" : "contact_id";
+    const customer = booking.user;
 
     const [review, historyRows] = await Promise.all([
       reviewForBooking(id),
       customer
         ? list(TABLES.bookings, [
-            Query.equal(customerKey, customer),
+            bookingCustomerQuery(customer),
             Query.orderDesc("$createdAt"),
             Query.limit(8),
           ])

@@ -65,7 +65,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    await moderateReview(parsed.data.id, "hidden", guard.actor.userId);
+    await moderateReview(parsed.data.id, "hidden");
     return apiOk();
   } catch (error) {
     console.error("[admin] review moderation failed", error);
@@ -97,7 +97,7 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
-    await moderateReview(parsed.data.id, parsed.data.state, guard.actor.userId);
+    await moderateReview(parsed.data.id, parsed.data.state);
     return apiOk();
   } catch (error) {
     console.error("[admin] review moderation failed", error);

@@ -1,7 +1,8 @@
 # Stabilization roadmap
 
-Status: proposal — nothing in this document is implemented yet. Work starts only
-after approval of the first task.
+Status: historical proposal. Many Phase A and B items were implemented after it
+was written; see the maintenance notes in `docs/architecture.md` for what is
+current and what remains open.
 
 Scope: turn the repository audit into an ordered, low-risk plan. The application
 is functional and must stay working after every step. There is no rewrite, no

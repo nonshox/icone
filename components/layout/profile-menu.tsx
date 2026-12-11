@@ -3,6 +3,7 @@
 import {
   Check,
   CircleUserRound,
+  LifeBuoy,
   LogOut,
   Moon,
   Settings,
@@ -50,6 +51,9 @@ import {
 } from "@/lib/workspace";
 
 type Icon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+
+/** One destination in the dropdown, chosen by the active role. */
+type RoleLink = { href: string; icon: Icon; labelKey: string };
 
 function ChoiceButton({
   active,
@@ -284,6 +288,21 @@ export function ProfileMenu() {
   const contexts = authorizedContexts({ workspaces, admin });
   const showSwitcher = contexts.length > 1;
 
+  // Customer keeps the account entry; barber and admin use their own links.
+  const roleLinks: Record<AppContext, RoleLink[]> = {
+    customer: [{ href: "/account", icon: CircleUserRound, labelKey: "nav.account" }],
+    barber: activeWorkspace
+      ? [
+          { href: workspaceHref("/settings"), icon: Settings, labelKey: "workspace.nav.settings" },
+          { href: workspaceHref("/customers"), icon: Users, labelKey: "workspace.nav.customers" },
+        ]
+      : [],
+    admin: [
+      { href: "/admin/support", icon: LifeBuoy, labelKey: "admin.nav.support" },
+      { href: "/admin/settings", icon: Settings, labelKey: "admin.nav.settings" },
+    ],
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -343,31 +362,16 @@ export function ProfileMenu() {
         ) : null}
 
         <DropdownMenuGroup>
-          <MenuLink
-            href="/account"
-            icon={CircleUserRound}
-            active={pathname === "/account" || pathname.startsWith("/account/")}
-          >
-            <T k="nav.account" />
-          </MenuLink>
-          {mode === "barber" && activeWorkspace ? (
-            <>
-              <MenuLink
-                href={workspaceHref("/settings")}
-                icon={Settings}
-                active={pathname === "/workspace/settings"}
-              >
-                <T k="workspace.nav.settings" />
-              </MenuLink>
-              <MenuLink
-                href={workspaceHref("/customers")}
-                icon={Users}
-                active={pathname === "/workspace/customers"}
-              >
-                <T k="workspace.nav.customers" />
-              </MenuLink>
-            </>
-          ) : null}
+          {roleLinks[mode].map(({ href, icon, labelKey }) => (
+            <MenuLink
+              key={href}
+              href={href}
+              icon={icon}
+              active={pathname === href || pathname.startsWith(`${href}/`)}
+            >
+              <T k={labelKey} />
+            </MenuLink>
+          ))}
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />

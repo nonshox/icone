@@ -110,7 +110,10 @@ export function AccountView({ profile }: { profile: Profile }) {
             <p className="truncate text-lg font-semibold tracking-tight">{currentName}</p>
             <div className="mt-2 space-y-1.5">
               {phone ? (
-                <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1.5 truncate text-sm text-muted-foreground hover:text-foreground">
+                <a
+                  href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                  className="flex items-center gap-1.5 truncate text-sm text-muted-foreground hover:text-foreground"
+                >
                   <Phone className="size-3.5 shrink-0" aria-hidden />
                   <span className="truncate">{phone}</span>
                 </a>
@@ -121,7 +124,12 @@ export function AccountView({ profile }: { profile: Profile }) {
                 </p>
               )}
               {telegram ? (
-                <a href={`https://t.me/${telegram.replace(/^@/, "")}`} target="_blank" rel="noreferrer noopener" className="flex items-center gap-1.5 truncate text-sm text-muted-foreground hover:text-foreground">
+                <a
+                  href={`https://t.me/${telegram.replace(/^@/, "")}`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="flex items-center gap-1.5 truncate text-sm text-muted-foreground hover:text-foreground"
+                >
                   <Send className="size-3.5 shrink-0" aria-hidden />
                   <span className="truncate">@{telegram.replace(/^@/, "")}</span>
                 </a>
@@ -229,7 +237,12 @@ export function AccountView({ profile }: { profile: Profile }) {
             {telegram ? (
               <div className="space-y-2">
                 <Label>Telegram</Label>
-                <a href={`https://t.me/${telegram.replace(/^@/, "")}`} target="_blank" rel="noreferrer noopener" className="flex h-10 items-center rounded-xl border border-input bg-muted/40 px-3 text-sm text-muted-foreground hover:text-foreground">
+                <a
+                  href={`https://t.me/${telegram.replace(/^@/, "")}`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="flex h-10 items-center rounded-xl border border-input bg-muted/40 px-3 text-sm text-muted-foreground hover:text-foreground"
+                >
                   @{telegram.replace(/^@/, "")}
                 </a>
               </div>

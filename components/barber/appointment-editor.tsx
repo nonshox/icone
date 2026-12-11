@@ -129,7 +129,8 @@ export function AppointmentEditor({
   const date = pickedDate || today;
   const barbers = useBarbers();
   const customers = useBarberCustomers();
-  const barber = lockedBarber || barberChoice || (barbers.data?.length === 1 ? barbers.data[0].id : "");
+  const barber =
+    lockedBarber || barberChoice || (barbers.data?.length === 1 ? barbers.data[0].id : "");
   const offered = useWalkinServices(barber);
   const slots = useAvailability({ barber, date, services });
   const create = useCreateWalkin();
@@ -158,11 +159,7 @@ export function AppointmentEditor({
   };
 
   const clientReady =
-    mode === "existing"
-      ? Boolean(selected)
-      : mode === "new"
-        ? name.trim().length > 0
-        : true;
+    mode === "existing" ? Boolean(selected) : mode === "new" ? name.trim().length > 0 : true;
 
   const ready = Boolean(
     barber &&
@@ -200,8 +197,9 @@ export function AppointmentEditor({
     };
     if (mode === "existing" && selected) {
       const customer = customers.data?.find((row) => row.id === selected);
-      if (customer?.user && customer.user !== customer.id) payload.user = customer.user;
-      else payload.client = selected;
+      if (customer?.user) payload.user = customer.user;
+      if (customer?.name) payload.name = customer.name;
+      if (customer?.phone) payload.phone = customer.phone;
     }
     if (mode === "new") {
       if (name.trim()) payload.name = name.trim();

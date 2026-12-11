@@ -34,7 +34,12 @@ export default function ForBarbersSeoPage() {
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "icone", item: site },
-              { "@type": "ListItem", position: 2, name: "Sartaroshlar uchun", item: `${site}/for-barbers` },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Sartaroshlar uchun",
+                item: `${site}/for-barbers`,
+              },
             ],
           },
         ]}
@@ -44,9 +49,11 @@ export default function ForBarbersSeoPage() {
           <p className="eyebrow-brand">Sartaroshlar uchun</p>
           <h1 className="page-title text-balance">icone bilan daromadingizni oshiring</h1>
           <p className="text-muted-foreground leading-relaxed">
-            icone — O‘zbekistonda yaratilgan sartarosh bron platformasi. Online yozilish orqali bo‘sh vaqtlarni kamaytiring,
-            mijozlar sizni osongina topsin va kunlik bandlikni oshiring. Interfeys <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida,
-            mijozlar <strong className="text-foreground">Telegram</strong> orqali oson kiradi.
+            icone — O‘zbekistonda yaratilgan sartarosh bron platformasi. Online yozilish orqali
+            bo‘sh vaqtlarni kamaytiring, mijozlar sizni osongina topsin va kunlik bandlikni
+            oshiring. Interfeys <strong className="text-foreground">o‘zbek, rus va ingliz</strong>{" "}
+            tillarida, mijozlar <strong className="text-foreground">Telegram</strong> orqali oson
+            kiradi.
           </p>
           <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>24/7 online bron — mijozlar tunu kun yozilishi mumkin</li>
@@ -55,13 +62,22 @@ export default function ForBarbersSeoPage() {
             <li>Telegram integratsiyasi orqali tez aloqa va eslatmalar oqimi</li>
           </ul>
           <div className="flex flex-wrap gap-3 pt-4">
-            <Link href="/become-barber" className={cn(buttonVariants({ size: "lg" }), "rounded-xl")}>
+            <Link
+              href="/become-barber"
+              className={cn(buttonVariants({ size: "lg" }), "rounded-xl")}
+            >
               Sartarosh sifatida qo‘shilish
             </Link>
-            <Link href="/for-barbers/increase-income" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}>
+            <Link
+              href="/for-barbers/increase-income"
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}
+            >
               Daromadni oshirish bo‘yicha yo‘l-yo‘riq
             </Link>
-            <Link href="/features/for-barbers" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}>
+            <Link
+              href="/features/for-barbers"
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}
+            >
               Imkoniyatlar
             </Link>
           </div>

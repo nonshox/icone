@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
   withLocks: vi.fn(),
   linkBarberOwner: vi.fn(),
   unlinkBarberOwner: vi.fn(),
-  audit: vi.fn(),
   listUsers: vi.fn(),
   setUserState: vi.fn(),
   list: vi.fn(),
@@ -28,7 +27,6 @@ vi.mock("@/lib/domain/admin", () => ({
   listUsers: mocks.listUsers,
   setUserState: mocks.setUserState,
 }));
-vi.mock("@/lib/domain/audit", () => ({ audit: mocks.audit }));
 vi.mock("@/lib/domain/crud", () => ({ list: mocks.list, update: mocks.update }));
 
 import { DELETE, PATCH } from "@/app/api/admin/users/route";
@@ -48,7 +46,10 @@ beforeEach(() => {
   mocks.requireAdmin.mockResolvedValue(admin);
   mocks.rateLimit.mockResolvedValue({ ok: true, remaining: 1, retryAfter: 0 });
   mocks.withLocks.mockImplementation(
-    async (keys: string[], fn: (guard: { keys: string[]; assert: () => Promise<void> }) => Promise<unknown>) => ({
+    async (
+      keys: string[],
+      fn: (guard: { keys: string[]; assert: () => Promise<void> }) => Promise<unknown>,
+    ) => ({
       ok: true,
       value: await fn({ keys, assert: async () => undefined }),
     }),
@@ -87,9 +88,7 @@ describe("PATCH /api/admin/users chair link", () => {
 
   it("is idempotent for a repeated link", async () => {
     const call = () =>
-      PATCH(
-        request("PATCH", "http://localhost/api/admin/users", { userId: "u1", barber: "b1" }),
-      );
+      PATCH(request("PATCH", "http://localhost/api/admin/users", { userId: "u1", barber: "b1" }));
 
     expect((await call()).status).toBe(200);
     expect((await call()).status).toBe(200);
@@ -153,9 +152,7 @@ describe("PATCH /api/admin/users chair link", () => {
 
 describe("DELETE /api/admin/users workspace unlink", () => {
   it("unlinks a workspace", async () => {
-    const response = await DELETE(
-      request("DELETE", "http://localhost/api/admin/users?barber=b1"),
-    );
+    const response = await DELETE(request("DELETE", "http://localhost/api/admin/users?barber=b1"));
 
     expect(response.status).toBe(200);
     expect(mocks.unlinkBarberOwner).toHaveBeenCalledWith("b1");
@@ -169,9 +166,7 @@ describe("DELETE /api/admin/users workspace unlink", () => {
       futureBookings: 3,
     });
 
-    const response = await DELETE(
-      request("DELETE", "http://localhost/api/admin/users?barber=b1"),
-    );
+    const response = await DELETE(request("DELETE", "http://localhost/api/admin/users?barber=b1"));
     const body = await response.json();
 
     expect(response.status).toBe(409);
@@ -184,18 +179,14 @@ describe("DELETE /api/admin/users workspace unlink", () => {
       response: apiError("Admin access only.", 403, "forbidden"),
     });
 
-    const response = await DELETE(
-      request("DELETE", "http://localhost/api/admin/users?barber=b1"),
-    );
+    const response = await DELETE(request("DELETE", "http://localhost/api/admin/users?barber=b1"));
     expect(response.status).toBe(403);
   });
 
   it("reports a concurrent unlink", async () => {
     mocks.withLocks.mockResolvedValue({ ok: false, busy: true });
 
-    const response = await DELETE(
-      request("DELETE", "http://localhost/api/admin/users?barber=b1"),
-    );
+    const response = await DELETE(request("DELETE", "http://localhost/api/admin/users?barber=b1"));
     expect(response.status).toBe(409);
   });
 });

@@ -10,7 +10,6 @@ import { rateLimit } from "@/lib/rate-limit";
 
 const patchSchema = z
   .object({
-    applicationsOpen: z.boolean().optional(),
     autoVerify: z.boolean().optional(),
     notice: z.string().trim().max(512).optional(),
   })

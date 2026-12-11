@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Locate,
@@ -9,6 +10,7 @@ import {
   Navigation,
   Plus,
   RotateCcw,
+  Scissors,
   Search,
   Star,
   X,
@@ -26,7 +28,7 @@ import {
 
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/domain/time";
+import { formatDate, formatPrice, label } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
 import { publicProfileHref } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -44,6 +46,13 @@ export type MapPoint = {
   photos?: string[];
   slug?: string;
   entrance?: string;
+  /** Service names shown as chips in the detail card. */
+  services?: string[];
+  openNow?: boolean;
+  /** Next real opening, when discovery already computed one. */
+  next?: { date: string; start: number } | null;
+  /** Straight-line distance in kilometres from the search origin. */
+  distance?: number;
 };
 
 export type MapBounds = {
@@ -87,18 +96,21 @@ function metresPerPixel(lat: number, zoom: number) {
 }
 
 /**
- * Fresha-style card anchored to the clicked marker: a photo carousel when the
- * profile has several images, rating and reviews, price and one book action.
+ * Card anchored to the clicked marker: identity, rating, address, services,
+ * next opening, price and one primary action. It scales in from the marker and
+ * is clamped to the viewport so it stays readable on a phone.
  */
 function MarkerCard({
   point,
   at,
+  viewport,
   onClose,
   onBook,
   loadPhotos,
 }: {
   point: MapPoint;
   at: { x: number; y: number };
+  viewport: { width: number; height: number };
   onClose: () => void;
   onBook?: (point: MapPoint) => void;
   loadPhotos?: (point: MapPoint) => Promise<string[]>;
@@ -125,10 +137,14 @@ function MarkerCard({
     };
   }, [loadPhotos, point]);
 
-  const cardHeight = photos.length > 0 ? 214 : 120;
-  // Always above the marker so the leg sits at the bottom centre of the card.
-  const top = Math.max(8, at.y - 8 - cardHeight);
-  const left = at.x;
+  const CARD_WIDTH = 288;
+  const cardHeight = photos.length > 0 ? 300 : 220;
+  // Keep the card inside the viewport while its leg stays on the marker.
+  const left = Math.min(
+    Math.max(at.x, CARD_WIDTH / 2 + 8),
+    Math.max(CARD_WIDTH / 2 + 8, viewport.width - CARD_WIDTH / 2 - 8),
+  );
+  const top = Math.max(8, at.y - 10 - cardHeight);
 
   return (
     <div
@@ -143,131 +159,187 @@ function MarkerCard({
       }}
       onPointerDown={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}
-      className="absolute z-30 w-64"
-      style={{ left, top, transform: "translateX(-50%)" }}
+      className="absolute z-30 w-72 -translate-x-1/2"
+      style={{ left, top }}
     >
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card text-card-foreground ">
-        <Button
-          type="button"
-          size="icon-xs"
-          variant="ghost"
-          aria-label={t("common.close")}
-          onClick={onClose}
-          className="absolute top-1.5 right-1.5 z-10 size-6 rounded-full bg-card/90 text-muted-foreground "
-        >
-          <X aria-hidden />
-        </Button>
+      <div className="origin-bottom animate-in fade-in zoom-in-95 duration-150">
+        <div className="relative overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
+          <Button
+            type="button"
+            size="icon-xs"
+            variant="ghost"
+            aria-label={t("common.close")}
+            onClick={onClose}
+            className="absolute top-1.5 right-1.5 z-10 size-6 rounded-full bg-card/90 text-muted-foreground"
+          >
+            <X aria-hidden />
+          </Button>
 
-        {photos.length > 0 ? (
-          <div className="relative h-20 bg-muted">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={photos[Math.min(index, photos.length - 1)]}
-              loading="lazy"
-              decoding="async"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-              alt=""
-              draggable={false}
-              className="size-full object-cover"
-            />
-            {photos.length > 1 ? (
-              <>
-                <Button
-                  type="button"
-                  size="icon-xs"
-                  variant="ghost"
-                  aria-label={t("common.previousPhoto")}
-                  onClick={() =>
-                    setIndex((current) => (current - 1 + photos.length) % photos.length)
-                  }
-                  className="absolute top-1/2 left-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 "
-                >
-                  <ChevronLeft aria-hidden />
-                </Button>
-                <Button
-                  type="button"
-                  size="icon-xs"
-                  variant="ghost"
-                  aria-label={t("common.nextPhoto")}
-                  onClick={() => setIndex((current) => (current + 1) % photos.length)}
-                  className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90 "
-                >
-                  <ChevronRight aria-hidden />
-                </Button>
-                <div className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 gap-1">
-                  {photos.map((_, dot) => (
-                    <span
-                      key={dot}
-                      className={cn(
-                        "size-1.5 rounded-full bg-card/60",
-                        dot === index && "bg-card ring-1 ring-foreground/20",
-                      )}
-                    />
-                  ))}
-                </div>
-              </>
-            ) : null}
-          </div>
-        ) : null}
+          {photos.length > 0 ? (
+            <div className="relative h-24 bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photos[Math.min(index, photos.length - 1)]}
+                loading="lazy"
+                decoding="async"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+                alt=""
+                draggable={false}
+                className="size-full object-cover"
+              />
+              {photos.length > 1 ? (
+                <>
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label={t("common.previousPhoto")}
+                    onClick={() =>
+                      setIndex((current) => (current - 1 + photos.length) % photos.length)
+                    }
+                    className="absolute top-1/2 left-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90"
+                  >
+                    <ChevronLeft aria-hidden />
+                  </Button>
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label={t("common.nextPhoto")}
+                    onClick={() => setIndex((current) => (current + 1) % photos.length)}
+                    className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 rounded-full bg-card/90"
+                  >
+                    <ChevronRight aria-hidden />
+                  </Button>
+                  <div className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 gap-1">
+                    {photos.map((_, dot) => (
+                      <span
+                        key={dot}
+                        className={cn(
+                          "size-1.5 rounded-full bg-card/60",
+                          dot === index && "bg-card ring-1 ring-foreground/20",
+                        )}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          ) : null}
 
-        <div className="space-y-1.5 p-2.5">
-          <div className="flex items-start justify-between gap-2">
-            <p className="min-w-0 truncate text-sm font-semibold">{point.label}</p>
-            {point.price ? (
-              <span className="shrink-0 text-xs font-medium tabular-nums">
-                {formatPrice(point.price)}
-              </span>
-            ) : null}
-          </div>
-          {point.rating && point.rating > 0 ? (
-            <p className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Star className="size-3 fill-brand text-brand" aria-hidden />
-              <span className="font-medium tabular-nums text-foreground">
-                {point.rating.toFixed(1)}
-              </span>
-              {typeof point.reviews === "number" ? (
-                <span className="tabular-nums">
-                  · {point.reviews} {t("map.reviews")}
+          <div className="space-y-2 p-3">
+            <div className="flex items-start justify-between gap-2">
+              <p className="min-w-0 truncate text-sm font-semibold">{point.label}</p>
+              {point.price ? (
+                <span className="shrink-0 text-right">
+                  <span className="block text-[9px] font-medium uppercase text-muted-foreground">
+                    {t("common.startingAt")}
+                  </span>
+                  <span className="text-xs font-semibold tabular-nums">
+                    {formatPrice(point.price)}
+                  </span>
                 </span>
               ) : null}
-            </p>
-          ) : null}
-          {point.subtitle ? (
-            <p className="truncate text-xs text-muted-foreground">{point.subtitle}</p>
-          ) : null}
-          {point.entrance ? (
-            <p className="truncate text-xs text-muted-foreground">{point.entrance}</p>
-          ) : null}
-          <div className="flex items-center justify-center gap-3">
-            <Link
-              href={publicProfileHref({ id: point.id, slug: point.slug })}
-              className="text-xs font-medium text-brand-strong hover:underline"
-            >
-              <T k="nav.profile" />
-            </Link>
-            <a
-              href={`https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-brand-strong hover:underline"
-            >
-              <Navigation className="size-3" aria-hidden />
-              <T k="map.directions" />
-            </a>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+              {point.rating && point.rating > 0 ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-1.5 py-0.5 font-semibold text-background tabular-nums">
+                  <Star className="size-2.5 fill-current" aria-hidden />
+                  {point.rating.toFixed(1)}
+                  {typeof point.reviews === "number" ? (
+                    <span className="font-normal opacity-80">({point.reviews})</span>
+                  ) : null}
+                </span>
+              ) : null}
+              {typeof point.openNow === "boolean" ? (
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1",
+                    point.openNow ? "text-brand-strong" : "text-muted-foreground",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      point.openNow ? "bg-brand" : "bg-muted-foreground/50",
+                    )}
+                  />
+                  {point.openNow ? t("map.openNow") : t("map.closed")}
+                </span>
+              ) : null}
+              {point.distance ? (
+                <span className="tabular-nums text-muted-foreground">
+                  {point.distance.toFixed(1)} {t("discovery.km")}
+                </span>
+              ) : null}
+            </div>
+
+            {point.subtitle || point.entrance ? (
+              <div className="space-y-0.5 text-[11px] text-muted-foreground">
+                {point.subtitle ? (
+                  <p className="flex items-start gap-1">
+                    <MapPin className="mt-0.5 size-3 shrink-0 text-brand-strong" aria-hidden />
+                    <span className="line-clamp-2">{point.subtitle}</span>
+                  </p>
+                ) : null}
+                {point.entrance ? <p className="line-clamp-1 pl-4">{point.entrance}</p> : null}
+              </div>
+            ) : null}
+
+            {point.services && point.services.length > 0 ? (
+              <div className="flex flex-wrap gap-1">
+                {point.services.slice(0, 3).map((service) => (
+                  <span
+                    key={service}
+                    className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground"
+                  >
+                    {service}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            {point.next ? (
+              <p className="flex items-center gap-1.5 rounded-lg bg-primary/5 px-2 py-1 text-[11px] font-medium text-primary tabular-nums">
+                <CalendarDays className="size-3" aria-hidden />
+                {formatDate(point.next.date)} · {label(point.next.start)}
+              </p>
+            ) : null}
+
+            <div className="flex items-center justify-center gap-3 border-t border-border/70 pt-2 text-[11px] font-medium">
+              <Link
+                href={publicProfileHref({ id: point.id, slug: point.slug })}
+                className="text-foreground hover:underline"
+              >
+                <T k="nav.profile" />
+              </Link>
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-foreground hover:underline"
+              >
+                <Navigation className="size-3" aria-hidden />
+                <T k="map.directions" />
+              </a>
+            </div>
+
+            {onBook ? (
+              <Button type="button" size="sm" className="w-full" onClick={() => onBook(point)}>
+                <T k="common.book" />
+              </Button>
+            ) : null}
           </div>
-          {onBook ? (
-            <Button type="button" size="sm" className="w-full" onClick={() => onBook(point)}>
-              <T k="common.book" />
-            </Button>
-          ) : null}
         </div>
+        <span
+          aria-hidden
+          className="absolute bottom-[-7px] left-1/2 h-0 w-0 -translate-x-1/2 border-x-[7px] border-x-transparent border-t-[7px] border-t-card"
+        />
       </div>
-      <span
-        aria-hidden
-        className="absolute bottom-[-7px] left-1/2 h-0 w-0 -translate-x-1/2 border-x-[7px] border-x-transparent border-t-[7px] border-t-card"
-      />
     </div>
   );
 }
@@ -275,6 +347,10 @@ function MarkerCard({
 type Props = {
   center: { lat: number; lng: number };
   points: MapPoint[];
+  /** One placed pin (e.g. the barber's work location), drawn without moving the map. */
+  pin?: Coords | null;
+  /** Tap the map to pick a point. The view never recenters on the pick. */
+  onPickPoint?: (coords: Coords) => void;
   /** Clicked marker — owns the detail card. */
   selected?: string | null;
   /** Hovered marker — only highlights the pill, never opens the card. */
@@ -298,6 +374,11 @@ type Props = {
   canSearchArea?: boolean;
   /** Extra styling from the host (e.g. sticky positioning), never a new look. */
   className?: string;
+  /**
+   * Follow an externally changed `center` (default). Turn it off while a
+   * placed pin drives the center, so tapping never jumps the view.
+   */
+  followCenter?: boolean;
 };
 
 /**
@@ -309,6 +390,8 @@ type Props = {
 export function MapCanvas({
   center,
   points,
+  pin,
+  onPickPoint,
   selected,
   hovered,
   onSelect,
@@ -324,6 +407,7 @@ export function MapCanvas({
   onSearchArea,
   searchAreaActive,
   canSearchArea = true,
+  followCenter = true,
   className,
 }: Props) {
   const t = useT();
@@ -338,7 +422,9 @@ export function MapCanvas({
   }));
   // When the parent moves the centre (e.g. after geolocation) the stored view
   // is stale and the map snaps to the new centre without an extra effect.
-  const origin = view.key === centerKey ? view.origin : center;
+  // `followCenter` is off while a placed pin owns the centre, so a pin tap
+  // never moves the map under the user's finger.
+  const origin = !followCenter || view.key === centerKey ? view.origin : center;
   const [size, setSize] = useState({ width: 800, height: 480 });
   const [myLocation, setMyLocation] = useState<Coords | null>(null);
   const [locating, setLocating] = useState(false);
@@ -405,10 +491,11 @@ export function MapCanvas({
   // An externally changed centre is an explicit navigation, not a render
   // echo: publish its bounds so "Search this area" follows the new view.
   useEffect(() => {
+    if (!followCenter) return;
     if (lastCenter.current === centerKey) return;
     lastCenter.current = centerKey;
     publishView({ lat: center.lat, lng: center.lng }, zoomRef.current);
-  }, [centerKey, center.lat, center.lng, publishView]);
+  }, [centerKey, center.lat, center.lng, followCenter, publishView]);
 
   useEffect(() => {
     if (!frame.current) return;
@@ -577,6 +664,22 @@ export function MapCanvas({
   const activePoint = selected ? points.find((point) => point.id === selected) : undefined;
   const activeAt = activePoint ? project(activePoint.lat, activePoint.lng) : null;
   const drag = useRef<{ x: number; y: number; lat: number; lng: number } | null>(null);
+  /** Every finger currently on the map, for pinch and two-finger panning. */
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
+  const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
+
+  const clampZoom = (value: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
+
+  /** Snap a free pinch scale back to a real tile level and publish it. */
+  const settlePinch = useCallback(() => {
+    pinch.current = null;
+    const target = clampZoom(Math.round(displayZoomRef.current));
+    zoomRef.current = target;
+    displayZoomRef.current = target;
+    setDisplayZoom(target);
+    publishView(originRef.current, target);
+  }, [publishView]);
 
   /** Arrow keys pan the viewport; +/- zoom. Only when the map itself has focus. */
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -605,6 +708,19 @@ export function MapCanvas({
 
   const stopPointer = (event: PointerEvent) => event.stopPropagation();
 
+  /** Map a screen point to coordinates, given the origin at gesture start. */
+  function pointAt(start: Coords, clientX: number, clientY: number): Coords | null {
+    const rect = frame.current?.getBoundingClientRect();
+    if (!rect) return null;
+    const c = toTile(start.lat, start.lng, displayZoomRef.current);
+    const picked = fromTile(
+      c.x + (clientX - rect.left - rect.width / 2) / TILE,
+      c.y + (clientY - rect.top - rect.height / 2) / TILE,
+      displayZoomRef.current,
+    );
+    return { lat: Number(picked.lat.toFixed(6)), lng: Number(picked.lng.toFixed(6)) };
+  }
+
   return (
     <div
       className={cn("h-full overflow-hidden rounded-xl border border-border bg-card", className)}
@@ -617,15 +733,43 @@ export function MapCanvas({
         onDoubleClick={() => changeZoom(1)}
         className="relative h-full min-h-[220px] w-full cursor-grab touch-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing sm:min-h-[240px]"
         onPointerDown={(event) => {
-          drag.current = {
-            x: event.clientX,
-            y: event.clientY,
-            lat: origin.lat,
-            lng: origin.lng,
-          };
           event.currentTarget.setPointerCapture(event.pointerId);
+          pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+          if (pointers.current.size === 1) {
+            drag.current = {
+              x: event.clientX,
+              y: event.clientY,
+              lat: origin.lat,
+              lng: origin.lng,
+            };
+            return;
+          }
+
+          // A second finger turns the gesture into a pinch; discard the pan.
+          drag.current = null;
+          const [a, b] = [...pointers.current.values()];
+          pinch.current = {
+            distance: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+            zoom: displayZoomRef.current,
+          };
         }}
         onPointerMove={(event) => {
+          if (!pointers.current.has(event.pointerId)) return;
+          pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+          // Pinch: scale continuously around the viewport, commit on release.
+          if (pinch.current && pointers.current.size >= 2) {
+            const [a, b] = [...pointers.current.values()];
+            const distance = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+            const next = clampZoom(
+              pinch.current.zoom + Math.log2(distance / pinch.current.distance),
+            );
+            displayZoomRef.current = next;
+            setDisplayZoom(next);
+            return;
+          }
+
           if (!drag.current) return;
           const c = toTile(drag.current.lat, drag.current.lng, displayZoomRef.current);
           const moved = fromTile(
@@ -637,35 +781,72 @@ export function MapCanvas({
           originRef.current = moved;
         }}
         onPointerUp={(event) => {
+          pointers.current.delete(event.pointerId);
+
+          if (pinch.current) {
+            if (pointers.current.size < 2) settlePinch();
+            drag.current = null;
+            return;
+          }
+
           const start = drag.current;
           drag.current = null;
-          if (start) {
-            const dx = event.clientX - start.x;
-            const dy = event.clientY - start.y;
-            const moved = dx * dx + dy * dy >= 36;
-            if (onCenterSelect && !moved) {
-              const rect = frame.current?.getBoundingClientRect();
-              if (rect) {
-                const px = event.clientX - rect.left - rect.width / 2;
-                const py = event.clientY - rect.top - rect.height / 2;
-                const c = toTile(start.lat, start.lng, displayZoomRef.current);
-                const picked = fromTile(c.x + px / TILE, c.y + py / TILE, displayZoomRef.current);
-                const point = { lat: Number(picked.lat.toFixed(6)), lng: Number(picked.lng.toFixed(6)) };
-                setView({ key: centerKey, origin: point });
-                originRef.current = point;
-                publishView(point, zoomRef.current);
-                onCenterSelect(point);
-                return;
-              }
+          if (!start) {
+            publishView(originRef.current, zoomRef.current);
+            return;
+          }
+
+          const dx = event.clientX - start.x;
+          const dy = event.clientY - start.y;
+          const moved = dx * dx + dy * dy >= 36;
+          const picked = pointAt(start, event.clientX, event.clientY);
+
+          if (!moved && picked) {
+            if (onPickPoint) {
+              onPickPoint(picked);
+              // The pin stays where the user tapped; the view never recenters.
+              return;
             }
-            if (onCenterSelect && moved) {
-              const centerNow = originRef.current;
-              onCenterSelect({ lat: Number(centerNow.lat.toFixed(6)), lng: Number(centerNow.lng.toFixed(6)) });
+            if (onCenterSelect) {
+              setView({ key: centerKey, origin: picked });
+              originRef.current = picked;
+              publishView(picked, zoomRef.current);
+              onCenterSelect(picked);
+              return;
             }
           }
+
+          if (moved && onCenterSelect) {
+            const centerNow = originRef.current;
+            onCenterSelect({
+              lat: Number(centerNow.lat.toFixed(6)),
+              lng: Number(centerNow.lng.toFixed(6)),
+            });
+            publishView(originRef.current, zoomRef.current);
+            return;
+          }
+
+          // Double tap zooms where there is no pick action to conflict with.
+          if (!moved && !onPickPoint && !onCenterSelect) {
+            const now = Date.now();
+            const last = lastTap.current;
+            if (
+              last &&
+              now - last.at < 320 &&
+              Math.hypot(event.clientX - last.x, event.clientY - last.y) < 32
+            ) {
+              lastTap.current = null;
+              changeZoom(1);
+              return;
+            }
+            lastTap.current = { at: now, x: event.clientX, y: event.clientY };
+          }
+
           publishView(originRef.current, zoomRef.current);
         }}
-        onPointerCancel={() => {
+        onPointerCancel={(event) => {
+          pointers.current.delete(event.pointerId);
+          if (pinch.current && pointers.current.size < 2) settlePinch();
           drag.current = null;
         }}
       >
@@ -713,7 +894,12 @@ export function MapCanvas({
             return null;
           }
           const active = hovered === point.id || selected === point.id;
-          const rating = point.rating && point.rating > 0 ? point.rating.toFixed(1) : "?";
+          const hasRating = Boolean(point.rating && point.rating > 0);
+          const pill = hasRating
+            ? point.rating!.toFixed(1)
+            : point.price
+              ? formatPrice(point.price)
+              : "";
           return (
             <button
               key={point.id}
@@ -722,7 +908,8 @@ export function MapCanvas({
               onDoubleClick={(event) => event.stopPropagation()}
               onClick={() => onSelect?.(point.id)}
               title={point.label}
-              aria-label={`${point.label}: ${rating}`}
+              aria-label={`${point.label}${pill ? `: ${pill}` : ""}`}
+              aria-expanded={selected === point.id}
               className={cn(
                 "absolute z-10 -translate-x-1/2 -translate-y-full outline-none transition-transform hover:-translate-y-[calc(100%+2px)] focus-visible:ring-2 focus-visible:ring-ring",
                 active ? "z-20" : "",
@@ -731,17 +918,21 @@ export function MapCanvas({
             >
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold tabular-nums text-background ",
-                  active ? "ring-2 ring-background scale-105" : "",
+                  "inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold tabular-nums text-background transition-transform duration-150",
+                  active ? "scale-110 ring-2 ring-background" : "",
                 )}
               >
-                <Star className="size-2.5 fill-current" aria-hidden />
-                {rating}
+                {hasRating ? (
+                  <Star className="size-2.5 fill-current" aria-hidden />
+                ) : (
+                  <Scissors className="size-2.5" aria-hidden />
+                )}
+                {pill}
               </span>
               <span
                 aria-hidden
                 className={cn(
-                  "mx-auto -mt-[3px] block size-2 rotate-45 rounded-[1px] bg-foreground ",
+                  "mx-auto -mt-[3px] block size-2 rotate-45 rounded-[1px] bg-foreground",
                 )}
               />
             </button>
@@ -758,6 +949,7 @@ export function MapCanvas({
             key={activePoint.id}
             point={activePoint}
             at={activeAt}
+            viewport={size}
             onClose={() => onDeselect?.()}
             onBook={onBook}
             loadPhotos={loadPhotos}
@@ -778,6 +970,19 @@ export function MapCanvas({
           </span>
         ) : null}
 
+        {pin ? (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full"
+            style={{
+              left: project(pin.lat, pin.lng).x,
+              top: project(pin.lat, pin.lng).y,
+            }}
+          >
+            <MapPin className="size-9 fill-primary text-primary-foreground" />
+          </span>
+        ) : null}
+
         {onCenterSelect ? (
           <MapPin
             aria-hidden
@@ -793,6 +998,7 @@ export function MapCanvas({
           <Button
             type="button"
             size="icon-sm"
+            className="size-9 sm:size-8"
             variant="ghost"
             onClick={() => changeZoom(1)}
             aria-label={t("map.zoomIn")}
@@ -803,6 +1009,7 @@ export function MapCanvas({
           <Button
             type="button"
             size="icon-sm"
+            className="size-9 sm:size-8"
             variant="ghost"
             onClick={() => changeZoom(-1)}
             aria-label={t("map.zoomOut")}
@@ -813,6 +1020,7 @@ export function MapCanvas({
           <Button
             type="button"
             size="icon-sm"
+            className="size-9 sm:size-8"
             variant="ghost"
             onClick={locate}
             disabled={locating}
@@ -824,6 +1032,7 @@ export function MapCanvas({
           <Button
             type="button"
             size="icon-sm"
+            className="size-9 sm:size-8"
             variant="ghost"
             onClick={resetView}
             aria-label={t("map.reset")}

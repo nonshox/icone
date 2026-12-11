@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  customerApplication,
   customerBooking,
   publicBarber,
   publicBarberProfile,
@@ -11,7 +10,7 @@ import {
 } from "@/lib/domain/dto";
 import type { OfferedService, PortfolioItem } from "@/lib/domain/types";
 
-import { makeApplication, makeBarber, makeBookingRow, makeReview } from "./fixtures";
+import { makeBarber, makeBookingRow, makeReview } from "./fixtures";
 
 describe("publicBarber", () => {
   it("hides contact fields the barber did not publish", () => {
@@ -119,29 +118,8 @@ describe("booking DTOs", () => {
     expect(dto.private).toBe("staff-only note");
     expect(dto.customerPhone).toBe("+998901112233");
     expect(dto.user).toBe("tg_1");
-    expect(dto.contact).toBe("contact-1");
     expect(dto.source).toBe("online");
     expect(dto.customerName).toBe("Customer One");
-  });
-});
-
-describe("customerApplication", () => {
-  it("maps the canonical state and drops the admin review trail", () => {
-    const dto = customerApplication(makeApplication());
-
-    expect(dto.state).toBe("pending");
-    expect(dto.appState).toBe("submitted");
-    expect(dto.note).toBe("Looks good");
-    expect(dto).not.toHaveProperty("history");
-    expect(dto).not.toHaveProperty("target");
-    expect(dto).not.toHaveProperty("consoleProcessed");
-    expect(dto).not.toHaveProperty("user");
-    expect(JSON.stringify(dto)).not.toContain("tg_admin");
-  });
-
-  it("falls back to the rejection reason", () => {
-    const dto = customerApplication(makeApplication({ note: "", reason: "Missing photo" }));
-    expect(dto.note).toBe("Missing photo");
   });
 });
 

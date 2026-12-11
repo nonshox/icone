@@ -6,11 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSessionClient } from "@/lib/appwrite/server";
 import { SESSION_COOKIE, clearSessionCookieOptions } from "@/lib/auth/cookies";
 import { apiError, isSameOrigin } from "@/lib/http";
-import {
-  CONTEXT_COOKIE,
-  WORKSPACE_COOKIE,
-  preferenceCookieOptions,
-} from "@/lib/workspace";
+import { CONTEXT_COOKIE, WORKSPACE_COOKIE, preferenceCookieOptions } from "@/lib/workspace";
 
 /** POST /api/auth/logout — revoke the Appwrite session and clear the cookie. */
 export async function POST(request: NextRequest) {

@@ -27,7 +27,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     return toSessionUser(user);
   } catch (error) {
     // Only treat explicit auth failures as signed out. Transient errors should not delete sessions.
-    if (error instanceof AppwriteException && (error.code === 401)) {
+    if (error instanceof AppwriteException && error.code === 401) {
       return null;
     }
     console.error("[auth] session lookup failed", error);

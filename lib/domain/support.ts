@@ -3,7 +3,7 @@ import "server-only";
 import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
-import { clean, create, list, str, update, type Row } from "./crud";
+import { clean, create, get, list, str, update, type Row } from "./crud";
 
 export type SupportMessage = {
   id: string;
@@ -68,6 +68,21 @@ export async function listSupportMessages(limit = 100): Promise<SupportMessage[]
   return rows.map(toSupport);
 }
 
-export async function setSupportStatus(id: string, status: "open" | "in_progress" | "closed", note = ""): Promise<void> {
-  await update(TABLES.support, id, { status, state: status, internal_note: clean(note, 1000), note: clean(note, 1000) });
+/** One message by id, for admin actions that must not trust a client-sent user. */
+export async function getSupportMessage(id: string): Promise<SupportMessage | null> {
+  const row = await get(TABLES.support, id);
+  return row ? toSupport(row) : null;
+}
+
+export async function setSupportStatus(
+  id: string,
+  status: "open" | "in_progress" | "closed",
+  note = "",
+): Promise<void> {
+  await update(TABLES.support, id, {
+    status,
+    state: status,
+    internal_note: clean(note, 1000),
+    note: clean(note, 1000),
+  });
 }

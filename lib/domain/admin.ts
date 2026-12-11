@@ -4,38 +4,23 @@ import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
 
-import { audit } from "./audit";
+import { count as countRows, create, get, list, num, str, update } from "./crud";
 import { notify } from "./notify";
-import {
-  bool,
-  clean,
-  count as countRows,
-  create,
-  first,
-  get,
-  list,
-  num,
-  str,
-  update,
-} from "./crud";
-import { barbersForUser, getBarber, updateBarber } from "./professional";
+import { barbersForUser, getBarber, toBarber, updateBarber } from "./professional";
+import { bookingOwnerQuery } from "./booking-record";
 import { setReviewState, refreshBarberRating } from "./review";
 import { shopClock } from "./time";
-import { toApplication } from "./application";
-import type { Application } from "./types";
 
 /**
  * Platform administration.
  *
  * Every function here assumes the caller has already been checked as a
- * platform admin by `requireAdmin()`. Sensitive ones write an audit row.
+ * platform admin by `requireAdmin()`.
  */
 
 /* ------------------------------------------------------------ settings */
 
 export type PlatformSettings = {
-  /** Allow anyone to start a professional application. */
-  applicationsOpen: boolean;
   /** Publish approved solo-barber profiles without a manual verification pass. */
   autoVerify: boolean;
   /** Shown on the sign-in page. */
@@ -48,7 +33,6 @@ export type PlatformSettings = {
  * is not kept in the settings document.
  */
 export const DEFAULT_SETTINGS: PlatformSettings = {
-  applicationsOpen: true,
   autoVerify: false,
   notice: "",
 };
@@ -64,10 +48,6 @@ export async function getSettings(): Promise<PlatformSettings> {
     const stored = JSON.parse(raw) as Record<string, unknown>;
     // Drop unused legacy fields so the next write cleans the stored document.
     return {
-      applicationsOpen:
-        typeof stored.applicationsOpen === "boolean"
-          ? stored.applicationsOpen
-          : DEFAULT_SETTINGS.applicationsOpen,
       autoVerify:
         typeof stored.autoVerify === "boolean" ? stored.autoVerify : DEFAULT_SETTINGS.autoVerify,
       notice: typeof stored.notice === "string" ? stored.notice : DEFAULT_SETTINGS.notice,
@@ -93,14 +73,6 @@ export async function updateSettings(
     await create(TABLES.settings, { data, updatedby: actor }, SETTINGS_ID);
   }
 
-  await audit({
-    actor,
-    action: "settings.change",
-    kind: "platform",
-    target: SETTINGS_ID,
-    detail: Object.keys(patch).join(","),
-  });
-
   return next;
 }
 
@@ -109,8 +81,6 @@ export async function updateSettings(
 export type AdminOverview = {
   users: number;
   barbers: number;
-  applications: number;
-  pendingApplications: number;
   bookings: number;
   todayBookings: number;
   reviews: number;
@@ -120,25 +90,20 @@ export type AdminOverview = {
 export async function overview(): Promise<AdminOverview> {
   const clock = shopClock();
 
-  const [users, barbers, applications, pending, bookings, today, reviews, flagged] =
-    await Promise.all([
-      count(TABLES.users, []),
-      count(TABLES.barbers, []),
-      Promise.resolve(0),
-      Promise.resolve(0),
-      count(TABLES.bookings, []),
-      count(TABLES.bookings, [Query.equal("date", clock.date)]),
+  const [users, barbers, bookings, today, reviews, flagged] = await Promise.all([
+    count(TABLES.users, []),
+    count(TABLES.barbers, []),
+    count(TABLES.bookings, []),
+    count(TABLES.bookings, [Query.equal("date", clock.date)]),
+    count(TABLES.reviews, []),
+    count(TABLES.reviews, [Query.notEqual("state", "published")]).catch(() =>
       count(TABLES.reviews, []),
-      count(TABLES.reviews, [Query.notEqual("state", "published")]).catch(() =>
-        count(TABLES.reviews, []),
-      ),
-    ]);
+    ),
+  ]);
 
   return {
     users,
     barbers,
-    applications,
-    pendingApplications: pending,
     bookings,
     todayBookings: today,
     reviews,
@@ -200,12 +165,7 @@ export async function listUsers(filter: {
 }
 
 /** Suspend or restore an account everywhere it can act. */
-export async function setUserState(
-  userId: string,
-  state: "active" | "suspended",
-  actor: string,
-  note = "",
-): Promise<void> {
+export async function setUserState(userId: string, state: "active" | "suspended"): Promise<void> {
   await update(TABLES.users, userId, { state });
 
   const workspaces = await barbersForUser(userId);
@@ -215,13 +175,12 @@ export async function setUserState(
     ),
   );
 
-  await audit({
-    actor,
-    action: state === "suspended" ? "user.suspend" : "user.restore",
-    kind: "user",
-    target: userId,
-    detail: note,
-  });
+  await notify({
+    userId,
+    key: state === "suspended" ? "account.suspended" : "account.restored",
+    link: state === "suspended" ? "/support" : "/account",
+    force: true,
+  }).catch((error) => console.error("[admin] account state notice failed", error));
 }
 
 /** Independently operating professionals, for the marketplace queue. */
@@ -235,18 +194,21 @@ export async function listProfessionals(filter: {
     Query.limit(Math.min(200, filter.limit ?? 100)),
   ]);
 
-  const professionals = rows.map((row) => ({
-    id: row.$id,
-    name: str(row.name),
-    user: str(row.user) || row.$id,
-    city: str(row.city),
-    district: str(row.district),
-    rating: 0,
-    verified: bool(row.verified),
-    state: str(row.status, "pending"),
-    active: str(row.status) === "active",
-    created: row.$createdAt,
-  }));
+  const professionals = rows.map((row) => {
+    const barber = toBarber(row);
+    return {
+      id: barber.id,
+      name: barber.name,
+      user: barber.user,
+      city: barber.city,
+      district: barber.district,
+      rating: barber.rating,
+      verified: barber.verified,
+      state: barber.state,
+      active: barber.state === "active",
+      created: row.$createdAt,
+    };
+  });
 
   if (typeof filter.verified === "boolean") {
     return professionals.filter((row) => row.verified === filter.verified);
@@ -258,11 +220,7 @@ export async function listProfessionals(filter: {
   return professionals;
 }
 
-export async function verifyProfessional(
-  barberId: string,
-  verified: boolean,
-  actor: string,
-): Promise<void> {
+export async function verifyProfessional(barberId: string, verified: boolean): Promise<void> {
   const barber = await getBarber(barberId);
   if (!barber) throw new Error("Professional not found.");
 
@@ -278,13 +236,6 @@ export async function verifyProfessional(
       force: true,
     }).catch((error) => console.error("[admin] barber verification notice failed", error));
   }
-  await audit({
-    actor,
-    action: "business.verify",
-    kind: "barber",
-    target: barberId,
-    detail: verified ? "verified" : "unverified",
-  });
 }
 
 /* ------------------------------------------------- moderation shortcuts */
@@ -293,74 +244,9 @@ export async function verifyProfessional(
 export async function moderateReview(
   id: string,
   state: "published" | "hidden" | "pending",
-  actor: string,
 ): Promise<void> {
   const review = await setReviewState(id, state);
   await refreshBarberRating(review.barber);
-  await audit({
-    actor,
-    action: state === "hidden" ? "review.hide" : "review.restore",
-    kind: "review",
-    target: id,
-  });
-}
-
-export async function applicationsQueue(limit = 100): Promise<Application[]> {
-  try {
-    const rows = await list("applications", [Query.orderDesc("$createdAt"), Query.limit(limit)]);
-    return rows.map(toApplication);
-  } catch {
-    return [];
-  }
-}
-
-/* ------------------------------------------------------ reference data */
-
-export async function createCategory(name: string, actor: string): Promise<void> {
-  const trimmed = clean(name, 32);
-  if (!trimmed) return;
-
-  const existing = await first("categories", [Query.equal("name", trimmed)]);
-  if (existing) {
-    await update("categories", existing.$id, { active: true });
-    return;
-  }
-
-  await create("categories", { name: trimmed, active: true });
-  await audit({ actor, action: "settings.change", kind: "category", target: trimmed });
-}
-
-export async function toggleCategory(id: string, active: boolean): Promise<void> {
-  await update("categories", id, { active });
-}
-
-export async function createPlace(input: {
-  name: string;
-  kind: "region" | "city" | "district";
-  parent?: string;
-  ru?: string;
-  en?: string;
-  lat?: number;
-  lng?: number;
-}): Promise<void> {
-  const name = clean(input.name, 64);
-  if (!name) return;
-
-  await create("places", {
-    name,
-    ru: clean(input.ru ?? "", 64),
-    en: clean(input.en ?? "", 64),
-    kind: input.kind,
-    parent: input.parent ?? "",
-    lat: input.lat ?? 0,
-    lng: input.lng ?? 0,
-    sort: 0,
-    active: true,
-  });
-}
-
-export async function togglePlace(id: string, active: boolean): Promise<void> {
-  await update("places", id, { active });
 }
 
 /* ------------------------------------------------------------- export */
@@ -376,7 +262,7 @@ export async function exportBookings(
   range: { from: string; to: string },
 ): Promise<string> {
   const rows = await list(TABLES.bookings, [
-    Query.equal("barber_id", barberId),
+    bookingOwnerQuery(barberId),
     Query.greaterThanEqual("date", range.from),
     Query.lessThanEqual("date", range.to),
     Query.orderAsc("date"),

@@ -4,15 +4,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/api/guard";
-import { TABLES } from "@/lib/appwrite/db";
 import { can } from "@/lib/domain/access";
-import { createClient, findClient, toBookingRows, toClient } from "@/lib/domain/appointment";
+import { getProfile } from "@/lib/domain/account";
 import { bookWalkin } from "@/lib/domain/booking";
-import { get, str } from "@/lib/domain/crud";
 import { getBarber } from "@/lib/domain/professional";
 import { notify } from "@/lib/domain/notify";
 import { apiError, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
+import { signalUser } from "@/lib/signals";
 import { label } from "@/lib/domain/time";
 
 const schema = z.object({
@@ -20,9 +19,7 @@ const schema = z.object({
   services: z.array(z.string().trim().min(1).max(36)).min(1).max(8),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   start: z.number().int().min(0).max(1439),
-  /** Existing client record id, or a member id without a CRM record. */
-  client: z.string().trim().min(1).max(36).optional(),
-  /** Signed-in member this visit belongs to. */
+  /** Signed-in member this visit belongs to, when the customer has an account. */
   user: z.string().trim().min(1).max(36).optional(),
   name: z.string().trim().max(64).default(""),
   phone: z.string().trim().max(32).default(""),
@@ -33,8 +30,8 @@ const schema = z.object({
 /**
  * POST /api/walkins — register an arrival as a real, slot-blocking booking.
  *
- * Every professional-side entry point (calendar slot, walk-in page and
- funnels through this one route.
+ * There is no separate CRM row: a member is the `users` account, and an
+ * anonymous walk-in is the name/phone snapshot stored on the booking itself.
  */
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) {
@@ -60,7 +57,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const barber = await getBarber(parsed.data.barber);
-    if (!barber || "") {
+    if (!barber) {
       return apiError("Professional not found.", 404, "no_barber");
     }
 
@@ -70,47 +67,24 @@ export async function POST(request: NextRequest) {
     if (!permitted) {
       return apiError("You cannot create visits for this professional.", 403, "forbidden");
     }
-    const business = barber.id;
 
-    const identity = parsed.data.user || parsed.data.client || "";
-    const found = await findClient({
-      business,
-      phone: parsed.data.phone,
-      user:
-        parsed.data.user ||
-        (parsed.data.client ? identity : actor.barber?.id === barber.id ? actor.userId : undefined),
-    });
-
-    let client = found;
-    if (!client && parsed.data.client) {
-      const row = await get(TABLES.customers, parsed.data.client).catch(() => null);
-      if (row) {
-        const owner = str(row.barber_id) || str(row.owner);
-        if (owner && owner !== business) {
-          return apiError("That customer is not in this workspace.", 404, "no_client");
-        }
-        client = toClient(row);
-      }
+    let user = "";
+    let name = parsed.data.name;
+    let phone = parsed.data.phone;
+    if (parsed.data.user) {
+      const profile = await getProfile(parsed.data.user);
+      if (!profile) return apiError("That member does not exist.", 404, "no_user");
+      user = profile.id;
+      name = name || profile.name;
+      phone = phone || profile.phone;
     }
-
-    // A member id may arrive without a CRM row yet; `createClient` links it
-    // when the deployed unique key permits. A null result is not fatal: the
-    // booking still carries the customer's name.
-    const bookingUser =
-      client?.user || parsed.data.user || (!found && parsed.data.client ? parsed.data.client : "");
-    client ??= await createClient({
-      business,
-      barber: barber.id,
-      user: bookingUser || undefined,
-      name: parsed.data.name,
-      phone: parsed.data.phone,
-    });
 
     const result = await bookWalkin({
       staff: actor.userId,
       barber: barber.id,
-      client: client?.id ?? "",
-      user: bookingUser || undefined,
+      user: user || undefined,
+      customerName: name,
+      customerPhone: phone,
       services: parsed.data.services,
       date: parsed.data.date,
       start: parsed.data.start,
@@ -122,20 +96,34 @@ export async function POST(request: NextRequest) {
     }
 
     const booking = result.booking;
+    const params = {
+      date: booking.date,
+      time: label(booking.start),
+      barber: barber.name,
+    };
 
-    const [row] = await toBookingRows([result.booking]);
     if (barber.user) {
       await notify({
         userId: barber.user,
         key: "booked",
-        params: {
-          date: booking.date,
-          time: label(booking.start),
-          barber: row.barberName,
-        },
-        link: `/barber?date=${encodeURIComponent(booking.date)}`,
+        params,
+        link: "/workspace",
       }).catch((error) => console.error("[walkin] notice failed", error));
     }
+
+    // A phone/manual booking for a member also tells the member. An in-person
+    // walk-in is already standing there, so it stays quiet.
+    if (booking.user && parsed.data.source !== "walkin") {
+      await notify({
+        userId: booking.user,
+        key: "booked",
+        params,
+        link: `/bookings/${booking.id}`,
+      }).catch((error) => console.error("[walkin] customer notice failed", error));
+    }
+
+    // Even a quiet in-person visit changes the member's booking list.
+    if (booking.user) await signalUser(booking.user, "booking");
 
     return NextResponse.json({ ok: true as const, booking }, { status: 201 });
   } catch (error) {

@@ -17,7 +17,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getBlogPost(slug);
-  if (!post) return routeMetadata({ path: "/blogs", titleKey: "meta.blog.title", descriptionKey: "meta.blog.description" });
+  if (!post)
+    return routeMetadata({
+      path: "/blogs",
+      titleKey: "meta.blog.title",
+      descriptionKey: "meta.blog.description",
+    });
   const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
   const url = new URL(`/blogs/${post.slug}`, site);
   return {
@@ -31,7 +36,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: post.description.uz,
       publishedTime: post.published,
     },
-    twitter: { card: "summary_large_image", title: post.title.uz, description: post.description.uz },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title.uz,
+      description: post.description.uz,
+    },
     robots: { index: true, follow: true },
   };
 }
@@ -39,7 +48,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function BlogPostPage({ params }: Props) {
   return (
     <div className="flex flex-1 flex-col">
-      <Suspense fallback={<PageMain width="default"><p className="text-sm text-muted-foreground">…</p></PageMain>}>
+      <Suspense
+        fallback={
+          <PageMain width="default">
+            <p className="text-sm text-muted-foreground">…</p>
+          </PageMain>
+        }
+      >
         <BlogContent params={params} />
       </Suspense>
     </div>

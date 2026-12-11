@@ -33,7 +33,7 @@ import {
   type BookingDetail,
 } from "@/lib/api/admin-queries";
 import { formatDate, formatPrice, label } from "@/lib/domain/time";
-import { STATUSES, type BookingRow, type Status } from "@/lib/domain/types";
+import { STATUSES, statusLabelKey, type BookingRow, type Status } from "@/lib/domain/types";
 
 import { Empty, FormError, LoadingRows, Section, StatusBadge, message } from "./admin-ui";
 
@@ -102,7 +102,7 @@ export function AppointmentsView() {
                 </SelectItem>
                 {STATUSES.map((status) => (
                   <SelectItem key={status} value={status}>
-                    {t(`status.${status}`).startsWith("status.") ? status : t(`status.${status}`)}
+                    {t(statusLabelKey(status))}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -226,9 +226,7 @@ export function AppointmentsView() {
                           <SelectContent>
                             {STATUSES.map((status) => (
                               <SelectItem key={status} value={status}>
-                                {t(`status.${status}`).startsWith("status.")
-                                  ? status
-                                  : t(`status.${status}`)}
+                                {t(statusLabelKey(status))}
                               </SelectItem>
                             ))}
                           </SelectContent>

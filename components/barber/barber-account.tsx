@@ -11,6 +11,7 @@ import { BarberCustomers } from "@/components/barber/barber-customers";
 import { BarberServices } from "@/components/barber/barber-services";
 import { ProfessionalBookings } from "@/components/barber/professional-bookings";
 import { StaffView } from "@/components/staff/staff-view";
+import { LocationPicker } from "@/components/location/location-picker";
 import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -42,9 +43,9 @@ type Form = {
   phone: string;
   telegram: string;
   social: string;
-  address: string;
-  city: string;
-  district: string;
+  placeId: string;
+  lat: number;
+  lng: number;
   started: string;
   showPhone: boolean;
   showTelegram: boolean;
@@ -85,9 +86,9 @@ export function BarberAccount({
     phone: "",
     telegram: "",
     social: "",
-    address: "",
-    city: "",
-    district: "",
+    placeId: "",
+    lat: 0,
+    lng: 0,
     started: "",
     showPhone: true,
     showTelegram: false,
@@ -123,9 +124,9 @@ export function BarberAccount({
       phone: barber.phone || "",
       telegram: barber.telegram || "",
       social: barber.social || "",
-      address: barber.address || "",
-      city: barber.city || "",
-      district: barber.district || "",
+      placeId: barber.placeId || "",
+      lat: barber.lat || 0,
+      lng: barber.lng || 0,
       started: barber.started || "",
       showPhone: barber.showPhone !== false,
       showTelegram: barber.showTelegram === true,
@@ -158,14 +159,6 @@ export function BarberAccount({
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const started = form.started.trim();
-    let years = 0;
-    const m = started.match(/^(\d{4})-(\d{2})$/);
-    if (m) {
-      const y = Number(m[1]);
-      const mo = Number(m[2]) - 1;
-      const now = new Date();
-      years = Math.max(0, now.getFullYear() - y + (now.getMonth() - mo >= 0 ? 0 : -1));
-    }
     save.mutate(
       {
         profile: {
@@ -175,11 +168,10 @@ export function BarberAccount({
           phone: form.phone.trim(),
           telegram: form.telegram.trim().replace(/^@/, ""),
           social: form.social.trim().replace(/^@/, ""),
-          address: form.address.trim(),
-          city: form.city.trim(),
-          district: form.district.trim(),
+          placeId: form.placeId || undefined,
+          lat: form.lat,
+          lng: form.lng,
           started,
-          years,
           showPhone: form.showPhone,
           showTelegram: form.showTelegram,
         },
@@ -303,13 +295,13 @@ export function BarberAccount({
                       <ExternalLink className="size-3.5" aria-hidden />@{instagram}
                     </a>
                   ) : null}
-                  {barber.address || displayPlaceName(barber.city) ? (
+                  {displayPlaceName(barber.district) || displayPlaceName(barber.city) ? (
                     <span className="inline-flex items-center gap-1.5">
                       <MapPin className="size-3.5" aria-hidden />
                       {[
-                        barber.address,
                         displayPlaceName(barber.district),
                         displayPlaceName(barber.city),
+                        displayPlaceName(barber.region),
                       ]
                         .filter(Boolean)
                         .join(", ")}
@@ -478,41 +470,18 @@ export function BarberAccount({
                   }
                 />
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="acc-city">
-                    <T k="work.settings.city" />
-                  </Label>
-                  <Input
-                    id="acc-city"
-                    value={form.city}
-                    maxLength={64}
-                    onChange={(e) => setForm((c) => ({ ...c, city: e.target.value }))}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="acc-district">
-                    <T k="work.settings.district" />
-                  </Label>
-                  <Input
-                    id="acc-district"
-                    value={form.district}
-                    maxLength={64}
-                    onChange={(e) => setForm((c) => ({ ...c, district: e.target.value }))}
-                  />
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="acc-address">
-                  <T k="work.settings.address" />
-                </Label>
-                <Input
-                  id="acc-address"
-                  value={form.address}
-                  maxLength={128}
-                  onChange={(e) => setForm((c) => ({ ...c, address: e.target.value }))}
-                />
-              </div>
+              <LocationPicker
+                compact
+                value={{ placeId: form.placeId, lat: form.lat, lng: form.lng }}
+                onChange={(patch) =>
+                  setForm((current) => ({
+                    ...current,
+                    ...(patch.placeId !== undefined ? { placeId: patch.placeId } : {}),
+                    ...(patch.lat !== undefined ? { lat: patch.lat } : {}),
+                    ...(patch.lng !== undefined ? { lng: patch.lng } : {}),
+                  }))
+                }
+              />
               <div className="space-y-1.5">
                 <Label htmlFor="acc-started">{t("work.settings.started")}</Label>
                 <Input

@@ -23,7 +23,7 @@ vi.mock("@/lib/domain/account", () => ({ setRole: vi.fn() }));
 vi.mock("@/lib/domain/review", () => ({
   reviewsWithAuthors: mocks.reviewsWithAuthors,
   createReview: vi.fn(),
-  ratingSummary: vi.fn(),
+  refreshBarberRating: vi.fn(),
 }));
 
 vi.mock("@/lib/api/guard", () => ({

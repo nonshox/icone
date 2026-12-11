@@ -19,7 +19,7 @@ import {
   REMINDER_LEAD_MINUTES,
 } from "@/lib/domain/reminders";
 import { addDays, hasStarted, label, today } from "@/lib/domain/time";
-import { isHolding } from "@/lib/domain/types";
+import { HOLDING_STATUS_VALUES, isHolding } from "@/lib/domain/types";
 
 export type ReminderCounts = {
   created: number;
@@ -59,7 +59,7 @@ export async function runReminders(options: ReminderOptions = {}): Promise<Remin
   const plan = async (day: string) => {
     const rows = await list(TABLES.bookings, [
       Query.equal("date", day),
-      Query.equal("status", ["confirmed", "pending"]),
+      Query.equal("status", [...HOLDING_STATUS_VALUES]),
       Query.limit(100),
     ]);
 

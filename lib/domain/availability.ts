@@ -8,8 +8,8 @@ import { list, num, str, type Row } from "./crud";
 import { bookingOwnerQuery } from "./booking-record";
 import { getBarber, isBookable, type BarberRow } from "./professional";
 import { getBreaks, getDay, getHours } from "./schedule";
-import { addDays, label, shopClock, today, weekday } from "./time";
-import { HOLDING_STATUSES, type BreakRow, type Slot, type Window } from "./types";
+import { addDays, isDate, label, shopClock, today, weekday } from "./time";
+import { HOLDING_STATUS_VALUES, type BreakRow, type Slot, type Window } from "./types";
 
 /** Bookings are offered on a fixed grid. */
 export const DEFAULT_STEP = 15;
@@ -72,47 +72,27 @@ export function overlaps(
 
 /* ------------------------------------------------------------ working time */
 
-async function baseWindows(
-  owner: string,
-  scope: "barber" | "branch",
-  date: string,
-): Promise<{
-  windows: Window[];
-  /** false when the owner has configured nothing at all for that scope. */
-  configured: boolean;
-}> {
-  const override = await getDay(owner, date, scope);
+async function baseWindows(owner: string, date: string): Promise<Window[]> {
+  const override = await getDay(owner, date);
   if (override) {
     return override.open && override.end > override.start
-      ? { windows: [{ start: override.start, end: override.end }], configured: true }
-      : { windows: [], configured: true };
+      ? [{ start: override.start, end: override.end }]
+      : [];
   }
 
-  const hours = await getHours(owner, scope);
+  const hours = await getHours(owner);
   const day = weekday(date);
   if (hours.length === 0) {
     // Default schedule for new barbers until they configure their own hours.
     const defaultOpen = day >= 1 && day <= 6; // Mon-Sat
-    return {
-      windows: defaultOpen ? [{ start: 10 * 60, end: 20 * 60 }] : [],
-      configured: true,
-    };
+    return defaultOpen ? [{ start: 10 * 60, end: 20 * 60 }] : [];
   }
 
-  return {
-    windows: hours
-      .filter((row) => row.day === day)
-      .map((row) => ({ start: row.start, end: row.end })),
-    configured: true,
-  };
+  return hours.filter((row) => row.day === day).map((row) => ({ start: row.start, end: row.end }));
 }
 
-async function breaksFor(
-  owner: string,
-  scope: "barber" | "branch",
-  date: string,
-): Promise<Window[]> {
-  const rows: BreakRow[] = await getBreaks(owner, scope);
+async function breaksFor(owner: string, date: string): Promise<Window[]> {
+  const rows: BreakRow[] = await getBreaks(owner);
   const day = weekday(date);
   return rows.filter((row) => row.day === day).map((row) => ({ start: row.start, end: row.end }));
 }
@@ -120,19 +100,27 @@ async function breaksFor(
 /**
  * When this professional can be seen on one date.
  *
- * A shop employee is only free when both their own hours and their branch's
- * hours are open; an independent barber is free when their own are. Breaks
- * from either side are cut out, and today's window is clipped to the lead
- * time so a slot can never start in the past.
+ * Their own weekly hours (or a date override) are cut by their breaks, and
+ * today's window is clipped to the lead time so a slot can never start in the
+ * past.
  */
 export async function getWindows(barber: BarberRow, date: string): Promise<Window[]> {
-  if (!isBookable(barber)) return [];
   if (!isBookableDate(date)) return [];
+  return getDayWindows(barber, date);
+}
 
-  const own = await baseWindows(barber.id, "barber", date);
-  let windows = own.windows;
+/**
+ * Working windows for any date, without the booking horizon.
+ * The agenda needs past days and far dates for display; booking still uses
+ * `getWindows()` with its horizon and lead-time checks.
+ */
+export async function getDayWindows(barber: BarberRow, date: string): Promise<Window[]> {
+  if (!isBookable(barber)) return [];
+  if (!isDate(date)) return [];
 
-  const ownBreaks = await breaksFor(barber.id, "barber", date);
+  let windows = await baseWindows(barber.id, date);
+
+  const ownBreaks = await breaksFor(barber.id, date);
   windows = subtract(windows, ownBreaks);
 
   const clock = shopClock();
@@ -164,7 +152,7 @@ export async function busyFor(
     const batch = await list(TABLES.bookings, [
       bookingOwnerQuery(barberId),
       Query.equal("date", date),
-      Query.equal("status", [...HOLDING_STATUSES]),
+      Query.equal("status", [...HOLDING_STATUS_VALUES]),
       Query.limit(page),
       Query.offset(offset),
     ]);

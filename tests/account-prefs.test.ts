@@ -13,7 +13,10 @@ vi.mock("@/lib/domain/crud", () => ({
   createOrGet: mocks.createOrGet,
   update: mocks.update,
   str: (value: unknown, fallback = "") => (typeof value === "string" ? value : fallback),
-  clean: (value: unknown, size = 64) => String(value ?? "").trim().slice(0, size),
+  clean: (value: unknown, size = 64) =>
+    String(value ?? "")
+      .trim()
+      .slice(0, size),
 }));
 
 import { setPrefs, toProfile } from "@/lib/domain/account";
@@ -48,19 +51,28 @@ describe("account preferences on the deployed schema", () => {
     expect(profile.prefs.reminder).toBe(true);
   });
 
-  it("persists booking and reminder without a preferences JSON mirror", async () => {
+  it("reads the updates toggle from the preferences JSON", () => {
+    expect(toProfile({ ...base, preferences: '{"updates":false}' } as never).prefs.updates).toBe(
+      false,
+    );
+    expect(toProfile({ ...base, preferences: "{}" } as never).prefs.updates).toBe(true);
+    expect(toProfile({ ...base, preferences: "not-json" } as never).prefs.updates).toBe(true);
+  });
+
+  it("persists updates in the JSON mirror and the two typed columns", async () => {
     const profile = await setPrefs("u1", {
       booking: true,
       reminder: false,
-      business: false,
+      updates: false,
       phoneVerified: true,
     });
 
     const data = mocks.update.mock.calls[0][2] as Record<string, unknown>;
-    expect(data).not.toHaveProperty("business");
+    expect(data).not.toHaveProperty("updates");
     expect(data).toMatchObject({ booking: true, reminder: false });
-    expect(data).not.toHaveProperty("preferences");
+    expect(JSON.parse(String(data.preferences))).toMatchObject({ updates: false });
     expect(profile.prefs.booking).toBe(true);
     expect(profile.prefs.reminder).toBe(false);
+    expect(profile.prefs.updates).toBe(false);
   });
 });

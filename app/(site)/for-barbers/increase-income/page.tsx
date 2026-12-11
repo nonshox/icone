@@ -32,8 +32,18 @@ export default function ForBarbersIncomePage() {
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "icone", item: site },
-              { "@type": "ListItem", position: 2, name: "Sartaroshlar uchun", item: `${site}/for-barbers` },
-              { "@type": "ListItem", position: 3, name: "Daromadni oshirish", item: `${site}/for-barbers/increase-income` },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Sartaroshlar uchun",
+                item: `${site}/for-barbers`,
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: "Daromadni oshirish",
+                item: `${site}/for-barbers/increase-income`,
+              },
             ],
           },
         ]}
@@ -43,9 +53,11 @@ export default function ForBarbersIncomePage() {
           <p className="eyebrow-brand">Sartaroshlar uchun</p>
           <h1 className="page-title text-balance">Online bron bilan daromadni oshiring</h1>
           <p className="text-muted-foreground leading-relaxed">
-            icone orqali mijozlar sizni 24/7 topadi va yoziladi. Qo‘lda yozib olish va kechiktirilgan javoblar o‘rniga aniq
-            jadval va avtomatlashtirilgan oqim — bu bo‘sh vaqtni kamaytiradi va bandlikni oshiradi. Platforma O‘zbekistonda
-            yaratilgan, <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida ishlaydi, mijozlar <strong className="text-foreground">Telegram</strong> orqali oson kiradi.
+            icone orqali mijozlar sizni 24/7 topadi va yoziladi. Qo‘lda yozib olish va
+            kechiktirilgan javoblar o‘rniga aniq jadval va avtomatlashtirilgan oqim — bu bo‘sh
+            vaqtni kamaytiradi va bandlikni oshiradi. Platforma O‘zbekistonda yaratilgan,{" "}
+            <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida ishlaydi,
+            mijozlar <strong className="text-foreground">Telegram</strong> orqali oson kiradi.
           </p>
           <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>Ko‘proq ko‘rinish: profil, xizmatlar va sharhlarga tayyor asos</li>
@@ -54,10 +66,16 @@ export default function ForBarbersIncomePage() {
             <li>Bir joydan boshqaruv: jadval, xizmatlar, mijozlar</li>
           </ul>
           <div className="flex flex-wrap gap-3 pt-4">
-            <Link href="/become-barber" className={cn(buttonVariants({ size: "lg" }), "rounded-xl")}>
+            <Link
+              href="/become-barber"
+              className={cn(buttonVariants({ size: "lg" }), "rounded-xl")}
+            >
               Hoziroq boshlash
             </Link>
-            <Link href="/for-barbers" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}>
+            <Link
+              href="/for-barbers"
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}
+            >
               Sartaroshlar uchun sahifa
             </Link>
           </div>

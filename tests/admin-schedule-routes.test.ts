@@ -23,7 +23,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/api/guard", () => ({ requireAdmin: mocks.requireAdmin }));
 vi.mock("@/lib/domain/crud", () => ({ get: mocks.get }));
 vi.mock("@/lib/domain/professional", () => ({ getBarber: mocks.getBarber }));
-vi.mock("@/lib/domain/audit", () => ({ audit: vi.fn() }));
 vi.mock("@/lib/domain/schedule", () => ({
   allHours: mocks.allHours,
   getHours: mocks.getHours,

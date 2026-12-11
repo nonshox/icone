@@ -4,13 +4,19 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import {
-  businessFailure,
+  requestFailure,
   firstIssue,
   readJson,
   requireWorkspace,
   writeDenied,
 } from "@/app/api/barber/_auth";
-import { addBreak, getBreaks, parseBreakKey, removeBreakForDay, removeBreakForOwner } from "@/lib/domain/schedule";
+import {
+  addBreak,
+  getBreaks,
+  parseBreakKey,
+  removeBreakForDay,
+  removeBreakForOwner,
+} from "@/lib/domain/schedule";
 import { apiError, apiOk } from "@/lib/http";
 
 const createSchema = z
@@ -43,7 +49,7 @@ export async function GET() {
       })),
     });
   } catch (error) {
-    return businessFailure(error, "Could not load the breaks.", "breaks_failed");
+    return requestFailure(error, "Could not load the breaks.", "breaks_failed");
   }
 }
 
@@ -61,7 +67,7 @@ export async function POST(request: NextRequest) {
   const barber = guarded.workspace.barber;
   const { day, start, end, note } = parsed.data;
   try {
-    const result = await addBreak({ owner: barber, scope: "barber", day, start, end, note });
+    const result = await addBreak({ owner: barber, day, start, end, note });
     if (!result.ok) {
       const message =
         result.code === "overlap"
@@ -72,11 +78,11 @@ export async function POST(request: NextRequest) {
       return apiError(message, 400, result.code);
     }
     return NextResponse.json(
-      { ok: true as const, break: { id: result.id, barber, day, start, end, note, scope: "barber" } },
+      { ok: true as const, break: { id: result.id, barber, day, start, end, note } },
       { status: 201 },
     );
   } catch (error) {
-    return businessFailure(error, "Could not save the break.", "breaks_failed");
+    return requestFailure(error, "Could not save the break.", "breaks_failed");
   }
 }
 
@@ -122,15 +128,21 @@ export async function DELETE(request: NextRequest) {
       return apiError("Pick a break to remove.", 400, "invalid_id");
     }
     if (
-      !Number.isInteger(day) || day < 0 || day > 6 ||
-      !Number.isInteger(start) || start < 0 || start > 1439 ||
-      !Number.isInteger(end) || end <= start || end > 1440
+      !Number.isInteger(day) ||
+      day < 0 ||
+      day > 6 ||
+      !Number.isInteger(start) ||
+      start < 0 ||
+      start > 1439 ||
+      !Number.isInteger(end) ||
+      end <= start ||
+      end > 1440
     ) {
       return apiError("Pick a valid break.", 400, "invalid_id");
     }
     await removeBreakForDay(barber, day, start, end);
     return apiOk();
   } catch (error) {
-    return businessFailure(error, "Could not remove the break.", "breaks_failed");
+    return requestFailure(error, "Could not remove the break.", "breaks_failed");
   }
 }

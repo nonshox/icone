@@ -27,7 +27,26 @@ export default function PrivacyPage() {
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="narrow">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: "icone", item: (process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz") }, { "@type": "ListItem", position: 2, name: "Privacy", item: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz"}/legal/privacy` } ] }} />
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "icone",
+                item: process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Privacy",
+                item: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz"}/legal/privacy`,
+              },
+            ],
+          }}
+        />
         <div className="space-y-2">
           <p className="eyebrow-brand">
             <T k="legal.eyebrow" />

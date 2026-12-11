@@ -79,7 +79,7 @@ export function parseItems(value: unknown): BookingItemSnapshot[] {
 }
 
 /**
- * Rows written before the team model used shorter status names. Read both so
+ * Rows written before the v2 model used shorter status names. Read both so
  * nothing in the old history disappears or renders blank.
  */
 export function normalizeStatus(value: string): Status {
@@ -134,10 +134,6 @@ export function bookingCustomerQuery(userId: string): string {
   return Query.or([Query.equal("customer_id", userId), Query.equal("user", userId)]);
 }
 
-export function bookingContactQuery(contactId: string): string {
-  return Query.or([Query.equal("contact_id", contactId), Query.equal("contact", contactId)]);
-}
-
 export function toBooking(row: Row): Booking {
   const status = normalizeStatus(str(row.status));
   const itemDetails = parseItems(row.items);
@@ -145,7 +141,6 @@ export function toBooking(row: Row): Booking {
   return {
     id: row.$id,
     user: str(row.customer_id) || str(row.user),
-    contact: str(row.contact_id) || str(row.contact) || str(row.client) || str(row.customer),
     barber: str(row.barber_id) || str(row.barber),
     service: str(row.service),
     items: itemDetails.map((item) => item.service),

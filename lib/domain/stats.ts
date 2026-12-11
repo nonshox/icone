@@ -6,6 +6,7 @@ import { TABLES } from "@/lib/appwrite/db";
 
 import { list, str, type Row } from "./crud";
 import { toBooking } from "./booking";
+import { bookingOwnerQuery } from "./booking-record";
 import { addDays, shopClock } from "./time";
 import type { Booking } from "./types";
 
@@ -25,8 +26,6 @@ export type Range = {
 export type StatsFilter = {
   range?: Range;
   barber?: string;
-  business?: string;
-  branch?: string;
   service?: string;
 };
 
@@ -53,7 +52,14 @@ export type Stats = {
   byDay: Histogram;
   byService: Histogram;
   byBarber: Histogram;
-  byBranch: Histogram;
+  /** Completed revenue, UZS. */
+  revenue: number;
+  /** Revenue per completed visit, UZS. */
+  avgTicket: number;
+  /** Distinct customers in the window. */
+  uniqueCustomers: number;
+  /** Completed visits by start hour ("10:00"). */
+  byHour: Histogram;
 };
 
 /** A rolling window ending today. */
@@ -74,9 +80,7 @@ async function loadBookings(filter: StatsFilter): Promise<Booking[]> {
     Query.greaterThanEqual("date", range.from),
     Query.lessThanEqual("date", range.to),
   ];
-  if (filter.barber) base.push(Query.equal("barber_id", filter.barber));
-  if (filter.business) base.push(Query.equal("business", filter.business));
-  if (filter.branch) base.push(Query.equal("branch", filter.branch));
+  if (filter.barber) base.push(bookingOwnerQuery(filter.barber));
 
   // Page through the window: a capped query silently understates every rate.
   const rows: Row[] = [];
@@ -120,8 +124,8 @@ function toHistogram(counts: Map<string, number>): Histogram {
 /**
  * Count one set of appointments into the shape every dashboard renders.
  *
- * `byBarber` and `byBranch` are resolved from the rows themselves so a
- * professional who left still shows up in historical numbers.
+ * `byBarber` is resolved from the rows themselves so a professional who left
+ * still shows up in historical numbers.
  */
 export async function computeStats(filter: StatsFilter = {}): Promise<Stats> {
   const range = filter.range ?? lastDays(30);
@@ -137,7 +141,7 @@ export async function computeStats(filter: StatsFilter = {}): Promise<Stats> {
 
   // Customers are counted once per window: people who came at least twice
   // are the returning ones.
-  const visits = histogram(bookings, (row) => row.user || row.contact || row.id);
+  const visits = histogram(bookings, (row) => row.user || row.id);
   const repeatCustomers = [...visits.values()].filter((count) => count > 1).length;
   const distinctCustomers = visits.size;
 
@@ -160,6 +164,17 @@ export async function computeStats(filter: StatsFilter = {}): Promise<Stats> {
     }
   }
   const byBarberCounts = histogram(bookings, (row) => row.barber);
+  const revenue = bookings
+    .filter((row) => row.status === "completed")
+    .reduce((sum, row) => sum + row.price, 0);
+  const avgTicket = completed > 0 ? Math.round(revenue / completed) : 0;
+  const hourCounts = histogram(
+    bookings.filter((row) => row.status === "completed"),
+    (row) => Math.floor(row.start / 60),
+  );
+  const byHour: Histogram = [...hourCounts.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([hour, value]) => ({ label: `${String(hour).padStart(2, "0")}:00`, value }));
 
   const [barberNames, serviceNames] = await Promise.all([
     resolveNames(TABLES.barbers, [...byBarberCounts.keys()]),
@@ -191,7 +206,10 @@ export async function computeStats(filter: StatsFilter = {}): Promise<Stats> {
     byBarber: toHistogram(
       new Map([...byBarberCounts].map(([k, v]) => [barberNames.get(k) ?? "Barber", v])),
     ),
-    byBranch: [],
+    revenue,
+    avgTicket,
+    uniqueCustomers: distinctCustomers,
+    byHour,
   };
 }
 

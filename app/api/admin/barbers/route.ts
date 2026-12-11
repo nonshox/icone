@@ -6,7 +6,6 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
-import { audit } from "@/lib/domain/audit";
 import { get, list } from "@/lib/domain/crud";
 import { createBarber, toBarber, updateBarber } from "@/lib/domain/professional";
 import { verifyProfessional } from "@/lib/domain/admin";
@@ -48,9 +47,9 @@ const patchSchema = z.preprocess(
         title: z.string().trim().max(64).optional(),
         bio: z.string().trim().max(1024).optional(),
         photo: z.string().trim().max(512).optional(),
-        address: z.string().trim().max(160).optional(),
-        city: z.string().trim().max(64).optional(),
-        district: z.string().trim().max(64).optional(),
+        placeId: z.string().trim().max(64).optional(),
+        lat: z.number().min(-90).max(90).optional(),
+        lng: z.number().min(-180).max(180).optional(),
         skills: z.string().trim().max(256).optional(),
         phone: z.string().trim().max(32).optional(),
         telegram: z.string().trim().max(64).optional(),
@@ -59,7 +58,7 @@ const patchSchema = z.preprocess(
         confirm: z.boolean().optional(),
         featured: z.boolean().optional(),
         verified: z.boolean().optional(),
-        status: z.enum(["pending", "active", "suspended"]).optional(),
+        state: z.enum(["pending", "active", "suspended"]).optional(),
       })
       .strict(),
   ]),
@@ -110,13 +109,6 @@ export async function POST(request: NextRequest) {
       bio: parsed.data.bio,
       state: "active",
     });
-    await audit({
-      actor: guard.actor.userId,
-      action: "settings.change",
-      kind: "barber",
-      target: barber.id,
-      detail: "created",
-    });
     return NextResponse.json({ ok: true as const, barber }, { status: 201 });
   } catch (error) {
     console.error("[admin] barber create failed", error);
@@ -150,7 +142,7 @@ export async function PATCH(request: NextRequest) {
     } else if (data.op === "featured") {
       await updateBarber(data.id, { featured: data.featured });
     } else if (data.op === "verified") {
-      await verifyProfessional(data.id, data.verified, guard.actor.userId);
+      await verifyProfessional(data.id, data.verified);
     } else {
       const { op, id, ...fields } = data;
       void op;
@@ -164,15 +156,6 @@ export async function PATCH(request: NextRequest) {
 
     const barber = await barberView(data.id);
     if (!barber) return apiError("Barber not found.", 404, "barber_missing");
-    if (data.op !== "verified") {
-      await audit({
-        actor: guard.actor.userId,
-        action: "settings.change",
-        kind: "barber",
-        target: data.id,
-        detail: data.op,
-      });
-    }
     return apiOk({ barber });
   } catch (error) {
     console.error("[admin] barber update failed", error);

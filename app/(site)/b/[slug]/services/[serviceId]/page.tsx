@@ -26,23 +26,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const barber = profile?.barber ?? null;
   const services = barber ? await servicesFor(barber.id).catch(() => []) : [];
   const service = services.find((s) => s.id === serviceId);
-  const canonical = profile ? `${site}${publicServiceHref(profile.barber, serviceId)}` : `${site}/b`;
+  const canonical = profile
+    ? `${site}${publicServiceHref(profile.barber, serviceId)}`
+    : `${site}/b`;
   const title = service
     ? `${service.name} · ${barber?.name ?? "sartarosh"}`
     : `${barber?.name ?? "Sartarosh"} · xizmat`;
   const price = service ? formatPrice(service.ownPrice ?? service.price) : "";
   const description = service
-    ? `${service.name}${barber ? ` — ${barber.name}` : ""}${barber?.city ? `, ${barber.city}` : ""}. ${service.note || ""} Narx ${price}. Onlayn bron qiling.`.trim().slice(0, 200)
+    ? `${service.name}${barber ? ` — ${barber.name}` : ""}${barber?.city ? `, ${barber.city}` : ""}. ${service.note || ""} Narx ${price}. Onlayn bron qiling.`
+        .trim()
+        .slice(0, 200)
     : metaText("meta.services.description");
   return {
     title,
     description,
     alternates: { canonical },
     robots: barber
-      ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } }
+      ? {
+          index: true,
+          follow: true,
+          googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
+        }
       : { index: false, follow: true },
     openGraph: barber
-      ? { type: "website", title, description, url: canonical, siteName: "icone", images: [`${site}/opengraph-image`] }
+      ? {
+          type: "website",
+          title,
+          description,
+          url: canonical,
+          siteName: "icone",
+          images: [`${site}/opengraph-image`],
+        }
       : undefined,
     twitter: barber
       ? { card: "summary_large_image", title, description, images: [`${site}/twitter-image`] }
@@ -102,7 +117,15 @@ async function ServiceContent({ params }: Props) {
         "@type": "BarberShop",
         name: barber.name,
         url: `${site}${profileHref}`,
-        ...(barber.city ? { address: { "@type": "PostalAddress", addressLocality: barber.city, addressCountry: "UZ" } } : {}),
+        ...(barber.city
+          ? {
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: barber.city,
+                addressCountry: "UZ",
+              },
+            }
+          : {}),
       },
       offers: {
         "@type": "Offer",
@@ -119,7 +142,9 @@ async function ServiceContent({ params }: Props) {
       <JsonLd data={jsonLd} />
       <p className="eyebrow">{barber.name}</p>
       <h1 className="page-title">{service.name}</h1>
-      {service.category ? <p className="text-sm text-muted-foreground">{service.category}</p> : null}
+      {service.category ? (
+        <p className="text-sm text-muted-foreground">{service.category}</p>
+      ) : null}
 
       <Card className="mt-4">
         <CardHeader>
@@ -129,21 +154,43 @@ async function ServiceContent({ params }: Props) {
         <CardContent className="space-y-3">
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={image} alt={service.name} className="max-h-80 w-full rounded-xl object-cover" loading="lazy" decoding="async" />
+            <img
+              src={image}
+              alt={service.name}
+              className="max-h-80 w-full rounded-xl object-cover"
+              loading="lazy"
+              decoding="async"
+            />
           ) : null}
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
-            <div><dt className="text-muted-foreground">Narx</dt><dd className="font-medium tabular-nums">{price}</dd></div>
-            <div><dt className="text-muted-foreground">Davomiylik</dt><dd className="font-medium tabular-nums">{time} min</dd></div>
+            <div>
+              <dt className="text-muted-foreground">Narx</dt>
+              <dd className="font-medium tabular-nums">{price}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Davomiylik</dt>
+              <dd className="font-medium tabular-nums">{time} min</dd>
+            </div>
           </dl>
           <div className="flex flex-wrap gap-2">
-            <Link href={booking} className={cn(buttonVariants(), "rounded-full")}>Onlayn bron qilish</Link>
-            <Link href={profileHref} className={cn(buttonVariants({ variant: "outline" }), "rounded-full")}>Sartarosh profili</Link>
+            <Link href={booking} className={cn(buttonVariants(), "rounded-full")}>
+              Onlayn bron qilish
+            </Link>
+            <Link
+              href={profileHref}
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-full")}
+            >
+              Sartarosh profili
+            </Link>
           </div>
         </CardContent>
       </Card>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        <Link href={profileHref} className="underline underline-offset-2">{barber.name}</Link> · {barber.city || "Toshkent"} · icone
+        <Link href={profileHref} className="underline underline-offset-2">
+          {barber.name}
+        </Link>{" "}
+        · {barber.city || "Toshkent"} · icone
       </p>
     </>
   );

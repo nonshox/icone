@@ -23,9 +23,44 @@ import type { Place } from "./types";
 /* ------------------------------------------------------------ text folding */
 
 const CYR_TO_LAT: Record<string, string> = {
-  "а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"ts","ч":"ch","ш":"sh","щ":"sch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya",
+  а: "a",
+  б: "b",
+  в: "v",
+  г: "g",
+  д: "d",
+  е: "e",
+  ё: "e",
+  ж: "zh",
+  з: "z",
+  и: "i",
+  й: "y",
+  к: "k",
+  л: "l",
+  м: "m",
+  н: "n",
+  о: "o",
+  п: "p",
+  р: "r",
+  с: "s",
+  т: "t",
+  у: "u",
+  ф: "f",
+  х: "h",
+  ц: "ts",
+  ч: "ch",
+  ш: "sh",
+  щ: "sch",
+  ъ: "",
+  ы: "y",
+  ь: "",
+  э: "e",
+  ю: "yu",
+  я: "ya",
   // Uzbek Cyrillic
-  "ў":"o","қ":"q","ғ":"g","ҳ":"h",
+  ў: "o",
+  қ: "q",
+  ғ: "g",
+  ҳ: "h",
 };
 
 /**
@@ -157,7 +192,6 @@ type Candidate = {
   services: string[];
   anchor: string;
   reviewTarget: string;
-  business: string;
 };
 
 /**
@@ -226,14 +260,11 @@ async function barberCandidates(): Promise<Candidate[]> {
       name: barber.name,
       subtitle: barber.title || "Barber",
       photo: barber.photo,
-      cover: (barber.cover ?? ""),
+      cover: barber.cover ?? "",
       rating: barber.rating,
       city: barber.city,
       district: barber.district,
-      cityId: barber.cityId,
-      districtId: barber.districtId,
-      regionId: barber.regionId,
-      address: barber.address || "",
+      address: "",
       entrance: barber.entrance || "",
       lat: barber.lat,
       lng: barber.lng,
@@ -243,8 +274,7 @@ async function barberCandidates(): Promise<Candidate[]> {
         barber.name,
         barber.title,
         barber.skills,
-        "",
-        barber.address,
+        barber.region,
         barber.district,
         barber.city,
         barber.bio,
@@ -253,7 +283,6 @@ async function barberCandidates(): Promise<Candidate[]> {
       services: [],
       anchor: barber.id,
       reviewTarget: barber.id,
-      business: "",
     });
   }
 
@@ -274,7 +303,9 @@ async function attachIndependentServices(candidates: Candidate[]): Promise<Candi
 
   return candidates.map((candidate) => {
     const offered = byBarber.get(candidate.id) ?? [];
-    candidate.services = offered.flatMap((row) => [str(row.name), str(row.category)]).filter(Boolean);
+    candidate.services = offered
+      .flatMap((row) => [str(row.name), str(row.category)])
+      .filter(Boolean);
     const prices = offered.map((row) => num(row.price)).filter((value) => value > 0);
     candidate.price = prices.length > 0 ? Math.min(...prices) : 0;
     return candidate;
@@ -481,7 +512,8 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     query.to <= 1439
       ? { from: query.from, to: query.to }
       : null;
-  const targetDate = typeof query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(query.date) ? query.date : null;
+  const targetDate =
+    typeof query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(query.date) ? query.date : null;
 
   // Fetch independent collections concurrently, then apply cheap location
   // filters before loading service rows for the remaining barber candidates.
@@ -578,7 +610,6 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
       }
     }
     if (query.verified && !candidate.verified) return false;
-    if (typeof query.minRating === "number" && candidate.rating < query.minRating) return false;
     if (tooFar?.(candidate)) return false;
     if (outOfBounds?.(candidate)) return false;
     return true;
@@ -596,9 +627,15 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     return true;
   });
 
-  // Review counts are one paged query for everybody, not one per result.
-  const counts = await reviewCounts(filtered.map((row) => row.reviewTarget));
+  // Review counts and averages are one paged read for everybody, not one
+  // query per result.
+  const stats = await reviewStats(filtered.map((row) => row.reviewTarget));
   const rows: RankedRow[] = filtered.map((candidate) => {
+    const summary = stats.get(candidate.reviewTarget);
+    // The live average wins over the stored snapshot; no published review
+    // means no rating, not a leftover number from an earlier era.
+    candidate.rating =
+      summary && summary.count > 0 ? Math.round((summary.total / summary.count) * 10) / 10 : 0;
     const hasDistance =
       origin !== null &&
       candidate.lat !== 0 &&
@@ -615,26 +652,34 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     };
   });
 
-  const needsLive = query.openNow || sort === "soonest" || !!query.within || !!timeWindow || !!targetDate;
+  // The rating filter runs after the averages are known, otherwise every
+  // candidate would still look unrated (0) and the filter would hide all.
+  const ranked =
+    typeof query.minRating === "number"
+      ? rows.filter((row) => row.candidate.rating >= query.minRating!)
+      : rows;
+
+  const needsLive =
+    query.openNow || sort === "soonest" || !!query.within || !!timeWindow || !!targetDate;
 
   // Pass 2: order by the cheap signals and shortlist before touching the
   // availability engine. "Soonest" has no static signal of its own, so it is
   // shortlisted by the same recommendation score used by the default feed.
   const preSort = sort === "soonest" ? "recommended" : sort;
-  rows.sort((a, b) => compareRows(a, b, preSort, counts, origin));
+  ranked.sort((a, b) => compareRows(a, b, preSort, stats, origin));
 
   let visible: RankedRow[];
   if (!needsLive) {
-    visible = rows.slice(0, limit).map((row) => ({ ...row, next: null, open: true }));
+    visible = ranked.slice(0, limit).map((row) => ({ ...row, next: null, open: true }));
   } else {
     const checked: RankedRow[] = [];
-    const budget = Math.min(rows.length, Math.max(limit + SHORTLIST_BUFFER, MAX_LIVE_CHECKS));
+    const budget = Math.min(ranked.length, Math.max(limit + SHORTLIST_BUFFER, MAX_LIVE_CHECKS));
     let cursor = 0;
 
     // Expand the shortlist only while live filters leave us short of the
     // requested page size. Most searches stop after the first batch.
     while (cursor < budget && checked.length < limit) {
-      const batch = rows.slice(cursor, Math.min(cursor + SHORTLIST_BUFFER, budget));
+      const batch = ranked.slice(cursor, Math.min(cursor + SHORTLIST_BUFFER, budget));
       const results = await Promise.all(
         batch.map(async (row) => {
           let next: NextSlot | null = null;
@@ -642,7 +687,9 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
           if (targetDate) {
             const starts = (await freeStarts(row.candidate, targetDate)).sort((a, b) => a - b);
             next = starts.length > 0 ? { date: targetDate, start: starts[0] } : null;
-            fits = timeWindow ? starts.some((start) => start >= timeWindow.from && start <= timeWindow.to) : starts.length > 0;
+            fits = timeWindow
+              ? starts.some((start) => start >= timeWindow.from && start <= timeWindow.to)
+              : starts.length > 0;
           } else {
             const window = timeWindow
               ? await windowSlots(row.candidate, within, timeWindow.from, timeWindow.to)
@@ -663,7 +710,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
       cursor = Math.min(cursor + SHORTLIST_BUFFER, budget);
     }
 
-    checked.sort((a, b) => compareRows(a, b, sort, counts, origin));
+    checked.sort((a, b) => compareRows(a, b, sort, stats, origin));
     visible = checked.slice(0, limit);
   }
 
@@ -674,7 +721,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     photo: row.candidate.photo,
     cover: row.candidate.cover,
     rating: row.candidate.rating,
-    reviews: counts.get(row.candidate.reviewTarget) ?? 0,
+    reviews: stats.get(row.candidate.reviewTarget)?.count ?? 0,
     city: row.candidate.city,
     district: row.candidate.district,
     address: row.candidate.address,
@@ -695,7 +742,7 @@ function compareRows(
   a: RankedRow,
   b: RankedRow,
   sort: SortKey,
-  counts: Map<string, number>,
+  stats: Map<string, ReviewStats>,
   origin: { lat: number; lng: number } | null,
 ): number {
   switch (sort) {
@@ -708,13 +755,14 @@ function compareRows(
       return a.candidate.price - b.candidate.price;
     case "reviews":
       return (
-        (counts.get(b.candidate.reviewTarget) ?? 0) - (counts.get(a.candidate.reviewTarget) ?? 0)
+        (stats.get(b.candidate.reviewTarget)?.count ?? 0) -
+        (stats.get(a.candidate.reviewTarget)?.count ?? 0)
       );
     case "soonest":
       return compareNext(a.next ?? null, b.next ?? null);
     case "recommended":
     default:
-      return recommend(a, b, counts, origin);
+      return recommend(a, b, stats, origin);
   }
 }
 
@@ -735,12 +783,12 @@ function compareNext(a: NextSlot | null, b: NextSlot | null): number {
 function recommend(
   a: RankedRow,
   b: RankedRow,
-  reviews: Map<string, number>,
+  stats: Map<string, ReviewStats>,
   origin: { lat: number; lng: number } | null,
 ): number {
   const score = (row: RankedRow): number => {
     const rating = row.candidate.rating;
-    const count = reviews.get(row.candidate.reviewTarget) ?? 0;
+    const count = stats.get(row.candidate.reviewTarget)?.count ?? 0;
     let total = rating * 20 + Math.min(count, 50) * 1.5;
 
     if (row.candidate.verified) total += 8;
@@ -768,27 +816,46 @@ function serviceMatches(candidate: Candidate, service: string): boolean {
   return candidate.services.some((name) => fold(name).includes(needle));
 }
 
-async function reviewCounts(ids: string[]): Promise<Map<string, number>> {
+type ReviewStats = { count: number; total: number };
+
+/**
+ * Aggregate review rows into per-workspace count and star total.
+ *
+ * Both owner columns are accepted because old rows only carry `barber` while
+ * v2 rows write `barber_id`; the state is filtered here because older rows
+ * only have `status` (or neither) and a query on one name would drop them.
+ * Duplicate rows (read once per owner column) are counted once by `$id`.
+ */
+export function summarizeReviewStats(rows: Row[]): Map<string, ReviewStats> {
+  const seen = new Set<string>();
+  const stats = new Map<string, ReviewStats>();
+  for (const row of rows) {
+    if (seen.has(row.$id)) continue;
+    seen.add(row.$id);
+    if ((str(row.status ?? row.state) || "pending") !== "published") continue;
+    const key = str(row.barber_id) || str(row.barber);
+    if (!key) continue;
+    const current = stats.get(key) ?? { count: 0, total: 0 };
+    current.count += 1;
+    current.total += Math.min(5, Math.max(0, num(row.rating ?? row.rate)));
+    stats.set(key, current);
+  }
+  return stats;
+}
+
+async function reviewStats(ids: string[]): Promise<Map<string, ReviewStats>> {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return new Map();
 
   // Page instead of a 500-row cap: a busy professional must not lose reviews
   // (and therefore ranking signal) just because the first page filled up.
-  const rows = await pagedByField(
-    TABLES.reviews,
-    "barber",
-    unique,
-    [Query.equal("state", "open")],
-    200,
-    4000,
+  const pages = await Promise.all(
+    ["barber", "barber_id"].map((field) =>
+      pagedByField(TABLES.reviews, field, unique, [], 200, 4000),
+    ),
   );
 
-  const counts = new Map<string, number>();
-  for (const row of rows) {
-    const key = str(row.barber);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return counts;
+  return summarizeReviewStats(pages.flat());
 }
 
 /* ------------------------------------------------------ supporting feeds */

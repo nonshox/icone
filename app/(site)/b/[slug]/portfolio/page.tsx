@@ -24,17 +24,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = profile ? `${site}${publicPortfolioHref(profile.barber)}` : `${site}/b`;
   const title = `${barber?.name ?? "Sartarosh"} · Portfolio`;
   const description = barber
-    ? `${barber.name}${barber.city ? `, ${barber.city}` : ""} — ishlar, soch olish natijalari va dizaynlar portfoliosi. Onlayn bron qiling.`.slice(0, 200)
+    ? `${barber.name}${barber.city ? `, ${barber.city}` : ""} — ishlar, soch olish natijalari va dizaynlar portfoliosi. Onlayn bron qiling.`.slice(
+        0,
+        200,
+      )
     : metaText("meta.barber.title");
   return {
     title,
     description,
     alternates: { canonical },
     robots: barber
-      ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } }
+      ? {
+          index: true,
+          follow: true,
+          googleBot: { index: true, follow: true, "max-image-preview": "large" },
+        }
       : { index: false, follow: true },
     openGraph: barber
-      ? { type: "website", title, description, url: canonical, siteName: "icone", images: [`${site}/opengraph-image`] }
+      ? {
+          type: "website",
+          title,
+          description,
+          url: canonical,
+          siteName: "icone",
+          images: [`${site}/opengraph-image`],
+        }
       : undefined,
     twitter: barber
       ? { card: "summary_large_image", title, description, images: [`${site}/twitter-image`] }
@@ -91,9 +105,13 @@ async function PortfolioContent({ params }: Props) {
       <JsonLd data={jsonLd} />
       <p className="eyebrow">{barber.name}</p>
       <h1 className="page-title">Portfolio</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{barber.name} · {barber.city || "Toshkent"}</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {barber.name} · {barber.city || "Toshkent"}
+      </p>
       <p className="mt-3">
-        <Link href={profileHref} className="text-sm underline underline-offset-2">Sartarosh profili</Link>
+        <Link href={profileHref} className="text-sm underline underline-offset-2">
+          Sartarosh profili
+        </Link>
       </p>
 
       {publicItems.length === 0 ? (
@@ -106,7 +124,13 @@ async function PortfolioContent({ params }: Props) {
               <Card key={item.id} className="overflow-hidden">
                 {src ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={src} alt={item.note || `${barber.name} portfolio`} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+                  <img
+                    src={src}
+                    alt={item.note || `${barber.name} portfolio`}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-square w-full object-cover"
+                  />
                 ) : null}
                 <div className="p-3 text-xs text-muted-foreground">
                   {item.note || item.group || barber.name}

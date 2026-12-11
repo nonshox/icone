@@ -63,6 +63,7 @@ describe("workspace URL helpers", () => {
   it("splits stable tabs from a legacy workspace slug", () => {
     expect(workspaceRoute([])).toEqual({ tab: [], legacy: "" });
     expect(workspaceRoute(["services"])).toEqual({ tab: ["services"], legacy: "" });
+    expect(workspaceRoute(["analytics"])).toEqual({ tab: ["analytics"], legacy: "" });
     // Reserved tab names win over a workspace slug.
     expect(workspaceRoute(["profile"])).toEqual({ tab: ["profile"], legacy: "" });
     expect(workspaceRoute(["shoxruh", "services"])).toEqual({

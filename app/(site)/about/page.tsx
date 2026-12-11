@@ -65,8 +65,14 @@ export default function AboutPage() {
             url: `${site}/about`,
             inLanguage: ["uz", "ru", "en"],
             isPartOf: { "@type": "WebSite", name: "icone", url: site },
-            keywords: "icone, sartarosh bron qilish, barber booking Tashkent, Toshkent sartarosh, icone bron",
-            mainEntity: { "@type": "Organization", name: "icone", url: site, alternateName: ["icone.uz", "icone bron"] },
+            keywords:
+              "icone, sartarosh bron qilish, barber booking Tashkent, Toshkent sartarosh, icone bron",
+            mainEntity: {
+              "@type": "Organization",
+              name: "icone",
+              url: site,
+              alternateName: ["icone.uz", "icone bron"],
+            },
             about: { "@type": "Organization", name: "icone", url: site },
           },
           {
@@ -83,20 +89,40 @@ export default function AboutPage() {
       />
       <PageMain width="wide">
         <section className="max-w-3xl space-y-4">
-          <p className="eyebrow-brand"><T k="about.eyebrow" /></p>
-          <h1 className="page-title text-balance"><T k="about.hero.title" /></h1>
-          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground"><T k="about.hero.body" /></p>
+          <p className="eyebrow-brand">
+            <T k="about.eyebrow" />
+          </p>
+          <h1 className="page-title text-balance">
+            <T k="about.hero.title" />
+          </h1>
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+            <T k="about.hero.body" />
+          </p>
           <div className="flex flex-wrap gap-3 pt-2">
-            <Link href="/book" className={cn(buttonVariants(), "rounded-xl")}><T k="about.cta.book" /></Link>
-            <Link href="/become-barber" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}><T k="about.cta.barber" /></Link>
-            <Link href="/support" className={cn(buttonVariants({ variant: "ghost" }), "rounded-xl")}><T k="about.cta.support" /></Link>
+            <Link href="/book" className={cn(buttonVariants(), "rounded-xl")}>
+              <T k="about.cta.book" />
+            </Link>
+            <Link
+              href="/become-barber"
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}
+            >
+              <T k="about.cta.barber" />
+            </Link>
+            <Link
+              href="/support"
+              className={cn(buttonVariants({ variant: "ghost" }), "rounded-xl")}
+            >
+              <T k="about.cta.support" />
+            </Link>
           </div>
         </section>
 
         <section className="mt-12 grid gap-6 lg:grid-cols-2">
           <Card className="border-border/70 ">
             <CardHeader>
-              <CardTitle className="text-xl"><T k="about.section.what.title" /></CardTitle>
+              <CardTitle className="text-xl">
+                <T k="about.section.what.title" />
+              </CardTitle>
             </CardHeader>
             <CardContent className="text-sm leading-relaxed text-muted-foreground">
               <T k="about.section.what.body" />
@@ -104,7 +130,9 @@ export default function AboutPage() {
           </Card>
           <Card className="border-border/70 ">
             <CardHeader>
-              <CardTitle className="text-xl"><T k="about.section.local.title" /></CardTitle>
+              <CardTitle className="text-xl">
+                <T k="about.section.local.title" />
+              </CardTitle>
             </CardHeader>
             <CardContent className="text-sm leading-relaxed text-muted-foreground">
               <T k="about.section.local.body" />
@@ -113,13 +141,21 @@ export default function AboutPage() {
         </section>
 
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight"><T k="about.section.how.title" /></h2>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            <T k="about.section.how.title" />
+          </h2>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             {how.map((step) => (
               <div key={step.n} className="rounded-2xl border border-border bg-card p-5">
-                <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground">{step.n}</p>
-                <h3 className="mt-2 text-lg font-semibold"><T k={step.title} /></h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><T k={step.body} /></p>
+                <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground">
+                  {step.n}
+                </p>
+                <h3 className="mt-2 text-lg font-semibold">
+                  <T k={step.title} />
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  <T k={step.body} />
+                </p>
               </div>
             ))}
           </div>
@@ -127,27 +163,55 @@ export default function AboutPage() {
 
         <section className="mt-12 grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-border bg-card p-6">
-            <h2 className="text-xl font-semibold tracking-tight"><T k="about.section.customers.title" /></h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground"><T k="about.section.customers.body" /></p>
+            <h2 className="text-xl font-semibold tracking-tight">
+              <T k="about.section.customers.title" />
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              <T k="about.section.customers.body" />
+            </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link href="/book" className="text-sm font-medium text-primary underline-offset-4 hover:underline"><T k="about.links.book" /></Link>
-              <Link href="/services" className="text-sm font-medium text-primary underline-offset-4 hover:underline"><T k="about.links.services" /></Link>
+              <Link
+                href="/book"
+                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                <T k="about.links.book" />
+              </Link>
+              <Link
+                href="/services"
+                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                <T k="about.links.services" />
+              </Link>
             </div>
           </div>
           <div className="rounded-2xl border border-border bg-card p-6">
-            <h2 className="text-xl font-semibold tracking-tight"><T k="about.section.barbers.title" /></h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground"><T k="about.section.barbers.body" /></p>
+            <h2 className="text-xl font-semibold tracking-tight">
+              <T k="about.section.barbers.title" />
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              <T k="about.section.barbers.body" />
+            </p>
             <div className="mt-4">
-              <Link href="/become-barber" className="text-sm font-medium text-primary underline-offset-4 hover:underline"><T k="about.links.become" /></Link>
+              <Link
+                href="/become-barber"
+                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                <T k="about.links.become" />
+              </Link>
             </div>
           </div>
         </section>
 
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight"><T k="about.section.trust.title" /></h2>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            <T k="about.section.trust.title" />
+          </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-3">
             {trust.map((key) => (
-              <li key={key} className="rounded-2xl border border-border/70 bg-card/60 px-4 py-4 text-sm text-muted-foreground">
+              <li
+                key={key}
+                className="rounded-2xl border border-border/70 bg-card/60 px-4 py-4 text-sm text-muted-foreground"
+              >
                 <T k={key} />
               </li>
             ))}
@@ -155,40 +219,68 @@ export default function AboutPage() {
         </section>
 
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight"><T k="about.section.links.title" /></h2>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            <T k="about.section.links.title" />
+          </h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {explore.map((link) => (
-              <Link key={link.href} href={link.href} className="rounded-2xl border border-border bg-card px-4 py-4 text-sm font-medium transition-colors hover:bg-muted/30">
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-2xl border border-border bg-card px-4 py-4 text-sm font-medium transition-colors hover:bg-muted/30"
+              >
                 <T k={link.k} />
               </Link>
             ))}
-            <a href={`https://t.me/${publicConfig.telegramBotUsername}`} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-border bg-card px-4 py-4 text-sm font-medium transition-colors hover:bg-muted/30">
+            <a
+              href={`https://t.me/${publicConfig.telegramBotUsername}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-2xl border border-border bg-card px-4 py-4 text-sm font-medium transition-colors hover:bg-muted/30"
+            >
               <T k="nav.telegram" />
             </a>
           </div>
         </section>
 
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-tight"><T k="about.faq.title" /></h2>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            <T k="about.faq.title" />
+          </h2>
           <div className="mt-4 space-y-2">
             {faqs.map((item) => (
-              <details key={item.q} className="group rounded-2xl border border-border/70 bg-card/60 px-4 py-3">
+              <details
+                key={item.q}
+                className="group rounded-2xl border border-border/70 bg-card/60 px-4 py-3"
+              >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium">
                   <T k={item.q} />
                 </summary>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground"><T k={item.a} /></p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  <T k={item.a} />
+                </p>
               </details>
             ))}
           </div>
         </section>
 
         <section className="mt-12 rounded-2xl border border-border bg-card p-6 sm:p-8">
-          <h2 className="text-2xl font-semibold tracking-tight"><T k="about.contact.title" /></h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground"><T k="about.contact.body" /></p>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            <T k="about.contact.title" />
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            <T k="about.contact.body" />
+          </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/support" className={cn(buttonVariants(), "rounded-xl")}><T k="about.cta.support" /></Link>
-            <Link href="/help" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}><T k="about.links.help" /></Link>
-            <Link href="/book" className={cn(buttonVariants({ variant: "ghost" }), "rounded-xl")}><T k="nav.book" /></Link>
+            <Link href="/support" className={cn(buttonVariants(), "rounded-xl")}>
+              <T k="about.cta.support" />
+            </Link>
+            <Link href="/help" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}>
+              <T k="about.links.help" />
+            </Link>
+            <Link href="/book" className={cn(buttonVariants({ variant: "ghost" }), "rounded-xl")}>
+              <T k="nav.book" />
+            </Link>
           </div>
         </section>
       </PageMain>

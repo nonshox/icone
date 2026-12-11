@@ -10,11 +10,12 @@ import { can, onBarber, readableBarbers } from "@/lib/domain/access";
 import { toBooking, book } from "@/lib/domain/booking";
 import { toBookingRow, toBookingRows } from "@/lib/domain/appointment";
 import { list } from "@/lib/domain/crud";
-import { bookingOwnerQuery } from "@/lib/domain/booking-record";
+import { bookingCustomerQuery, bookingOwnerQuery } from "@/lib/domain/booking-record";
 import { customerBooking, staffBooking } from "@/lib/domain/dto";
 import { appointmentParams, notify, notifyMany } from "@/lib/domain/notify";
 import { getBarber } from "@/lib/domain/professional";
 import { isDate } from "@/lib/domain/time";
+import { HOLDING_STATUS_VALUES } from "@/lib/domain/types";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -38,7 +39,10 @@ const bodySchema = z
 async function withReviewed(bookings: Awaited<ReturnType<typeof toBookingRows>>) {
   if (bookings.length === 0) return bookings;
   const ids = new Set(bookings.map((booking) => booking.id));
-  const rows = await list(TABLES.reviews, [Query.equal("booking", [...ids]), Query.limit(100)]);
+  const rows = await list(TABLES.reviews, [
+    Query.or([Query.equal("booking", [...ids]), Query.equal("booking_id", [...ids])]),
+    Query.limit(100),
+  ]);
   const reviewed = new Set(rows.map((row) => String(row.booking_id ?? row.booking)));
   return bookings.map((booking) => ({
     ...booking,
@@ -140,8 +144,8 @@ export async function GET(request: NextRequest) {
         return apiError("Pick a valid date.", 400, "bad_date");
       }
       const rows = await list(TABLES.bookings, [
-        Query.equal("customer_id", actor.userId),
-        Query.equal("status", ["pending", "confirmed"]),
+        bookingCustomerQuery(actor.userId),
+        Query.equal("status", [...HOLDING_STATUS_VALUES]),
         Query.greaterThanEqual("date", from),
         Query.orderAsc("date"),
         Query.orderAsc("start_minute"),
@@ -157,7 +161,7 @@ export async function GET(request: NextRequest) {
         return apiError("Pick a valid date.", 400, "bad_date");
       }
       const rows = await list(TABLES.bookings, [
-        Query.equal("customer_id", actor.userId),
+        bookingCustomerQuery(actor.userId),
         Query.orderDesc("date"),
         Query.orderDesc("start_minute"),
         Query.limit(100),
@@ -170,7 +174,7 @@ export async function GET(request: NextRequest) {
     }
 
     const rows = await list(TABLES.bookings, [
-      Query.equal("customer_id", actor.userId),
+      bookingCustomerQuery(actor.userId),
       Query.orderDesc("$createdAt"),
       Query.limit(100),
     ]);

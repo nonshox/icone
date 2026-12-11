@@ -16,10 +16,15 @@ export function BlogIndexView() {
           <CardHeader>
             <p className="text-xs text-muted-foreground">{post.published}</p>
             <CardTitle className="text-lg leading-snug">{blogText(post.title, locale)}</CardTitle>
-            <CardDescription className="line-clamp-3">{blogText(post.description, locale)}</CardDescription>
+            <CardDescription className="line-clamp-3">
+              {blogText(post.description, locale)}
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href={`/blogs/${post.slug}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            <Link
+              href={`/blogs/${post.slug}`}
+              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
               <T k="blog.readMore" />
             </Link>
           </CardContent>

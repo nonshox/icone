@@ -17,7 +17,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useBarbers,
-  useBookings,
+  useBooking,
   useCreateReview,
   useProfile,
   useSetStatus,
@@ -33,7 +33,7 @@ import { useServiceNames } from "./use-service-names";
 export function BookingDetail({ id }: { id: string }) {
   const t = useT();
   const clock = useShopClock();
-  const bookings = useBookings();
+  const visit = useBooking(id);
   const barbers = useBarbers();
   const setStatus = useSetStatus();
   const review = useCreateReview();
@@ -43,7 +43,7 @@ export function BookingDetail({ id }: { id: string }) {
   const [note, setNote] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const row = bookings.data?.find((booking) => booking.id === id);
+  const row = visit.data;
 
   function cancelVisit(visit: BookingRow) {
     if (!window.confirm(t("visits.cancelAsk"))) return;
@@ -80,14 +80,14 @@ export function BookingDetail({ id }: { id: string }) {
     );
   }
 
-  if (bookings.isPending || !clock) {
+  if (visit.isPending || !clock) {
     return <LoadingRows count={3} rowClassName="h-24 w-full" />;
   }
 
-  if (bookings.isError) {
+  if (visit.isError) {
     return (
       <ErrorState
-        error={bookings.error}
+        error={visit.error}
         fallback={t("visits.loadError")}
         title={t("visits.loadFailed")}
       />
@@ -114,9 +114,7 @@ export function BookingDetail({ id }: { id: string }) {
   const insideCustomerWindow = canCustomerCancelAt(row.date, row.start, clock, cutoff);
   const canCancel = CANCELLABLE.includes(row.status) && (isStaff || insideCustomerWindow);
   const canRebook =
-    row.status === "completed" ||
-    row.status === "no_show" ||
-    row.status === "cancelled";
+    row.status === "completed" || row.status === "no_show" || row.status === "cancelled";
   const canReview = row.status === "completed" && !row.reviewed;
 
   return (
@@ -179,7 +177,7 @@ export function BookingDetail({ id }: { id: string }) {
             </div>
           </dl>
 
-          {barber && (barber.address || barber.city || (barber.lat && barber.lng)) ? (
+          {barber && (barber.city || (barber.lat && barber.lng)) ? (
             <>
               <Separator />
               <div className="space-y-2">
@@ -190,7 +188,13 @@ export function BookingDetail({ id }: { id: string }) {
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
                   <div className="min-w-0">
                     <p className="font-medium text-foreground">
-                      {[barber.address, barber.city].filter(Boolean).join(", ") || barber.city}
+                      {[
+                        displayPlaceName(barber.district),
+                        displayPlaceName(barber.city),
+                        displayPlaceName(barber.region),
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
                     </p>
                     {barber.entrance ? (
                       <p className="mt-1 text-muted-foreground">
@@ -204,9 +208,9 @@ export function BookingDetail({ id }: { id: string }) {
                 </div>
                 {(() => {
                   const q = [
-                    barber.address,
                     displayPlaceName(barber.district),
                     displayPlaceName(barber.city),
+                    displayPlaceName(barber.region),
                   ]
                     .filter(Boolean)
                     .join(", ");

@@ -1,9 +1,9 @@
 import { type NextRequest } from "next/server";
 
-import { loadPlaces, matchPlace, nearestPlace } from "@/lib/domain/directory";
+import { loadPlaces, nearestPlace, resolvePlaceChain } from "@/lib/domain/directory";
 import type { Place } from "@/lib/domain/types";
 import { apiError, apiOk, tooManyRequests } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { publicConfig } from "@/lib/public-config";
 
 /**
@@ -15,7 +15,15 @@ import { publicConfig } from "@/lib/public-config";
  * is needed and nothing identifying the caller is logged.
  */
 
-type Resolved = { city: string; district: string; label: string };
+type Resolved = {
+  region: string;
+  regionId: string;
+  city: string;
+  cityId: string;
+  district: string;
+  districtId: string;
+  label: string;
+};
 type Address = Record<string, unknown>;
 type ReverseResult = { address: Address | null; displayName: string };
 
@@ -154,69 +162,67 @@ function shortLabel(displayName: string): string {
     .slice(0, 160);
 }
 
-function describe(city: string, district: string): string {
-  if (city && district) return `${district}, ${city}`;
-  return city || district;
+/** Build the wire shape from one consistent chain of places. */
+function fromChain(
+  chain: { region: Place | null; city: Place | null; district: Place | null },
+  fallbackLabel = "",
+): Resolved {
+  const parts = [chain.district?.name, chain.city?.name, chain.region?.name].filter(
+    (part): part is string => Boolean(part),
+  );
+  return {
+    region: chain.region?.name ?? "",
+    regionId: chain.region?.id ?? "",
+    city: chain.city?.name ?? "",
+    cityId: chain.city?.id ?? "",
+    district: chain.district?.name ?? "",
+    districtId: chain.district?.id ?? "",
+    label: [...new Set(parts)].join(", ") || fallbackLabel || UNKNOWN_LABEL,
+  };
 }
 
 async function resolve(lat: number, lng: number): Promise<Resolved> {
   const list = await dataset();
   const found = await reverse(lat, lng);
-  const address = found.address;
-  const rawCity = address ? firstText(address, CITY_KEYS) : "";
-  const rawDistrict = address ? firstText(address, DISTRICT_KEYS) : "";
-  const rawLabel =
-    [rawDistrict, rawCity].filter(Boolean).join(", ") || shortLabel(found.displayName);
 
-  if (address && (rawCity || rawDistrict)) {
-    const matchedCity = rawCity ? matchPlace(rawCity, list, "city") : null;
-    const cityRegion = matchedCity?.parent
-      ? (list.find((place) => place.id === matchedCity.parent && place.kind === "region") ?? null)
-      : null;
-    let regionPlace =
-      (rawCity ? matchPlace(rawCity, list, "region") : null) ??
-      matchPlace(firstText(address, STATE_KEYS), list, "region") ??
-      cityRegion;
-    let districtPlace = rawDistrict ? matchPlace(rawDistrict, list, "district") : null;
-
-    if (districtPlace && !regionPlace && districtPlace.parent) {
-      const parentId = districtPlace.parent;
-      regionPlace = list.find((place) => place.id === parentId && place.kind === "region") ?? null;
-    }
-    // Never pair a district with a different region.
-    if (
-      districtPlace &&
-      regionPlace &&
-      districtPlace.parent &&
-      districtPlace.parent !== regionPlace.id
-    ) {
-      districtPlace = null;
-    }
-
-    const city = regionPlace?.name ?? matchedCity?.name ?? "";
-    const district = districtPlace?.name ?? "";
-    if (city || district) {
-      return { city, district, label: describe(city, district) };
-    }
-    // A real address outside our dataset: keep the text, do not invent a city.
-    return { city: "", district: "", label: rawLabel || UNKNOWN_LABEL };
+  if (found.address) {
+    const chain = resolvePlaceChain(
+      {
+        city: firstText(found.address, CITY_KEYS),
+        district: firstText(found.address, DISTRICT_KEYS),
+        state: firstText(found.address, STATE_KEYS),
+      },
+      list,
+    );
+    if (chain.region || chain.city || chain.district) return fromChain(chain);
   }
 
   // No usable address: nearest seeded place, bounded so a foreign point stays unknown.
   const near = nearestPlace({ lat, lng }, list, MAX_FALLBACK_KM);
-  if (!near) return { city: "", district: "", label: UNKNOWN_LABEL };
+  if (!near)
+    return fromChain({ region: null, city: null, district: null }, shortLabel(found.displayName));
 
   const place = near.place;
-  if (place.kind !== "district") {
-    return { city: place.name, district: "", label: place.name };
+  const parent = place.parent
+    ? (list.find((candidate) => candidate.id === place.parent) ?? null)
+    : null;
+  if (place.kind === "district") {
+    const city = parent?.kind === "city" ? parent : null;
+    const region = city ? (list.find((candidate) => candidate.id === city.parent) ?? null) : parent;
+    return fromChain({ region, city, district: place });
   }
-  const parent = list.find((candidate) => candidate.id === place.parent);
-  const city = parent?.name ?? "";
-  return { city, district: place.name, label: describe(city, place.name) };
+  if (place.kind === "city") {
+    return fromChain({
+      region: parent?.kind === "region" ? parent : null,
+      city: place,
+      district: null,
+    });
+  }
+  return fromChain({ region: place, city: null, district: null });
 }
 
 export async function GET(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const ip = clientIp(request) || "anon";
   const limited = await rateLimit(`geocode:${ip}`, 30, 60000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
   const params = request.nextUrl.searchParams;
@@ -231,6 +237,6 @@ export async function GET(request: NextRequest) {
     const resolved = await cached(cacheKey(lat, lng), () => resolve(lat, lng));
     return apiOk({ ...resolved, lat, lng });
   } catch {
-    return apiOk({ city: "", district: "", label: UNKNOWN_LABEL, lat, lng });
+    return apiOk({ ...fromChain({ region: null, city: null, district: null }), lat, lng });
   }
 }

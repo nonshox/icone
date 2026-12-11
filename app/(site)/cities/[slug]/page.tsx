@@ -56,7 +56,12 @@ export default async function CityPage({ params }: Props) {
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "icone", item: site },
               { "@type": "ListItem", position: 2, name: "Shaharlar", item: `${site}/cities` },
-              { "@type": "ListItem", position: 3, name: city.nameUz, item: `${site}/cities/${city.slug}` },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: city.nameUz,
+                item: `${site}/cities/${city.slug}`,
+              },
             ],
           },
         ]}
@@ -72,8 +77,10 @@ export default async function CityPage({ params }: Props) {
             ))}
           </ul>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            icone O‘zbekistonda yaratilgan mahalliy platforma bo‘lib, <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida ishlaydi.
-            Kirish <strong className="text-foreground">Telegram</strong> orqali oson amalga oshiriladi — uzun ro‘yxatdan o‘tishsiz tez bron qiling.
+            icone O‘zbekistonda yaratilgan mahalliy platforma bo‘lib,{" "}
+            <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida ishlaydi.
+            Kirish <strong className="text-foreground">Telegram</strong> orqali oson amalga
+            oshiriladi — uzun ro‘yxatdan o‘tishsiz tez bron qiling.
           </p>
           <div className="flex flex-wrap gap-3 pt-4">
             <Link
@@ -82,7 +89,10 @@ export default async function CityPage({ params }: Props) {
             >
               Sartarosh topish va yozilish
             </Link>
-            <Link href="/features/online-booking" className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}>
+            <Link
+              href="/features/online-booking"
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}
+            >
               Onlayn yozilish haqida
             </Link>
           </div>

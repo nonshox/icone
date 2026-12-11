@@ -5,7 +5,7 @@ import { cache } from "react";
 
 import { TABLES } from "@/lib/appwrite/db";
 
-import { get, list, str, type Row } from "./crud";
+import { get, list, type Row } from "./crud";
 import { ensureBarberSlug, toBarber, type BarberRow } from "./professional";
 
 /**
@@ -53,35 +53,41 @@ async function byId(id: string): Promise<Row | null> {
 }
 
 /** Resolve one `/b/<key>` segment. Slug wins; a legacy id is second choice. */
-export const resolvePublicProfile = cache(async (rawKey: string): Promise<ResolvedProfile | null> => {
-  const key = rawKey.trim().slice(0, MAX_KEY);
-  if (!key) return null;
+export const resolvePublicProfile = cache(
+  async (rawKey: string): Promise<ResolvedProfile | null> => {
+    const key = rawKey.trim().slice(0, MAX_KEY);
+    if (!key) return null;
 
-  const rows = await list(TABLES.barbers, [
-    Query.equal("slug", key),
-    Query.orderAsc("$createdAt"),
-    Query.limit(5),
-  ]);
-  if (rows.length > 1) {
-    // Duplicate slugs are a data defect. Pick deterministically (oldest active)
-    // and leave a trail for an admin instead of serving a random profile.
-    console.error("[public-profile] duplicate slug", {
-      slug: key,
-      ids: rows.map((row) => row.$id),
-    });
-  }
+    const rows = await list(TABLES.barbers, [
+      Query.equal("slug", key),
+      Query.orderAsc("$createdAt"),
+      Query.limit(5),
+    ]);
+    if (rows.length > 1) {
+      // Duplicate slugs are a data defect. Pick deterministically (oldest active)
+      // and leave a trail for an admin instead of serving a random profile.
+      console.error("[public-profile] duplicate slug", {
+        slug: key,
+        ids: rows.map((row) => row.$id),
+      });
+    }
 
-  const row =
-    rows.find((candidate) => str(candidate.status) !== "suspended") ??
-    rows[0] ??
-    (DOCUMENT_ID.test(key) ? await byId(key) : null);
+    // `state` is the one lifecycle column; `status` only exists on old rows.
+    const isSuspended = (candidate: Record<string, unknown>) =>
+      String(candidate.state ?? candidate.status ?? "") === "suspended";
 
-  if (!row || str(row.status) === "suspended") return null;
+    const row =
+      rows.find((candidate) => !isSuspended(candidate)) ??
+      rows[0] ??
+      (DOCUMENT_ID.test(key) ? await byId(key) : null);
 
-  const barber = toBarber(row);
-  const slug = await ensureBarberSlug(barber);
-  return { barber: { ...barber, slug }, canonical: profilePath(slug) };
-});
+    if (!row || isSuspended(row)) return null;
+
+    const barber = toBarber(row);
+    const slug = await ensureBarberSlug(barber);
+    return { barber: { ...barber, slug }, canonical: profilePath(slug) };
+  },
+);
 
 /** Resolve a legacy `/barbers/<document id>` URL without a slug query first. */
 export const resolvePublicProfileById = cache(
@@ -90,7 +96,7 @@ export const resolvePublicProfileById = cache(
     if (!DOCUMENT_ID.test(id)) return null;
 
     const row = await byId(id);
-    if (!row || str(row.status) === "suspended") return null;
+    if (!row || String(row.state ?? row.status ?? "") === "suspended") return null;
 
     const barber = toBarber(row);
     const slug = await ensureBarberSlug(barber);

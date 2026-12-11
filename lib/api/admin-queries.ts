@@ -52,9 +52,7 @@ export type NewService = {
   note: string;
   price: number;
   time: number;
-  /** One of barber or business is required by the admin route. */
   barber?: string;
-  business?: string;
 };
 export type NewHour = { barber: string; day: number; start: number; end: number };
 export type NewDay = {
@@ -245,19 +243,14 @@ export type BarberEdit = {
   title?: string;
   bio?: string;
   photo?: string;
-  cover?: string;
-  shop?: string;
-  address?: string;
-  city?: string;
-  years?: number;
+  placeId?: string;
+  lat?: number;
+  lng?: number;
   skills?: string;
   phone?: string;
   social?: string;
-  facilities?: string;
   policy?: string;
   confirm?: boolean;
-  featured?: boolean;
-  user?: string;
 };
 
 export function useUpdateBarber() {
@@ -394,7 +387,13 @@ export function useDeleteDay() {
 export function useCreateAdminBreak() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: { barber: string; day: number; start: number; end: number; note?: string }) =>
+    mutationFn: (input: {
+      barber: string;
+      day: number;
+      start: number;
+      end: number;
+      note?: string;
+    }) =>
       api<{ ok: true; id: string }>("/api/admin/breaks", {
         method: "POST",
         body: JSON.stringify(input),

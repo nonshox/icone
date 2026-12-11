@@ -32,7 +32,8 @@ export const PUBLIC_SERVICES: PublicService[] = [
       "Bo'sh vaqtni tekshirib, onlayn yoziling.",
     ],
     image: "/services/erkaklar-soch-turmagi.jpg",
-    imageAlt: "Erkaklar soch turmagi — Toshkentda sartaroshda klassik va zamonaviy erkak soch turmagi",
+    imageAlt:
+      "Erkaklar soch turmagi — Toshkentda sartaroshda klassik va zamonaviy erkak soch turmagi",
   },
   {
     slug: "fade-soch-turmagi",
@@ -91,7 +92,8 @@ export const PUBLIC_SERVICES: PublicService[] = [
     title: "Klassik soch turmagi | ICONE",
     description:
       "Klassik makaz, biznes va an'anaviy erkaklar soch turmagi. Toshkentda sartaroshni tanlang va online yoziling.",
-    intro: "Makaz bilan klassik turmak, biznes va an'anaviy ko'rinish. Sartarosh bilan shakllantirish.",
+    intro:
+      "Makaz bilan klassik turmak, biznes va an'anaviy ko'rinish. Sartarosh bilan shakllantirish.",
     details: [
       "Makaz bilan klassik turmak.",
       "Biznes va an'anaviy erkaklar uslubi.",
@@ -107,7 +109,8 @@ export const PUBLIC_SERVICES: PublicService[] = [
     title: "Soch turmaklash | ICONE",
     description:
       "Erkaklar uchun soch turmaklash, styling va yakuniy namlantirish. Online yoziling.",
-    intro: "Sochni shakllantirish, styling va yakuniy yakunlash. Sartarosh uslubingizni ko'rsatadi.",
+    intro:
+      "Sochni shakllantirish, styling va yakuniy yakunlash. Sartarosh uslubingizni ko'rsatadi.",
     details: [
       "Sochni shakllantirish va tarozi.",
       "Styling va yakuniy namlantirish.",
@@ -121,8 +124,7 @@ export const PUBLIC_SERVICES: PublicService[] = [
     category: "Hair",
     name: "Boshni qirib olish",
     title: "Boshni qirib olish | ICONE",
-    description:
-      "To'liq boshni qirib olish. Mavjud bo'lsa, online yoziling.",
+    description: "To'liq boshni qirib olish. Mavjud bo'lsa, online yoziling.",
     intro: "To'liq boshni qirib olish xizmati. Sartaroshda mavjudligini tekshirib, yoziling.",
     details: [
       "To'liq boshni qirib olish.",

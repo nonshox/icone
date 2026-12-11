@@ -135,9 +135,7 @@ describe("canonical helpers", () => {
   });
 
   it("builds the canonical metadata/share URL", () => {
-    expect(profileUrl("https://icone.uz/", "ali-barber")).toBe(
-      "https://icone.uz/b/ali-barber",
-    );
+    expect(profileUrl("https://icone.uz/", "ali-barber")).toBe("https://icone.uz/b/ali-barber");
     expect(profileUrl("https://icone.uz", "ali-barber")).not.toContain("tg_");
   });
 });

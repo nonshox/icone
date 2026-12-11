@@ -50,8 +50,7 @@ export function useMarkNotificationRead() {
 export function useClearReadNotifications() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () =>
-      api<{ removed: number }>("/api/notifications", { method: "DELETE" }),
+    mutationFn: () => api<{ removed: number }>("/api/notifications", { method: "DELETE" }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: customerKeys.notifications });
     },

@@ -26,8 +26,7 @@ customer pays the barber directly.
 
 - Next.js 16 App Router, React 19, TypeScript (strict), Tailwind CSS v4.
 - Appwrite Cloud for database, auth users, sessions and storage.
-- Telegram for identity (OTP through the bot, Mini App `initData`, web login
-  tickets).
+- Telegram for identity (OTP through the bot, Mini App `initData`).
 - TanStack Query for server state in the browser, Zustand for small client
   stores (booking draft, locale).
 - Zod for every request-body/query validation.
@@ -71,7 +70,7 @@ components/          React UI, grouped by product area
 lib/
   api/               browser query/mutation hooks (TanStack Query)
   appwrite/          Appwrite SDK clients and table ids
-  auth/              session, OTP, Telegram, web ticket
+  auth/              session, OTP, Telegram
   client/            browser-only helpers (dates, images, files, location)
   domain/            business logic and data access (server-only)
   i18n/              dictionaries and translation runtime
@@ -190,27 +189,23 @@ Rules of thumb:
 
 ## Known traps (read before changing these areas)
 
-- **Field duality:** `bookings`, `services`, `barbers`, `users`, `contacts`,
-  `reviews`, `notifications`, `hours`, `breaks`, `days` all mix legacy and v2
-  field names. Raw queries in some admin routes still use the legacy name;
-  verify against the write path (the admin hours/days screens were fixed in A5).
-- **Identity duality:** `contacts` is the CRM customer table, while `users` is
-  the account table. Two different "find customer" helpers exist
-  (`lib/domain/customers.ts`, `lib/domain/appointment.ts`).
-- **Two onboarding paths:** `/become-barber` creates a `barbers` row directly,
-  while the `applications` domain/API/hook still exists.
-- **Stubs:** several exported domain functions are deliberate no-ops kept for
-  compile compatibility (`catalog` assign/list business services, `audit`,
-  `professional.countView`, `review.refreshBarberRating`, …). Check before
-  relying on them.
-- **Ratings:** `barber.rating` is hardcoded to 0 on read; search review counts
-  query a state (`open`) that reviews never get (`published`). Do not treat
-  rating as live data.
-- **Deleted tooling:** `scripts/`, `functions/` and `docs/` content referenced
-  in `package.json` and code comments were removed from the repo history.
-- **Client booking detail** reads the bookings list, not the detail endpoint;
-  a deep link outside the first page looks "not found". The professional
-  bookings tab and dashboard day navigation read the same customer-scoped list.
+- **Field duality:** `bookings`, `services`, `barbers`, `users`, `reviews`,
+  `notifications`, `hours`, `breaks`, `days` all mix legacy and v2 field names.
+  Raw queries in some admin routes still use the legacy name; verify against the
+  write path (the admin hours/days screens were fixed in A5).
+- **Customer identity:** `users` is the only customer record. A booking keeps
+  the account id plus a name/phone snapshot; anonymous walk-ins are grouped by
+  phone. There is no CRM collection (ADR 0023).
+- **Onboarding:** `/become-barber` creates a `barbers` row directly; the
+  `applications` domain/API/hook was removed.
+- **Ratings:** the stored `barbers.rating` is a cache refreshed from published
+  reviews; discovery and the public profile derive the live average. Review
+  states are normalized to `pending`/`published`/`hidden`.
+- **Deleted tooling:** the `scripts/` directory only contains
+  `barbers-location-schema.mjs`; most script targets referenced by
+  `package.json` are absent.
+- **Booking reads:** customer scopes match both `customer_id` and `user`; the
+  workspace agenda has its own `/api/barber/agenda` read model.
 - **Response boundaries:** public and customer routes must serialize through
   `lib/domain/dto.ts`, never a raw `Barber` or `BookingRow`. Contact fields
   follow the barber's visibility switches; staff-only fields stay in

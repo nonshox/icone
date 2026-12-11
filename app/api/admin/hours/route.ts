@@ -5,7 +5,6 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
-import { audit } from "@/lib/domain/audit";
 import { get } from "@/lib/domain/crud";
 import { getBarber } from "@/lib/domain/professional";
 import { allHours, getHours, ownedHour, setHours } from "@/lib/domain/schedule";
@@ -39,7 +38,6 @@ export async function GET() {
       hours: rows.map((row) => ({
         id: row.id,
         barber: row.owner,
-        scope: "barber",
         day: row.day,
         start: row.start,
         end: row.end,
@@ -53,16 +51,22 @@ export async function GET() {
 
 /** POST /api/admin/hours — add one weekly window to a barber. */
 export async function POST(request: NextRequest) {
-  if (!isSameOrigin(request)) return apiError("This request came from an unexpected origin.", 403, "bad_origin");
+  if (!isSameOrigin(request))
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
   const limit = await rateLimit(`admin:hours:${guard.actor.userId}`, 60, 10 * 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   let body: unknown;
-  try { body = await request.json(); } catch { return apiError("Invalid request body.", 400, "invalid_body"); }
+  try {
+    body = await request.json();
+  } catch {
+    return apiError("Invalid request body.", 400, "invalid_body");
+  }
   const parsed = createSchema.safeParse(body);
-  if (!parsed.success) return apiError(firstIssue(parsed.error, "Check the opening hours."), 400, "invalid_hours");
+  if (!parsed.success)
+    return apiError(firstIssue(parsed.error, "Check the opening hours."), 400, "invalid_hours");
 
   try {
     const barber = await getBarber(parsed.data.barber);
@@ -70,7 +74,6 @@ export async function POST(request: NextRequest) {
 
     const current = await getHours(barber.id);
     await setHours(barber.id, [...current, parsed.data]);
-    await audit({ actor: guard.actor.userId, action: "schedule.change", kind: "hours", target: barber.id, detail: String(parsed.data.day) });
     return NextResponse.json({ ok: true as const }, { status: 201 });
   } catch (error) {
     console.error("[admin] hours create failed", error);
@@ -80,7 +83,8 @@ export async function POST(request: NextRequest) {
 
 /** DELETE /api/admin/hours?id=… — remove one window without touching the rest. */
 export async function DELETE(request: NextRequest) {
-  if (!isSameOrigin(request)) return apiError("This request came from an unexpected origin.", 403, "bad_origin");
+  if (!isSameOrigin(request))
+    return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
 
@@ -96,10 +100,10 @@ export async function DELETE(request: NextRequest) {
 
     const current = await getHours(owned.owner);
     const next = current.filter(
-      (window) => !(window.day === owned.day && window.start === owned.start && window.end === owned.end),
+      (window) =>
+        !(window.day === owned.day && window.start === owned.start && window.end === owned.end),
     );
     await setHours(owned.owner, next);
-    await audit({ actor: guard.actor.userId, action: "schedule.change", kind: "hours", target: owned.owner, detail: "delete" });
     return apiOk();
   } catch (error) {
     console.error("[admin] hours delete failed", error);

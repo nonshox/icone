@@ -68,8 +68,10 @@ export default function CitiesIndexPage() {
             <p className="eyebrow-brand">icone — O‘zbekiston</p>
             <h1 className="page-title text-balance">Shaharlar bo‘yicha sartaroshga yozilish</h1>
             <p className="max-w-2xl text-muted-foreground">
-              icone O‘zbekistonda ishlaydi. Quyidagi shaharlardan birini tanlang va sartaroshlarni ko‘rib, onlayn yoziling.
-              Platforma <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida, kirish esa <strong className="text-foreground">Telegram</strong> orqali oson.
+              icone O‘zbekistonda ishlaydi. Quyidagi shaharlardan birini tanlang va sartaroshlarni
+              ko‘rib, onlayn yoziling. Platforma{" "}
+              <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida, kirish
+              esa <strong className="text-foreground">Telegram</strong> orqali oson.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -53,8 +53,8 @@ describe("navigationFor", () => {
   it("keeps workspace navigation compact; Manage lives on the page", () => {
     const nav = navigationFor({ mode: "barber", workspace });
 
-    expect(nav.primary.map((item) => item.key)).toEqual(["overview", "portfolio"]);
-    expect(nav.mobile.map((item) => item.key)).toEqual(["overview", "portfolio"]);
+    expect(nav.primary.map((item) => item.key)).toEqual(["overview", "analytics", "portfolio"]);
+    expect(nav.mobile.map((item) => item.key)).toEqual(["overview", "analytics", "portfolio"]);
     expect(nav.more).toEqual([]);
 
     const manage = {
@@ -63,7 +63,11 @@ describe("navigationFor", () => {
       children: [
         { key: "schedule", href: "/workspace/schedule", labelKey: "workspace.nav.schedule" },
         { key: "services", href: "/workspace/services", labelKey: "workspace.nav.services" },
-        { key: "appointments", href: "/workspace/appointments", labelKey: "workspace.nav.appointments" },
+        {
+          key: "appointments",
+          href: "/workspace/appointments",
+          labelKey: "workspace.nav.appointments",
+        },
       ],
     };
     expect(isNavItemActive("/workspace/services", manage)).toBe(true);
@@ -75,17 +79,16 @@ describe("navigationFor", () => {
     expect(navigationFor({ mode: "barber", workspace: null }).primary[0].href).toBe("/book");
   });
 
-  it("includes the canonical Barbers destination in admin mobile navigation", () => {
+  it("keeps admin navigation to the working surfaces", () => {
     const nav = navigationFor({ mode: "admin" });
     expect(nav.mobile.map((item) => item.href)).toContain("/admin/barbers");
     expect(nav.mobile.some((item) => item.href === "/bookings")).toBe(false);
-    expect(nav.more.map((item) => item.href)).toEqual([
-      "/admin/users",
-      "/admin/schedule",
-      "/admin/support",
-      "/admin/settings",
-    ]);
+    expect(nav.more.map((item) => item.href)).toEqual(["/admin/users", "/admin/schedule"]);
     expect(nav.primary.map((item) => item.href)).toContain("/admin/users");
+    // Support and settings live in the profile dropdown, not the admin navbar.
+    const all = [...nav.primary, ...nav.mobile, ...nav.more].map((item) => item.href);
+    expect(all).not.toContain("/admin/support");
+    expect(all).not.toContain("/admin/settings");
   });
 });
 

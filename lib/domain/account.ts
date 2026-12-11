@@ -9,9 +9,22 @@ import { type Locale, type NotificationPrefs, type Profile } from "./types";
 
 const SIZES = { name: 64, phone: 32 };
 
+/** Preferences without a dedicated column live in the `preferences` JSON. */
+function storedPreferences(row: Row): Record<string, unknown> {
+  try {
+    const parsed: unknown = JSON.parse(str(row.preferences, "{}"));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
 export function toProfile(row: Row): Profile {
   const locale = str(row.locale, "uz");
   const phone = str(row.phone);
+  const stored = storedPreferences(row);
   return {
     id: row.$id,
     name: str(row.name, "Member"),
@@ -23,7 +36,7 @@ export function toProfile(row: Row): Profile {
     prefs: {
       booking: row.booking !== false,
       reminder: row.reminder !== false,
-      business: true,
+      updates: stored.updates !== false,
       phoneVerified: Boolean(phone),
     },
   };
@@ -98,11 +111,23 @@ export async function setLocale(userId: string, locale: Locale): Promise<Profile
 }
 
 export async function setPrefs(userId: string, prefs: NotificationPrefs): Promise<Profile> {
-  const row = await update(TABLES.users, userId, {
-    booking: !!prefs.booking,
-    reminder: !!prefs.reminder,
+  // `updates` has no column; it lives in the preferences JSON. Merge instead of
+  // replacing so a future preference cannot be lost.
+  const current = await get(TABLES.users, userId);
+  const preferences = JSON.stringify({
+    ...(current ? storedPreferences(current) : {}),
+    updates: !!prefs.updates,
   });
-  return toProfile(row);
+  const typed = { booking: !!prefs.booking, reminder: !!prefs.reminder };
+  try {
+    const row = await update(TABLES.users, userId, { ...typed, preferences });
+    return toProfile(row);
+  } catch (error) {
+    // A deployment without the preferences attribute keeps the typed columns.
+    console.error("[account] preferences JSON unavailable", error);
+    const row = await update(TABLES.users, userId, typed);
+    return toProfile(row);
+  }
 }
 
 export async function suspendProfile(userId: string, suspended: boolean): Promise<void> {

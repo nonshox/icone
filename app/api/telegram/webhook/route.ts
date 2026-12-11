@@ -4,13 +4,7 @@ import { AppwriteException, Users } from "node-appwrite";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { createAdminClient } from "@/lib/appwrite/server";
-import {
-  linkTelegramPhone,
-  markPhoneRequest,
-  pendingNonceForChat,
-  sendCode,
-} from "@/lib/auth/phone";
-import { createWebLoginTicket } from "@/lib/auth/web-login";
+import { linkTelegramPhone, markPhoneRequest, pendingNonceForChat } from "@/lib/auth/phone";
 import { ensureProfile, updateProfile } from "@/lib/domain/account";
 import { serverEnv } from "@/lib/env";
 import { isValidSecret, sendMessage } from "@/lib/telegram/webhook";
@@ -18,9 +12,9 @@ import { isValidSecret, sendMessage } from "@/lib/telegram/webhook";
 type Update = {
   message?: {
     chat?: { id?: number };
-    from?: { first_name?: string; username?: string };
+    from?: { id?: number; first_name?: string; username?: string };
     text?: string;
-    contact?: { phone_number?: string };
+    contact?: { phone_number?: string; user_id?: number };
   };
 };
 
@@ -47,11 +41,7 @@ const shareKeyboard = {
 };
 
 const BOT_COPY = {
-  codeSent:
-    "<b>Kod yuborildi</b> / <b>Code sent</b>\nSaytga kiriting · Paste it on the website",
-  expired: "<b>Muddati o'tdi</b> / <b>Expired</b>\nQaytadan boshlang · Start again",
-  sharePhone:
-    "<b>Telefon raqamni ulashing</b>\nShare your phone number to continue.",
+  sharePhone: "<b>Telefon raqamni ulashing</b>\nShare your phone number to continue.",
   open: "<b>icone</b>\nDavom etish uchun oching · Open to continue",
 } as const;
 
@@ -89,8 +79,18 @@ export async function POST(request: NextRequest) {
 
   try {
     // One-tap phone share from the website or the app.
-    if (update.message?.contact?.phone_number) {
-      const phone = update.message.contact.phone_number.replace(/[^\d]/g, "").slice(0, 15);
+    const contact = update.message?.contact;
+    if (contact?.phone_number) {
+      // A contact card may name somebody else; only the sender's own phone is
+      // an identity signal. Telegram sets user_id for the request_contact button.
+      if (
+        contact.user_id &&
+        update.message?.from?.id &&
+        contact.user_id !== update.message.from.id
+      ) {
+        return ok();
+      }
+      const phone = contact.phone_number.replace(/[^\d]/g, "").slice(0, 15);
       const nonce = await pendingNonceForChat(chatId);
       let codeSent = false;
       if (nonce && phone) {
@@ -122,23 +122,15 @@ export async function POST(request: NextRequest) {
       return ok();
     }
 
-    if (text?.startsWith("/start otp_")) {
-      const [nonce, phone] = text.slice("/start otp_".length).split("_");
-      const delivered = nonce && phone ? await sendCode(nonce, chatId) : false;
-      if (!delivered) {
-        await sendMessage(token, chatId, BOT_COPY.expired, { parseMode: "HTML" });
-      }
-      return ok();
-    }
-
     if (text?.startsWith("/start")) {
       const userId = `tg_${chatId}`;
       await ensureUser(userId, name);
       const profile = await ensureProfile({ $id: userId, name, username });
-      const link = await createWebLoginTicket(userId);
       await sendMessage(token, chatId, BOT_COPY.open, {
         parseMode: "HTML",
-        replyMarkup: { inline_keyboard: [[{ text: "Open icone", url: link }]] },
+        replyMarkup: {
+          inline_keyboard: [[{ text: "Open icone", url: env.NEXT_PUBLIC_APP_URL }]],
+        },
       });
       if (!profile.phone) {
         await sendMessage(token, chatId, BOT_COPY.sharePhone, {

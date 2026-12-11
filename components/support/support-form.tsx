@@ -39,8 +39,12 @@ export function SupportForm() {
   return (
     <Card className="border-border/70 ">
       <CardHeader>
-        <CardTitle className="text-base"><T k="support.title" /></CardTitle>
-        <CardDescription><T k="support.desc" /></CardDescription>
+        <CardTitle className="text-base">
+          <T k="support.title" />
+        </CardTitle>
+        <CardDescription>
+          <T k="support.desc" />
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="space-y-4">
@@ -54,7 +58,9 @@ export function SupportForm() {
             className="resize-y min-h-[140px]"
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-muted-foreground"><T k="support.response.hint" /></p>
+            <p className="text-xs text-muted-foreground">
+              <T k="support.response.hint" />
+            </p>
             <Button type="submit" disabled={pending || !message.trim()} className="sm:w-auto">
               {pending ? t("common.loading") : t("support.submit")}
             </Button>

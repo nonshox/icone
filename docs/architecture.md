@@ -40,8 +40,8 @@ Next.js 16 on Vercel  ────────────────►  Teleg
         v
 Appwrite Cloud (fra region)
   database "database": users, barbers, services, hours, breaks, days,
-  bookings, events, contacts, reviews, portfolio, reminders, notifications,
-  settings, support, ratelimit, applications, places, categories
+  bookings, events, reviews, portfolio, reminders, notifications,
+  settings, support, ratelimit, places, categories
   auth users/sessions
   storage bucket "bucket" (images)
 
@@ -86,7 +86,7 @@ persistence is Appwrite.
 | Domain | `lib/domain/**` | Business rules and all data access (server-only) |
 | Booking record | `lib/domain/booking-record.ts` | v1/v2 field precedence, authoritative time representation, item snapshots, dual-schema query helpers |
 | Booking write lease | `lib/domain/booking-lock.ts` | Short-lived cross-instance lease that serializes booking mutations |
-| Response DTOs | `lib/domain/dto.ts` | Explicit audience allow-lists: public barber/review, customer booking/application, staff booking, support receipt |
+| Response DTOs | `lib/domain/dto.ts` | Explicit audience allow-lists: public barber/review, customer booking, staff booking, support receipt |
 | Persistence | `lib/appwrite/**`, `lib/domain/crud.ts` | Appwrite clients, table ids, row converters, CRUD |
 | Identity | `lib/auth/**` | OTP, Telegram verification, session cookie, actor profile |
 | Access control | `lib/domain/access.ts`, `lib/api/guard.ts` | Roles, capabilities, admin/workspace guards |
@@ -126,6 +126,7 @@ side-effect-free.)
 | Route | File | Notes |
 | --- | --- | --- |
 | `/workspace` | `app/(site)/workspace/page.tsx` | Workspace overview |
+| `/workspace/analytics` | `.../analytics/page.tsx` | Real workspace aggregates (visits, revenue, ticket, retention, service/hour load) |
 | `/workspace/appointments` | `.../appointments/page.tsx` | Appointments |
 | `/workspace/schedule` | `.../schedule/page.tsx` | Weekly hours, breaks, exceptions |
 | `/workspace/services` | `.../services/page.tsx` | Service menu |
@@ -149,8 +150,7 @@ customer/barber/admin. Both are navigation preferences, never authorization
 
 Admin routes: `/admin` (dashboard), `/admin/users`, `/admin/barbers`,
 `/admin/schedule`, `/admin/appointments`, `/admin/support`, `/admin/settings`.
-`/admin/moderation` redirects to support. There is no page for
-`/admin/applications` even though the API exists.
+`/admin/moderation` redirects to support.
 
 All admin pages use `AdminFrame` → `AdminGate` (server role check inside
 Suspense) and `AdminNav`.
@@ -162,7 +162,7 @@ Suspense) and `AdminNav`.
 - The profile switcher is one horizontal row and changes context in place through `/api/context/select`; it does not navigate. Workspace choice uses `/api/workspace/select`.
 - The navbar and mobile tabs show the saved context on public pages; private route prefixes update it (`effectiveContext`).
 - `SiteNav` (desktop) and `MobileNav` render the same model; neither re-derives roles. Admin mobile navigation includes the canonical `/admin/barbers`.
-- `ProfileMenu` owns context switching (only with more than one authorized context), one Account entry, workspace Settings followed by Customers, a one-row `UZ | RU | EN` language control, the theme control and the single logout.
+- `ProfileMenu` owns context switching (only with more than one authorized context), the active role's links (customer: Account; barber: workspace Settings then Customers; admin: Support and Settings), a one-row `UZ | RU | EN` language control, the theme control and the single logout.
 - Workspace primary navigation stays focused on Overview, Services and Portfolio. The agenda has History and Schedule quick links; Customers is reached from the profile dropdown below Settings.
 - `NotificationMenu` is a popover over the existing `/api/notifications` APIs; the bell never navigates. The full history is linked inside the panel.
 - The general menu keeps only marketing/company/blog/legal links.
@@ -209,30 +209,27 @@ About 70 route handlers. Grouped:
 - `GET /api/bookings`, `POST /api/bookings`.
 - `GET/POST/PATCH /api/bookings/[id]` (read, reschedule, status change).
 - `POST /api/reviews`, `POST /api/support`, `POST /api/uploads`.
-- `GET/PATCH/POST /api/applications`.
 - Auth: `/api/auth/phone/start|verify`, `/api/auth/telegram/mini|phone`,
-  `/api/auth/ticket` (GET), `/api/auth/cleanup` (GET), `/api/auth/logout`
-  (POST).
+  `/api/auth/cleanup` (GET), `/api/auth/logout` (POST).
 - `POST /api/client-errors`.
 
 **Professional** (`app/api/barber/**`, guarded by `requireWorkspace`)
 
 - `/api/barber/services` (menu CRUD), `/api/barber/settings`,
   `/api/barber/portfolio`, `/api/barber/customers`,
-  `/api/barber/notifications`, `/api/barber/schedule/hours|days|breaks`.
-- `/api/staff/hours|days|breaks` are one-line re-exports of the same handlers.
+  `/api/barber/notifications`, `/api/barber/schedule/hours|days|breaks`,
+  `/api/barber/agenda` (the workspace day read model).
 
 **Admin** (`/api/admin/**`, guarded by `requireAdmin`)
 
 `dashboard`, `users`, `barbers`, `appointments`, `appointments/[id]`,
-`applications`, `settings`, `support`, `reviews`, `services`, `portfolio`,
-`professionals`, `categories`, `places`, `announcements`, `days`, `hours`.
+`settings`, `support`, `reviews`, `services`, `portfolio`, `professionals`,
+`announcements`, `days`, `hours`, `breaks`.
 
 **Integration**
 
 - `POST /api/telegram/webhook` (secret header).
 - `GET/POST /api/cron/reminders` (cron/bearer secret).
-- `POST /api/hooks/applications` (bearer hook secret).
 
 Every handler returns `{ ok: true, … }` or
 `{ ok: false, error: { message, code } }` via `lib/http.ts`.
@@ -249,9 +246,8 @@ Appwrite database `database`; collection ids in `lib/appwrite/db.ts`:
 | `hours` | Weekly working windows | `owner` → `barbers.$id` |
 | `breaks` | Recurring breaks | `owner` |
 | `days` | Per-date overrides (open/closed/hours) | `owner` + `date` |
-| `bookings` | Appointments, item snapshots, denormalized totals | `barber_id`, `customer_id`/`contact_id` |
+| `bookings` | Appointments, item snapshots, denormalized totals | `barber_id`, `customer_id`/`user` |
 | `events` | Append-only booking status/reschedule trail | `booking` / `booking_id` |
-| `contacts` | Barber CRM customer records (also aliased `customers`) | `barber_id` or `business`, `user`/`user_id` |
 | `reviews` | One review per completed booking | `booking_id`, `barber_id`, `customer_id` |
 | `portfolio` | Gallery images | `barber_id` |
 | `reminders` | Idempotent reminder queue | `booking_id`, `due_at`, `status` |
@@ -259,7 +255,6 @@ Appwrite database `database`; collection ids in `lib/appwrite/db.ts`:
 | `support` | Support messages and replies | `sender_id`, `status` |
 | `settings` | Singleton platform settings (`platform`) | `data` JSON |
 | `ratelimit` | Fixed-window counters | hashed key as document id |
-| `applications` | Legacy/parallel professional onboarding queue | `user` |
 | `places` | Region/city/district directory (not in `TABLES`) | `parent`, `kind` |
 | `categories` | Service category directory (not in `TABLES`) | |
 
@@ -269,15 +264,15 @@ Relationships (simplified):
 users 1─N barbers (workspaces) 1─N services
                                1─N hours / breaks / days
                                1─N bookings ──N─1 users (customer_id)
-                                        |         └─N─1 contacts (contact_id)
                                         |         └─1─N events
                                         |         └─1─0..1 reviews
                                1─N portfolio
-                               1─N contacts (CRM)
 users 1─N notifications
 bookings 1─N reminders
-users 1─N applications (legacy)
 ```
+
+Legacy `contacts` and `applications` documents may still exist in Appwrite,
+but the code no longer reads or writes them (ADR 0023).
 
 ### The dual schema (v1 vs v2)
 
@@ -285,14 +280,14 @@ The product was migrated from a multi-tenant barbershop model to a solo-barber
 marketplace. Converters accept both naming schemes, and write paths often write
 both:
 
-- booking: `user`/`customer_id`, `contact`/`contact_id`,
-  `barber`/`barber_id`, `start`/`start_minute`, `end`/`end_minute`,
-  `price`/`total_price`, `createdby`/`created_by`, `private`/`private_note`.
+- booking: `user`/`customer_id`, `barber`/`barber_id`,
+  `start`/`start_minute`, `end`/`end_minute`, `price`/`total_price`,
+  `createdby`/`created_by`, `private`/`private_note`.
 - service: `barber`/`barber_id`, `note`/`description`, `time`/`duration_min`,
   `image`/`image_id`, `sort`/`sort_order`, `buffer`/`buffer_min`.
 - barber: `skills` may be an array or a string; coordinates live in
   `location: [lng, lat]` and/or `lat`/`lng`.
-- review, notification and contact rows have the same pattern.
+- review and notification rows have the same pattern.
 
 The deployed collection schema and indexes are **not in this repository**
 (the schema docs were deleted), so which columns actually exist in production
@@ -300,11 +295,11 @@ is unknown. Code is written defensively but some raw queries assume the legacy
 name, which is a confirmed source of broken admin screens.
 
 `lib/domain/booking-record.ts` is the single owner of this precedence:
-`start_minute`/`end_minute`, `total_price`, `customer_id`, `contact_id`,
-`barber_id` and `private_note` are authoritative; the v1 columns are read as a
-fallback and written as mirrors through `bookingTimeData()`. The owner,
-customer and contact filters are built there too (`bookingOwnerQuery`, …), so
-one query matches both generations (ADR 0013).
+`start_minute`/`end_minute`, `total_price`, `customer_id`, `barber_id` and
+`private_note` are authoritative; the v1 columns are read as a fallback and
+written as mirrors through `bookingTimeData()`. The owner and customer filters
+are built there too (`bookingOwnerQuery`, `bookingCustomerQuery`), so one query
+matches both generations (ADR 0013).
 
 Schedule rows (`hours`, `breaks`, `days`) are read through
 `lib/domain/schedule.ts`. The live schema of those three collections has only
@@ -340,6 +335,12 @@ For one barber and date (all schedule collections are read through
 `getSlots`, `isFree`, `nextFree`, `firstAvailable`, `openDays` and
 `hasFreeSlot` are built on this. Price is `sum(service price)`.
 
+The barber workspace reads `GET /api/barber/agenda?date=…`: a day projection
+(`lib/domain/agenda.ts`) that combines bookings with their allowed domain
+transitions, service end, buffer, overrun and conflict flags, plus working
+windows, breaks, free slots, a seven-day strip and the day summary. The timeline
+renders that projection; it does not re-derive booking rules.
+
 ### Creating a booking (`book()`)
 
 The whole sequence runs while holding short leases for the chair/day and the
@@ -358,7 +359,7 @@ customer/contact day (ADR 0014).
    earliest `$createdAt` (then `$id`) wins. The loser logs an event and deletes
    its own row. The same post-insert check is repeated for the customer's
    overlapping visits at another barber.
-7. Best-effort CRM link to `contacts`, reminder queueing, then notifications.
+7. Reminder queueing; the route then sends the customer and chair notifications.
 
 `reconcileBookings()` (run by the reminder cron) repeats the winner rule for
 interrupted races.
@@ -372,6 +373,10 @@ pending   -> confirmed | cancelled | no_show
 confirmed -> completed | cancelled | no_show
 completed/cancelled/no_show -> (terminal)
 ```
+
+The transition table itself lives in `lib/domain/types.ts`
+(`canTransition`/`allowedTransitions`) so the server and the client action
+buttons share one rule; `appointment.ts` re-exports it for server callers.
 
 Because Appwrite has no transactions, it appends an `events` row first and uses
 the log length as a claim: if another row appeared meanwhile, or the booking
@@ -400,22 +405,19 @@ reminder to the new time (ADR 0014).
 
 Identity stack: `lib/auth/*` + `app/api/auth/*` + `app/api/telegram/webhook`.
 
-- **Appwrite user ids are derived from Telegram:** `tg_<chat id>` for the
-  canonical account; `otp_<nonce>` and `chat_<chat id>` are short-lived helper
-  rows.
+- **Appwrite user ids are derived from Telegram:** `tg_<chat id>` is the
+  canonical account; an `otp_<nonce>` row only holds a pending web code.
 - **Web OTP flow:** `POST /api/auth/phone/start` creates the pending user and a
-  signed OTP cookie, returns a `t.me/<bot>?start=…` link. The bot asks for a
-  phone contact, generates a 4-digit code and sends it to the chat.
+  signed OTP cookie, returns a `t.me/<bot>?start=phone_<nonce>` link. The bot
+  asks for a phone contact, generates a 4-digit code and sends it to the chat.
   `POST /api/auth/phone/verify` compares the code (timing-safe, 5 tries,
   5-minute TTL), promotes the pending user to the canonical `tg_` account,
   creates an Appwrite token → session, and sets the HttpOnly cookie.
 - **Mini App flow:** the client reads `Telegram.WebApp.initData`;
   `POST /api/auth/telegram/mini` verifies the HMAC (bot token key,
   `WebAppData`), checks freshness, finds/creates `tg_<id>`, syncs the product
-  profile, optionally mints a web login ticket, and sets the session cookie.
-- **Website ticket:** the bot can send a signed, single-use, 5-minute
-  `/api/auth/ticket?ticket=…` link. Its hash is stored in user prefs, burned on
-  redemption, then a session is issued.
+  profile, and sets the session cookie. This is the “already signed in” path;
+  there is no ticket or password fallback.
 - **Session:** `icone_session` holds the Appwrite session secret (HttpOnly,
   SameSite=Lax, Secure in production). `getCurrentUser()` reads it with a
   session-scoped Appwrite client; `getActor()` loads the product profile and
@@ -440,10 +442,10 @@ Identity stack: `lib/auth/*` + `app/api/auth/*` + `app/api/telegram/webhook`.
 
 ## 10. Telegram integration and reminders
 
-- The bot webhook (`app/api/telegram/webhook/route.ts`) handles `/start`,
-  `/start phone_<nonce>`, `/start otp_<nonce>_<phone>`, shared contacts and
-  plain `/start` (creates a web login link). It is protected by
-  `x-telegram-bot-api-secret-token` compared timing-safe.
+- The bot webhook (`app/api/telegram/webhook/route.ts`) handles
+  `/start phone_<nonce>`, shared contacts and plain `/start` (greeting and
+  phone prompt). It is protected by `x-telegram-bot-api-secret-token` compared
+  timing-safe.
 - Outbound messages use `lib/telegram/webhook.ts` (bot replies) and
   `lib/telegram/notify.ts` (scheduled/notification sender). Both force IPv4 DNS
   ordering because Telegram sometimes resets IPv6 connections.
@@ -464,7 +466,7 @@ Identity stack: `lib/auth/*` + `app/api/auth/*` + `app/api/telegram/webhook`.
 `lib/domain/notify.ts` owns the copy (uz/ru/en) and delivery:
 
 1. Resolve the recipient profile and locale.
-2. Respect the category preference (`booking`, `reminder`, `business`) unless
+2. Respect the category preference (`booking`, `reminder`, `updates`) unless
    forced.
 3. Always write a `notifications` row.
 4. If the account is a Telegram account and the category is allowed, send a
@@ -472,6 +474,43 @@ Identity stack: `lib/auth/*` + `app/api/auth/*` + `app/api/telegram/webhook`.
 
 Professional inbox: `/api/barber/notifications`; customer inbox:
 `/api/notifications`.
+
+Who is notified:
+
+| Event | Customer | Chair owner | Admin |
+| --- | --- | --- | --- |
+| Online booking created | inbox + Telegram | inbox + Telegram | — |
+| Walk-in / phone visit | inbox when it is a member and not an in-person walk-in | inbox + Telegram | — |
+| Visit confirmed/cancelled by staff or admin | inbox + Telegram | inbox + Telegram | — |
+| Visit rescheduled | inbox + Telegram | inbox + Telegram | — |
+| Reminder due | inbox + Telegram | — | — |
+| Review posted | — | inbox + Telegram | — |
+| Support request | — | — | inbox + Telegram |
+| Support reply | inbox + Telegram | — | — |
+| Workspace created | — | pending screen | inbox + Telegram |
+| Workspace verified | — | inbox + Telegram | — |
+| Account suspended/restored | inbox + Telegram | — | — |
+
+### Realtime
+
+The browser never receives the Appwrite session secret (it is HttpOnly), so it
+cannot subscribe to the private collections directly. Instead:
+
+1. The server writes one public signal document per account into `signals`
+   (document id = HMAC of the account id, payload = kind + timestamp, no PII).
+2. `GET /api/realtime/token` returns the caller's own token.
+3. `RealtimeSync` subscribes through the official `appwrite` browser SDK and
+   invalidates the mounted queries when its token changes.
+4. Every `notify()` writes a signal; booking/admin routes also signal when a
+   status changes without a message.
+
+Setup: `npm run realtime:setup` creates the collection (public read,
+server-only writes), set `SIGNAL_SECRET` (32+ chars), and keep Realtime guest
+access enabled in the Appwrite project. Without the secret or collection the
+subscription is skipped and the existing polling (10–30 s per screen) remains
+the fallback. The Appwrite browser SDK pulls `mqtt` for its push service;
+`package.json` pins `@babel/runtime` 7 for that dependency because the hoisted
+Babel 8 runtime no longer contains `regenerator`.
 
 ## 12. Discovery and search
 
@@ -493,41 +532,33 @@ Places: `lib/domain/directory.ts` merges the `places` collection with the
 bundled `uz-places.json` fallback. Reverse geocoding calls Nominatim (5-second
 timeout, 60-second in-memory cache) and maps the result onto those place names.
 
-## 13. CRM (contacts)
+## 13. Customer identity
 
-Two overlapping concepts exist:
-
-- `users` = accounts (customers and professionals).
-- `contacts` = per-barber customer records, written with `barber_id` (or
-  `business`), `user_id`/`user`, phone, note, status.
-
-`lib/domain/customers.ts` and `lib/domain/appointment.ts` both implement
-"find/create client" with different query fields. The professional customer
-screen derives its list from the workspace's bookings and joins profiles and
-contact notes. Private notes are stored on the contact row.
+`users` is the only customer record. A booking stores the account id
+(`user`/`customer_id`) when the customer has an account, plus the name and
+phone snapshot taken at booking time. Anonymous walk-ins are grouped by phone
+(or per booking when they have none). The professional customers screen derives
+its list from the workspace's bookings and joins account profiles; there is no
+separate CRM collection (ADR 0023). Private per-customer notes are gone; the
+per-visit private note stays on the booking.
 
 ## 14. Professional onboarding
 
-Two paths coexist:
-
-1. **Current UI:** `/become-barber` (`BecomeBarberForm`) → `POST /api/barbers`
-   → creates a `barbers` row in `pending` state (doc id = user id) and sets the
-   role to `barber`. An admin verifies/activates it in `/admin/barbers`.
-2. **Legacy/parallel:** `applications` collection + `lib/domain/application.ts`
-   (664 lines) + `/api/applications` + `/api/admin/applications` + the Appwrite
-   decision hook. It can approve an application and publish a barber profile,
-   portfolio, schedule and services. No admin page currently links to it.
+`/become-barber` (`BecomeBarberForm`) → `POST /api/barbers` → creates a
+`barbers` row in `pending` state (document id = user id when free) and sets the
+role to `barber`. An admin verifies/activates it in `/admin/barbers`. This is
+the only onboarding path (ADR 0023).
 
 ## 15. Admin console
 
-- Dashboard: counts (`overview()`), 30-day stats and "recent activity" from the
-  audit log (which is a no-op, so the activity list is always empty).
+- Dashboard: counts (`overview()`), 30-day stats and histograms.
 - Users: role changes, chair linking, suspend/restore (also suspends the
   barber row), last-admin protection.
 - Barbers: edit profile fields, feature, activate/suspend, verify, state; plus
   portfolio moderation.
 - Appointments: filter/status changes/investigation detail.
-- Support: reply in Telegram and close/reopen.
+- Reviews: hide or restore, which refreshes the stored rating.
+- Support: reply through the notification pipeline and close/reopen.
 - Settings: featured listings and booking policies (not the platform switches).
 
 ## 16. Design system
@@ -550,15 +581,16 @@ Two paths coexist:
 
 ## 17. Internationalization
 
-- Dictionaries: `lib/i18n/locales/{uz,ru,en}.ts` (~1,600 keys each).
+- Dictionaries: `lib/i18n/locales/{uz,ru,en}.ts` (~860 keys each).
 - Uzbek is the default and the only dictionary bundled in the browser; ru/en
   are loaded on demand in `lib/i18n/translate.ts`.
 - Locale lives in a Zustand store persisted to localStorage + a cookie; it is
   applied after hydration (`LocaleInitializer`), so server-rendered HTML and
   metadata are always Uzbek.
 - There is no locale segment in URLs and no hreflang.
-- Parity is enforced by `tests/i18n.test.ts` (currently failing for two
-  `meta.brand.*` keys missing in `ru`).
+- Parity is enforced by `tests/i18n.test.ts` (key sets, non-empty values and
+  `{placeholder}` parity) and `tests/i18n-usage.test.ts` (every literal
+  `t("…")` / `<T k="…" />` key exists in the default dictionary).
 
 ## 18. Validation, error handling and security boundaries
 
@@ -599,17 +631,21 @@ Two paths coexist:
 ## 20. Tests, build and deployment
 
 - `npm run check` = typecheck + lint + unit tests.
-- Vitest (10 files): availability set math, booking-link URL, HTTP helpers,
-  i18n parity, navigation, pricing, redaction, a source-text schema assertion,
-  time, status helpers.
+- Vitest (50+ files): availability set math, booking-link URL, HTTP helpers,
+  i18n parity and key usage, navigation, pricing, redaction, time, status
+  helpers, booking records/leases/lifecycle, reminders, agenda, DTO boundaries,
+  workspace ownership, schedule, reviews, notifications and the Appwrite
+  integration harness (skipped without a dedicated test project).
 - Playwright smoke: home, `/book`, `/sign-in` load.
 - CI (`.github/workflows/ci.yml`): format check, lint, typecheck, unit tests,
   dictionary parity, production build, Playwright smoke, `npm audit`.
 - Deploy: Vercel Git integration is primary; an optional workflow can deploy
   with Vercel CLI secrets. A verification workflow curls public pages and
   `/api/health`. A reminders workflow ticks the cron every 15 minutes (with a daily reconcile run).
-- Current local result: typecheck and lint pass; `npm test` has 1 failing file
-  (i18n parity).
+- Current local result: typecheck, lint and the full unit suite pass. The last
+  full run before this documentation update: 52 test files passed, 1 skipped
+  (integration harness), 315 tests passed, 2 skipped. The production build also
+  completes.
 
 ## 21. Architecture audit
 
@@ -649,6 +685,58 @@ accident:
 - Reminder delivery is at-most-once: a crash after Telegram accepted a message
   but before the row was marked sent can duplicate that message after the lease
   TTL. GitHub scheduled runs can also be delayed or skipped.
+
+### Maintenance pass (2026-12-11)
+
+Verified fixes made after the audit above, with regression tests:
+
+- Ratings became real: discovery aggregates published reviews (both `barber`
+  and `barber_id` owner columns) into a live average and count; the public
+  profile renders the same average; `refreshBarberRating()` now stores the
+  average when the column exists. Sorting and `minRating` use the live value.
+  `toBarber()` reads the stored snapshot instead of hardcoding 0.
+- Customer booking reads match both schema generations
+  (`bookingCustomerQuery`) and `?scope=workspace` uses the workspace scope.
+- Booking detail (`/bookings/[id]`) reads `GET /api/bookings/:id` instead of
+  searching the first page of the list.
+- Multi-service visits keep their snapshot names and summed duration in
+  `BookingRow`, and the single-row converter delegates to the batch one.
+- Support replies go through `notify()` (inbox + Telegram) and the recipient is
+  resolved from the stored ticket, never from the request body.
+- Services, notifications, customer-booking reads and the admin appointment
+  filter match both field generations; holding-status queries also match legacy
+  `booked`/`accepted` rows.
+- The appointment state machine moved to `lib/domain/types.ts`; the
+  professional history screen no longer keeps its own copy.
+- Admin barber editing no longer sends fields the strict API (and deployed
+  schema) do not support; experience years are derived from `started`.
+- Two missing dictionary keys were added/fixed, and i18n key usage is tested.
+- `getActor()` no longer performs a dead legacy-admin repair read on every
+  request.
+
+### Maintenance pass (2026-12-12): one identity, one onboarding path
+
+The remaining parallel structures were removed (ADR 0023):
+
+- The `applications` domain, its three API routes, the Appwrite hook secret,
+  the admin queue and the applications settings switch are gone. Direct
+  `POST /api/barbers` is the only onboarding path.
+- The `contacts` CRM collection and both customer resolvers were removed.
+  Customers come from `users` plus the booking's own name/phone snapshot; the
+  workspace customer list is derived from bookings.
+- Business/branch/team types, filters, scopes, table aliases and the
+  `business` notification preference were removed (the category is now
+  `updates`), along with the dead `/api/staff/*` re-exports.
+- The no-op audit helper, every call site and the empty dashboard activity
+  section were removed.
+- Reviews now normalize every legacy state to `pending`/`published`/`hidden`,
+  a missing rating is no longer treated as five stars, and the aggregate pages
+  through every published review instead of the newest 50.
+- 827 unused dictionary entries were pruned from all three locales.
+
+Still open by design: reminder uniqueness needs a verified index; the rate
+limiter is not atomic; OTP attempt counting is read-modify-write. A real audit
+store, if wanted later, is a new feature.
 
 The list below is the original audit; items that remain open still apply.
 

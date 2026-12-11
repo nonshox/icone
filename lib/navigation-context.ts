@@ -62,14 +62,12 @@ export function navigationFor(input: {
       { key: "barbers", href: "/admin/barbers", labelKey: "admin.nav.barbers" },
       { key: "schedule", href: "/admin/schedule", labelKey: "admin.nav.schedule" },
       { key: "appointments", href: "/admin/appointments", labelKey: "admin.nav.appointments" },
-      { key: "support", href: "/admin/support", labelKey: "admin.nav.support" },
-      { key: "settings", href: "/admin/settings", labelKey: "admin.nav.settings" },
     ];
     const byKey = new Map(primary.map((item) => [item.key, item]));
     return {
       primary,
       mobile: ["dashboard", "appointments", "barbers"].map((key) => byKey.get(key)!),
-      more: ["users", "schedule", "support", "settings"].map((key) => byKey.get(key)!),
+      more: ["users", "schedule"].map((key) => byKey.get(key)!),
     };
   }
 
@@ -77,6 +75,7 @@ export function navigationFor(input: {
     const base = workspaceHref();
     const primary: NavItem[] = [
       { key: "overview", href: base, labelKey: "workspace.nav.overview", exact: true },
+      { key: "analytics", href: `${base}/analytics`, labelKey: "workspace.nav.analytics" },
       { key: "portfolio", href: `${base}/portfolio`, labelKey: "workspace.nav.portfolio" },
     ];
     return { primary, mobile: primary, more: [] };

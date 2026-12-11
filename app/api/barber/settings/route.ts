@@ -4,14 +4,13 @@ import { type NextRequest } from "next/server";
 import { z } from "zod";
 
 import {
-  businessFailure,
+  requestFailure,
   firstIssue,
   readJson,
   requireWorkspace,
   writeDenied,
 } from "@/app/api/barber/_auth";
 import { setPrefs } from "@/lib/domain/account";
-import { audit } from "@/lib/domain/audit";
 import { getBarber, updateBarber } from "@/lib/domain/professional";
 import type { NotificationPrefs } from "@/lib/domain/types";
 import { deleteImage } from "@/lib/domain/upload";
@@ -31,14 +30,8 @@ const profileSchema = z.object({
   bio: text.optional(),
   photo: link.optional(),
   active: z.boolean().optional(),
-  address: z.string().trim().max(128).optional(),
+  placeId: z.string().trim().max(64).optional(),
   entrance: z.string().trim().max(160).optional(),
-  city: z.string().trim().max(64).optional(),
-  district: z.string().trim().max(64).optional(),
-  cityId: z.string().trim().max(64).optional(),
-  districtId: z.string().trim().max(64).optional(),
-  regionId: z.string().trim().max(64).optional(),
-  years: z.number().int().min(0).max(80).optional(),
   started: z.string().trim().max(7).optional(),
   skills: text.optional(),
   phone: phone.optional(),
@@ -48,7 +41,6 @@ const profileSchema = z.object({
   social: text.optional(),
   facilities: text.optional(),
   policy: text.optional(),
-  cover: link.optional(),
   confirm: z.boolean().optional(),
   featured: z.boolean().optional(),
   lat: z.number().min(-90).max(90).optional(),
@@ -58,7 +50,7 @@ const profileSchema = z.object({
 const prefsSchema = z.object({
   booking: z.boolean().optional(),
   reminder: z.boolean().optional(),
-  business: z.boolean().optional(),
+  updates: z.boolean().optional(),
   newBookings: z.boolean().optional(),
   cancellations: z.boolean().optional(),
   reviews: z.boolean().optional(),
@@ -79,8 +71,8 @@ function mergedPrefs(current: NotificationPrefs, patch: PrefsPatch): Notificatio
   if (typeof patch.cancellations === "boolean") next.booking = patch.cancellations;
   if (typeof patch.reminder === "boolean") next.reminder = patch.reminder;
   if (typeof patch.reminders === "boolean") next.reminder = patch.reminders;
-  if (typeof patch.business === "boolean") next.business = patch.business;
-  if (typeof patch.reviews === "boolean") next.business = patch.reviews;
+  if (typeof patch.updates === "boolean") next.updates = patch.updates;
+  if (typeof patch.reviews === "boolean") next.updates = patch.reviews;
   return next;
 }
 
@@ -89,7 +81,7 @@ function prefsView(prefs: NotificationPrefs) {
     ...prefs,
     newBookings: prefs.booking,
     cancellations: prefs.booking,
-    reviews: prefs.business,
+    reviews: prefs.updates,
     reminders: prefs.reminder,
   };
 }
@@ -109,7 +101,7 @@ export async function GET() {
     if (!barber) return apiError("No barber profile to edit.", 404, "no_barber");
     return apiOk({ barber, prefs: prefsView(actor.profile.prefs) });
   } catch (error) {
-    return businessFailure(error, "Could not load your settings.", "settings_failed");
+    return requestFailure(error, "Could not load your settings.", "settings_failed");
   }
 }
 
@@ -156,19 +148,9 @@ export async function PATCH(request: NextRequest) {
     if (parsed.data.profile?.photo && parsed.data.profile.photo !== previous.photo) {
       await deleteImage(previous.photo).catch(() => undefined);
     }
-    if (parsed.data.profile?.cover && parsed.data.profile.cover !== previous.cover) {
-      if (previous.cover) await deleteImage(previous.cover).catch(() => undefined);
-    }
-
-    await audit({
-      actor: actor.userId,
-      action: "settings.change",
-      kind: "barber",
-      target: workspace.barber,
-    });
 
     return apiOk({ barber, prefs: prefsView(prefs) });
   } catch (error) {
-    return businessFailure(error, "Could not save your settings.", "settings_failed");
+    return requestFailure(error, "Could not save your settings.", "settings_failed");
   }
 }

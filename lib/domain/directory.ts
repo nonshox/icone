@@ -42,6 +42,13 @@ function placeQueries(extra: string[] = []): string[] {
   ];
 }
 
+/** Official names carry generic tails; two rows for one place often differ only there. */
+const PLACE_NAME_TAIL = /\s+(shahri|shahar|tumani|tuman|viloyati|viloyat|respublikasi)$/i;
+
+function placeKey(place: Place): string {
+  return `${place.kind}:${place.name.replace(PLACE_NAME_TAIL, "").trim().toLowerCase()}:${place.parent}`;
+}
+
 function mergePlaces(dynamic: Place[]): {
   regions: Place[];
   cities: Place[];
@@ -50,7 +57,21 @@ function mergePlaces(dynamic: Place[]): {
 } {
   const byId = new Map<string, Place>(UZ_PLACES.map((place) => [place.id, place]));
   for (const place of dynamic) byId.set(place.id, place);
-  const all = [...byId.values()].filter((place) => place.active).sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+
+  // The DB can hold the same place twice under different ids. Keep one row
+  // per kind + name + parent, letting the dynamic row win over the seed.
+  const dynamicIds = new Set(dynamic.map((place) => place.id));
+  const unique = new Map<string, Place>();
+  for (const place of byId.values()) {
+    if (!place.active) continue;
+    const key = placeKey(place);
+    const existing = unique.get(key);
+    if (!existing || (!dynamicIds.has(existing.id) && dynamicIds.has(place.id))) {
+      unique.set(key, place);
+    }
+  }
+
+  const all = [...unique.values()].sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
   return {
     regions: all.filter((place) => place.kind === "region"),
     cities: all.filter((place) => place.kind === "city"),
@@ -116,6 +137,34 @@ export async function getPlace(id: string): Promise<Place | null> {
     // fall back to static
   }
   return staticPlaces().byId.get(id) ?? null;
+}
+
+/**
+ * Canonical names for one place id, walking up the tree. This is the read side
+ * of the single stored address key: `barbers.placeId` is the only column.
+ */
+export function placeNames(placeId: string): {
+  region: string;
+  city: string;
+  district: string;
+} {
+  const byId = staticPlaces().byId;
+  const place = placeId ? byId.get(placeId) : undefined;
+  if (!place) return { region: "", city: "", district: "" };
+
+  const parent = place.parent ? byId.get(place.parent) : undefined;
+  if (place.kind === "region") return { region: place.name, city: "", district: "" };
+  if (place.kind === "city") {
+    return { region: parent?.name ?? "", city: place.name, district: "" };
+  }
+  if (parent?.kind === "city") {
+    return {
+      region: byId.get(parent.parent)?.name ?? "",
+      city: parent.name,
+      district: place.name,
+    };
+  }
+  return { region: parent?.name ?? "", city: "", district: place.name };
 }
 
 /**
@@ -221,15 +270,16 @@ const GENERIC_TAIL =
 /** Spelling variants that neither the raw nor the translated name covers. */
 const PLACE_ALIASES = new Map<string, string>([
   ["taschkent", "toshkent"],
+  ["tashkent", "toshkent"],
   ["chilanzor", "chilonzor"],
   ["shaykhontohur", "shayxontohur"],
   ["yakkasaray", "yakkasaroy"],
 ]);
 
-function nameForms(value: string): string[] {
+function foldName(value: string): string {
   // Transliterate before NFKD: decomposing a Cyrillic й would leave a
   // combining mark that corrupts words like "район" when marks are stripped.
-  let base = Array.from(value, (char) => CYR_TO_LAT[char.toLowerCase()] ?? char)
+  return Array.from(value, (char) => CYR_TO_LAT[char.toLowerCase()] ?? char)
     .join("")
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -238,6 +288,10 @@ function nameForms(value: string): string[] {
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function nameForms(value: string): string[] {
+  let base = foldName(value);
 
   for (let pass = 0; pass < 3; pass += 1) {
     const shorter = base.replace(GENERIC_TAIL, "").trim();
@@ -252,21 +306,107 @@ function nameForms(value: string): string[] {
 /**
  * Resolve a free-text geocoder name to one row of the places dataset.
  * Returns the row itself so callers get the canonical `name` and its parent.
+ * Exact full names win, then the label sharing the most words: "Tashkent
+ * Region" must pick Toshkent viloyati over Toshkent shahri.
  */
 export function matchPlace(value: string, places: Place[], kind?: Place["kind"]): Place | null {
+  const exact = foldName(value);
   const forms = nameForms(value);
-  if (forms.length === 0) return null;
+  if (!exact) return null;
+  const tokens = new Set(exact.split(" ").filter(Boolean));
 
+  let best: { place: Place; score: number } | null = null;
   for (const place of places) {
     if (kind && place.kind !== kind) continue;
-    const candidates = [place.name, place.ru, place.en].flatMap(nameForms);
-    if (forms.some((form) => candidates.includes(form))) return place;
+    const labels = [place.name, place.ru, place.en].filter(Boolean);
+    if (labels.some((label) => foldName(label) === exact)) return place;
+
+    let score = 0;
+    for (const label of labels) {
+      const folded = foldName(label);
+      const shared = folded.split(" ").filter((token) => tokens.has(token)).length;
+      score = Math.max(score, shared);
+    }
+    // Spelling aliases ("Taschkent") have no shared token but still match.
+    if (score === 0 && forms.some((form) => labels.flatMap(nameForms).includes(form))) {
+      score = 0.5;
+    }
+    if (score > 0 && (!best || score > best.score)) best = { place, score };
   }
-  return null;
+  return best?.place ?? null;
+}
+
+export type PlaceChain = {
+  region: Place | null;
+  city: Place | null;
+  district: Place | null;
+};
+
+/**
+ * Resolve free-text address parts to one consistent region/city/district
+ * chain. The matched parents win over the raw state text: a point in Angren
+ * belongs to Toshkent viloyati even though "Toshkent" also appears in
+ * Toshkent shahri. A child is never paired with a different region.
+ */
+export function resolvePlaceChain(
+  input: { city?: string; district?: string; state?: string },
+  places: Place[],
+): PlaceChain {
+  const byId = new Map(places.map((place) => [place.id, place]));
+
+  const regionOf = (place: Place | null): Place | null => {
+    if (!place) return null;
+    if (place.kind === "region") return place;
+    const parent = place.parent ? byId.get(place.parent) : null;
+    if (parent?.kind === "region") return parent;
+    if (parent?.kind === "city" && parent.parent) {
+      const region = byId.get(parent.parent);
+      return region?.kind === "region" ? region : null;
+    }
+    return null;
+  };
+
+  let city = input.city ? matchPlace(input.city, places, "city") : null;
+  let district = input.district ? matchPlace(input.district, places, "district") : null;
+
+  // A same-named district in another city must follow the matched city.
+  if (district && city) {
+    district =
+      matchPlace(
+        input.district ?? "",
+        places.filter((place) => place.parent === city!.id),
+        "district",
+      ) ?? district;
+  }
+
+  let region = regionOf(city) ?? regionOf(district);
+
+  // A district parented by a city implies that city.
+  if (!city && district?.parent) {
+    const parent = byId.get(district.parent);
+    if (parent?.kind === "city") city = parent;
+  }
+
+  if (!region && input.state) region = matchPlace(input.state, places, "region");
+  if (!region && input.city) region = matchPlace(input.city, places, "region");
+
+  if (region && city && city.parent !== region.id) city = null;
+  if (region && district) {
+    const parent = district.parent ? byId.get(district.parent) : null;
+    const inside =
+      district.parent === region.id ||
+      (parent?.kind === "city" && parent.parent === region.id) ||
+      (parent?.kind === "region" && parent.id === region.id);
+    if (!inside) district = null;
+  }
+
+  return { region, city, district };
 }
 
 /**
- * Closest seeded place with coordinates. `maxKm` keeps a fallback from
+ * Closest seeded place with coordinates. Cities and districts are more
+ * specific than a region, so they are preferred; regions remain the fallback
+ * for a dataset that only has the high level. `maxKm` keeps a fallback from
  * inventing a city for a point far outside the country.
  */
 export function nearestPlace(
@@ -274,8 +414,8 @@ export function nearestPlace(
   places: Place[],
   maxKm = Infinity,
 ): { place: Place; km: number } | null {
-  const regions = places.filter((place) => place.kind === "region");
-  const candidates = regions.length ? regions : places.filter((place) => place.kind === "city");
+  const detailed = places.filter((place) => place.kind === "district" || place.kind === "city");
+  const candidates = detailed.length ? detailed : places.filter((place) => place.kind === "region");
   let best: { place: Place; km: number } | null = null;
   for (const place of candidates) {
     if (!place.lat || !place.lng) continue;

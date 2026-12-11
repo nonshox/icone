@@ -71,7 +71,10 @@ export default function FeaturesPage() {
             <p className="eyebrow-brand">Imkoniyatlar</p>
             <h1 className="page-title text-balance">icone nima taklif qiladi</h1>
             <p className="max-w-2xl text-muted-foreground">
-              icone — O‘zbekistonda (Toshkent) yaratilgan mahalliy bron platformasi. Interfeys <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida ishlaydi, kirish esa <strong className="text-foreground">Telegram</strong> orqali oson (tez autentifikatsiya). Quyida asosiy imkoniyatlar bilan tanishing.
+              icone — O‘zbekistonda (Toshkent) yaratilgan mahalliy bron platformasi. Interfeys{" "}
+              <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida ishlaydi,
+              kirish esa <strong className="text-foreground">Telegram</strong> orqali oson (tez
+              autentifikatsiya). Quyida asosiy imkoniyatlar bilan tanishing.
             </p>
           </header>
 
@@ -82,9 +85,13 @@ export default function FeaturesPage() {
                 href={f.href}
                 className="group rounded-2xl border border-border bg-card p-6 transition-colors hover:bg-muted/30"
               >
-                <h2 className="text-lg font-semibold tracking-tight group-hover:underline">{f.title}</h2>
+                <h2 className="text-lg font-semibold tracking-tight group-hover:underline">
+                  {f.title}
+                </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
-                <span className="mt-4 inline-block text-sm font-medium text-foreground">Batafsil →</span>
+                <span className="mt-4 inline-block text-sm font-medium text-foreground">
+                  Batafsil →
+                </span>
               </Link>
             ))}
           </div>
@@ -93,7 +100,10 @@ export default function FeaturesPage() {
             <Link href="/book" className={cn(buttonVariants({ size: "lg" }), "rounded-xl")}>
               Bron qilishni boshlash
             </Link>
-            <Link href="/become-barber" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "rounded-xl")}>
+            <Link
+              href="/become-barber"
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "rounded-xl")}
+            >
               Sartarosh sifatida qo‘shilish
             </Link>
           </div>

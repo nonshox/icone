@@ -20,11 +20,7 @@ import {
 import { Empty, FormError, LoadingRows, message, panelClass, ToggleRow } from "./barber-ui";
 
 type FormState = {
-  city: string;
-  district: string;
-  cityId: string;
-  districtId: string;
-  regionId: string;
+  placeId: string;
   lat: string;
   lng: string;
   policy: string;
@@ -33,11 +29,7 @@ type FormState = {
 
 function stateFrom(chair: Barber): FormState {
   return {
-    city: chair.city ?? "",
-    district: chair.district ?? "",
-    cityId: (chair as { cityId?: string }).cityId ?? "",
-    districtId: (chair as { districtId?: string }).districtId ?? "",
-    regionId: (chair as { regionId?: string }).regionId ?? "",
+    placeId: chair.placeId ?? "",
     lat: chair.lat ? String(chair.lat) : "",
     lng: chair.lng ? String(chair.lng) : "",
     policy: chair.policy ?? "",
@@ -64,11 +56,7 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
     const lat = extra?.lat ?? (Number(form.lat) || 0);
     const lng = extra?.lng ?? (Number(form.lng) || 0);
     return {
-      city: form.city.trim(),
-      district: form.district.trim(),
-      cityId: form.cityId || undefined,
-      districtId: form.districtId || undefined,
-      regionId: form.regionId || undefined,
+      placeId: form.placeId || undefined,
       policy: form.policy.trim(),
       confirm: form.confirm,
       // Always include coordinates so map-pick and explicit clear are persisted.
@@ -145,34 +133,20 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
           <CardContent className="space-y-3">
             <LocationPicker
               value={{
-                city: form.city,
-                district: form.district,
-                cityId: form.cityId || undefined,
-                districtId: form.districtId || undefined,
-                regionId: form.regionId || undefined,
+                placeId: form.placeId,
                 lat: Number(form.lat) || 0,
                 lng: Number(form.lng) || 0,
               }}
               compact
               onChange={(patch) => {
-                if (patch.city !== undefined) set("city", patch.city);
-                if (patch.district !== undefined) set("district", patch.district);
-                if ((patch as { cityId?: string }).cityId !== undefined) {
-                  set("cityId", (patch as { cityId?: string }).cityId ?? "");
-                }
-                if ((patch as { districtId?: string }).districtId !== undefined) {
-                  set("districtId", (patch as { districtId?: string }).districtId ?? "");
-                }
-                if ((patch as { regionId?: string }).regionId !== undefined) {
-                  set("regionId", (patch as { regionId?: string }).regionId ?? "");
-                }
+                if (patch.placeId !== undefined) set("placeId", patch.placeId);
                 if (patch.lat !== undefined) set("lat", patch.lat.toFixed(6));
                 if (patch.lng !== undefined) set("lng", patch.lng.toFixed(6));
               }}
               onPick={saveLocation}
             />
             {Number(form.lat) === 0 || Number(form.lng) === 0 ? (
-              <p className="text-xs text-destructive">{t("location.useMapCenter")}</p>
+              <p className="text-xs text-destructive">{t("location.pinRequired")}</p>
             ) : null}
           </CardContent>
         </Card>
@@ -227,10 +201,10 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
                 onChange={(value) => setPref("reminder", value)}
               />
               <ToggleRow
-                id="pref-business"
-                label={t("work.settings.prefBusiness")}
-                checked={notificationPrefs.business}
-                onChange={(value) => setPref("business", value)}
+                id="pref-updates"
+                label={t("work.settings.prefUpdates")}
+                checked={notificationPrefs.updates}
+                onChange={(value) => setPref("updates", value)}
               />
             </CardContent>
           </Card>
