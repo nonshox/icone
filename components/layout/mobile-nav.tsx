@@ -19,17 +19,14 @@ import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
 
 import { T } from "@/components/i18n/t";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useMe } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
-import { navigationFor, type NavItem } from "@/lib/navigation-context";
+import { isNavItemActive, navigationFor } from "@/lib/navigation-context";
 import { cn } from "@/lib/utils";
 import { effectiveContext } from "@/lib/workspace";
+
+import { NavChildrenMenu } from "./nav-children-menu";
 
 type Icon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
@@ -50,12 +47,6 @@ const ICONS: Record<string, Icon> = {
   support: LifeBuoy,
 };
 
-function isActive(pathname: string, item: NavItem): boolean {
-  return item.exact
-    ? pathname === item.href
-    : pathname === item.href || pathname.startsWith(`${item.href}/`);
-}
-
 /** Mobile bottom tabs for the active context, with a More sheet for the rest. */
 function MobileNavInner() {
   const pathname = usePathname();
@@ -66,13 +57,11 @@ function MobileNavInner() {
   const mode = effectiveContext(pathname, me.data?.context);
   const workspace = me.data?.activeWorkspace ?? me.data?.workspaces?.[0] ?? null;
   const { mobile, more } =
-    mode === "barber" && !workspace
-      ? { mobile: [], more: [] }
-      : navigationFor({ mode, workspace });
+    mode === "barber" && !workspace ? { mobile: [], more: [] } : navigationFor({ mode, workspace });
 
   if (mobile.length === 0) return null;
 
-  const moreActive = more.some((item) => isActive(pathname, item));
+  const moreActive = more.some((item) => isNavItemActive(pathname, item));
 
   const tabClass = (active: boolean) =>
     cn(
@@ -85,11 +74,27 @@ function MobileNavInner() {
   return (
     <>
       <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-40 md:hidden">
-        <div className="glass-blur border-t border-border/80">
+        <div className="border-t border-border bg-background">
           <div className="mx-auto flex max-w-lg items-stretch gap-1 px-3 pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
             {mobile.map((item) => {
               const Icon = ICONS[item.key] ?? Home;
-              const active = isActive(pathname, item);
+              const active = isNavItemActive(pathname, item);
+
+              if (item.children?.length) {
+                return (
+                  <NavChildrenMenu
+                    key={item.key}
+                    item={item}
+                    active={active}
+                    align="center"
+                    side="top"
+                    showLabel={active}
+                    triggerClassName={tabClass(active)}
+                  />
+                );
+              }
+
+              if (!item.href) return null;
               return (
                 <Link
                   key={item.key}
@@ -120,9 +125,7 @@ function MobileNavInner() {
               >
                 <MoreHorizontal className="size-[18px] shrink-0" aria-hidden />
                 {moreActive ? (
-                  <span className="min-w-0 truncate text-[13px] font-medium">
-                    {t("nav.more")}
-                  </span>
+                  <span className="min-w-0 truncate text-[13px] font-medium">{t("nav.more")}</span>
                 ) : null}
               </button>
             ) : null}
@@ -141,11 +144,11 @@ function MobileNavInner() {
             <ul className="space-y-0.5">
               {more.map((item) => {
                 const Icon = ICONS[item.key] ?? Home;
-                const active = isActive(pathname, item);
+                const active = isNavItemActive(pathname, item);
                 return (
                   <li key={item.key}>
                     <Link
-                      href={item.href}
+                      href={item.href ?? "#"}
                       onClick={() => setMoreOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={cn(

@@ -3,22 +3,20 @@
 import { useMemo, useState } from "react";
 import {
   CalendarClock,
-  CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
-  History,
   Loader2,
   Phone,
   Plus,
   X,
   XCircle,
 } from "lucide-react";
-import Link from "next/link";
 import { toast } from "sonner";
 
 import { AppointmentEditor } from "@/components/barber/appointment-editor";
 import { T } from "@/components/i18n/t";
+import { NavChildrenMenu } from "@/components/layout/nav-children-menu";
 import { message } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -342,31 +340,22 @@ export function BarberDashboard({ workspaceId }: { workspaceId?: string } = {}) 
         </div>
 
         <div className="flex items-center gap-1.5">
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-9 flex-1 justify-center px-2.5 sm:flex-none"
-            aria-label={t("workspace.nav.appointments")}
-            render={<Link href="/workspace/appointments" />}
-          >
-            <History className="size-4" aria-hidden />
-            <span className="hidden sm:inline">
-              <T k="workspace.nav.appointments" />
-            </span>
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-9 flex-1 justify-center px-2.5 sm:flex-none"
-            aria-label={t("workspace.nav.schedule")}
-            render={<Link href="/workspace/schedule" />}
-          >
-            <CalendarDays className="size-4" aria-hidden />
-            <span className="hidden sm:inline">
-              <T k="workspace.nav.schedule" />
-            </span>
-          </Button>
+          <NavChildrenMenu
+            item={{
+              key: "manage",
+              labelKey: "workspace.nav.manage",
+              children: [
+                { key: "schedule", href: "/workspace/schedule", labelKey: "workspace.nav.schedule" },
+                { key: "services", href: "/workspace/services", labelKey: "workspace.nav.services" },
+                { key: "appointments", href: "/workspace/appointments", labelKey: "workspace.nav.appointments" },
+              ],
+            }}
+            active={false}
+            align="end"
+            showLabel
+            triggerClassName="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-sm font-medium transition-colors hover:bg-muted sm:flex-none"
+            contentClassName="min-w-44"
+          />
 
           <Button
             type="button"

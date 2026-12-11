@@ -886,6 +886,7 @@ export const ru: Record<string, string> = {
   "workspace.suspendedBody": "Свяжитесь с администратором, чтобы просмотреть или изменить данные.",
   "workspace.nav.label": "Разделы пространства",
   "workspace.nav.overview": "Записи",
+  "workspace.nav.manage": "Управление",
   "workspace.nav.appointments": "История",
   "workspace.nav.schedule": "Расписание",
   "workspace.nav.services": "Услуги",

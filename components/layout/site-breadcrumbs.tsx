@@ -112,6 +112,8 @@ export function SiteBreadcrumbs({ bareOnly = false }: { bareOnly?: boolean }) {
 
   const crumbs = buildCrumbs(pathname, t);
   const clean = pathname.split("?")[0].replace(/\/+$/, "") || "/";
+  // The home page is the root: no breadcrumb bar there.
+  if (clean === "/") return null;
   const isBareRoute = clean === "/sign-in" || clean === "/start";
   if (bareOnly !== isBareRoute) return null;
   const backHref = [...crumbs.slice(0, -1)].reverse().find((crumb) => crumb.href)?.href ?? "/";
@@ -154,7 +156,7 @@ export function SiteBreadcrumbs({ bareOnly = false }: { bareOnly?: boolean }) {
           <House aria-hidden />
         </Link>
 
-        <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
+        <nav aria-label={t("nav.breadcrumb")} className="min-w-0 flex-1">
           <ol className="flex items-center gap-1.5 overflow-hidden text-xs text-muted-foreground">
             {crumbs.map((crumb, i) => {
               if (i === 0) return null;

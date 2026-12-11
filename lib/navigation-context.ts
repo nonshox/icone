@@ -20,9 +20,11 @@ export type NavContext = AppContext;
 
 export type NavItem = {
   key: string;
-  href: string;
+  href?: string;
   labelKey: string;
   exact?: boolean;
+  /** A trigger menu instead of a direct link. */
+  children?: NavItem[];
 };
 
 export type NavSet = {
@@ -75,15 +77,9 @@ export function navigationFor(input: {
     const base = workspaceHref();
     const primary: NavItem[] = [
       { key: "overview", href: base, labelKey: "workspace.nav.overview", exact: true },
-      { key: "services", href: `${base}/services`, labelKey: "workspace.nav.services" },
       { key: "portfolio", href: `${base}/portfolio`, labelKey: "workspace.nav.portfolio" },
     ];
-    const byKey = new Map(primary.map((item) => [item.key, item]));
-    return {
-      primary,
-      mobile: ["overview", "services", "portfolio"].map((key) => byKey.get(key)!),
-      more: [],
-    };
+    return { primary, mobile: primary, more: [] };
   }
 
   return {
@@ -105,4 +101,15 @@ export function contextWorkspace(
   requested?: string | null,
 ): ContextWorkspace | null {
   return pickActiveWorkspace(workspaces, requested);
+}
+
+/** True when the item or one of its children matches the current route. */
+export function isNavItemActive(pathname: string, item: NavItem): boolean {
+  if (item.children?.length) {
+    return item.children.some((child) => isNavItemActive(pathname, child));
+  }
+  if (!item.href) return false;
+  return item.exact
+    ? pathname === item.href
+    : pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

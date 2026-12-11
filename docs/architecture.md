@@ -532,12 +532,12 @@ Two paths coexist:
 
 ## 16. Design system
 
-- Tailwind CSS v4 with theme tokens in `app/globals.css`; white and neutral
-  surfaces, neutral `brand` text, and a theme-aware blue `primary` accent for
-  primary actions, selected states and focus. `--radius: 0.875rem`; the existing
-  light/dark behavior is preserved through token swaps.
+- Tailwind CSS v4 with theme tokens in `app/globals.css`; light mode uses white
+  surfaces, theme-aware near-black foreground text, `#2563EB` primary actions,
+  `#E5E7EB` borders and `#F8FAFC` secondary surfaces. General text stays
+  neutral. Dark mode retains its existing tokens and the global no-shadow rule.
 - Surfaces use subtle borders, spacing and typography rather than shadows. The
-  glass utilities are reserved for overlays and sticky navigation surfaces.
+  glass utilities are reserved for transient overlays where transparency helps.
 - Shared typography utilities include `page-title`, `editorial-title` and
   `eyebrow`.
 - Fonts: Geist Sans/Mono, Instrument Serif (display).

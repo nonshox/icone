@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/use-t";
 import { useLocaleStore } from "@/lib/store/locale";
 
@@ -30,13 +29,13 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <Card className="border-border/70 ">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base">{title}</CardTitle>
-        {description ? <CardDescription>{description}</CardDescription> : null}
-      </CardHeader>
-      <CardContent className="pt-0">{children}</CardContent>
-    </Card>
+    <section className="min-w-0 border-t border-border pt-4">
+      <header className="mb-3 space-y-1">
+        <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground">{title}</h2>
+        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+      </header>
+      {children}
+    </section>
   );
 }
 

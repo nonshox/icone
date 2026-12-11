@@ -118,9 +118,9 @@ function ThemeToggle() {
     <Button
       type="button"
       variant="ghost"
-      size="icon-sm"
+      size="icon-xs"
       aria-label={t("nav.theme")}
-      className="size-7 shrink-0 rounded-md"
+      className="shrink-0 rounded-md"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       <Moon className="size-3.5 dark:hidden" aria-hidden />
@@ -244,9 +244,9 @@ export function ProfileMenu() {
           render={
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               aria-label={t("nav.signIn")}
-              className="size-9 rounded-full"
+              className="rounded-full"
             />
           }
         >
@@ -290,9 +290,9 @@ export function ProfileMenu() {
         render={
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             aria-label={t("profile.open")}
-            className="size-9 rounded-full"
+            className="rounded-full"
           />
         }
       >
@@ -343,15 +343,13 @@ export function ProfileMenu() {
         ) : null}
 
         <DropdownMenuGroup>
-          {mode !== "barber" ? (
-            <MenuLink
-              href="/account"
-              icon={CircleUserRound}
-              active={pathname === "/account" || pathname.startsWith("/account/")}
-            >
-              <T k="nav.account" />
-            </MenuLink>
-          ) : null}
+          <MenuLink
+            href="/account"
+            icon={CircleUserRound}
+            active={pathname === "/account" || pathname.startsWith("/account/")}
+          >
+            <T k="nav.account" />
+          </MenuLink>
           {mode === "barber" && activeWorkspace ? (
             <>
               <MenuLink

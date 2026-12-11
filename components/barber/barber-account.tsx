@@ -534,7 +534,7 @@ export function BarberAccount({
                     role="switch"
                     aria-checked={form.showPhone}
                     onClick={() => setForm((c) => ({ ...c, showPhone: !c.showPhone }))}
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showPhone ? "bg-brand border-brand" : "bg-muted border-border"}`}
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showPhone ? "bg-primary border-primary" : "bg-muted border-border"}`}
                   >
                     <span
                       className={`inline-block size-4 rounded-full bg-white  transition-transform ${form.showPhone ? "translate-x-5" : "translate-x-1"}`}
@@ -551,7 +551,7 @@ export function BarberAccount({
                     role="switch"
                     aria-checked={form.showTelegram}
                     onClick={() => setForm((c) => ({ ...c, showTelegram: !c.showTelegram }))}
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showTelegram ? "bg-brand border-brand" : "bg-muted border-border"}`}
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${form.showTelegram ? "bg-primary border-primary" : "bg-muted border-border"}`}
                   >
                     <span
                       className={`inline-block size-4 rounded-full bg-white  transition-transform ${form.showTelegram ? "translate-x-5" : "translate-x-1"}`}

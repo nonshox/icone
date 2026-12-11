@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { authorizedContexts, contextWorkspace, navigationFor } from "@/lib/navigation-context";
+import {
+  authorizedContexts,
+  contextWorkspace,
+  isNavItemActive,
+  navigationFor,
+} from "@/lib/navigation-context";
 
 const workspace = { id: "ws_1", slug: "ali-barber", name: "Ali Barber", state: "active" };
 const second = { id: "ws_2", slug: "second", name: "Second", state: "active" };
@@ -41,25 +46,29 @@ describe("navigationFor", () => {
     expect(nav.primary.map((item) => item.href)).toEqual(["/book", "/bookings"]);
     expect(nav.mobile.map((item) => item.href)).toEqual(["/book", "/bookings"]);
     expect(nav.more).toEqual([]);
-    expect(nav.primary.some((item) => item.href.startsWith("/workspace"))).toBe(false);
-    expect(nav.primary.some((item) => item.href.startsWith("/admin"))).toBe(false);
+    expect(nav.primary.some((item) => item.href?.startsWith("/workspace"))).toBe(false);
+    expect(nav.primary.some((item) => item.href?.startsWith("/admin"))).toBe(false);
   });
 
-  it("builds stable workspace navigation with portfolio and no profile page", () => {
+  it("keeps workspace navigation compact; Manage lives on the page", () => {
     const nav = navigationFor({ mode: "barber", workspace });
 
-    expect(nav.primary.map((item) => item.href)).toEqual([
-      "/workspace",
-      "/workspace/services",
-      "/workspace/portfolio",
-    ]);
-    expect(nav.primary.some((item) => item.href === "/workspace/appointments")).toBe(false);
-    expect(nav.primary.some((item) => item.href === "/workspace/schedule")).toBe(false);
-    expect(nav.primary.some((item) => item.href === "/workspace/customers")).toBe(false);
-    expect(nav.primary.some((item) => item.href === "/workspace/profile")).toBe(false);
-    expect(nav.primary.some((item) => item.href === "/workspace/settings")).toBe(false);
-    expect(nav.mobile.map((item) => item.key)).toEqual(["overview", "services", "portfolio"]);
+    expect(nav.primary.map((item) => item.key)).toEqual(["overview", "portfolio"]);
+    expect(nav.mobile.map((item) => item.key)).toEqual(["overview", "portfolio"]);
     expect(nav.more).toEqual([]);
+
+    const manage = {
+      key: "manage",
+      labelKey: "workspace.nav.manage",
+      children: [
+        { key: "schedule", href: "/workspace/schedule", labelKey: "workspace.nav.schedule" },
+        { key: "services", href: "/workspace/services", labelKey: "workspace.nav.services" },
+        { key: "appointments", href: "/workspace/appointments", labelKey: "workspace.nav.appointments" },
+      ],
+    };
+    expect(isNavItemActive("/workspace/services", manage)).toBe(true);
+    expect(isNavItemActive("/workspace/schedule", manage)).toBe(true);
+    expect(isNavItemActive("/workspace", manage)).toBe(false);
   });
 
   it("falls back to the customer navigation when a workspace is missing", () => {

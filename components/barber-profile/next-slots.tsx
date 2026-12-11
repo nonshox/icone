@@ -76,7 +76,7 @@ export function NextSlots({
                   className={cn(
                     "h-8 rounded-lg px-2.5 text-sm font-medium transition-colors",
                     day === date
-                      ? "bg-brand text-brand-foreground"
+                      ? "bg-primary text-primary-foreground"
                       : "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
                   )}
                 >

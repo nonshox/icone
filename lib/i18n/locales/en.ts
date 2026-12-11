@@ -887,6 +887,7 @@ export const en: Record<string, string> = {
   "workspace.suspendedBody": "Contact an administrator to view or change its data.",
   "workspace.nav.label": "Workspace sections",
   "workspace.nav.overview": "Bookings",
+  "workspace.nav.manage": "Manage",
   "workspace.nav.appointments": "History",
   "workspace.nav.schedule": "Schedule",
   "workspace.nav.services": "Services",

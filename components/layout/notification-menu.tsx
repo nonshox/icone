@@ -61,15 +61,15 @@ function SignedInNotifications() {
         render={
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             aria-label={t("nav.inbox")}
-            className="relative size-9 rounded-full"
+            className="relative rounded-full"
           />
         }
       >
         <Bell className="size-4" aria-hidden />
         {unread > 0 ? (
-          <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-foreground px-1 text-[10px] leading-4 font-semibold text-background">
+          <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] leading-4 font-semibold text-primary-foreground">
             {unread > 9 ? "9+" : unread}
           </span>
         ) : null}

@@ -281,8 +281,10 @@ test("keeps the selected barber context on the public home", async ({ page }) =>
 
   const nav = headerNav(page);
   await expect(nav.getByRole("link", { name: "Bronlar" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Jadval" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Portfolio" })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Boshqarish" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Xizmatlar" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Jadval" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Bron qilish" })).toHaveCount(0);
 
   await trigger(page).click();
@@ -294,7 +296,11 @@ test("keeps the selected barber context on the public home", async ({ page }) =>
   const settings = await content(page)
     .getByRole("menuitem", { name: "Sozlamalar" })
     .boundingBox();
+  const customers = await content(page)
+    .getByRole("menuitem", { name: "Mijozlar" })
+    .boundingBox();
   expect(settings!.y).toBeGreaterThan(account!.y);
+  expect(customers!.y).toBeGreaterThan(settings!.y);
 
   expect(errors).toEqual([]);
 });
@@ -477,6 +483,9 @@ test("customer desktop and mobile navigation stay customer-only", async ({ page 
   await mockApi(page, customerOnly);
   await page.goto("/");
 
+  // The home page is the breadcrumb root; its bar must not render.
+  await expect(page.getByRole("navigation", { name: "Yo'l" })).toHaveCount(0);
+
   const nav = headerNav(page);
   await expect(nav.getByRole("link", { name: "Bron qilish" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Tashriflarim" })).toBeVisible();
@@ -484,18 +493,18 @@ test("customer desktop and mobile navigation stay customer-only", async ({ page 
   expect(
     await page
       .locator("#discovery-query")
-      .evaluate((element) => getComputedStyle(element).borderTopWidth),
+      .evaluate((element) => getComputedStyle(element.closest("form")!).borderTopWidth),
   ).not.toBe("0px");
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = page.locator("nav.fixed");
-  await expect(mobile.getByRole("link", { name: "Bosh sahifa" })).toBeVisible();
   await expect(mobile.getByRole("link", { name: "Bron qilish" })).toBeVisible();
   await expect(mobile.getByRole("link", { name: "Tashriflarim" })).toBeVisible();
-  await expect(mobile.getByRole("button", { name: "Boshqa" })).toHaveCount(0);
+  await expect(mobile.getByRole("link", { name: "Boshqaruv" })).toHaveCount(0);
+  await expect(mobile.getByRole("button", { name: "Boshqa", exact: true })).toHaveCount(0);
 });
 
-test("barber mobile More exposes secondary workspace pages", async ({ page }) => {
+test("barber mobile navigation stays compact", async ({ page }) => {
   test.setTimeout(90_000);
   await mockApi(page, { ...session, context: "barber", home: "/workspace" });
   await page.goto("/");
@@ -503,16 +512,11 @@ test("barber mobile More exposes secondary workspace pages", async ({ page }) =>
 
   const mobile = page.locator("nav.fixed");
   await expect(mobile.getByRole("link", { name: "Bronlar" })).toBeVisible();
-  await expect(mobile.getByRole("link", { name: "Mijozlar" })).toBeVisible();
   await expect(mobile.getByRole("link", { name: "Portfolio" })).toBeVisible();
-
-  await mobile.getByRole("button", { name: "Boshqa" }).click();
-  const sheet = page.getByRole("dialog");
-  await expect(sheet.getByRole("link", { name: "Jadval" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Xizmatlar" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Portfolio" })).toHaveCount(0);
-  await expect(sheet.getByRole("link", { name: "Sozlamalar" })).toHaveCount(0);
-  await expect(sheet.getByRole("link", { name: "Profil" })).toHaveCount(0);
+  await expect(mobile.getByRole("button", { name: "Boshqarish" })).toHaveCount(0);
+  await expect(mobile.getByRole("link", { name: "Mijozlar" })).toHaveCount(0);
+  // Nothing is left for a More sheet in Barber context.
+  await expect(mobile.getByRole("button", { name: "Boshqa", exact: true })).toHaveCount(0);
 });
 
 test("admin mobile navigation includes Barbers", async ({ page }) => {
@@ -527,7 +531,7 @@ test("admin mobile navigation includes Barbers", async ({ page }) => {
     "/admin/barbers",
   );
 
-  await mobile.getByRole("button", { name: "Boshqa" }).click();
+  await mobile.getByRole("button", { name: "Boshqa", exact: true }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("link", { name: "Foydalanuvchilar" })).toBeVisible();
   await expect(sheet.getByRole("link", { name: "Jadval" })).toBeVisible();

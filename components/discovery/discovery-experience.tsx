@@ -37,8 +37,8 @@ export function DiscoveryExperience() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8">
-      <section className="py-6 sm:py-10 lg:py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8">
+      <section className="py-7 sm:py-10 lg:py-12">
         <div className="mx-auto max-w-3xl text-center">
           <p className="eyebrow">
             <T k="discovery.eyebrow" />
@@ -52,7 +52,7 @@ export function DiscoveryExperience() {
 
           <form
             onSubmit={search}
-            className="mx-auto mt-6 flex max-w-2xl flex-col gap-2 rounded-2xl border border-input bg-card p-2  sm:flex-row sm:items-center"
+            className="mx-auto mt-6 flex max-w-2xl flex-col gap-2 rounded-xl border border-border bg-card p-1.5 focus-within:border-primary/50 sm:flex-row sm:items-center"
           >
             <div className="relative min-w-0 flex-1">
               <Label htmlFor="discovery-query" className="sr-only">
@@ -68,12 +68,12 @@ export function DiscoveryExperience() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t("discovery.servicePlaceholder")}
-                className="h-12 rounded-xl border border-input bg-background pr-4 pl-11 text-[15px]  focus-visible:ring-2 sm:h-13"
+                className="h-11 rounded-lg border-0 bg-transparent pr-4 pl-11 text-[15px] focus-visible:ring-0 sm:h-12"
               />
             </div>
             <Button
               type="submit"
-              className="h-12 w-full shrink-0 rounded-xl px-7 text-[15px] font-medium sm:h-13 sm:w-auto"
+              className="h-11 w-full shrink-0 rounded-lg px-6 text-sm font-medium sm:h-12 sm:w-auto"
             >
               <T k="common.search" />
             </Button>
@@ -81,7 +81,7 @@ export function DiscoveryExperience() {
 
           <nav
             aria-label={t("discovery.browseServices")}
-            className="mt-5 flex flex-wrap justify-center gap-2"
+            className="mt-4 flex flex-wrap justify-center gap-1.5"
           >
             {SERVICES.map(({ value, key }) => (
               <Link
@@ -89,7 +89,7 @@ export function DiscoveryExperience() {
                 href={`/book?service=${encodeURIComponent(value)}`}
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "h-9 rounded-full px-4 font-normal text-muted-foreground hover:text-foreground",
+                  "h-8 rounded-full px-3 text-xs font-normal text-muted-foreground hover:text-foreground",
                 )}
               >
                 <T k={key} />
@@ -127,7 +127,7 @@ export function DiscoveryExperience() {
           </Link>
         </div>
 
-        <div className="mt-4 min-h-[260px]">
+        <div className="mt-4">
           {featured.isPending ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <LoadingRows count={3} rowClassName="min-h-[220px] rounded-2xl" />
@@ -147,15 +147,15 @@ export function DiscoveryExperience() {
               ))}
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+            <p className="py-5 text-sm text-muted-foreground">
               <T k="search.empty" />
             </p>
           )}
         </div>
       </section>
 
-      <section className="border-t border-border/80 pt-8 sm:pt-10">
-        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:p-8">
+      <section className="border-t border-border pt-6 sm:pt-8">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div className="max-w-xl">
             <h2 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
               <T k="discovery.forBarbersTitle" />

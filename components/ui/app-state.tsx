@@ -43,14 +43,14 @@ export function EmptyState({
       role="status"
       aria-live="polite"
       className={cn(
-        "flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border/80 bg-card/50 px-5 py-10 sm:items-center sm:text-center",
+        "flex flex-col items-start gap-2 px-1 py-6 sm:items-center sm:text-center",
         className,
       )}
     >
       {icon ? (
         <span
           aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-brand-strong"
+          className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground"
         >
           {icon}
         </span>
@@ -110,14 +110,14 @@ export function LoadingRows({
   return (
     <div
       className={cn(
-        "flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-2xl border border-border/70 bg-card/40 px-6 py-10 text-center",
+        "flex min-h-36 flex-col items-center justify-center gap-2 px-4 py-8 text-center",
         className,
         rowClassName,
       )}
       aria-busy="true"
       aria-live="polite"
     >
-      <div className="grid size-10 place-items-center rounded-full bg-muted text-muted-foreground">
+      <div className="grid size-9 place-items-center rounded-lg bg-secondary text-muted-foreground">
         <Loader2 className="size-5 animate-spin" aria-hidden />
       </div>
       <p className="text-sm text-muted-foreground">

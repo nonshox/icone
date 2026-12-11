@@ -14,8 +14,13 @@ Keep backgrounds, cards, borders, general foreground text and the `brand` text
 tokens neutral and theme-aware. Use the existing `primary` tokens for primary
 actions, selected navigation and controls, and focus indicators. Maintain white
 light-mode surfaces, current dark-mode behavior, subtle borders and the
-no-shadow rule. Use glass utilities selectively for surfaces that benefit from
-transparency, such as sticky navigation and overlays.
+no-shadow rule. Use glass utilities selectively for transient overlays where
+transparency helps preserve context.
+
+Light mode uses `#FFFFFF` main surfaces, `#111111` theme-aware foreground text,
+`#2563EB` for primary emphasis, `#E5E7EB` borders and `#F8FAFC` for secondary
+surfaces. Accent and muted surfaces stay neutral. Use blue sparingly for primary
+actions, selected states and focus; headings and decorative icons remain neutral.
 
 ## Consequences
 

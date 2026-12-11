@@ -102,7 +102,7 @@ export function DashboardView() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
         <Section title={<T k="admin.byStatus" />}>
           {statusRows.length === 0 ? (
             <EmptyState>
@@ -157,7 +157,7 @@ export function DashboardView() {
         </Section>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
         <Section title={<T k="admin.popularServices" />}>
           {services.length === 0 ? (
             <EmptyState>
