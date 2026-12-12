@@ -246,76 +246,44 @@ export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="shrink-0"
-            aria-label={t("common.previous")}
-            onClick={() => shiftDay(-1)}
-          >
-            <ChevronLeft className="size-4" aria-hidden />
-          </Button>
-          <div className="flex h-9 min-w-0 flex-1 items-center rounded-md border border-input bg-background">
-            <DatePicker
-              value={day}
-              onChange={(value) => setDate(value || today)}
-              className="h-full min-w-0 flex-1 overflow-hidden border-0 bg-transparent px-2.5"
-            />
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="shrink-0"
-            aria-label={t("common.next")}
-            onClick={() => shiftDay(1)}
-          >
-            <ChevronRight className="size-4" aria-hidden />
-          </Button>
-        </div>
+      <div className="flex items-center justify-end gap-1.5">
+        <NavChildrenMenu
+          item={{
+            key: "manage",
+            labelKey: "workspace.nav.manage",
+            children: [
+              {
+                key: "schedule",
+                href: "/workspace/schedule",
+                labelKey: "workspace.nav.schedule",
+              },
+              {
+                key: "services",
+                href: "/workspace/services",
+                labelKey: "workspace.nav.services",
+              },
+            ],
+          }}
+          active={false}
+          align="end"
+          triggerClassName="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-sm font-medium transition-colors hover:bg-muted"
+          contentClassName="min-w-44"
+        />
 
-        <div className="flex items-center gap-1.5">
-          <NavChildrenMenu
-            item={{
-              key: "manage",
-              labelKey: "workspace.nav.manage",
-              children: [
-                {
-                  key: "schedule",
-                  href: "/workspace/schedule",
-                  labelKey: "workspace.nav.schedule",
-                },
-                {
-                  key: "services",
-                  href: "/workspace/services",
-                  labelKey: "workspace.nav.services",
-                },
-              ],
-            }}
-            active={false}
-            align="end"
-            triggerClassName="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-sm font-medium transition-colors hover:bg-muted"
-            contentClassName="min-w-44"
-          />
-
-          <Button
-            type="button"
-            size="sm"
-            className="h-9 flex-1 justify-center px-2.5 sm:flex-none"
-            onClick={() => openWalkIn()}
-          >
-            <Plus className="size-4" aria-hidden />
-            <span className="hidden sm:inline">
-              <T k="walkin.register" />
-            </span>
-            <span className="sm:hidden">
-              <T k="common.add" />
-            </span>
-          </Button>
-        </div>
+        <Button
+          type="button"
+          size="sm"
+          className="h-9 flex-1 justify-center px-2.5 sm:flex-none"
+          onClick={() => openWalkIn()}
+        >
+          <Plus className="size-4" aria-hidden />
+          <span className="hidden sm:inline">
+            <T k="walkin.register" />
+          </span>
+          <span className="sm:hidden">
+            <T k="common.add" />
+          </span>
+        </Button>
       </div>
 
       {agenda.isPending ? (
@@ -399,12 +367,42 @@ export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
 
           <section className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-medium">
-                <T k="work.dashboard.todaySchedule" />
-              </h2>
+              <div
+                role="group"
+                aria-label={t("work.dashboard.todaySchedule")}
+                className="flex min-w-0 flex-1 items-center gap-1.5 sm:max-w-xs"
+              >
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="shrink-0"
+                  aria-label={t("common.previous")}
+                  onClick={() => shiftDay(-1)}
+                >
+                  <ChevronLeft className="size-4" aria-hidden />
+                </Button>
+                <div className="flex h-9 min-w-0 flex-1 items-center rounded-md border border-input bg-background">
+                  <DatePicker
+                    value={day}
+                    onChange={(value) => setDate(value || today)}
+                    className="h-full min-w-0 flex-1 overflow-hidden border-0 bg-transparent px-2.5"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="shrink-0"
+                  aria-label={t("common.next")}
+                  onClick={() => shiftDay(1)}
+                >
+                  <ChevronRight className="size-4" aria-hidden />
+                </Button>
+              </div>
               <Link
                 href="/workspace/appointments"
-                className="inline-flex items-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                className="inline-flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
                 <T k="work.dashboard.viewCalendar" />
                 <ChevronRight className="size-3.5" aria-hidden />
