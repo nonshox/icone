@@ -49,7 +49,8 @@ export function WorkspacePage({
 }: {
   path: string;
   searchParams: Promise<{ legacy?: string }>;
-  titleKey: string;
+  /** Omit on pages that start directly with their content. */
+  titleKey?: string;
   descriptionKey?: string;
   children: (workspace: Awaited<ReturnType<typeof prepareWorkspacePage>>["workspace"]) => ReactNode;
 }) {
@@ -59,11 +60,15 @@ export function WorkspacePage({
         <WorkspaceGate path={path} searchParams={searchParams}>
           {(workspace) => (
             <>
-              <PageHeader
-                title={<T k={titleKey} />}
-                description={descriptionKey ? <T k={descriptionKey} /> : undefined}
-              />
-              <div className="mt-6">{children(workspace)}</div>
+              {titleKey || descriptionKey ? (
+                <PageHeader
+                  title={titleKey ? <T k={titleKey} /> : undefined}
+                  description={descriptionKey ? <T k={descriptionKey} /> : undefined}
+                />
+              ) : null}
+              <div className={titleKey || descriptionKey ? "mt-6" : undefined}>
+                {children(workspace)}
+              </div>
             </>
           )}
         </WorkspaceGate>
