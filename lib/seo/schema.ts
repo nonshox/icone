@@ -28,7 +28,7 @@ export function organizationSchema(site = SITE_URL): JsonLdNode {
       height: 512,
     },
     description:
-      "O'zbekistonda sartarosh topish va onlayn bron qilish platformasi. Barber discovery and online booking across Uzbekistan.",
+      "O'zbekistonda sartarosh topish va onlayn bron qilish platformasi. Barber discovery and online booking in Uzbekistan, starting in Tashkent.",
     areaServed: [
       { "@type": "Country", name: "Uzbekistan" },
       { "@type": "City", name: "Tashkent" },

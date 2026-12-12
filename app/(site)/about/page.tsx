@@ -37,6 +37,7 @@ const explore = [
   { href: "/help", k: "about.links.help" },
   { href: "/support", k: "about.links.support" },
   { href: "/become-barber", k: "about.links.become" },
+  { href: "/brand", k: "nav.brand" },
   { href: "/legal/terms", k: "about.links.terms" },
   { href: "/legal/privacy", k: "about.links.privacy" },
 ] as const;

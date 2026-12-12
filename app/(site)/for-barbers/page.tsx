@@ -61,6 +61,38 @@ export default function ForBarbersSeoPage() {
             <li>Profil va portfolio bilan ishonch va ko‘rinishni oshirish</li>
             <li>Telegram integratsiyasi orqali tez aloqa va eslatmalar oqimi</li>
           </ul>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                title: "Komissiya yo‘q",
+                body: "Hozircha icone bron uchun komissiya olmaydi.",
+              },
+              {
+                title: "Onlayn to‘lov yo‘q",
+                body: "Mijoz sartaroshga to‘g‘ridan-to‘g‘ri to‘laydi.",
+              },
+              {
+                title: "Narx aniq",
+                body: "Ko‘rsatilgan narx — stulda to‘lanadigan haqiqiy summa.",
+              },
+            ].map((item) => (
+              <div key={item.title} className="rounded-xl border border-border bg-card px-4 py-3">
+                <p className="text-sm font-medium">{item.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.body}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Tafsilotlar:{" "}
+            <Link href="/help" className="font-medium text-brand-strong hover:underline">
+              Yordam
+            </Link>{" "}
+            va{" "}
+            <Link href="/legal/terms" className="font-medium text-brand-strong hover:underline">
+              Foydalanish shartlari
+            </Link>
+            .
+          </p>
           <div className="flex flex-wrap gap-3 pt-4">
             <Link
               href="/become-barber"

@@ -198,6 +198,40 @@ export default function BrandPage() {
             </ul>
           </section>
 
+          <section className="space-y-3 rounded-2xl border border-border bg-card p-6">
+            <h2 className="text-xl font-semibold tracking-tight">Kompaniya haqida</h2>
+            <dl className="grid gap-4 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="font-medium text-foreground">Nima?</dt>
+                <dd className="mt-1 text-muted-foreground">
+                  Onlayn sartarosh bron platformasi (marketplace) — jismoniy salon emas.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-foreground">Qayerda?</dt>
+                <dd className="mt-1 text-muted-foreground">
+                  O‘zbekiston. Hozircha sartaroshlar asosan Toshkentda.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-foreground">To‘lov modeli</dt>
+                <dd className="mt-1 text-muted-foreground">
+                  Onlayn to‘lov yo‘q: mijoz sartaroshga to‘g‘ridan-to‘g‘ri to‘laydi. Hozircha
+                  platforma komissiya olmaydi.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-foreground">Aloqa</dt>
+                <dd className="mt-1 text-muted-foreground">
+                  <Link href="/support" className="font-medium text-brand-strong hover:underline">
+                    Support sahifasi
+                  </Link>{" "}
+                  yoki Telegram bot orqali.
+                </dd>
+              </div>
+            </dl>
+          </section>
+
           <section className="space-y-4 rounded-2xl border border-border bg-card p-6">
             <h2 className="text-xl font-semibold tracking-tight">Tez-tez so‘raladigan savollar</h2>
             <div className="space-y-4">

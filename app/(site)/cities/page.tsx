@@ -18,7 +18,7 @@ const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 const faqs = [
   {
     q: "icone qaysi shaharlarda ishlaydi?",
-    a: "icone O‘zbekiston bo‘ylab ishlaydi. Hozircha Toshkent va yirik shaharlar uchun sahifalar tayyorlangan; ko‘proq hududlar qo‘shilmoqda.",
+    a: "icone O'zbekiston uchun yaratilgan. Hozircha sartaroshlar asosan Toshkentda; boshqa shahar sahifasi o'sha shaharda tasdiqlangan sartarosh paydo bo'lganda indekslanadi. Shahar sahifasida mavjud sartaroshlar ko'rsatiladi.",
   },
   {
     q: "Sartaroshga yozilish uchun qanday kirish kerak?",

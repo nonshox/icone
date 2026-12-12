@@ -34,8 +34,12 @@ export async function GET() {
 ## What icone is
 - A marketplace connecting customers with independent barbers in Uzbekistan.
 - Customers choose a barber, service and time; availability, duration and price are resolved by the server from the barber's schedule and service menu.
-- No online payment and no platform fee: the customer pays the barber directly.
+- No online payment and no platform fee: the customer pays the barber directly; the listed price is what the customer pays.
 - Professionals get a public profile (/b/{slug}), portfolio, service menu, schedule, agenda, customers and analytics.
+
+## Scope and languages
+- Supply is currently concentrated in Tashkent. City pages are only published and indexed when at least one real professional is listed there.
+- The interface is Uzbek (default), Russian and English. There are no separate per-language URLs yet; server HTML and metadata are Uzbek.
 
 ## Core pages
 - [Home](${site}/): Discover barbers, services and live profiles; search + service shortcuts.
