@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageMain } from "@/components/layout/page-main";
 import { buttonVariants } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: { absolute: "Uch tilli interfeys — o‘zbek, rus, ingliz | icone" },
+export const metadata = pageMetadata({
+  path: "/features/multi-language",
+  title: "Uch tilli interfeys — o‘zbek, rus, ingliz | icone",
   description:
     "icone sayti va ilovasi o‘zbek, rus va ingliz tillarida. Tilni menyudan tanlang — barcha asosiy sahifalar tarjima qilingan.",
-  alternates: { canonical: "/features/multi-language" },
-};
+});
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { GET as rss } from "@/app/rss.xml/route";
 import { pageMetadata, PRIVATE_ROBOTS, routeMetadata } from "@/lib/metadata";
 import { barbersInCity, getCitySeo, matchesCity } from "@/lib/seo/cities";
 import {
@@ -9,7 +10,9 @@ import {
   readingMinutes,
   relatedPosts,
 } from "@/lib/seo/blog";
+import { BRAND } from "@/lib/seo/brand";
 import { breadcrumbSchema, brandSchema, organizationSchema, websiteSchema } from "@/lib/seo/schema";
+import { PUBLIC_SERVICES } from "@/lib/seo/services";
 import { absoluteUrl, SITE_URL } from "@/lib/seo/site";
 
 describe("site URLs", () => {
@@ -27,6 +30,19 @@ describe("metadata", () => {
     expect(meta.alternates?.canonical).toBe(`${SITE_URL}/book`);
     expect(meta.robots).toMatchObject({ index: true, follow: true });
     expect(meta.openGraph?.url).toBe(`${SITE_URL}/book`);
+    // No explicit image: the app/opengraph-image file convention supplies it.
+    expect(meta.openGraph?.images).toBeUndefined();
+  });
+
+  it("keeps an explicit image absolute when a page provides one", () => {
+    const meta = pageMetadata({
+      path: "/services/fade-soch-turmagi",
+      title: "Fade",
+      description: "...",
+      image: { url: "/services/fade-soch-turmagi.jpg", alt: "Fade" },
+    });
+    const images = meta.openGraph?.images;
+    expect(JSON.stringify(images)).toContain(`${SITE_URL}/services/fade-soch-turmagi.jpg`);
   });
 
   it("never emits hreflang for a single shared URL", () => {
@@ -133,5 +149,34 @@ describe("blog registry", () => {
     const local = postsInCategory("local");
     expect(local.every((post) => post.category === "local")).toBe(true);
     expect(postsInCategory("business")).toEqual([]);
+  });
+
+  it("exposes the published blog as an RSS feed", async () => {
+    const xml = await rss().text();
+    expect(xml).toContain('<rss version="2.0"');
+    for (const post of BLOG_POSTS) {
+      expect(xml).toContain(`${SITE_URL}${blogPostPath(post.slug)}`);
+    }
+    expect(xml.trim().endsWith("</rss>")).toBe(true);
+  });
+});
+
+describe("brand and service content", () => {
+  it("keeps brand aliases unique", () => {
+    expect(new Set(BRAND.aliases).size).toBe(BRAND.aliases.length);
+    expect(BRAND.aliases).toContain("icon");
+  });
+
+  it("gives every service real, unique FAQ content", () => {
+    const questions = new Set<string>();
+    for (const service of PUBLIC_SERVICES) {
+      expect(service.faqs.length).toBeGreaterThanOrEqual(2);
+      for (const faq of service.faqs) {
+        expect(faq.q.length).toBeGreaterThan(10);
+        expect(faq.a.length).toBeGreaterThan(40);
+        expect(questions.has(faq.q)).toBe(false);
+        questions.add(faq.q);
+      }
+    }
   });
 });

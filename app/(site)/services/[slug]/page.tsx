@@ -4,17 +4,18 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { T } from "@/components/i18n/t";
 import { PageMain } from "@/components/layout/page-main";
+import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { routeMetadata } from "@/lib/metadata";
+import { pageMetadata, routeMetadata } from "@/lib/metadata";
 import { BLOG_POSTS, blogPostPath } from "@/lib/seo/blog";
 import { getPublicService, PUBLIC_SERVICES } from "@/lib/seo/services";
+import { SITE_URL } from "@/lib/seo/site";
 import { cn } from "@/lib/utils";
-import { JsonLd } from "@/components/seo/json-ld";
 
 type Props = { params: Promise<{ slug: string }> };
 
-const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
+const site = SITE_URL;
 
 /** Next16 Cache Components: `params` (URL data) read in async page; allow blocking instead of warning. */
 export const instant = false;
@@ -32,32 +33,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       titleKey: "meta.services.title",
       descriptionKey: "meta.services.description",
     });
-  const canonical = `${site}/services/${service.slug}`;
-  const image = `${site}${service.image}`;
-  return {
-    title: { absolute: service.title },
+  return pageMetadata({
+    path: `/services/${service.slug}`,
+    title: service.title,
     description: service.description,
-    alternates: { canonical },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
+    image: {
+      url: service.image,
+      width: 1200,
+      height: 630,
+      alt: service.imageAlt,
     },
-    openGraph: {
-      type: "website",
-      title: service.title,
-      description: service.description,
-      url: canonical,
-      siteName: "icone",
-      images: [{ url: image, width: 1200, height: 630, alt: service.imageAlt }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: service.title,
-      description: service.description,
-      images: [image],
-    },
-  };
+  });
 }
 
 /** Old service slugs -> new Uzbek barbering slugs (keep search equity; not duplicate pages). */
@@ -90,6 +76,8 @@ export default async function ServicePage({ params }: Props) {
   const relatedArticles = [...BLOG_POSTS]
     .sort((a, b) => Number(b.category === preferred) - Number(a.category === preferred))
     .slice(0, 2);
+  const bookingHref = `/book?service=${encodeURIComponent(service.category)}`;
+
   return (
     <div className="flex flex-1 flex-col">
       <JsonLd
@@ -112,8 +100,17 @@ export default async function ServicePage({ params }: Props) {
             image: `${site}${service.image}`,
             description: service.intro,
             provider: { "@type": "Organization", name: "icone", url: site },
-            areaServed: { "@type": "City", name: "Tashkent" },
+            areaServed: { "@type": "Country", name: "Uzbekistan" },
             availableChannel: { "@type": "ServiceChannel", serviceUrl: `${site}/book` },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: service.faqs.map((faq) => ({
+              "@type": "Question",
+              name: faq.q,
+              acceptedAnswer: { "@type": "Answer", text: faq.a },
+            })),
           },
         ]}
       />
@@ -135,9 +132,15 @@ export default async function ServicePage({ params }: Props) {
           </p>
           <h1 className="page-title">{name}</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">{service.intro}</p>
-          <div className="pt-2">
-            <Link href="/book" className={cn(buttonVariants(), "rounded-xl")}>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link href={bookingHref} className={cn(buttonVariants(), "rounded-xl")}>
               <T k="services.book" />
+            </Link>
+            <Link
+              href="/barbers"
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-xl")}
+            >
+              <T k="nav.barbers" />
             </Link>
           </div>
         </div>
@@ -155,6 +158,20 @@ export default async function ServicePage({ params }: Props) {
               ))}
             </CardContent>
           </Card>
+        </section>
+
+        <section className="mt-10">
+          <h2 className="text-xl font-semibold tracking-tight">
+            <T k="services.faqTitle" />
+          </h2>
+          <div className="mt-4 divide-y divide-border/60 rounded-2xl border border-border bg-card px-5">
+            {service.faqs.map((faq) => (
+              <div key={faq.q} className="py-4">
+                <h3 className="text-sm font-medium">{faq.q}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{faq.a}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className="mt-10">
@@ -221,7 +238,7 @@ export default async function ServicePage({ params }: Props) {
             <T k="services.ctaBody" />
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/book" className={cn(buttonVariants(), "rounded-xl")}>
+            <Link href={bookingHref} className={cn(buttonVariants(), "rounded-xl")}>
               <T k="nav.book" />
             </Link>
             <Link

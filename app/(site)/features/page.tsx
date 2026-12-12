@@ -1,24 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageMain } from "@/components/layout/page-main";
 import { buttonVariants } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: { absolute: "icone imkoniyatlari — O‘zbek mahalliy, Telegram, uch til" },
+export const metadata = pageMetadata({
+  path: "/features",
+  title: "icone imkoniyatlari — O‘zbek mahalliy, Telegram, uch til",
   description:
     "icone imkoniyatlari: O‘zbekistonda yaratilgan platforma, uch tilda (o‘zbek, rus, ingliz), Telegram orqali oson kirish va onlayn bron, sartaroshlar uchun ish paneli.",
-  alternates: { canonical: "/features" },
-  openGraph: {
-    type: "website",
-    title: "icone imkoniyatlari",
-    description:
-      "O‘zbek mahalliy bron platformasi: Telegram integratsiyasi, oson autentifikatsiya, uch til va to‘liq imkoniyatlar.",
-    url: "/features",
-  },
-};
+});
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 

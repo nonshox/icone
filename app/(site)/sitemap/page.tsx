@@ -162,6 +162,12 @@ export default function SitemapPage() {
                 </a>{" "}
                 — AI qidiruv tizimlari uchun qisqa indeks.
               </li>
+              <li>
+                <a href="/rss.xml" className="font-medium text-brand-strong hover:underline">
+                  /rss.xml
+                </a>{" "}
+                — blog maqolalari RSS oqimi.
+              </li>
             </ul>
           </section>
         </div>

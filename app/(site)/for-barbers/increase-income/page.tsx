@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageMain } from "@/components/layout/page-main";
 import { buttonVariants } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: { absolute: "Sartaroshlar daromadini oshirish | icone orqali online bron" },
+export const metadata = pageMetadata({
+  path: "/for-barbers/increase-income",
+  title: "Sartaroshlar daromadini oshirish | icone orqali online bron",
   description:
     "Sartaroshlar uchun: online bron, kam bo‘sh vaqt, ko‘proq mijoz va aniq jadval bilan daromadni oshiring. icone — O‘zbekistonda, Telegram integratsiyasi, uch til.",
-  alternates: { canonical: "/for-barbers/increase-income" },
-};
+});
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 

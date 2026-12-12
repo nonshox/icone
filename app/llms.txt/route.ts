@@ -43,7 +43,7 @@ export async function GET() {
 - [Barbers](${site}/barbers): Public professional directory.
 - [Services](${site}/services): Public service pages.
 - [Cities](${site}/cities): Location landing pages; a city is indexable only when real professionals are listed there.
-- [Blog](${site}/blogs): Practical barber and grooming guides.
+- [Blog](${site}/blogs): Practical barber and grooming guides. RSS: ${site}/rss.xml.
 - [Brand](${site}/brand): Name, meaning and spelling variants.
 - [Site map](${site}/sitemap): Human-readable index of public pages.
 - [Become a barber](${site}/become-barber): Signed-in customer creates a pending barber profile for admin approval.

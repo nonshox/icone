@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BlogIndexView } from "@/components/blog/blog-index-view";
@@ -10,11 +11,19 @@ import { BLOG_CATEGORIES, BLOG_POSTS, blogCategoryPath, blogPostPath } from "@/l
 import { SITE_URL } from "@/lib/seo/site";
 import { cn } from "@/lib/utils";
 
-export const metadata = routeMetadata({
+const baseMetadata = routeMetadata({
   path: "/blogs",
   titleKey: "meta.blog.title",
   descriptionKey: "meta.blog.description",
 });
+
+export const metadata: Metadata = {
+  ...baseMetadata,
+  alternates: {
+    ...baseMetadata.alternates,
+    types: { "application/rss+xml": "/rss.xml" },
+  },
+};
 
 export default function BlogsPage() {
   const site = SITE_URL;

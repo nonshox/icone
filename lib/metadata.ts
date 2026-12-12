@@ -83,7 +83,7 @@ export function pageMetadata({
         height: image.height ?? DEFAULT_OG_IMAGE.height,
         alt: image.alt ?? title,
       }
-    : { ...DEFAULT_OG_IMAGE, url: absoluteUrl(DEFAULT_OG_IMAGE.url) };
+    : null;
 
   // Several registry titles already carry the brand ("… | icone"). Applying
   // the root "%s · icone" template to those would duplicate it, so a title that
@@ -106,7 +106,7 @@ export function pageMetadata({
             title,
             description,
             url: canonical,
-            images: [ogImage],
+            ...(ogImage ? { images: [ogImage] } : {}),
             ...(publishedTime ? { publishedTime } : {}),
             ...(modifiedTime ? { modifiedTime } : {}),
           },
@@ -114,7 +114,7 @@ export function pageMetadata({
             card: "summary_large_image" as const,
             title,
             description,
-            images: [ogImage.url],
+            ...(ogImage ? { images: [ogImage.url] } : {}),
           },
         }),
   };

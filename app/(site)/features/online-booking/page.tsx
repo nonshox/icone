@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageMain } from "@/components/layout/page-main";
 import { buttonVariants } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: { absolute: "Onlayn sartarosh bron qilish — icone imkoniyati" },
+export const metadata = pageMetadata({
+  path: "/features/online-booking",
+  title: "Onlayn sartarosh bron qilish — icone imkoniyati",
   description:
     "icone orqali sartaroshni tanlang, xizmat va bo‘sh vaqtni ko‘ring, Telegram bilan tezda bron qiling. Toshkentdagi mustaqil sartaroshlar uchun qulay tizim.",
-  alternates: { canonical: "/features/online-booking" },
-};
+});
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 

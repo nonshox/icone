@@ -406,6 +406,237 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "fade-turlari-low-mid-high-skin",
+    status: "published",
+    published: "2026-12-12",
+    author: "icone",
+    category: "hair",
+    tags: ["fade", "soch turmagi", "Toshkent"],
+    title: {
+      en: "Low, mid or high fade? How to choose",
+      ru: "Low, mid или high fade? Как выбрать",
+      uz: "Low, mid yoki high fade? Qanday tanlash",
+    },
+    description: {
+      en: "Fade types explained: low, mid, high and skin fade, who each suits and how much maintenance they need. Book a fade in Tashkent on icone.",
+      ru: "Виды фейда: low, mid, high и skin fade, кому подходит и сколько ухода требует каждый. Запишитесь на фейд в Ташкенте на icone.",
+      uz: "Fade turlari: low, mid, high va skin fade, qaysi biri kimga mos va qancha parvarish talab qiladi. Toshkentda icone orqali fade olishga yoziling.",
+    },
+    intro: {
+      en: "A fade is the transition between very short sides and a longer top. The type name is simply where that transition starts. Choosing one is a short conversation about your hair, your face and how often you want to visit a barber.",
+      ru: "Фейд — это переход от очень коротких боков к более длинному верху. Название типа означает, где начинается этот переход. Выбор — короткий разговор о волосах, лице и том, как часто вы готовы ходить к барберу.",
+      uz: "Fade — juda qisqa yonlardan uzunroq tepaga o‘tish. Tur nomi shu o‘tish qayerdan boshlanishini bildiradi. Tanlov sochingiz, yuzingiz va sartaroshga qanchalik tez-tez borishingiz haqidagi qisqa suhbatdir.",
+    },
+    sections: [
+      {
+        heading: { en: "What a fade actually is", ru: "Что такое фейд", uz: "Fade aslida nima?" },
+        paragraphs: [
+          {
+            en: "The barber uses clippers with different guards to blend the hair from short at the bottom to longer at the top. A good fade has no visible line: the length changes gradually.",
+            ru: "Барбер машинкой с разными насадками сводит волосы от коротких внизу к более длинным сверху. Хороший фейд не имеет видимой линии: длина меняется постепенно.",
+            uz: "Sartarosh turli nasadkalar bilan sochni pastda qisqa, tepada uzunroq qilib aralashtiradi. Yaxshi fadeda ko‘rinadigan chiziq bo‘lmaydi: uzunlik asta-sekin o‘zgaradi.",
+          },
+          {
+            en: "The same haircut can look completely different depending on where the fade starts, so agree on the type before the clippers start.",
+            ru: "Одна и та же стрижка выглядит по-разному в зависимости от того, где начинается фейд, поэтому договоритесь о типе заранее.",
+            uz: "Bir xil turmak fade qayerdan boshlanishiga qarab butunlay boshqacha ko‘rinadi, shuning uchun mashina boshlanishidan oldin turini kelishib oling.",
+          },
+        ],
+      },
+      {
+        heading: { en: "Low fade", ru: "Low fade", uz: "Low fade" },
+        paragraphs: [
+          {
+            en: "The transition starts just above the ear. It is the most conservative option, works in any workplace and grows out gracefully. If it is your first fade, start here.",
+            ru: "Переход начинается чуть выше уха. Самый консервативный вариант: уместен в любой обстановке и аккуратно отрастает. Для первого фейда начните с него.",
+            uz: "O‘tish quloq ustidan boshlanadi. Eng konservativ variant: har qanday muhitda mos va o‘sganda ham tartibli ko‘rinadi. Birinchi fade bo‘lsa, shundan boshlang.",
+          },
+        ],
+      },
+      {
+        heading: { en: "Mid fade", ru: "Mid fade", uz: "Mid fade" },
+        paragraphs: [
+          {
+            en: "The transition sits around the temple. It is the balanced default: clearly a fade, still flexible for work and formal occasions. Most people look good with a mid fade.",
+            ru: "Переход проходит примерно на уровне виска. Сбалансированный вариант по умолчанию: фейд заметен, но уместен на работе и на официальных встречах. Большинству идёт mid fade.",
+            uz: "O‘tish chakka atrofida bo‘ladi. Muvozanatli standart: fade aniq ko‘rinadi, lekin ish va rasmiy holatlar uchun ham mos. Ko‘pchilikka mid fade yarashadi.",
+          },
+        ],
+      },
+      {
+        heading: { en: "High fade", ru: "High fade", uz: "High fade" },
+        paragraphs: [
+          {
+            en: "The transition starts higher, near the crown. It is bolder and makes the top look longer, but it grows out fastest and needs more frequent visits to stay sharp.",
+            ru: "Переход начинается выше, ближе к макушке. Смелее, верх кажется длиннее, но отрастает быстрее и требует более частых визитов.",
+            uz: "O‘tish yuqoridan, tojga yaqinroq boshlanadi. Dadilroq, tepa uzunroq ko‘rinadi, lekin tezroq o‘sadi va aniq ko‘rinishi uchun tez-tez tashrif talab qiladi.",
+          },
+        ],
+      },
+      {
+        heading: { en: "Skin fade", ru: "Skin fade", uz: "Skin fade" },
+        paragraphs: [
+          {
+            en: "The bottom is shaved to the skin and blended upward. It is the sharpest look and the least forgiving: any growth shows. It suits short tops and people who shave often.",
+            ru: "Низ сбривается до кожи и сводится вверх. Самый резкий вид и самый требовательный: любой отросток заметен. Подходит для короткого верха и тем, кто часто бреется.",
+            uz: "Pastki qism terigacha qiriladi va yuqoriga aralashtiriladi. Eng aniq ko‘rinish va eng talabchan: har qanday o‘sish seziladi. Qisqa tepa va tez-tez qirqintiradiganlarga mos.",
+          },
+        ],
+      },
+      {
+        heading: {
+          en: "How to choose",
+          ru: "Как выбрать",
+          uz: "Qanday tanlash kerak",
+        },
+        paragraphs: [
+          {
+            en: "For a first visit, a low or mid fade is the safest. If your hair grows fast, a lower fade stays tidy longer. If your top is short and your face is round, a higher fade can add height. Bring a photo and say where you want the fade to start, not just ‘a fade’.",
+            ru: "Для первого визита безопаснее low или mid fade. Если волосы быстро растут, низкий фейд дольше выглядит аккуратно. Если верх короткий, а лицо круглое, более высокий фейд добавит высоты. Принесите фото и скажите, где должен начинаться переход, а не просто «фейд».",
+            uz: "Birinchi tashrif uchun low yoki mid fade eng xavfsiz. Sochingiz tez o‘ssa, pastroq fade uzoqroq tartibli qoladi. Tepa qisqa va yuzingiz dumaloq bo‘lsa, yuqoriroq fade balandlik qo‘shadi. Rasm olib keling va shunchaki ‘fade’ emas, o‘tish qayerdan boshlanishini ayting.",
+          },
+        ],
+      },
+    ],
+    takeaways: [
+      {
+        en: "Low fade is the most conservative; mid fade is the balanced default.",
+        ru: "Low fade — самый консервативный, mid fade — сбалансированный вариант.",
+        uz: "Low fade eng konservativ, mid fade muvozanatli standart.",
+      },
+      {
+        en: "Higher fades look bolder but grow out faster.",
+        ru: "Высокий фейд смелее, но быстрее отрастает.",
+        uz: "Yuqori fade dadilroq ko‘rinadi, lekin tezroq o‘sadi.",
+      },
+      {
+        en: "Say where the fade should start and bring a reference photo.",
+        ru: "Скажите, где должен начинаться фейд, и принесите фото-пример.",
+        uz: "Fade qayerdan boshlanishini ayting va namuna rasm olib keling.",
+      },
+    ],
+  },
+  {
+    slug: "yuz-shakliga-mos-soch-turmagi",
+    status: "published",
+    published: "2026-12-12",
+    author: "icone",
+    category: "hair",
+    tags: ["yuz shakli", "soch turmagi", "sartarosh"],
+    title: {
+      en: "Hairstyle by face shape: a practical guide",
+      ru: "Стрижка по форме лица: практический гид",
+      uz: "Yuz shakliga mos soch turmagi: amaliy qo‘llanma",
+    },
+    description: {
+      en: "How to pick a men's haircut for oval, round, square, long or heart-shaped faces, what to tell your barber, and how to book in Tashkent.",
+      ru: "Как выбрать мужскую стрижку для овального, круглого, квадратного, вытянутого лица или лица-сердца, что сказать барберу и как записаться в Ташкенте.",
+      uz: "Oval, dumaloq, kvadrat, uzunchoq yoki yurak shaklidagi yuz uchun erkaklar soch turmagi qanday tanlanadi, sartaroshga nima aytish kerak va Toshkentda qanday yozilish mumkin.",
+    },
+    intro: {
+      en: "Face shape is not a rule, it is a shortcut. It helps you describe what you want and helps your barber suggest a cut that balances your proportions. The right haircut is the one you can maintain and feel good in.",
+      ru: "Форма лица — не правило, а подсказка. Она помогает описать желаемое и барберу предложить стрижку, которая уравновесит пропорции. Правильная стрижка — та, которую вы можете поддерживать и в которой чувствуете себя хорошо.",
+      uz: "Yuz shakli qoida emas, yordamchi belgi. U xohlaganingizni tushuntirishga va sartaroshga proporsiyalaringizni muvozanatlaydigan turmak taklif qilishga yordam beradi. To‘g‘ri turmak — o‘zingiz parvarishlay oladigan va o‘zingizni yaxshi his qiladigan turmak.",
+    },
+    sections: [
+      {
+        heading: {
+          en: "Find your shape first",
+          ru: "Сначала определите форму",
+          uz: "Avval shaklni aniqlang",
+        },
+        paragraphs: [
+          {
+            en: "Tie your hair back or wet it flat and look straight in a mirror. Compare the width of your forehead, cheekbones and jaw. Width and length decide the family: longer than wide (oval, long), close to equal (round, square), wider forehead (heart).",
+            ru: "Соберите волосы или намочите и пригладьте, смотрите прямо в зеркало. Сравните ширину лба, скул и челюсти. Ширина и длина определяют группу: длиннее, чем шире (овал, вытянутое), почти равны (круглое, квадратное), шире лоб (сердце).",
+            uz: "Sochni orqaga bog‘lang yoki ho‘llab yotqizib, to‘g‘ri oynaga qarang. Peshingiz, yonoq suyagi va jag‘ingiz kengligini solishtiring. Kenglik va uzunlik guruhni belgilaydi: kenglikdan uzunroq (oval, uzunchoq), deyarli teng (dumaloq, kvadrat), peshona kengroq (yurak).",
+          },
+        ],
+      },
+      {
+        heading: { en: "Oval face", ru: "Овальное лицо", uz: "Oval yuz" },
+        paragraphs: [
+          {
+            en: "Most cuts work. Keep some volume on top and avoid covering your whole forehead with a heavy fringe. A classic side part or a textured crop are safe choices.",
+            ru: "Подходит почти всё. Оставьте объём сверху и не закрывайте весь лоб тяжёлой чёлкой. Классический пробор или текстурная стрижка — безопасный выбор.",
+            uz: "Deyarli hamma turmak mos. Tepada hajm qoldiring va butun peshonani og‘ir chashka bilan yopmang. Klassik yon bo‘linish yoki teksturali turmak xavfsiz tanlov.",
+          },
+        ],
+      },
+      {
+        heading: { en: "Round face", ru: "Круглое лицо", uz: "Dumaloq yuz" },
+        paragraphs: [
+          {
+            en: "Add height and keep the sides shorter. A high fade, quiff or short pompadour lengthens the face visually. Avoid wide, flat styles and a full, round beard.",
+            ru: "Добавьте высоту и держите бока короче. Высокий фейд, квифф или короткий помпадур визуально удлиняют лицо. Избегайте широких плоских форм и круглой густой бороды.",
+            uz: "Balandlik qo‘shing va yonlarni qisqaroq tuting. Yuqori fade, kivff yoki qisqa pompadur yuzni vizual uzaytiradi. Keng, yassi uslublar va dumaloq qalin soqoldan qoching.",
+          },
+        ],
+      },
+      {
+        heading: { en: "Square face", ru: "Квадратное лицо", uz: "Kvadrat yuz" },
+        paragraphs: [
+          {
+            en: "Strong jaw, so soften the corners rather than emphasizing them. Textured tops, a side part or a short beard work well. Very sharp geometric lines can look heavy.",
+            ru: "Сильная челюсть: смягчайте углы, а не подчёркивайте их. Текстурный верх, пробор или короткая борода подойдут. Очень резкие геометрические линии могут выглядеть тяжело.",
+            uz: "Jag‘ kuchli: burchaklarni ta’kidlash emas, yumshatish kerak. Teksturali tepa, yon bo‘linish yoki qisqa soqol yarashadi. Juda o‘tkir geometrik chiziqlar og‘ir ko‘rinishi mumkin.",
+          },
+        ],
+      },
+      {
+        heading: { en: "Long face", ru: "Вытянутое лицо", uz: "Uzunchoq yuz" },
+        paragraphs: [
+          {
+            en: "Keep length on the sides and avoid too much height on top. A fringe, a side part or a medium-length style balances the face. A beard can add width at the jaw.",
+            ru: "Оставляйте длину по бокам и избегайте чрезмерной высоты сверху. Чёлка, пробор или средняя длина уравновешивают лицо. Борода добавит ширины на уровне челюсти.",
+            uz: "Yonlarda uzunlik qoldiring va tepada ortiqcha balandlikdan qoching. Chashka, yon bo‘linish yoki o‘rta uzunlik yuzni muvozanatlaydi. Soqol jag‘da kenglik qo‘shadi.",
+          },
+        ],
+      },
+      {
+        heading: { en: "Heart-shaped face", ru: "Лицо-сердце", uz: "Yurak shaklidagi yuz" },
+        paragraphs: [
+          {
+            en: "Wider forehead, narrower chin. A medium top with some softness and a slightly fuller beard at the jaw balances it. Avoid very tight sides with a very wide top.",
+            ru: "Широкий лоб, узкий подбородок. Средний верх с мягкостью и чуть более полная борода на челюсти уравновесят. Избегайте очень узких боков с очень широким верхом.",
+            uz: "Keng peshona, tor iyak. Yumshoq o‘rta tepa va jag‘da biroz to‘liqroq soqol muvozanatlaydi. Juda tor yon va juda keng tepadan qoching.",
+          },
+        ],
+      },
+      {
+        heading: {
+          en: "What to tell your barber",
+          ru: "Что сказать барберу",
+          uz: "Sartaroshga nima aytish kerak",
+        },
+        paragraphs: [
+          {
+            en: "Describe your daily routine, not only the photo: how much time you style in the morning, whether you wear a hat, how often you can visit. A cut that fits your life looks better than one that only looks good in the chair.",
+            ru: "Расскажите о режиме, а не только показывайте фото: сколько минут утром укладываете, носите ли шапку, как часто можете приходить. Стрижка, которая подходит вашей жизни, выглядит лучше той, что хороша только в кресле.",
+            uz: "Faqat rasm emas, kundalik tartibingizni ayting: ertalab qancha vaqt styling qilasiz, shlyapa kiyasizmi, qanchalik tez-tez kela olasiz. Hayotingizga mos turmak faqat kresloda chiroyli ko‘rinadigan turmakdan yaxshiroq.",
+          },
+        ],
+      },
+    ],
+    takeaways: [
+      {
+        en: "Face shape is a shortcut for describing a cut, not a strict rule.",
+        ru: "Форма лица — подсказка для описания стрижки, а не строгое правило.",
+        uz: "Yuz shakli turmakni tushuntirish uchun yordamchi belgi, qat’iy qoida emas.",
+      },
+      {
+        en: "Round faces gain from height; long faces from width on the sides.",
+        ru: "Круглому лицу поможет высота, вытянутому — ширина по бокам.",
+        uz: "Dumaloq yuzga balandlik, uzunchoq yuzga yonlardagi kenglik yordam beradi.",
+      },
+      {
+        en: "Tell the barber your styling time and routine, not just a photo.",
+        ru: "Скажите барберу о времени на укладку и режиме, а не только показывайте фото.",
+        uz: "Sartaroshga faqat rasm emas, styling vaqti va tartibingizni ham ayting.",
+      },
+    ],
+  },
 ];
 
 export const BLOG_CATEGORIES: readonly { slug: BlogCategory; labelKey: string }[] = [

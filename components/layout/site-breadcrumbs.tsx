@@ -72,6 +72,8 @@ function buildCrumbs(pathname: string, t: (k: string) => string): Crumb[] {
     }
     if (segments[0] === "b" && i === 1) {
       // /b/<slug> is the public profile; the slug is an identifier, not a name.
+      // The directory is the real parent, matching the profile's JSON-LD trail.
+      crumbs.push({ label: t("nav.barbers"), href: "/barbers" });
       crumbs.push({ label: t("nav.profile"), href: isLast ? undefined : `/b/${seg}` });
       if (!isLast) {
         if (segments[2] === "portfolio") crumbs.push({ label: t("work.portfolio.title") });

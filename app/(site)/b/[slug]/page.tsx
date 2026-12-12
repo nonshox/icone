@@ -41,6 +41,7 @@ import { getBarberHours } from "@/lib/domain/schedule";
 import { formatDate, formatPrice, label } from "@/lib/domain/time";
 import type { HourRow, PortfolioItem, Review } from "@/lib/domain/types";
 import { bookingHref, publicPortfolioHref, publicServiceHref } from "@/lib/navigation";
+import { CITY_SEOS, cityPath, matchesCity } from "@/lib/seo/cities";
 import { cn, displayPlaceName } from "@/lib/utils";
 import { PageMain } from "@/components/layout/page-main";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -190,6 +191,19 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
 
   const barber = profile.barber;
   const id = barber.id;
+  // A profile links back to its city hub only when one really matches.
+  const citySeo =
+    CITY_SEOS.find((city) => matchesCity(city, barber.city) || matchesCity(city, barber.region)) ??
+    null;
+  const placeParts = [
+    { key: "district", name: displayPlaceName(barber.district), href: undefined },
+    {
+      key: "city",
+      name: displayPlaceName(barber.city),
+      href: citySeo ? cityPath(citySeo) : undefined,
+    },
+    { key: "region", name: displayPlaceName(barber.region), href: undefined },
+  ].filter((part) => part.name);
 
   const loaded = await Promise.all([
     getBarberHours(id).catch(() => []),
@@ -217,7 +231,7 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "icone", item: site },
-        { "@type": "ListItem", position: 2, name: "Book", item: `${site}/book` },
+        { "@type": "ListItem", position: 2, name: "Barbers", item: `${site}/barbers` },
         { "@type": "ListItem", position: 3, name: barber.name, item: url },
       ],
     },
@@ -264,6 +278,25 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
         : {}),
       ...(openingHours.length > 0 ? { openingHoursSpecification: openingHours } : {}),
       ...(aggregateRating ? { aggregateRating } : {}),
+      ...(reviews.filter((review) => review.rate > 0).length > 0
+        ? {
+            review: reviews
+              .filter((review) => review.rate > 0)
+              .slice(0, 5)
+              .map((review) => ({
+                "@type": "Review",
+                author: { "@type": "Person", name: review.userName || "Mijoz" },
+                reviewRating: {
+                  "@type": "Rating",
+                  ratingValue: review.rate,
+                  bestRating: 5,
+                  worstRating: 1,
+                },
+                ...(review.note ? { reviewBody: review.note } : {}),
+                datePublished: review.created.slice(0, 10),
+              })),
+          }
+        : {}),
       // Only a real known place becomes an address; never a made-up city.
       ...(barber.city || barber.region
         ? {
@@ -352,13 +385,18 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
               <div className="mt-4 space-y-2">
                 <p className="flex items-start gap-2 text-sm text-muted-foreground">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
-                  {[
-                    displayPlaceName(barber.district),
-                    displayPlaceName(barber.city),
-                    displayPlaceName(barber.region),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  {placeParts.map((part, index) => (
+                    <span key={part.key}>
+                      {index > 0 ? " · " : null}
+                      {part.href ? (
+                        <Link href={part.href} className="underline-offset-2 hover:underline">
+                          {part.name}
+                        </Link>
+                      ) : (
+                        part.name
+                      )}
+                    </span>
+                  ))}
                   {barber.entrance ? (
                     <span className="mt-1 block text-muted-foreground">
                       <span className="font-medium text-foreground/80">

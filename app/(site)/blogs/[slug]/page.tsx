@@ -14,7 +14,7 @@ import {
   getBlogPost,
 } from "@/lib/seo/blog";
 import { breadcrumbSchema } from "@/lib/seo/schema";
-import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo/site";
+import { absoluteUrl, SITE_URL } from "@/lib/seo/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -34,7 +34,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     type: "article",
     publishedTime: post.published,
     modifiedTime: post.updated ?? post.published,
-    image: { ...DEFAULT_OG_IMAGE, url: absoluteUrl(DEFAULT_OG_IMAGE.url) },
   });
 }
 
@@ -80,7 +79,7 @@ async function BlogContent({ params }: Props) {
             inLanguage: "uz",
             mainEntityOfPage: { "@type": "WebPage", "@id": url },
             url,
-            image: absoluteUrl(DEFAULT_OG_IMAGE.url),
+            image: absoluteUrl("/opengraph-image"),
             articleSection: categoryName,
             keywords: post.tags.join(", "),
             author: { "@type": "Organization", name: "icone", url: SITE_URL },

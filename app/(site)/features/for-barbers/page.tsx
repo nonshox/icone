@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageMain } from "@/components/layout/page-main";
 import { buttonVariants } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: { absolute: "Sartaroshlar uchun icone — ish paneli va boshqaruv" },
+export const metadata = pageMetadata({
+  path: "/features/for-barbers",
+  title: "Sartaroshlar uchun icone — ish paneli va boshqaruv",
   description:
     "Sartaroshlar uchun: jadval, xizmatlar, profil, portfolio, mijozlar va analitika. icone ish paneli bilan vaqtni tejang va bronlarni tartiblang.",
-  alternates: { canonical: "/features/for-barbers" },
-};
+});
 
 const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
 
