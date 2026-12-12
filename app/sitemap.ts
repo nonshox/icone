@@ -1,5 +1,6 @@
 ﻿import type { MetadataRoute } from "next";
 
+import { imageUrl } from "@/lib/client/files";
 import { publicPortfolioHref, publicProfileHref, publicServiceHref } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/seo/site";
 
@@ -43,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route("/become-barber", "monthly", 0.7),
     route("/about", "monthly", 0.7),
     route("/brand", "monthly", 0.6),
+    route("/sitemap", "monthly", 0.4),
     route("/help", "monthly", 0.6),
     route("/support", "monthly", 0.5),
     route("/legal", "yearly", 0.3),
@@ -116,7 +118,11 @@ async function barberRoutes(
   try {
     const { servicesFor } = await import("@/lib/domain/catalog");
     const { publicPortfolio } = await import("@/lib/domain/portfolio");
-    const base = barbers.map((barber) => route(publicProfileHref(barber), "weekly", 0.8));
+    const base = barbers.map((barber) => {
+      const entry = route(publicProfileHref(barber), "weekly", 0.8);
+      const photo = imageUrl(barber.photo);
+      return photo ? { ...entry, images: [photo] } : entry;
+    });
     const detailRoutes = await Promise.all(
       barbers.map(async (barber) => {
         const [services, portfolio] = await Promise.all([
@@ -126,8 +132,17 @@ async function barberRoutes(
         const serviceRoutes = services.map((service) =>
           route(publicServiceHref(barber, service.id), "weekly", 0.7),
         );
+        const portfolioImages = portfolio
+          .map((item) => imageUrl(item.fileId || item.url))
+          .filter(Boolean)
+          .slice(0, 100);
         const portfolioRoutes = portfolio.length
-          ? [route(publicPortfolioHref(barber), "weekly", 0.7)]
+          ? [
+              {
+                ...route(publicPortfolioHref(barber), "weekly", 0.7),
+                ...(portfolioImages.length ? { images: portfolioImages } : {}),
+              },
+            ]
           : [];
         return [...serviceRoutes, ...portfolioRoutes];
       }),

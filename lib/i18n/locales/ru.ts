@@ -34,6 +34,8 @@ export const ru: Record<string, string> = {
   "services.faq3.a":
     "Да. Вы можете посмотреть профили и услуги барберов и записаться к подходящему специалисту.",
   "nav.about": "О нас",
+  "nav.brand": "Бренд",
+  "nav.sitemap": "Карта сайта",
   "nav.company": "Компания",
   "nav.blog": "Блог",
   "meta.about.title": "О icone — запись к барберу в Ташкенте",

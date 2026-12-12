@@ -8,7 +8,7 @@ import { SiteBreadcrumbs } from "@/components/layout/site-breadcrumbs";
 import { T } from "@/components/i18n/t";
 import { Providers } from "@/components/providers";
 import { metaText } from "@/lib/metadata";
-import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
+import { brandSchema, organizationSchema, websiteSchema } from "@/lib/seo/schema";
 import { SITE_URL } from "@/lib/seo/site";
 
 import "./globals.css";
@@ -99,6 +99,23 @@ export const metadata: Metadata = {
         sizes: "any",
         type: "image/x-icon",
       },
+      // Google only considers square favicons whose size is a multiple of
+      // 48px. Keep these PNGs at stable URLs.
+      {
+        url: "/logotype/favicon-48x48.png",
+        sizes: "48x48",
+        type: "image/png",
+      },
+      {
+        url: "/logotype/favicon-96x96.png",
+        sizes: "96x96",
+        type: "image/png",
+      },
+      {
+        url: "/logotype/favicon-144x144.png",
+        sizes: "144x144",
+        type: "image/png",
+      },
       {
         url: "/logotype/favicon-32x32.png",
         sizes: "32x32",
@@ -120,11 +137,17 @@ export const metadata: Metadata = {
         type: "image/png",
       },
     ],
+    shortcut: "/favicon.ico",
     apple: {
       url: "/logotype/apple-touch-icon.png",
       sizes: "180x180",
       type: "image/png",
     },
+  },
+  appleWebApp: {
+    capable: true,
+    title: "icone",
+    statusBarStyle: "default",
   },
 };
 
@@ -157,7 +180,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           <T k="nav.skip" />
         </a>
-        <JsonLd data={[organizationSchema(appUrl), websiteSchema(appUrl)]} />
+        <JsonLd data={[organizationSchema(appUrl), websiteSchema(appUrl), brandSchema(appUrl)]} />
         <Providers>
           {/* Shared chrome is mounted once by app/(site)/layout.tsx. Bare auth
               and redirect routes stay free of the bottom bar and its spacing. */}

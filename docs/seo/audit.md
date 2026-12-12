@@ -44,7 +44,7 @@ The repository already had a real SEO layer, not a blank slate:
 | `/features` + 3 feature pages | `features/**` | online-booking, for-barbers, multi-language |
 | `/for-barbers`, `/for-barbers/increase-income` | `for-barbers/**` | Professional acquisition |
 | `/become-barber` | `become-barber/page.tsx` | Onboarding |
-| `/about`, `/brand`, `/help`, `/support` | `(site)/**` | Trust and company pages |
+| `/about`, `/brand`, `/help`, `/support`, `/sitemap` | `(site)/**` | Trust, company and navigation pages |
 | `/legal`, `/legal/terms`, `/legal/privacy` | `legal/**` | Legal |
 
 ### Public, noindex or redirect-only
@@ -56,7 +56,7 @@ The repository already had a real SEO layer, not a blank slate:
 | `/b/[id]` | Permanent redirect to `/b/[slug]` |
 | Old service slugs (`/services/haircut`, …) | Permanent redirect to the Uzbek slug |
 | `/settings`, `/portfolio` | Role-based redirect to workspace/account |
-| `/home`, `/index.html`, `/sign-up` | `next.config.ts` permanent redirects |
+| `/home`, `/index.html`, `/sign-up`, `/icon`, `/ikon`, `/icone-app` | `next.config.ts` permanent redirects |
 | `/book?…` query variants | Canonical `/book`, `noindex,follow` |
 
 ### Private (never indexed)
@@ -102,6 +102,15 @@ yet).
 10. **Metadata construction was duplicated** across hand-written objects and
     `routeMetadata()`. One `pageMetadata()` builder now owns canonical, robots,
     Open Graph, Twitter and image defaults.
+11. **The favicon set had no 48px-multiple icons**, which is what Google
+    documents for search-result favicons. Generated 48, 96 and 144 px PNGs from
+    the existing 512 px logo, declared them in metadata and the manifest, and
+    kept `/favicon.ico` as the stable root icon.
+12. **Brand identity was under-signalled.** Organization/WebSite now carry the
+    common typed spellings as `alternateName` (`icon`, `ikon`, `icône`,
+    `иконе`, `icone.uz`), `/brand` explains the name and spelling with a
+    `Brand` + `FAQPage` schema, and a human-readable `/sitemap` page plus footer
+    links make every public section reachable in two clicks.
 
 ## 4. Still open (verified constraints)
 

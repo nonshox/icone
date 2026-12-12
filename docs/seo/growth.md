@@ -94,7 +94,25 @@ Do not advertise a referral bonus on public pages before it is implemented.
 - Honest platform description (online marketplace, no physical shop).
 - Consistent Organization data across the site, Telegram and social profiles.
 
-## 9. Quarterly checklist
+## 9. Brand spelling and entity consistency
+
+People type the brand in several ways: `icone`, `icon`, `ikon`, `icône`,
+`ic one`, `иконе`, `icone.uz`. The response is entity consolidation, not one
+page per spelling:
+
+- one official spelling (`icone`) used consistently in title, logo alt,
+  Organization name and social handles;
+- `alternateName` on Organization/WebSite for the typed variants;
+- one strong `/brand` page that explains the name and answers "icone or
+  icon?";
+- external mentions that use the correct name and link to `icone.uz`.
+
+Never register misspelled domains, create doorway pages for each variant, or
+claim to be the generic word "icon". Ranking for the bare word "icon" is not a
+realistic or desirable target; ranking for brand-intent variants (`icon barber
+Tashkent`, `иконе Ташкент`) is.
+
+## 10. Quarterly checklist
 
 - Broken-link and 404 audit.
 - Check canonical/robots for every new route.

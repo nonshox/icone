@@ -45,6 +45,8 @@ describe("sitemap", () => {
     expect(urls).toContain(`${site}/cities/toshkent`);
     expect(urls).toContain(`${site}/cities/samarqand`);
     expect(urls).not.toContain(`${site}/cities/buxoro`);
+    // The HTML sitemap is a real public page and is itself listed.
+    expect(urls).toContain(`${site}/sitemap`);
 
     // Static routes carry no fake lastmod; articles carry their real date.
     expect(entries.find((entry) => entry.url === `${site}/`)?.lastModified).toBeUndefined();

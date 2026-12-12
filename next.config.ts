@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/home", destination: "/", permanent: true },
       { source: "/sign-up", destination: "/sign-in", permanent: true },
+      // Common typed spellings of the brand. Consolidate instead of 404ing;
+      // the /brand page explains the name for anyone who keeps looking.
+      { source: "/icon", destination: "/", permanent: true },
+      { source: "/ikon", destination: "/", permanent: true },
+      { source: "/icone-app", destination: "/", permanent: true },
     ];
   },
   async headers() {

@@ -34,6 +34,8 @@ export const uz: Record<string, string> = {
   "services.faq3.a":
     "Ha. Sartarosh profillari va xizmatlarini ko‘rib, o‘zingizga mosini tanlab yozilishingiz mumkin.",
   "nav.about": "Biz haqimizda",
+  "nav.brand": "Brend",
+  "nav.sitemap": "Sayt xaritasi",
   "nav.company": "Kompaniya",
   "nav.blog": "Blog",
   "meta.about.title": "icone haqida — Toshkentda sartaroshga yozilish",

@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/seo/brand";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 
 /** A JSON-LD node. Values stay explicit so each page can extend a base node. */
@@ -16,8 +17,10 @@ export function organizationSchema(site = SITE_URL): JsonLdNode {
     "@type": "Organization",
     "@id": `${site}/#organization`,
     name: SITE_NAME,
-    alternateName: ["icone.uz", "icone bron", "I'cone", "Icone"],
+    alternateName: [...BRAND.aliases],
     url: site,
+    sameAs: [BRAND.telegramBot],
+    brand: { "@id": `${site}/#brand` },
     logo: {
       "@type": "ImageObject",
       url: `${site}/logotype/android-chrome-512x512.png`,
@@ -46,6 +49,7 @@ export function websiteSchema(site = SITE_URL): JsonLdNode {
     "@type": "WebSite",
     "@id": `${site}/#website`,
     name: SITE_NAME,
+    alternateName: [...BRAND.aliases],
     url: site,
     inLanguage: ["uz", "ru", "en"],
     publisher: { "@id": `${site}/#organization` },
@@ -54,6 +58,19 @@ export function websiteSchema(site = SITE_URL): JsonLdNode {
       target: `${site}/book?q={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
+  };
+}
+
+/** Brand node: the name and its typed variants, shared across the site. */
+export function brandSchema(site = SITE_URL): JsonLdNode {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Brand",
+    "@id": `${site}/#brand`,
+    name: SITE_NAME,
+    alternateName: [...BRAND.aliases],
+    url: site,
+    logo: `${site}/logotype/android-chrome-512x512.png`,
   };
 }
 

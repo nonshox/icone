@@ -33,6 +33,8 @@ export const en: Record<string, string> = {
   "services.faq3.a":
     "Yes. You can browse barbers, compare profiles and services, and book the one that fits you.",
   "nav.about": "About",
+  "nav.brand": "Brand",
+  "nav.sitemap": "Sitemap",
   "nav.company": "Company",
   "nav.blog": "Blog",
   "meta.about.title": "About icone - barber booking in Tashkent",

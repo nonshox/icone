@@ -9,7 +9,7 @@ import {
   readingMinutes,
   relatedPosts,
 } from "@/lib/seo/blog";
-import { breadcrumbSchema, organizationSchema, websiteSchema } from "@/lib/seo/schema";
+import { breadcrumbSchema, brandSchema, organizationSchema, websiteSchema } from "@/lib/seo/schema";
 import { absoluteUrl, SITE_URL } from "@/lib/seo/site";
 
 describe("site URLs", () => {
@@ -64,11 +64,22 @@ describe("structured data", () => {
     expect(org["@type"]).toBe("Organization");
     expect(JSON.stringify(org)).not.toContain("PostalAddress");
     expect(org["@id"]).toBe(`${SITE_URL}/#organization`);
+    // Common typed spellings resolve to the same entity, not new pages.
+    expect(org.alternateName).toEqual(
+      expect.arrayContaining(["icon", "ikon", "иконе", "icone.uz"]),
+    );
   });
 
   it("points the website search action at the real /book?q=", () => {
     const site = websiteSchema();
     expect(JSON.stringify(site)).toContain("/book?q={search_term_string}");
+  });
+
+  it("publishes one brand node with the typed variants", () => {
+    const brand = brandSchema();
+    expect(brand["@type"]).toBe("Brand");
+    expect(brand["@id"]).toBe(`${SITE_URL}/#brand`);
+    expect(brand.alternateName).toEqual(expect.arrayContaining(["icon", "ikon", "иконе"]));
   });
 
   it("numbers breadcrumbs from the home crumb", () => {

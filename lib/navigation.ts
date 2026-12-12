@@ -108,9 +108,11 @@ export const navSections: readonly NavSection[] = [
     footerOnly: true,
     links: [
       { href: "/about", label: "nav.about" },
+      { href: "/brand", label: "nav.brand" },
       { href: "/barbers", label: "nav.barbers" },
       { href: "/services", label: "nav.services" },
       { href: "/cities", label: "nav.cities" },
+      { href: "/sitemap", label: "nav.sitemap" },
     ],
   },
   {
