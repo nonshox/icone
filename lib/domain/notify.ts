@@ -9,7 +9,6 @@ import { sendTelegramMessage } from "@/lib/telegram/notify";
 
 import { getProfiles } from "./account";
 import { count as countRows, create, first, list, str, update, type Row } from "./crud";
-import { formatPhone } from "./directory";
 import { label } from "./time";
 import type { Locale, Notification, NotificationPrefs } from "./types";
 
@@ -170,7 +169,7 @@ function unreadQuery(): string {
 
 export async function listNotifications(
   userId: string,
-  options: { unreadOnly?: boolean; limit?: number } = {},
+  options: { unreadOnly?: boolean; limit?: number; offset?: number } = {},
 ): Promise<Notification[]> {
   const queries = [ownerQuery(userId)];
   if (options.unreadOnly) queries.push(unreadQuery());
@@ -179,6 +178,7 @@ export async function listNotifications(
     ...queries,
     Query.orderDesc("$createdAt"),
     Query.limit(options.limit ?? 50),
+    Query.offset(Math.max(0, Math.trunc(options.offset ?? 0))),
   ]);
   return rows.map(toNotification);
 }
@@ -199,6 +199,7 @@ export async function markRead(userId: string, id?: string): Promise<void> {
   const rows = await list(TABLES.notifications, [
     ownerQuery(userId),
     unreadQuery(),
+    Query.select(["$id"]),
     Query.limit(100),
   ]);
   await Promise.all(rows.map((row) => update(TABLES.notifications, row.$id, data)));
@@ -275,7 +276,7 @@ export async function notify(input: NotifyInput): Promise<boolean> {
       user: input.userId,
       user_id: input.userId,
       title: title.slice(0, 96),
-      body: body.slice(0, 512),
+      body: body.slice(0, 2000),
       kind: PREF_OF[input.key],
       state: "new",
       link: (input.link ?? "").slice(0, 256),
@@ -346,9 +347,4 @@ export function appointmentParams(input: { date: string; start: number; barber: 
     time: label(input.start),
     barber: input.barber,
   };
-}
-
-/** Phone numbers are only ever shown to the people who need them. */
-export function contactLine(phone: string): string {
-  return phone ? formatPhone(phone) : "";
 }

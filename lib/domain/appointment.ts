@@ -264,8 +264,3 @@ export async function appointmentDetail(
 
   return { booking: await toBookingRow(booking), history };
 }
-
-/** Cancelled, rejected, no-show and completed visits are not current workload. */
-export function isOccupied(booking: Booking): boolean {
-  return isHolding(booking.status);
-}

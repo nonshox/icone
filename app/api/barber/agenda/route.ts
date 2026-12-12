@@ -10,7 +10,6 @@ import { allowedTransitions, toBookingRows } from "@/lib/domain/appointment";
 import { getDayWindows } from "@/lib/domain/availability";
 import { bookingOwnerQuery, toBooking } from "@/lib/domain/booking-record";
 import { list } from "@/lib/domain/crud";
-import { getBarber } from "@/lib/domain/professional";
 import { getBreaks } from "@/lib/domain/schedule";
 import { isDate, shopClock, weekday } from "@/lib/domain/time";
 import { apiError, apiOk, tooManyRequests } from "@/lib/http";
@@ -30,13 +29,13 @@ export async function GET(request: NextRequest) {
   const limit = await rateLimit(`barber:agenda:${guarded.actor.userId}`, 120, 60_000);
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
-  const workspaceId = guarded.workspace.barber;
   const param = request.nextUrl.searchParams.get("date") ?? "";
   const clock = shopClock();
   const date = isDate(param) ? param : clock.date;
 
   try {
-    const barber = await getBarber(workspaceId);
+    // getActor() already resolved this workspace for the request.
+    const barber = guarded.workspace.row;
     if (!barber) return apiError("Workspace not found.", 404, "no_workspace");
 
     const [windows, breakRows, bookingRows] = await Promise.all([

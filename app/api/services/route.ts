@@ -4,18 +4,26 @@ import type { NextRequest } from "next/server";
 import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
-import { toService } from "@/lib/domain/catalog";
+import { listBarberServices, toService } from "@/lib/domain/catalog";
 import { list } from "@/lib/domain/crud";
-import { getBarbers, isBookable } from "@/lib/domain/professional";
+import { getBarber, getBarbers, isBookable } from "@/lib/domain/professional";
 import { apiError, apiOk, tooManyRequests } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
-/** GET /api/services ? the active menu. */
+/** GET /api/services ? the active menu, or one barber's menu with ?barber=. */
 export async function GET(request: NextRequest) {
   const ip = clientIp(request);
   const limited = await rateLimit(`services:${ip}`, 60, 60000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
   try {
+    const requested = request.nextUrl.searchParams.get("barber") ?? "";
+    if (requested) {
+      const barber = await getBarber(requested);
+      if (!barber || !isBookable(barber)) return apiOk({ services: [] });
+      const own = await listBarberServices(barber.id);
+      return apiOk({ services: own.filter((service) => service.active) });
+    }
+
     const rows = await list(TABLES.services, [
       Query.equal("active", true),
       Query.orderAsc("sort"),

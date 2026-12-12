@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   requireUser: vi.fn(),
@@ -69,11 +69,12 @@ vi.mock("@/lib/rate-limit", () => ({
   clientIp: () => "1.2.3.4",
 }));
 
-import { GET as listBookings } from "@/app/api/bookings/route";
-import { GET as getBooking } from "@/app/api/bookings/[id]/route";
+import { GET as listBookings, POST as createBooking } from "@/app/api/bookings/route";
+import { GET as getBooking, PATCH as updateBooking } from "@/app/api/bookings/[id]/route";
 import { apiError } from "@/lib/http";
+import { guestBookingToken } from "@/lib/guest-booking";
 
-import { makeActor, makeBookingRow } from "./fixtures";
+import { makeActor, makeBarber, makeBookingRow } from "./fixtures";
 
 const customer = makeActor({ userId: "tg_1" });
 const barber = makeActor({ userId: "tg_barber", role: "barber", barberId: "b1" });
@@ -88,6 +89,7 @@ function context(id = "bk1") {
 }
 
 beforeEach(() => {
+  process.env.GUEST_SECRET = "g".repeat(32);
   mocks.requireUser.mockReset();
   mocks.list.mockReset();
   mocks.toBookingRows.mockReset();
@@ -98,6 +100,10 @@ beforeEach(() => {
   mocks.list.mockImplementation(async (table: string) =>
     table === "reviews" ? [] : [{ id: "raw" }],
   );
+});
+
+afterEach(() => {
+  delete process.env.GUEST_SECRET;
 });
 
 describe("GET /api/bookings (customer scopes)", () => {
@@ -261,5 +267,146 @@ describe("GET /api/bookings/:id", () => {
       context(),
     );
     expect(response.status).toBe(200);
+  });
+});
+
+describe("guest manage link", () => {
+  const signedOut = {
+    ok: false as const,
+    response: apiError("Sign in to continue.", 401, "signed_out"),
+  };
+  const guestRow = () => makeBookingRow({ user: "" });
+
+  it("lets a guest read their booking with the signed token", async () => {
+    mocks.requireUser.mockResolvedValue(signedOut);
+    mocks.appointmentDetail.mockResolvedValue({ booking: guestRow(), history: [] });
+    mocks.reviewForBooking.mockResolvedValue(null);
+
+    const token = guestBookingToken("bk1");
+    const response = await getBooking(
+      new NextRequest(`http://localhost/api/bookings/bk1?token=${token}`),
+      context(),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.booking).not.toHaveProperty("private");
+  });
+
+  it("rejects a guest without a valid token", async () => {
+    mocks.requireUser.mockResolvedValue(signedOut);
+    mocks.appointmentDetail.mockResolvedValue({ booking: guestRow(), history: [] });
+
+    const response = await getBooking(
+      new NextRequest("http://localhost/api/bookings/bk1?token=wrong"),
+      context(),
+    );
+
+    expect(response.status).toBe(403);
+  });
+
+  it("never exposes an account booking through a guest token", async () => {
+    mocks.requireUser.mockResolvedValue(signedOut);
+    mocks.appointmentDetail.mockResolvedValue({
+      booking: makeBookingRow({ user: "tg_other" }),
+      history: [],
+    });
+
+    const token = guestBookingToken("bk1");
+    const response = await getBooking(
+      new NextRequest(`http://localhost/api/bookings/bk1?token=${token}`),
+      context(),
+    );
+
+    expect(response.status).toBe(403);
+  });
+
+  it("lets a guest cancel with the token", async () => {
+    mocks.requireUser.mockResolvedValue(signedOut);
+    mocks.appointmentDetail.mockResolvedValue({ booking: guestRow(), history: [] });
+    mocks.getBarber.mockResolvedValue(makeBarber());
+    mocks.cancelByCustomer.mockResolvedValue({
+      ok: true,
+      booking: makeBookingRow({ user: "", status: "cancelled" }),
+    });
+    mocks.toBookingRow.mockResolvedValue(makeBookingRow({ user: "", status: "cancelled" }));
+    mocks.reviewForBooking.mockResolvedValue(null);
+    mocks.notifyMany.mockResolvedValue(1);
+
+    const token = guestBookingToken("bk1");
+    const response = await updateBooking(
+      new NextRequest(`http://localhost/api/bookings/bk1?token=${token}`, {
+        method: "PATCH",
+        headers: {
+          origin: "http://localhost",
+          host: "localhost",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ status: "cancelled" }),
+      }),
+      context(),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.cancelByCustomer).toHaveBeenCalledWith(
+      expect.anything(),
+      "guest",
+      expect.any(Number),
+    );
+  });
+});
+
+describe("guest booking", () => {
+  const signedOut = {
+    ok: false as const,
+    response: apiError("Sign in to continue.", 401, "signed_out"),
+  };
+  const request = (body: unknown) =>
+    new NextRequest("http://localhost/api/bookings", {
+      method: "POST",
+      headers: {
+        origin: "http://localhost",
+        host: "localhost",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+  const valid = {
+    barber: "b1",
+    services: ["s1"],
+    date: "2030-01-01",
+    start: 600,
+    name: "Guest One",
+    phone: "+998901112233",
+  };
+
+  it("books without an account and returns a manage path", async () => {
+    mocks.requireUser.mockResolvedValue(signedOut);
+    mocks.book.mockResolvedValue({ ok: true, booking: makeBookingRow({ user: "" }) });
+    mocks.toBookingRow.mockResolvedValue(makeBookingRow({ user: "" }));
+    mocks.getBarber.mockResolvedValue(makeBarber());
+    mocks.notifyMany.mockResolvedValue(1);
+
+    const response = await createBooking(request(valid));
+    const body = await response.json();
+
+    expect(response.status).toBe(201);
+    expect(mocks.book).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user: "",
+        customerName: "Guest One",
+        customerPhone: "998901112233",
+      }),
+    );
+    expect(body.managePath).toMatch(/^\/bookings\/.+token=/);
+  });
+
+  it("requires a name and phone for a guest", async () => {
+    mocks.requireUser.mockResolvedValue(signedOut);
+
+    const response = await createBooking(request({ ...valid, phone: "" }));
+
+    expect(response.status).toBe(400);
+    expect(mocks.book).not.toHaveBeenCalled();
   });
 });

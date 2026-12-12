@@ -111,12 +111,6 @@ export function hasStarted(date: string, start: number): boolean {
   return start <= now.minutes;
 }
 
-/** The next `count` bookable dates, starting today. */
-export function nextDates(count: number): string[] {
-  const start = today();
-  return Array.from({ length: count }, (_, index) => addDays(start, index));
-}
-
 function safeDate(value: string): Date | null {
   if (!value) return null;
   const raw = value.includes("T") ? value : `${value}T00:00:00Z`;
@@ -131,16 +125,6 @@ export function formatDate(value: string, locale = "en-GB"): string {
     weekday: "short",
     day: "numeric",
     month: "short",
-    timeZone: "UTC",
-  }).format(date);
-}
-
-export function formatMonth(value: string): string {
-  const date = safeDate(value);
-  if (!date) return value || "";
-  return new Intl.DateTimeFormat("en", {
-    month: "long",
-    year: "numeric",
     timeZone: "UTC",
   }).format(date);
 }

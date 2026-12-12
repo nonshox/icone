@@ -4,17 +4,18 @@ import type { ReactNode } from "react";
 
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
+import { errorText } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 
 /** Server validation copy is English; never leak it into a localized UI. */
-export function message(_error: unknown, fallback: string): string {
-  return fallback;
+export function message(error: unknown, fallback: string): string {
+  return errorText(error, fallback);
 }
 
 export function FormError({ text }: { text: string | null }) {
   if (!text) return null;
   return (
-    <p role="alert" aria-live="polite" className="text-sm text-destructive">
+    <p role="alert" aria-live="polite" className="text-[11px] leading-relaxed text-destructive">
       {text}
     </p>
   );
@@ -42,23 +43,23 @@ export function EmptyState({
       role="status"
       aria-live="polite"
       className={cn(
-        "flex flex-col items-start gap-2 px-1 py-10 sm:items-center sm:text-center",
+        "flex flex-col items-start gap-3 px-1 py-12 sm:items-center sm:text-center",
         className,
       )}
     >
       {icon ? (
         <span
           aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"
+          className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground"
         >
           {icon}
         </span>
       ) : null}
-      {title ? <p className="text-sm font-medium">{title}</p> : null}
+      {title ? <p className="text-sm font-medium text-foreground">{title}</p> : null}
       {body ? (
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{body}</p>
       ) : null}
-      {action ? <div className="mt-1 flex flex-wrap gap-2">{action}</div> : null}
+      {action ? <div className="mt-4 flex flex-wrap gap-2">{action}</div> : null}
     </div>
   );
 }
@@ -118,7 +119,7 @@ export function LoadingRows({
         <div
           key={index}
           aria-hidden
-          className={cn("h-10 w-full animate-pulse rounded-lg bg-muted", rowClassName)}
+          className={cn("h-10 w-full animate-pulse rounded-lg bg-secondary", rowClassName)}
         />
       ))}
       <span className="sr-only">

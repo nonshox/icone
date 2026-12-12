@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Scissors, SlidersHorizontal, Star, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { T } from "@/components/i18n/t";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/ui/app-state";
@@ -27,8 +27,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { api } from "@/lib/api/client";
+import { haptic } from "@/lib/client/haptic";
 import { saveLocationPreference } from "@/lib/client/location-preference";
-import { useBookingSearch } from "@/lib/api/queries";
+import { useInfiniteBookingSearch } from "@/lib/api/queries";
 import type { SearchResult } from "@/lib/domain/discovery";
 import { formatPrice } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
@@ -147,18 +148,10 @@ export function BookExperience() {
     lng: lngParam || undefined,
   };
 
-  // Cards first on desktop, map first on phones (the Fresha default).
-  const isMobile = useSyncExternalStore(
-    (notify) => {
-      const media = window.matchMedia("(max-width: 1023px)");
-      media.addEventListener("change", notify);
-      return () => media.removeEventListener("change", notify);
-    },
-    () => window.matchMedia("(max-width: 1023px)").matches,
-    () => false,
-  );
+  // Results first on phones: the list is the fast path, the map is one tap away.
+  // Desktop keeps both side by side (CSS, not a JS breakpoint, so SSR matches).
   const [mapChoice, setMapChoice] = useState<boolean | null>(null);
-  const showMap = mapChoice ?? isMobile;
+  const showMap = mapChoice ?? false;
 
   // Debounce the price input; selection filters write immediately.
   useEffect(() => {
@@ -249,8 +242,8 @@ export function BookExperience() {
     return query ? `/api/search?${query}` : "/api/search";
   }, [params, sort]);
 
-  const resultsQuery = useBookingSearch(searchQuery);
-  const results = useMemo(() => resultsQuery.data ?? [], [resultsQuery.data]);
+  const resultsQuery = useInfiniteBookingSearch(searchQuery);
+  const results = useMemo(() => resultsQuery.data?.pages.flat() ?? [], [resultsQuery.data]);
   const [selectedPoint, setSelectedPoint] = useState<string | null>(null);
   const [pendingBounds, setPendingBounds] = useState<{
     north: number;
@@ -371,6 +364,7 @@ export function BookExperience() {
 
   /** Opening a card writes the canonical draft params into the same URL. */
   function openBooking(result: SearchResult) {
+    haptic("light");
     const next = new URLSearchParams(params.toString());
     const target = result.slug || result.id;
     const sameTarget = next.get("barber") === target;
@@ -438,8 +432,11 @@ export function BookExperience() {
               size="sm"
               variant={chips.length > 0 ? "secondary" : "outline"}
               aria-label={t("map.filters").replace("{n}", String(chips.length))}
-              onClick={() => setFiltersOpen(true)}
-              className="h-8 gap-1.5 rounded-lg px-2.5 text-xs"
+              onClick={() => {
+                haptic("light");
+                setFiltersOpen(true);
+              }}
+              className="h-9 gap-1.5 rounded-full border-border/70 bg-card/60 px-3 text-xs backdrop-blur-md sm:h-8 sm:px-2.5"
             >
               <SlidersHorizontal className="size-3.5" aria-hidden />
               {t("map.filters").replace("{n}", String(chips.length))}
@@ -449,8 +446,11 @@ export function BookExperience() {
               size="sm"
               variant={params.get("open") === "1" ? "secondary" : "outline"}
               aria-pressed={params.get("open") === "1"}
-              onClick={() => patchParams({ open: params.get("open") === "1" ? null : "1" })}
-              className="h-8 rounded-lg px-2.5 text-xs"
+              onClick={() => {
+                haptic("light");
+                patchParams({ open: params.get("open") === "1" ? null : "1" });
+              }}
+              className="h-9 rounded-full border-border/70 bg-card/60 px-3 text-xs backdrop-blur-md sm:h-8 sm:px-2.5"
             >
               <T k="map.openNow" />
             </Button>
@@ -458,11 +458,40 @@ export function BookExperience() {
               type="button"
               size="sm"
               variant={showMap ? "secondary" : "outline"}
-              onClick={() => setMapChoice(!showMap)}
-              className="h-8 rounded-lg px-2.5 text-xs lg:hidden"
+              onClick={() => {
+                haptic("light");
+                setMapChoice(!showMap);
+              }}
+              className="h-9 rounded-full border-border/70 bg-card/60 px-3 text-xs backdrop-blur-md sm:h-8 sm:px-2.5 lg:hidden"
             >
               <T k={showMap ? "map.hideMap" : "map.showMap"} />
             </Button>
+          </div>
+
+          {/* Quick sort stays one tap away on phones instead of hiding in Filters. */}
+          <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
+            {SORTS.map((key) => {
+              const active = sort === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    haptic("light");
+                    patchParams({ sort: key === "recommended" ? null : key });
+                  }}
+                  className={cn(
+                    "h-9 shrink-0 rounded-full border px-3 text-xs backdrop-blur-md transition-colors sm:h-8",
+                    active
+                      ? "border-primary/30 bg-primary/[0.08] font-medium text-primary"
+                      : "border-border/70 bg-card/60 text-muted-foreground hover:bg-card hover:text-foreground",
+                  )}
+                >
+                  {t(`map.sort.${key}`)}
+                </button>
+              );
+            })}
           </div>
 
           <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
@@ -636,12 +665,18 @@ export function BookExperience() {
             </div>
           ) : null}
 
-          <div id="book-results" className="space-y-3">
-            {!showMap ? (
-              <p className="text-xs text-muted-foreground tabular-nums">
-                {resultsQuery.isLoading ? "" : `${results.length}`}
+          <div id="book-results" className="scroll-mt-20 space-y-3">
+            {resultsQuery.isLoading ? (
+              <span aria-hidden className="block h-6 w-28 animate-pulse rounded-full bg-muted" />
+            ) : (
+              <p
+                aria-live="polite"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur-md tabular-nums"
+              >
+                <span className="size-1.5 rounded-full bg-primary/70" aria-hidden />
+                {t("map.resultsFound").replace("{n}", String(results.length))}
               </p>
-            ) : null}
+            )}
 
             {showMap ? (
               <div className="lg:hidden">
@@ -660,7 +695,7 @@ export function BookExperience() {
                     const row = results.find((r) => r.id === point.id);
                     if (row) openBooking(row);
                   }}
-                  className="h-[calc(100dvh-13.5rem)] min-h-[360px] border-0 "
+                  className="h-[calc(100dvh-15rem)] min-h-[340px] rounded-2xl border-0 soft-shadow"
                 />
               </div>
             ) : null}
@@ -676,52 +711,67 @@ export function BookExperience() {
               ) : results.length === 0 ? (
                 <EmptyState description={<T k="search.empty" />} className="gap-2 px-4 py-8" />
               ) : (
-                <div className="grid gap-2.5">
-                  {results.map((row) => (
-                    <ResultCard key={row.id} result={row} onBook={() => openBooking(row)} />
-                  ))}
+                <div className="space-y-2.5">
+                  <div className="grid gap-2.5">
+                    {results.map((row) => (
+                      <ResultCard key={row.id} result={row} onBook={() => openBooking(row)} />
+                    ))}
+                  </div>
+                  {resultsQuery.hasNextPage ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => void resultsQuery.fetchNextPage()}
+                      disabled={resultsQuery.isFetchingNextPage}
+                    >
+                      {resultsQuery.isFetchingNextPage ? (
+                        <T k="common.loading" />
+                      ) : (
+                        <T k="common.loadMore" />
+                      )}
+                    </Button>
+                  ) : null}
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        {!isMobile ? (
-          <div className="hidden lg:block">
-            <div className="sticky top-20">
-              {mapPoints.length === 0 ? (
-                <div className="grid aspect-square max-h-[calc(100dvh-8rem)] min-h-[420px] w-full place-items-center rounded-2xl border border-border bg-muted/20 px-6 text-center">
-                  <div>
-                    <p className="text-sm font-medium">
-                      <T k="search.noMapTitle" />
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      <T k="search.noMapBody" />
-                    </p>
-                  </div>
+        <div className="hidden lg:block">
+          <div className="sticky top-20">
+            {mapPoints.length === 0 ? (
+              <div className="grid aspect-square max-h-[calc(100dvh-8rem)] min-h-[420px] w-full place-items-center rounded-2xl border border-border/70 bg-card/50 px-6 text-center backdrop-blur-md">
+                <div>
+                  <p className="text-sm font-medium">
+                    <T k="search.noMapTitle" />
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    <T k="search.noMapBody" />
+                  </p>
                 </div>
-              ) : (
-                <MapCanvas
-                  center={mapCenter}
-                  points={mapPoints}
-                  selected={selectedPoint}
-                  onSelect={(id) => setSelectedPoint(id)}
-                  onDeselect={() => setSelectedPoint(null)}
-                  onMove={setPendingBounds}
-                  onSearchArea={applySearchArea}
-                  canSearchArea={canSearchArea}
-                  searchAreaActive={Boolean(appliedBounds)}
-                  onLocate={locateMe}
-                  onBook={(point) => {
-                    const row = results.find((r) => r.id === point.id);
-                    if (row) openBooking(row);
-                  }}
-                  className="aspect-square h-auto max-h-[calc(100dvh-8rem)] min-h-[420px] w-full"
-                />
-              )}
-            </div>
+              </div>
+            ) : (
+              <MapCanvas
+                center={mapCenter}
+                points={mapPoints}
+                selected={selectedPoint}
+                onSelect={(id) => setSelectedPoint(id)}
+                onDeselect={() => setSelectedPoint(null)}
+                onMove={setPendingBounds}
+                onSearchArea={applySearchArea}
+                canSearchArea={canSearchArea}
+                searchAreaActive={Boolean(appliedBounds)}
+                onLocate={locateMe}
+                onBook={(point) => {
+                  const row = results.find((r) => r.id === point.id);
+                  if (row) openBooking(row);
+                }}
+                className="aspect-square h-auto max-h-[calc(100dvh-8rem)] min-h-[420px] w-full rounded-2xl soft-shadow"
+              />
+            )}
           </div>
-        ) : null}
+        </div>
       </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>

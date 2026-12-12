@@ -44,7 +44,9 @@ describe("navigationFor", () => {
   it("keeps customer navigation focused", () => {
     const nav = navigationFor({ mode: "customer" });
     expect(nav.primary.map((item) => item.href)).toEqual(["/book", "/bookings"]);
-    expect(nav.mobile.map((item) => item.href)).toEqual(["/book", "/bookings"]);
+    // Phones get the four app tabs: discover, book, visits and account.
+    expect(nav.mobile.map((item) => item.key)).toEqual(["home", "book", "visits", "account"]);
+    expect(nav.mobile.map((item) => item.href)).toEqual(["/", "/book", "/bookings", "/account"]);
     expect(nav.more).toEqual([]);
     expect(nav.primary.some((item) => item.href?.startsWith("/workspace"))).toBe(false);
     expect(nav.primary.some((item) => item.href?.startsWith("/admin"))).toBe(false);
@@ -83,7 +85,12 @@ describe("navigationFor", () => {
     const nav = navigationFor({ mode: "admin" });
     expect(nav.mobile.map((item) => item.href)).toContain("/admin/barbers");
     expect(nav.mobile.some((item) => item.href === "/bookings")).toBe(false);
-    expect(nav.more.map((item) => item.href)).toEqual(["/admin/users", "/admin/schedule"]);
+    expect(nav.more.map((item) => item.href)).toEqual([
+      "/admin/users",
+      "/admin/schedule",
+      "/admin/services",
+      "/admin/reviews",
+    ]);
     expect(nav.primary.map((item) => item.href)).toContain("/admin/users");
     // Support and settings live in the profile dropdown, not the admin navbar.
     const all = [...nav.primary, ...nav.mobile, ...nav.more].map((item) => item.href);

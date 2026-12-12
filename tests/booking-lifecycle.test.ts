@@ -6,6 +6,9 @@ const mocks = vi.hoisted(() => ({
   isFree: vi.fn(),
   getSlots: vi.fn(),
   busyFor: vi.fn(),
+  loadDayContext: vi.fn(),
+  intervalFits: vi.fn(),
+  slotsOf: vi.fn(),
   getBarber: vi.fn(),
   isBookable: vi.fn(),
   resolveOffer: vi.fn(),
@@ -32,6 +35,9 @@ vi.mock("@/lib/domain/availability", () => ({
   isFree: mocks.isFree,
   getSlots: mocks.getSlots,
   busyFor: mocks.busyFor,
+  loadDayContext: mocks.loadDayContext,
+  intervalFits: mocks.intervalFits,
+  slotsOf: mocks.slotsOf,
 }));
 
 vi.mock("@/lib/domain/catalog", () => ({
@@ -161,8 +167,9 @@ beforeEach(() => {
     }),
   );
   mocks.isBookableDate.mockReturnValue(true);
-  mocks.isFree.mockResolvedValue(true);
-  mocks.getSlots.mockResolvedValue([{ start: 660, end: 730, label: "11:00" }]);
+  mocks.loadDayContext.mockResolvedValue({ windows: [], busy: [] });
+  mocks.intervalFits.mockReturnValue(true);
+  mocks.slotsOf.mockReturnValue([{ start: 660, end: 730, label: "11:00" }]);
   mocks.busyFor.mockResolvedValue([]);
   mocks.getBarber.mockResolvedValue(makeBarber());
   mocks.isBookable.mockReturnValue(true);
@@ -220,7 +227,7 @@ describe("book", () => {
     });
 
     expect(result).toMatchObject({ ok: false, status: 400, code: "bad_time" });
-    expect(mocks.isFree).not.toHaveBeenCalled();
+    expect(mocks.intervalFits).not.toHaveBeenCalled();
     expect(mocks.create).not.toHaveBeenCalled();
   });
 

@@ -7,6 +7,7 @@ import { routeMetadata } from "@/lib/metadata";
 import { AuthOptions } from "@/components/auth/auth-options";
 import { T } from "@/components/i18n/t";
 import { Logo } from "@/components/brand/logo";
+import { getSettings } from "@/lib/domain/admin";
 import { getCurrentUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/next-path";
 import { publicConfig } from "@/lib/public-config";
@@ -39,6 +40,18 @@ function FormSkeleton() {
       <div className="h-11 animate-pulse rounded-xl bg-foreground/[0.06]" />
       <div className="h-11 animate-pulse rounded-xl bg-foreground/[0.04]" />
     </div>
+  );
+}
+
+/** The one platform-wide message an admin can publish. */
+async function PlatformNotice() {
+  const settings = await getSettings().catch(() => null);
+  const notice = settings?.notice?.trim();
+  if (!notice) return null;
+  return (
+    <p className="mt-[clamp(0.375rem,1.2svh,1.25rem)] rounded-xl border border-border bg-muted/40 px-3 py-2 text-center text-xs leading-relaxed text-muted-foreground">
+      {notice}
+    </p>
   );
 }
 
@@ -87,6 +100,10 @@ export default function SignInPage({
                 <AuthOptions />
               </Suspense>
             </div>
+
+            <Suspense fallback={null}>
+              <PlatformNotice />
+            </Suspense>
 
             <p className="mt-[clamp(0.375rem,1.2svh,1.25rem)] text-center text-[10px] leading-snug text-muted-foreground sm:text-xs sm:leading-relaxed">
               <T k="auth.legal" />

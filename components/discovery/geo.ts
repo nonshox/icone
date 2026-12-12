@@ -45,15 +45,3 @@ export function placeLabel(place: Place, locale: Locale): string {
   if (locale === "en" && place.en) return place.en;
   return place.name;
 }
-
-/** One human-readable location label, never a pair of raw coordinates. */
-export function placeName(city: string, district: string, places: Place[], locale: Locale): string {
-  const cityPlace = places.find((place) => place.name === city);
-  const districtPlace = places.find((place) => place.name === district);
-  return [
-    cityPlace ? placeLabel(cityPlace, locale) : city,
-    districtPlace ? placeLabel(districtPlace, locale) : district,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}

@@ -59,6 +59,9 @@ missing.
    featured results (`DiscoveryExperience`, `search()` via
    `useBookingSearch("/api/search?limit=3")`).
 2. Submitting the search navigates to `/book?q=…`.
+3. On phones the shared shell shows four app tabs — home, book, visits and
+   account — with the book tab raised as the primary action (`MobileNav`). The
+   same discovery search, filters and quick sort are reachable in one tap.
 3. `/book` (`BookExperience`) owns its filters entirely in the URL
    (`q`, region/city/district ids, service, date, time window, price, rating,
    sort, map bounds, radius, open-now, verified). Every change is a
@@ -84,7 +87,9 @@ and `/b/<slug>/services/<serviceId>` are the public sub-pages, and
 The booking entry is `/book?barber=<slug-or-id>`: `DraftSync` accepts both,
 `BookingForm` resolves the key against `/api/barbers`, and availability and the
 booking API always receive the document id. The old `/b/<slug>` booking
-redirect is gone; an old link lands on the profile, which offers booking.
+redirect is gone; an old link lands on the profile, which offers booking. On a
+phone a sticky booking bar joins the profile once the hero action scrolls out
+of view, so the first screen never shows two identical calls to action.
 
 ### 2c. Booking sheet
 

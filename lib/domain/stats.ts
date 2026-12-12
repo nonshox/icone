@@ -69,7 +69,6 @@ export function lastDays(days: number): Range {
 }
 
 export const RANGES = { week: 7, month: 30, quarter: 90 } as const;
-export type RangeKey = keyof typeof RANGES;
 
 /* --------------------------------------------------------------- loading */
 
@@ -234,14 +233,4 @@ function daysBetween(from: string, to: string): number {
 export async function popularServices(filter: StatsFilter = {}, limit = 5): Promise<Histogram> {
   const stats = await computeStats(filter);
   return stats.byService.slice(0, limit);
-}
-
-/** Average appointments per day over the window. */
-export function appointmentsPerDay(stats: Stats): number {
-  return stats.perDay;
-}
-
-/** Share of customers who came back inside the window. */
-export function retentionRate(stats: Stats): number {
-  return stats.retention;
 }

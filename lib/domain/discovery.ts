@@ -7,8 +7,8 @@ import { TABLES } from "@/lib/appwrite/db";
 import { list, num, str, type Row } from "./crud";
 import { distanceKm, loadPlaces } from "./directory";
 import { matchesLocation } from "./discovery-location";
-import { nextFree, getSlots } from "./availability";
-import { isBookable, toBarber, type BarberRow } from "./professional";
+import { getSlots } from "./availability";
+import { isBookable, toBarber } from "./professional";
 import { addDays, shopClock } from "./time";
 import type { Place } from "./types";
 
@@ -142,6 +142,8 @@ export type SearchQuery = {
   date?: string;
   sort?: SortKey;
   limit?: number;
+  /** Rows to skip after ranking, for pagination. */
+  offset?: number;
 };
 
 export type SearchResult = {
@@ -362,14 +364,26 @@ function cached<T>(cache: LiveCache<T>, key: string, load: () => Promise<T>): Pr
 
 const openCache = liveCache<boolean>();
 const nextCache = liveCache<{ date: string; start: number } | null>();
-const slotCache = liveCache<number[]>();
+const slotsCache = liveCache<Array<{ start: number; end: number; label: string }>>();
 const windowCache = liveCache<{ next: NextSlot | null; hasWindow: boolean }>();
+
+/**
+ * One cached getSlots per (barber, date, duration).
+ *
+ * Every live filter used to wrap the same scan in a different cache, so a
+ * single candidate could scan the same day two or three times.
+ */
+function slotsFor(barber: string, date: string, time: number) {
+  return cached(slotsCache, `slots|${barber}|${date}|${time}`, () =>
+    getSlots({ barber, date, time }),
+  );
+}
 
 /** Whether a professional is taking anyone in right now. */
 export async function isOpenNow(barberId: string): Promise<boolean> {
   const date = shopClock().date;
   return cached(openCache, `open|${barberId}|${date}|30`, async () => {
-    const slots = await getSlots({ barber: barberId, date, time: 30 });
+    const slots = await slotsFor(barberId, date, 30);
     return slots.length > 0;
   });
 }
@@ -380,12 +394,12 @@ async function withNext(
 ): Promise<{ date: string; start: number } | null> {
   const date = shopClock().date;
   return cached(nextCache, `next|${candidate.anchor}|${date}|30|${withinDays}`, async () => {
-    const free = await nextFree({
-      barber: candidate.anchor,
-      time: 30,
-      days: withinDays,
-    });
-    return free ? { date: free.date, start: free.start } : null;
+    for (let offset = 0; offset < withinDays; offset += 1) {
+      const day = addDays(date, offset);
+      const slots = await slotsFor(candidate.anchor, day, 30);
+      if (slots.length > 0) return { date: day, start: slots[0].start };
+    }
+    return null;
   });
 }
 
@@ -396,10 +410,8 @@ async function withNext(
  * checks, so it adds no new scan of the marketplace.
  */
 async function freeStarts(candidate: Candidate, date: string): Promise<number[]> {
-  return cached(slotCache, `slots|${candidate.anchor}|${date}|30`, async () => {
-    const slots = await getSlots({ barber: candidate.anchor, date, time: 30 });
-    return slots.map((slot) => slot.start);
-  });
+  const slots = await slotsFor(candidate.anchor, date, 30);
+  return slots.map((slot) => slot.start);
 }
 
 /**
@@ -445,7 +457,7 @@ type RankedRow = {
 
 /** Live checks are the expensive part; keep the first window small. */
 const SHORTLIST_BUFFER = 6;
-/** Hard ceiling so a busy city cannot time out Appwrite with live slot reads. */
+/** Minimum live-check budget so a busy city cannot time out Appwrite. */
 const MAX_LIVE_CHECKS = 36;
 
 export { matchesLocation } from "./discovery-location";
@@ -453,6 +465,7 @@ export type { LocationFilter } from "./discovery-location";
 
 export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   const limit = Math.min(100, Math.max(1, query.limit ?? 40));
+  const offset = Math.min(1000, Math.max(0, Math.floor(query.offset ?? 0)));
   const sort = query.sort ?? "recommended";
   const needle = query.q?.trim() ?? "";
   const within = query.within ?? 7;
@@ -670,15 +683,18 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
 
   let visible: RankedRow[];
   if (!needsLive) {
-    visible = ranked.slice(0, limit).map((row) => ({ ...row, next: null, open: true }));
+    visible = ranked
+      .slice(offset, offset + limit)
+      .map((row) => ({ ...row, next: null, open: true }));
   } else {
     const checked: RankedRow[] = [];
-    const budget = Math.min(ranked.length, Math.max(limit + SHORTLIST_BUFFER, MAX_LIVE_CHECKS));
+    const wanted = offset + limit;
+    const budget = Math.min(ranked.length, Math.max(wanted + SHORTLIST_BUFFER, MAX_LIVE_CHECKS));
     let cursor = 0;
 
     // Expand the shortlist only while live filters leave us short of the
     // requested page size. Most searches stop after the first batch.
-    while (cursor < budget && checked.length < limit) {
+    while (cursor < budget && checked.length < wanted) {
       const batch = ranked.slice(cursor, Math.min(cursor + SHORTLIST_BUFFER, budget));
       const results = await Promise.all(
         batch.map(async (row) => {
@@ -711,7 +727,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     }
 
     checked.sort((a, b) => compareRows(a, b, sort, stats, origin));
-    visible = checked.slice(0, limit);
+    visible = checked.slice(offset, offset + limit);
   }
 
   return visible.map((row) => ({
@@ -851,22 +867,18 @@ async function reviewStats(ids: string[]): Promise<Map<string, ReviewStats>> {
   // (and therefore ranking signal) just because the first page filled up.
   const pages = await Promise.all(
     ["barber", "barber_id"].map((field) =>
-      pagedByField(TABLES.reviews, field, unique, [], 200, 4000),
+      pagedByField(
+        TABLES.reviews,
+        field,
+        unique,
+        [Query.select(["$id", "barber", "barber_id", "status", "state", "rating", "rate"])],
+        200,
+        4000,
+      ),
     ),
   );
 
   return summarizeReviewStats(pages.flat());
-}
-
-/* ------------------------------------------------------ supporting feeds */
-
-export type FeedBarber = SearchResult & { barber: BarberRow };
-
-/** The homepage's "available today" row. */
-export async function availableToday(limit = 8): Promise<SearchResult[]> {
-  const clock = shopClock();
-  const results = await search({ sort: "soonest", within: 1, limit: limit * 3 });
-  return results.filter((row) => row.next?.date === clock.date).slice(0, limit);
 }
 
 /** The homepage's "nearby" row, given the visitor's coordinates. */
@@ -880,9 +892,4 @@ export async function nearby(
 /** The most-reviewed professionals, for the homepage. */
 export async function popular(limit = 8): Promise<SearchResult[]> {
   return search({ sort: "reviews", limit });
-}
-
-/** The best-rated professionals, for the homepage. */
-export async function topRated(limit = 8): Promise<SearchResult[]> {
-  return search({ sort: "rating", limit });
 }

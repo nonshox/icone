@@ -659,11 +659,6 @@ export function blogCategoryPath(slug: string): string {
   return `/blogs/category/${encodeURIComponent(slug)}`;
 }
 
-/** The publication gate. Only `published` content leaves the server. */
-export function publicPosts(posts: readonly BlogPost[]): BlogPost[] {
-  return posts.filter((post) => post.status === "published");
-}
-
 export function postsInCategory(category: string): BlogPost[] {
   return BLOG_POSTS.filter((post) => post.category === category);
 }

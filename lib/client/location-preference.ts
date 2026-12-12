@@ -38,11 +38,6 @@ export function readLocationPreference(): LocationPreference | null {
   }
 }
 
-export function subscribeLocationPreference(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 export function saveLocationPreference(city: string, district: string): void {
   if (typeof document === "undefined") return;
   if (!city && !district) {

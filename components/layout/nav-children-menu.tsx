@@ -11,16 +11,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useT } from "@/lib/i18n/use-t";
 import type { NavItem } from "@/lib/navigation-context";
+import { cn } from "@/lib/utils";
 
 import { NAV_ICONS } from "./nav-icons";
 
-/**
- * One icon that opens a group of related destinations.
- *
- * Used for the barber's Schedule / Services / Appointments so the navbar stays
- * compact. The menu is the shadcn/Base UI dropdown; the trigger styling comes
- * from the surface that renders it (desktop navbar or mobile tab bar).
- */
 export function NavChildrenMenu({
   item,
   active,
@@ -36,7 +30,6 @@ export function NavChildrenMenu({
   side?: "top" | "bottom";
   triggerClassName?: string;
   contentClassName?: string;
-  /** Mobile tab bar shows the label of the active tab. */
   showLabel?: boolean;
 }) {
   const t = useT();
@@ -62,17 +55,21 @@ export function NavChildrenMenu({
           </span>
         ) : null}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align={align} side={side} className={contentClassName}>
+      <DropdownMenuContent
+        align={align}
+        side={side}
+        className={cn("w-64", contentClassName)}
+      >
         {item.children?.map((child) => {
           const Icon = NAV_ICONS[child.key];
           return (
             <DropdownMenuItem
               key={child.key}
               render={child.href ? <Link href={child.href} /> : undefined}
-              className="gap-2"
+              className="gap-2 px-3 py-2 text-sm"
             >
-              {Icon ? <Icon className="size-4 text-muted-foreground" aria-hidden /> : null}
-              {t(child.labelKey)}
+              {Icon ? <Icon className="size-4 text-muted-foreground shrink-0" aria-hidden /> : null}
+              <span className="min-w-0 truncate">{t(child.labelKey)}</span>
             </DropdownMenuItem>
           );
         })}

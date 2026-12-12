@@ -147,19 +147,6 @@ export async function deleteImage(url: string): Promise<void> {
   }
 }
 
-/** Replace one image: store the new one first, then drop the old one. */
-export async function replaceImage(
-  current: string,
-  file: File,
-  folder: Parameters<typeof uploadImage>[1],
-): Promise<UploadResult> {
-  const result = await uploadImage(file, folder);
-  if (!result.ok) return result;
-
-  if (current) await deleteImage(current);
-  return result;
-}
-
 /** Cheap guard used by the upload route before any work happens. */
 export function isImageFile(file: File): boolean {
   return Boolean(extension(file.type)) && file.size > 0 && file.size <= MAX_UPLOAD_BYTES;

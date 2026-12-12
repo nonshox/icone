@@ -1,7 +1,7 @@
 "use client";
 
 import { usePolling } from "@/lib/store/realtime";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { Locale, Notification, NotificationPrefs, Profile } from "@/lib/domain/types";
 
@@ -28,6 +28,27 @@ export function useNotifications(initial?: NotificationInbox) {
     queryKey: customerKeys.notifications,
     queryFn: () => api<NotificationInbox>("/api/notifications?limit=50"),
     initialData: initial,
+    staleTime: 10_000,
+    refetchInterval: usePolling(15_000),
+    refetchOnWindowFocus: true,
+  });
+}
+
+export const NOTIFICATIONS_PAGE_SIZE = 20;
+
+/** Full inbox with pagination; the bell keeps the lighter first-page hook. */
+export function useInfiniteNotifications() {
+  return useInfiniteQuery({
+    queryKey: [...customerKeys.notifications, "infinite"],
+    queryFn: ({ pageParam }) =>
+      api<NotificationInbox>(
+        `/api/notifications?limit=${NOTIFICATIONS_PAGE_SIZE}&offset=${pageParam}`,
+      ),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) =>
+      last.notifications.length < NOTIFICATIONS_PAGE_SIZE
+        ? undefined
+        : pages.length * NOTIFICATIONS_PAGE_SIZE,
     staleTime: 10_000,
     refetchInterval: usePolling(15_000),
     refetchOnWindowFocus: true,

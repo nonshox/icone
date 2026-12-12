@@ -18,8 +18,9 @@ import { appointmentParams, notify, notifyMany } from "@/lib/domain/notify";
 import { getBarber } from "@/lib/domain/professional";
 import { reviewForBooking } from "@/lib/domain/review";
 import { CANCELLABLE, STATUSES } from "@/lib/domain/types";
+import { isValidGuestBookingToken } from "@/lib/guest-booking";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 /** Legacy status names are accepted so old deep links keep working. */
 const bodySchema = z.object({
@@ -34,35 +35,42 @@ const rescheduleSchema = z.object({
 
 type Context = { params: Promise<{ id: string }> };
 
-/** GET /api/bookings/:id — the owner or staff can read one booking. */
-export async function GET(_request: NextRequest, context: Context) {
+/** GET /api/bookings/:id — the owner, staff, or a guest with its signed link. */
+export async function GET(request: NextRequest, context: Context) {
   const guarded = await requireUser();
-  if (!guarded.ok) return guarded.response;
+  const actor = guarded.ok ? guarded.actor : null;
+  const token = request.nextUrl.searchParams.get("token") ?? "";
+  if (!actor && !token) {
+    return guarded.ok ? apiError("Sign in to continue.", 401, "signed_out") : guarded.response;
+  }
 
-  const actor = guarded.actor;
   const { id } = await context.params;
 
   try {
     const detail = await appointmentDetail(id);
     if (!detail) return apiError("Booking not found.", 404, "not_found");
 
-    const audience = bookingAudience(actor, detail.booking);
-    if (audience === "none") {
+    // A guest link only proves ownership of an account-less booking.
+    const guest = !actor && !detail.booking.user && isValidGuestBookingToken(id, token);
+    const audience = actor ? bookingAudience(actor, detail.booking) : "none";
+    if (audience === "none" && !guest) {
       return apiError("This booking is not yours.", 403, "forbidden");
     }
     if (
+      actor &&
       (audience === "staff" || audience === "admin") &&
       !can(actor, "calendar.read", { barber: detail.booking.barber })
     ) {
       return apiError("You cannot read this calendar.", 403, "forbidden");
     }
 
+    const ownerView = audience === "owner" || guest;
     const review = await reviewForBooking(id);
     const booking = { ...detail.booking, reviewed: Boolean(review) };
     return apiOk({
-      booking: audience === "owner" ? customerBooking(booking) : staffBooking(booking),
+      booking: ownerView ? customerBooking(booking) : staffBooking(booking),
       // The status trail can hold internal notes and actor ids.
-      history: audience === "owner" ? [] : detail.history,
+      history: ownerView ? [] : detail.history,
     });
   } catch (error) {
     console.error("[api] booking read failed", error);
@@ -191,9 +199,17 @@ export async function PATCH(request: NextRequest, context: Context) {
   }
 
   const guarded = await requireUser();
-  if (!guarded.ok) return guarded.response;
+  const actor = guarded.ok ? guarded.actor : null;
+  const token = request.nextUrl.searchParams.get("token") ?? "";
+  if (!actor && !token) {
+    return guarded.ok ? apiError("Sign in to continue.", 401, "signed_out") : guarded.response;
+  }
 
-  const actor = guarded.actor;
+  if (!actor) {
+    const guestLimit = await rateLimit(`booking-guest:${clientIp(request)}`, 30, 10 * 60_000);
+    if (!guestLimit.ok) return tooManyRequests(guestLimit.retryAfter);
+  }
+
   const { id } = await context.params;
 
   let body: unknown;
@@ -214,22 +230,28 @@ export async function PATCH(request: NextRequest, context: Context) {
     if (!detail) return apiError("Booking not found.", 404, "not_found");
 
     const booking = detail.booking;
-    const audience = bookingAudience(actor, booking);
-    if (audience === "none") {
+    const guest = !actor && !booking.user && isValidGuestBookingToken(id, token);
+    const audience = actor ? bookingAudience(actor, booking) : "none";
+    if (audience === "none" && !guest) {
       return apiError("This booking is not yours.", 403, "forbidden");
     }
-    const manager = audience === "staff" || audience === "admin";
+    const manager = actor ? audience === "staff" || audience === "admin" : false;
     if (!manager && target !== "cancelled") {
       return apiError("You can only cancel your own booking.", 403, "forbidden");
     }
-    if (audience === "staff" && !can(actor, "appointment.manage", { barber: booking.barber })) {
+    if (
+      actor &&
+      audience === "staff" &&
+      !can(actor, "appointment.manage", { barber: booking.barber })
+    ) {
       return apiError("You cannot change this booking.", 403, "forbidden");
     }
 
+    const by = actor?.userId ?? "guest";
     const chairForCancel = manager ? null : await getBarber(booking.barber).catch(() => null);
     const result = manager
-      ? await transition({ booking, to: target, by: actor.userId })
-      : await cancelByCustomer(booking, actor.userId, chairForCancel?.cutoff ?? 120);
+      ? await transition({ booking, to: target, by })
+      : await cancelByCustomer(booking, by, chairForCancel?.cutoff ?? 120);
 
     if (!result.ok) {
       return apiError(result.message, result.status, result.code);

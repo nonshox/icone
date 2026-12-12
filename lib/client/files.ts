@@ -44,13 +44,3 @@ export function imageUrl(value: string | null | undefined, options: ImageUrlOpti
   if (options.height) params.set("height", String(Math.round(options.height)));
   return `${base}/preview?${params.toString()}`;
 }
-
-/** Original file URL (no resize). Useful for downloads/full-size open. */
-export function imageViewUrl(value: string | null | undefined): string {
-  return imageUrl(value, { original: true });
-}
-
-/** True when a value is a stored file id rather than an external URL. */
-export function isStoredFile(value: string): boolean {
-  return Boolean(value) && !/^(https?:|data:|blob:)/i.test(value);
-}

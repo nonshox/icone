@@ -50,11 +50,6 @@ function owns(service: Service, workspace: Workspace, actor: Actor): boolean {
   );
 }
 
-/** Solo barbers manage services attached to their own profile. */
-function managed(workspace: Workspace): Workspace {
-  return { barber: workspace.barber };
-}
-
 /**
  * GET /api/barber/services — the menu this account manages. A barber edits
  * their own service rows.
@@ -79,7 +74,7 @@ export async function GET(request: NextRequest) {
     return apiOk({ services: await servicesFor(requested) });
   }
 
-  const target = managed(guarded.workspace);
+  const target = guarded.workspace;
   try {
     const own = await listBarberServices(target.barber);
     return apiOk({
@@ -105,7 +100,7 @@ export async function POST(request: NextRequest) {
     return apiError(firstIssue(parsed.error, "Check the service details."), 400, "invalid_service");
   }
 
-  const target = managed(guarded.workspace);
+  const target = guarded.workspace;
   if (!target.barber) {
     return apiError("Set up your workspace first.", 403, "no_workspace");
   }

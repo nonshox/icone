@@ -10,19 +10,21 @@ import { EmptyState, ErrorState, LoadingRows, message } from "@/components/ui/ap
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SheetFooter } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { trackEvent } from "@/lib/analytics";
 import { api, ApiError } from "@/lib/api/client";
+import { haptic } from "@/lib/client/haptic";
 import {
-  availabilityQuery,
   useAvailabilityQuote,
+  useBarberByKey,
+  useBarberServices,
   useBarbers,
   useCreateBooking,
   useMe,
   useServices,
-  type AvailabilityQuote,
 } from "@/lib/api/queries";
 import { useShopDate } from "@/lib/client/date";
 import { imageUrl } from "@/lib/client/files";
@@ -42,6 +44,7 @@ function compatible(service: Service, barber: Barber | undefined): boolean {
 /** How far the no-slot recovery looks. Same horizon as the domain helper. */
 const RECOVERY_DAYS = 14;
 const OTHER_BARBER_DAYS = 7;
+type Opening = { barber: string; date: string; start: number; end: number } | null;
 /** Draft params own the sign-in round trip; discovery filters ride along. */
 const DRAFT_PARAMS = new Set(["barber", "services", "service", "date", "start", "note"]);
 
@@ -103,6 +106,8 @@ export function BookingForm() {
   const [activeStep, setActiveStep] = useState(0);
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [recovery, setRecovery] = useState("");
+  const [guestName, setGuestName] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
   const submittingRef = useRef(false);
 
   const shopDate = useShopDate();
@@ -117,11 +122,17 @@ export function BookingForm() {
     return storedDate && !strip.includes(storedDate) ? [...strip, storedDate].sort() : strip;
   }, [shopDate, storedDate]);
 
-  const services = useServices();
   const barbers = useBarbers();
-  const barber = barbers.data?.find((item) => item.id === barberId || item.slug === barberId);
+  const listedBarber = barbers.data?.find((item) => item.id === barberId || item.slug === barberId);
+  // The directory list is capped; a deep link resolves its barber directly.
+  const resolvedBarber = useBarberByKey(listedBarber ? "" : barberId);
+  const barber = listedBarber ?? resolvedBarber.data ?? undefined;
   // The URL may carry the public slug; the API always speaks document ids.
   const matchedBarber = barber?.id ?? "";
+
+  const allServices = useServices();
+  const barberServices = useBarberServices(matchedBarber);
+  const services = matchedBarber ? barberServices : allServices;
 
   /** Never expose an Appwrite document id in place of a person's name. */
   function barberLabel(item: Barber): string {
@@ -184,14 +195,20 @@ export function BookingForm() {
         };
       });
   const slotValid = quote.data?.slots?.some((slot) => slot.start === start) ?? false;
+  // A guest confirms with a name and phone instead of an account.
+  const guestReady =
+    !guest || (guestName.trim().length >= 2 && guestPhone.replace(/\D/g, "").length >= 9);
   const ready =
-    servicesInDraft.length > 0 && Boolean(matchedBarber && date && start !== null) && slotValid;
+    servicesInDraft.length > 0 &&
+    Boolean(matchedBarber && date && start !== null) &&
+    slotValid &&
+    guestReady;
   const dateStep = 1;
   const reviewStep = 2;
   const steps = ["booking.services", "booking.dateTime", "booking.review"] as const;
   const availableSteps = [true, servicesInDraft.length > 0 && Boolean(matchedBarber), ready];
   const canContinue = activeStep === 0 ? servicesInDraft.length > 0 : ready;
-  const selectedBarber = barbers.data?.find((item) => item.id === matchedBarber);
+  const selectedBarber = barber;
   const summaryBarber = selectedBarber ? barberLabel(selectedBarber) : t("booking.barber");
 
   // The draft survives sign-in as canonical URL params (note included) even
@@ -215,54 +232,38 @@ export function BookingForm() {
     return `/sign-in?next=${encodeURIComponent(bookingHref())}`;
   }
 
-  /** One day of real availability, using the same query as the live quote. */
-  async function slotsOn(input: {
-    barber: string;
-    date: string;
-  }): Promise<AvailabilityQuote | null> {
-    const query = availabilityQuery({
-      ...input,
-      services: servicesInDraft,
-    });
-    try {
-      return await api<AvailabilityQuote>(`/api/availability?${query}`);
-    } catch (error) {
-      if (
-        error instanceof ApiError &&
-        (error.code === "wrong_chair" || error.code === "no_barber")
-      ) {
-        return null;
-      }
-      throw error;
-    }
-  }
-
   function recoveryFrom(): string {
     if (shopDate && date && date >= shopDate) return addDays(date, 1);
     return shopDate ?? (date || "");
   }
 
+  /** One server-side scan for the next real opening (all barbers or one). */
+  async function findOpening(input: { barber?: string; days: number }): Promise<Opening> {
+    const from = recoveryFrom();
+    if (!from || servicesInDraft.length === 0) return null;
+    const params = new URLSearchParams({
+      services: servicesInDraft.join(","),
+      from,
+      days: String(input.days),
+    });
+    if (input.barber) params.set("barber", input.barber);
+    const response = await api<{ opening: Opening }>(`/api/availability/next?${params.toString()}`);
+    return response.opening;
+  }
+
   /** Find the next real opening for the selected barber. */
   async function findNextDate() {
-    const from = recoveryFrom();
-    if (!from || servicesInDraft.length === 0 || !matchedBarber) return;
+    if (!matchedBarber) return;
     setRecoveryBusy(true);
     setRecovery("");
     try {
-      for (let offset = 0; offset < RECOVERY_DAYS; offset += 1) {
-        const day = addDays(from, offset);
-        if (maxDate && day > maxDate) break;
-        const found = await slotsOn({
-          barber: matchedBarber,
-          date: day,
-        });
-        if (found && found.slots.length > 0) {
-          setDate(day);
-          setStart(found.slots[0].start);
-          return;
-        }
+      const opening = await findOpening({ barber: matchedBarber, days: RECOVERY_DAYS });
+      if (!opening) {
+        setRecovery(t("booking.noOpeningFound"));
+        return;
       }
-      setRecovery(t("booking.noOpeningFound"));
+      setDate(opening.date);
+      setStart(opening.start);
     } catch (error) {
       console.error("[booking] next availability search failed", error);
       setRecovery(t("booking.recoveryError"));
@@ -273,37 +274,20 @@ export function BookingForm() {
 
   /** Find another solo barber with a real opening. */
   async function checkOtherBarbers() {
-    const from = recoveryFrom();
-    const candidates = barbers.data ?? [];
-    if (!from || servicesInDraft.length === 0 || candidates.length === 0) return;
+    if ((barbers.data ?? []).length === 0) return;
     setRecoveryBusy(true);
     setRecovery("");
     try {
-      for (let offset = 0; offset < OTHER_BARBER_DAYS; offset += 1) {
-        const day = addDays(from, offset);
-        if (maxDate && day > maxDate) break;
-        const matches = await Promise.all(
-          candidates.map(async (candidate) => {
-            const found = await slotsOn({
-              barber: candidate.id,
-              date: day,
-            });
-            return found && found.slots.length > 0
-              ? { barber: candidate.id, start: found.slots[0].start }
-              : null;
-          }),
-        );
-        const hit = matches.find((row): row is { barber: string; start: number } => row !== null);
-        if (hit) {
-          hydrate({
-            barber: hit.barber,
-            date: day,
-            start: hit.start,
-          });
-          return;
-        }
+      const opening = await findOpening({ days: OTHER_BARBER_DAYS });
+      if (!opening) {
+        setRecovery(t("booking.noOpeningFound"));
+        return;
       }
-      setRecovery(t("booking.noOpeningFound"));
+      hydrate({
+        barber: opening.barber,
+        date: opening.date,
+        start: opening.start,
+      });
     } catch (error) {
       console.error("[booking] professional availability search failed", error);
       setRecovery(t("booking.recoveryError"));
@@ -321,21 +305,20 @@ export function BookingForm() {
       void me.refetch();
       return;
     }
-    if (guest) {
-      router.push(signInHref());
-      return;
-    }
 
     try {
       trackEvent("booking_started", { services: servicesInDraft.length });
-      const booking = await create.mutateAsync({
+      const result = await create.mutateAsync({
         barber: matchedBarber,
         services: servicesInDraft,
         date,
         start,
         note: note.trim(),
+        ...(guest ? { name: guestName.trim(), phone: guestPhone.trim() } : {}),
       });
+      const booking = result.booking;
       trackEvent("booking_completed", { status: booking.status });
+      haptic("success");
 
       toast.success(
         booking.status === "pending" ? t("booking.pendingSuccess") : t("booking.booked"),
@@ -345,7 +328,7 @@ export function BookingForm() {
       );
 
       useBookingDraft.getState().reset();
-      router.push(`/bookings/${booking.id}`);
+      router.push(result.managePath ?? `/bookings/${booking.id}`);
     } catch (error) {
       // A session can expire between render and submit; fall back to the same
       // sign-in round trip instead of showing a misleading booking error.
@@ -354,6 +337,7 @@ export function BookingForm() {
         router.push(signInHref());
         return;
       }
+      haptic("error");
       toast.error(t("booking.failed"), {
         description: message(error, t("common.tryAgain")),
       });
@@ -363,8 +347,14 @@ export function BookingForm() {
   }
 
   return (
-    <>
+    <div className="flex min-h-full flex-col">
       <div className="px-4 pt-3">
+        <div aria-hidden className="mb-2 h-1 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-300"
+            style={{ width: `${((activeStep + 1) / steps.length) * 100}%` }}
+          />
+        </div>
         <ol aria-label={t("booking.progress")} className="grid grid-cols-3 gap-1">
           {steps.map((key, index) => {
             const available = availableSteps[index];
@@ -376,9 +366,12 @@ export function BookingForm() {
                   type="button"
                   aria-current={active ? "step" : undefined}
                   disabled={!available}
-                  onClick={() => setActiveStep(index)}
+                  onClick={() => {
+                    haptic("light");
+                    setActiveStep(index);
+                  }}
                   className={cn(
-                    "flex h-10 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
+                    "flex h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl px-1.5 text-center transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
                     active
                       ? "bg-primary/10 text-primary"
                       : available
@@ -408,338 +401,391 @@ export function BookingForm() {
         </ol>
       </div>
 
-      <div className="space-y-5 px-4 py-3">
-        {activeStep === 0 ? (
-          <Section
-            title={
-              <span className="flex items-center gap-2">
-                <T k="booking.services" />
-                {servicesInDraft.length > 0 ? (
-                  <Badge
-                    variant="secondary"
-                    className="h-5 rounded-full px-1.5 text-[10px] tabular-nums"
-                  >
-                    {servicesInDraft.length}
-                  </Badge>
-                ) : null}
-              </span>
-            }
-            action={
-              servicesInDraft.length > 0 ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => setServices([])}
-                  className="h-6 px-1.5 font-normal text-brand-strong"
-                >
-                  <T k="booking.clearServices" />
-                </Button>
-              ) : undefined
-            }
-          >
-            {services.isPending ? (
-              <LoadingRows count={3} rowClassName="h-9 w-full" />
-            ) : services.isError ? (
-              <ErrorState
-                fallback={t("booking.loadError")}
-                onRetry={() => void services.refetch()}
-              />
-            ) : visibleServices.length === 0 ? (
-              <EmptyState description={<T k="booking.noServicesAvailable" />} />
-            ) : (
-              <div className="grid gap-1.5 sm:grid-cols-2">
-                {visibleServices.map((item) => {
-                  const selected = servicesInDraft.includes(item.id);
-                  const offer = resolved.find((entry) => entry.id === item.id);
-                  const minutes = offer?.time ?? item.time;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => toggleService(item.id)}
-                      className={cn(
-                        "flex min-h-11 w-full items-start gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                        selected
-                          ? "border-primary/60 bg-primary/5"
-                          : "border-border bg-card hover:bg-muted/40",
-                      )}
-                    >
-                      <span
-                        aria-hidden
-                        className="relative mt-0.5 size-9 shrink-0 overflow-hidden rounded-lg bg-muted"
-                      >
-                        {item.image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={imageUrl(item.image)}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className="size-full object-cover"
-                            onError={(event) => {
-                              event.currentTarget.style.display = "none";
-                            }}
-                          />
-                        ) : (
-                          <span className="grid size-full place-items-center text-muted-foreground">
-                            <Scissors className="size-4" aria-hidden />
-                          </span>
-                        )}
-                        {selected ? (
-                          <span className="absolute inset-0 grid place-items-center bg-primary/55 text-primary-foreground">
-                            <Check className="size-4" aria-hidden />
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{item.name}</span>
-                        <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
-                          <Clock3 className="size-3" aria-hidden />
-                          {minutes} {t("common.minutes")}
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-sm font-semibold tabular-nums">
-                        {formatPrice(priceOf(offer ?? item))}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {servicesInDraft.length > 0 ? (
-              <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs">
-                <span className="text-muted-foreground">
-                  {t("booking.selectedCount").replace("{n}", String(servicesInDraft.length))}
-                </span>
-                <span className="flex items-center gap-3 font-medium tabular-nums">
-                  <span className="flex items-center gap-1 text-muted-foreground">
-                    <Clock3 className="size-3" aria-hidden />
-                    {totalTime} {t("common.minutes")}
-                  </span>
-                  <span>{formatPrice(totalPrice)}</span>
-                </span>
-              </div>
-            ) : null}
-          </Section>
-        ) : null}
-
-        {activeStep === dateStep ? (
-          <div className="space-y-6">
+      <div className="flex-1 px-4 py-3">
+        <div
+          key={activeStep}
+          className="animate-in space-y-5 fade-in-0 slide-in-from-right-1 duration-200"
+        >
+          {activeStep === 0 ? (
             <Section
-              title={<T k="booking.date" />}
-              action={
-                <span className="text-[11px] text-muted-foreground">{t("booking.timezone")}</span>
+              title={
+                <span className="flex items-center gap-2">
+                  <T k="booking.services" />
+                  {servicesInDraft.length > 0 ? (
+                    <Badge
+                      variant="secondary"
+                      className="h-5 rounded-full px-1.5 text-[10px] tabular-nums"
+                    >
+                      {servicesInDraft.length}
+                    </Badge>
+                  ) : null}
+                </span>
               }
-            >
-              <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {days.map((day) => {
-                  const selected = date === day;
-                  return (
-                    <button
-                      key={day}
-                      type="button"
-                      aria-pressed={selected}
-                      aria-label={`${t(`day.${weekday(day)}`)} · ${formatDate(day)}`}
-                      onClick={() => setDate(day)}
-                      className={cn(
-                        "flex h-14 w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                        selected
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-card hover:bg-muted",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "text-[10px] font-medium uppercase",
-                          selected ? "opacity-90" : "text-muted-foreground",
-                        )}
-                      >
-                        {day === shopDate
-                          ? t("common.today")
-                          : t(`day.${weekday(day)}`).slice(0, 3)}
-                      </span>
-                      <span className="text-sm font-semibold tabular-nums">
-                        {Number(day.slice(8))}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <DatePicker
-                value={date}
-                min={shopDate}
-                max={maxDate}
-                onChange={setDate}
-                className="h-9 w-full sm:w-52"
-                placeholder={t("booking.orPickDate")}
-              />
-            </Section>
-
-            <Section
-              title={<T k="booking.time" />}
               action={
-                quote.data ? (
-                  <span className="text-[11px] text-muted-foreground tabular-nums">
-                    {quote.data.time} {t("common.minutes")}
-                  </span>
+                servicesInDraft.length > 0 ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => setServices([])}
+                    className="h-6 px-1.5 font-normal text-brand-strong"
+                  >
+                    <T k="booking.clearServices" />
+                  </Button>
                 ) : undefined
               }
             >
-              {servicesInDraft.length === 0 || !matchedBarber ? (
-                <EmptyState description={<T k="booking.pickServiceBarber" />} />
-              ) : quote.isPending ? (
-                <LoadingRows count={2} rowClassName="h-8 w-24" />
-              ) : quote.isError ? (
+              {services.isPending ? (
+                <LoadingRows count={3} rowClassName="h-9 w-full" />
+              ) : services.isError ? (
                 <ErrorState
-                  fallback={t("booking.timeLoadError")}
-                  onRetry={() => void quote.refetch()}
+                  fallback={t("booking.loadError")}
+                  onRetry={() => void services.refetch()}
                 />
-              ) : quote.data && quote.data.slots.length > 0 ? (
-                <div className="space-y-3">
-                  {SLOT_GROUPS.map((group) => {
-                    const slots =
-                      quote.data?.slots.filter(
-                        (slot) => slot.start >= group.from && slot.start < group.to,
-                      ) ?? [];
-                    if (slots.length === 0) return null;
+              ) : visibleServices.length === 0 ? (
+                <EmptyState description={<T k="booking.noServicesAvailable" />} />
+              ) : (
+                <div className="grid gap-1.5 sm:grid-cols-2">
+                  {visibleServices.map((item) => {
+                    const selected = servicesInDraft.includes(item.id);
+                    const offer = resolved.find((entry) => entry.id === item.id);
+                    const minutes = offer?.time ?? item.time;
                     return (
-                      <div key={group.key} className="space-y-1.5">
-                        <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                          {t(group.key)}
-                        </p>
-                        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
-                          {slots.map((slot) => (
-                            <Button
-                              key={slot.start}
-                              type="button"
-                              size="sm"
-                              variant={start === slot.start ? "default" : "outline"}
-                              aria-pressed={start === slot.start}
-                              className="h-9 rounded-lg px-0 tabular-nums"
-                              onClick={() => setStart(slot.start)}
-                            >
-                              {slot.label}
-                            </Button>
-                          ))}
-                        </div>
-                      </div>
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => {
+                          haptic("light");
+                          toggleService(item.id);
+                        }}
+                        className={cn(
+                          "flex min-h-12 w-full items-start gap-2.5 rounded-2xl border px-3 py-2 text-left transition-[border-color,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-ring",
+                          selected
+                            ? "border-primary/50 bg-primary/[0.06]"
+                            : "border-border/80 bg-card hover:border-foreground/15 hover:bg-muted/30",
+                        )}
+                      >
+                        <span
+                          aria-hidden
+                          className="relative mt-0.5 size-9 shrink-0 overflow-hidden rounded-lg bg-muted"
+                        >
+                          {item.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={imageUrl(item.image)}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="size-full object-cover"
+                              onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                              }}
+                            />
+                          ) : (
+                            <span className="grid size-full place-items-center text-muted-foreground">
+                              <Scissors className="size-4" aria-hidden />
+                            </span>
+                          )}
+                          {selected ? (
+                            <span className="absolute inset-0 grid place-items-center bg-primary/55 text-primary-foreground">
+                              <Check className="size-4" aria-hidden />
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium">{item.name}</span>
+                          <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                            <Clock3 className="size-3" aria-hidden />
+                            {minutes} {t("common.minutes")}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-sm font-semibold tabular-nums">
+                          {formatPrice(priceOf(offer ?? item))}
+                        </span>
+                      </button>
                     );
                   })}
                 </div>
-              ) : start !== null && quote.data ? (
-                <p role="status" className="text-sm text-destructive">
-                  <T k="booking.slotTaken" />
-                </p>
-              ) : (
-                <div className="space-y-3 rounded-xl border border-dashed border-border bg-muted/20 p-3">
-                  <div className="flex items-start gap-2">
-                    <CalendarDays
-                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                      aria-hidden
-                    />
-                    <p className="text-sm text-muted-foreground">
-                      <T k="booking.noTimes" />
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={recoveryBusy}
-                      onClick={() => void findNextDate()}
-                    >
-                      {recoveryBusy ? t("common.loading") : t("booking.nextAvailable")}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={recoveryBusy}
-                      onClick={() => void checkOtherBarbers()}
-                    >
-                      {t("booking.checkAllProfessionals")}
-                    </Button>
-                  </div>
-                  {recovery ? (
-                    <p role="status" className="text-xs text-muted-foreground">
-                      {recovery}
-                    </p>
-                  ) : null}
-                </div>
               )}
-            </Section>
-          </div>
-        ) : null}
 
-        {activeStep === reviewStep ? (
-          <div className="space-y-4">
-            <Section title={<T k="booking.details" />}>
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="booking-note">
-                    <T k="booking.noteOptional" />
-                  </Label>
-                  <span className="text-[10px] tabular-nums text-muted-foreground">
-                    {note.length}/200
+              {servicesInDraft.length > 0 ? (
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2 text-xs">
+                  <span className="text-muted-foreground">
+                    {t("booking.selectedCount").replace("{n}", String(servicesInDraft.length))}
+                  </span>
+                  <span className="flex items-center gap-3 font-medium tabular-nums">
+                    <span className="flex items-center gap-1 text-muted-foreground">
+                      <Clock3 className="size-3" aria-hidden />
+                      {totalTime} {t("common.minutes")}
+                    </span>
+                    <span>{formatPrice(totalPrice)}</span>
                   </span>
                 </div>
-                <Textarea
-                  id="booking-note"
-                  value={note}
-                  maxLength={200}
-                  rows={3}
-                  placeholder={t("booking.notePlaceholder")}
-                  onChange={(event) => setNote(event.target.value)}
-                />
-              </div>
+              ) : null}
             </Section>
+          ) : null}
 
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
-              <div className="flex items-center gap-3 border-b border-border px-3 py-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                  <Scissors className="size-4" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{summaryBarber}</p>
-                  <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground tabular-nums">
-                    <CalendarDays className="size-3" aria-hidden />
-                    {formatDate(date)} · {start !== null ? label(start) : "—"}
+          {activeStep === dateStep ? (
+            <div className="space-y-6">
+              <Section
+                title={<T k="booking.date" />}
+                action={
+                  <span className="text-[11px] text-muted-foreground">{t("booking.timezone")}</span>
+                }
+              >
+                <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {days.map((day) => {
+                    const selected = date === day;
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        aria-pressed={selected}
+                        aria-label={`${t(`day.${weekday(day)}`)} · ${formatDate(day)}`}
+                        onClick={() => {
+                          haptic("light");
+                          setDate(day);
+                        }}
+                        className={cn(
+                          "flex h-16 w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                          selected
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card hover:bg-muted",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "text-[10px] font-medium uppercase",
+                            selected ? "opacity-90" : "text-muted-foreground",
+                          )}
+                        >
+                          {day === shopDate
+                            ? t("common.today")
+                            : t(`day.${weekday(day)}`).slice(0, 3)}
+                        </span>
+                        <span className="text-sm font-semibold tabular-nums">
+                          {Number(day.slice(8))}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <DatePicker
+                  value={date}
+                  min={shopDate}
+                  max={maxDate}
+                  onChange={setDate}
+                  className="h-11 w-full sm:h-9 sm:w-52"
+                  placeholder={t("booking.orPickDate")}
+                />
+              </Section>
+
+              <Section
+                title={<T k="booking.time" />}
+                action={
+                  quote.data ? (
+                    <span className="text-[11px] text-muted-foreground tabular-nums">
+                      {quote.data.time} {t("common.minutes")}
+                    </span>
+                  ) : undefined
+                }
+              >
+                {servicesInDraft.length === 0 || !matchedBarber ? (
+                  <EmptyState description={<T k="booking.pickServiceBarber" />} />
+                ) : quote.isPending ? (
+                  <LoadingRows count={2} rowClassName="h-8 w-24" />
+                ) : quote.isError ? (
+                  <ErrorState
+                    fallback={t("booking.timeLoadError")}
+                    onRetry={() => void quote.refetch()}
+                  />
+                ) : quote.data && quote.data.slots.length > 0 ? (
+                  <div className="space-y-3">
+                    {SLOT_GROUPS.map((group) => {
+                      const slots =
+                        quote.data?.slots.filter(
+                          (slot) => slot.start >= group.from && slot.start < group.to,
+                        ) ?? [];
+                      if (slots.length === 0) return null;
+                      return (
+                        <div key={group.key} className="space-y-1.5">
+                          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                            {t(group.key)}
+                          </p>
+                          <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+                            {slots.map((slot) => (
+                              <Button
+                                key={slot.start}
+                                type="button"
+                                size="sm"
+                                variant={start === slot.start ? "default" : "outline"}
+                                aria-pressed={start === slot.start}
+                                className="h-11 rounded-lg px-0 tabular-nums sm:h-9"
+                                onClick={() => {
+                                  haptic("light");
+                                  setStart(slot.start);
+                                }}
+                              >
+                                {slot.label}
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : start !== null && quote.data ? (
+                  <p role="status" className="text-sm text-destructive">
+                    <T k="booking.slotTaken" />
                   </p>
+                ) : (
+                  <div className="space-y-3 rounded-xl border border-dashed border-border bg-muted/20 p-3">
+                    <div className="flex items-start gap-2">
+                      <CalendarDays
+                        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                        aria-hidden
+                      />
+                      <p className="text-sm text-muted-foreground">
+                        <T k="booking.noTimes" />
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={recoveryBusy}
+                        onClick={() => void findNextDate()}
+                      >
+                        {recoveryBusy ? t("common.loading") : t("booking.nextAvailable")}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={recoveryBusy}
+                        onClick={() => void checkOtherBarbers()}
+                      >
+                        {t("booking.checkAllProfessionals")}
+                      </Button>
+                    </div>
+                    {recovery ? (
+                      <p role="status" className="text-xs text-muted-foreground">
+                        {recovery}
+                      </p>
+                    ) : null}
+                  </div>
+                )}
+              </Section>
+            </div>
+          ) : null}
+
+          {activeStep === reviewStep ? (
+            <div className="space-y-4">
+              {guest ? (
+                <Section title={<T k="booking.yourDetails" />}>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="guest-name">
+                        <T k="common.name" />
+                      </Label>
+                      <Input
+                        id="guest-name"
+                        value={guestName}
+                        maxLength={64}
+                        autoComplete="name"
+                        enterKeyHint="next"
+                        onChange={(event) => setGuestName(event.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="guest-phone">
+                        <T k="common.phone" />
+                      </Label>
+                      <Input
+                        id="guest-phone"
+                        type="tel"
+                        inputMode="tel"
+                        value={guestPhone}
+                        maxLength={32}
+                        autoComplete="tel"
+                        enterKeyHint="done"
+                        placeholder="+998 90 123 45 67"
+                        onChange={(event) => setGuestPhone(event.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                    <T k="booking.guestHint" />
+                  </p>
+                </Section>
+              ) : null}
+
+              <Section title={<T k="booking.details" />}>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="booking-note">
+                      <T k="booking.noteOptional" />
+                    </Label>
+                    <span className="text-[10px] tabular-nums text-muted-foreground">
+                      {note.length}/200
+                    </span>
+                  </div>
+                  <Textarea
+                    id="booking-note"
+                    value={note}
+                    maxLength={200}
+                    rows={3}
+                    placeholder={t("booking.notePlaceholder")}
+                    onChange={(event) => setNote(event.target.value)}
+                  />
+                </div>
+              </Section>
+
+              <div className="overflow-hidden rounded-xl border border-border bg-card">
+                <div className="flex items-center gap-3 border-b border-border px-3 py-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                    <Scissors className="size-4" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{summaryBarber}</p>
+                    <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground tabular-nums">
+                      <CalendarDays className="size-3" aria-hidden />
+                      {formatDate(date)} · {start !== null ? label(start) : "—"}
+                    </p>
+                  </div>
+                </div>
+                <ul className="divide-y divide-border">
+                  {reviewServices.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
+                    >
+                      <span className="min-w-0 truncate">{item.name}</span>
+                      <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                        {item.time} {t("common.minutes")}
+                      </span>
+                      <span className="shrink-0 font-medium tabular-nums">
+                        {formatPrice(item.price)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-3 py-2.5">
+                  <span className="text-xs text-muted-foreground">
+                    <T k="common.price" />
+                  </span>
+                  <span className="text-sm font-semibold tabular-nums">
+                    {formatPrice(totalPrice)}
+                  </span>
                 </div>
               </div>
-              <ul className="divide-y divide-border">
-                {reviewServices.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
-                  >
-                    <span className="min-w-0 truncate">{item.name}</span>
-                    <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
-                      {item.time} {t("common.minutes")}
-                    </span>
-                    <span className="shrink-0 font-medium tabular-nums">
-                      {formatPrice(item.price)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-3 py-2.5">
-                <span className="text-xs text-muted-foreground">
-                  <T k="common.price" />
-                </span>
-                <span className="text-sm font-semibold tabular-nums">
-                  {formatPrice(totalPrice)}
-                </span>
-              </div>
-            </div>
 
-            <p className="text-[11px] text-muted-foreground">{t("booking.cancelPolicy")}</p>
-          </div>
-        ) : null}
+              <p className="text-[11px] text-muted-foreground">{t("booking.cancelPolicy")}</p>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <SheetFooter className="sticky bottom-0 z-10">
@@ -789,40 +835,40 @@ export function BookingForm() {
               type="button"
               variant="outline"
               size="lg"
-              className="flex-1"
-              onClick={() => setActiveStep((step) => step - 1)}
+              className="h-12 flex-1"
+              onClick={() => {
+                haptic("light");
+                setActiveStep((step) => step - 1);
+              }}
             >
               <T k="common.back" />
             </Button>
           ) : null}
           {activeStep < steps.length - 1 ? (
             <Button
-              className="flex-1"
+              className="h-12 flex-1"
               size="lg"
               disabled={!canContinue}
-              onClick={() => setActiveStep((step) => step + 1)}
+              onClick={() => {
+                haptic("light");
+                setActiveStep((step) => step + 1);
+              }}
             >
               <T k="common.continue" />
             </Button>
           ) : (
             <Button
-              className="flex-1"
+              className="h-12 flex-1"
               size="lg"
               disabled={!ready || create.isPending || me.isPending || authUnavailable}
               onClick={submit}
             >
               {create.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-              {create.isPending ? (
-                <T k="common.loading" />
-              ) : guest ? (
-                <T k="booking.signInToConfirm" />
-              ) : (
-                <T k="booking.confirm" />
-              )}
+              {create.isPending ? <T k="common.loading" /> : <T k="booking.confirm" />}
             </Button>
           )}
         </div>
       </SheetFooter>
-    </>
+    </div>
   );
 }

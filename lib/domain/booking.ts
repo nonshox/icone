@@ -4,7 +4,7 @@ import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
 
-import { count, create, first, list, remove, update, type Row } from "./crud";
+import { create, first, list, remove, update, type Row } from "./crud";
 import {
   bookingCustomerQuery,
   bookingOwnerQuery,
@@ -20,11 +20,12 @@ import {
   HORIZON_DAYS,
   LEAD_MINUTES,
   busyFor,
-  getSlots,
+  intervalFits,
   isBookableDate,
-  isFree,
+  loadDayContext,
+  slotsOf,
 } from "./availability";
-import { resolveOffer, resolveOffers, servicesFor } from "./catalog";
+import { resolveOffer, resolveOffers } from "./catalog";
 import { getBarber, isBookable } from "./professional";
 import { shopClock, today } from "./time";
 import { visitPrice, visitTime } from "./pricing";
@@ -169,8 +170,9 @@ async function bookLocked(input: BookInput, guard: BookingLeaseGuard): Promise<B
   const duration = visitDuration(offers, barber.buffer);
   const end = start + duration;
 
-  const free = await isFree({ barber: barber.id, date: input.date, start, end });
-  if (!free) {
+  // One read of the barber's day: hours, breaks, override and busy rows.
+  const context = await loadDayContext(barber, input.date);
+  if (!intervalFits(context, start, end)) {
     return fail(409, "slot_taken", "That slot just went. Pick another time.");
   }
 
@@ -214,7 +216,7 @@ async function bookLocked(input: BookInput, guard: BookingLeaseGuard): Promise<B
     ...bookingTimeData(start, end),
     price,
     status,
-    note: (input.note ?? "").slice(0, 256),
+    note: (input.note ?? "").slice(0, 2000),
     items: JSON.stringify(
       itemSnapshots.map((i) => ({
         service: i.service,
@@ -533,16 +535,14 @@ async function rescheduleLocked(
   const duration = visitDuration(offers, barber.buffer);
   const end = input.start + duration;
 
-  // Working hours, breaks, date exceptions and every other holding booking are
-  // checked with the old row excluded. `isFree` alone would count this row.
-  const busy = (await busyFor(barber.id, input.date)).filter((row) => row.id !== booking.id);
-  const overlaps = busy.some((row) => input.start < row.end && row.start < end);
-  if (overlaps) {
-    return fail(409, "slot_taken", "That time is already taken.");
-  }
-  const slot = (await getSlots({ barber: barber.id, date: input.date, time: duration })).find(
-    (candidate) => candidate.start === input.start,
-  );
+  // Working hours, breaks, the date override and every other holding booking,
+  // read once. The old row is excluded because it is the one being moved.
+  const context = await loadDayContext(barber, input.date);
+  const freeContext = {
+    ...context,
+    busy: context.busy.filter((row) => row.id !== booking.id),
+  };
+  const slot = slotsOf(freeContext, duration).find((candidate) => candidate.start === input.start);
   if (!slot) {
     return fail(409, "slot_taken", "That time is not available.");
   }
@@ -647,25 +647,4 @@ async function rescheduleLocked(
 export async function getBooking(id: string): Promise<Booking | null> {
   const row = await first(TABLES.bookings, [Query.equal("$id", id)]);
   return row ? toBooking(row) : null;
-}
-
-export async function countBookings(queries: string[]): Promise<number> {
-  return count(TABLES.bookings, queries);
-}
-
-/** Slots still offered for a professional, used to re-render after a booking. */
-export async function refreshSlots(
-  barberId: string,
-  date: string,
-  time: number,
-): Promise<Array<{ start: number; end: number; label: string }>> {
-  return getSlots({ barber: barberId, date, time });
-}
-
-/** Services that were booked together, resolved for display. */
-export async function bookingOffers(booking: Booking): Promise<OfferedService[]> {
-  const ids = booking.items.length > 0 ? booking.items : [booking.service];
-  const all = await servicesFor(booking.barber);
-  const byId = new Map(all.map((offer) => [offer.id, offer]));
-  return ids.map((id) => byId.get(id)).filter((offer): offer is OfferedService => !!offer);
 }

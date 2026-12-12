@@ -81,12 +81,29 @@ function errorCode(error: unknown): number | null {
   return null;
 }
 
+/** Fields every reminder read needs; the row carries both schema generations. */
+const REMINDER_FIELDS = Query.select([
+  "$id",
+  "user",
+  "user_id",
+  "booking",
+  "booking_id",
+  "date",
+  "at",
+  "status",
+  "state",
+  "attempts",
+  "tries",
+  "due_at",
+  "kind",
+]);
+
 async function rowsForBooking(booking: string, extra: string[] = []): Promise<Row[]> {
   // Legacy rows used `booking`/`user`; current rows use `booking_id`/`user_id`.
   // Read both so a reschedule or cancellation cannot miss an old reminder.
   const [current, legacy] = await Promise.all([
-    list(TABLES.reminders, [Query.equal("booking_id", booking), ...extra]),
-    list(TABLES.reminders, [Query.equal("booking", booking), ...extra]),
+    list(TABLES.reminders, [Query.equal("booking_id", booking), REMINDER_FIELDS, ...extra]),
+    list(TABLES.reminders, [Query.equal("booking", booking), REMINDER_FIELDS, ...extra]),
   ]);
   const byId = new Map([...current, ...legacy].map((row) => [row.$id, row]));
   return [...byId.values()];
@@ -163,10 +180,61 @@ export async function ensureReminder(data: {
   at: number;
   kind?: string;
 }): Promise<boolean> {
+  const rows = await rowsForBooking(data.booking, [Query.limit(10)]);
+  return ensureWithRows(rows, data);
+}
+
+type ReminderInput = { user: string; booking: string; date: string; at: number };
+
+/** Load reminders for many bookings in two chunked reads per 50 ids. */
+async function remindersForBookings(ids: string[]): Promise<Map<string, Row[]>> {
+  const unique = [...new Set(ids.filter(Boolean))];
+  const out = new Map<string, Row[]>();
+  for (let offset = 0; offset < unique.length; offset += 50) {
+    const chunk = unique.slice(offset, offset + 50);
+    const [current, legacy] = await Promise.all([
+      list(TABLES.reminders, [Query.equal("booking_id", chunk), REMINDER_FIELDS, Query.limit(500)]),
+      list(TABLES.reminders, [Query.equal("booking", chunk), REMINDER_FIELDS, Query.limit(500)]),
+    ]);
+    const byId = new Map([...current, ...legacy].map((row) => [row.$id, row]));
+    for (const row of byId.values()) {
+      const key = str(row.booking_id) || str(row.booking);
+      const bucket = out.get(key) ?? [];
+      bucket.push(row);
+      out.set(key, bucket);
+    }
+  }
+  return out;
+}
+
+/**
+ * Reconcile many bookings with one batched read instead of two reads each.
+ * Used by the reminder cron; writes only happen for stale or missing rows.
+ */
+export async function ensureReminders(inputs: ReminderInput[]): Promise<number> {
+  if (inputs.length === 0) return 0;
+  const unique = new Map(inputs.map((input) => [input.booking, input]));
+  const existing = await remindersForBookings([...unique.keys()]);
+
+  let created = 0;
+  for (const input of unique.values()) {
+    if (await ensureWithRows(existing.get(input.booking) ?? [], input)) created += 1;
+  }
+  return created;
+}
+
+async function ensureWithRows(
+  rows: Row[],
+  data: {
+    user: string;
+    booking: string;
+    date: string;
+    at: number;
+    kind?: string;
+  },
+): Promise<boolean> {
   const dueAt = reminderDueAt(data.date, data.at);
   const fields = { ...data, dueAt };
-
-  const rows = await rowsForBooking(data.booking, [Query.limit(10)]);
   const canonical = rows.find((row) => str(row.kind) === "reminder") ?? null;
   const legacy = rows.filter((row) => row.$id !== canonical?.$id);
 
@@ -269,6 +337,7 @@ export async function listDueNow(now = Date.now()): Promise<Reminder[]> {
   const rows = await list(TABLES.reminders, [
     Query.equal("status", "pending"),
     Query.lessThanEqual("due_at", now),
+    REMINDER_FIELDS,
     Query.orderAsc("due_at"),
     Query.limit(100),
   ]);
@@ -283,6 +352,7 @@ export async function listUnsettled(limit = 100): Promise<Reminder[]> {
   const rows = await list(TABLES.reminders, [
     Query.equal("status", "pending"),
     Query.or([Query.isNull("due_at"), Query.lessThanEqual("due_at", 0)]),
+    REMINDER_FIELDS,
     Query.limit(limit),
   ]);
   return rows.map(toReminder);

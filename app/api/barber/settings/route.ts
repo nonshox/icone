@@ -11,7 +11,7 @@ import {
   writeDenied,
 } from "@/app/api/barber/_auth";
 import { setPrefs } from "@/lib/domain/account";
-import { getBarber, updateBarber } from "@/lib/domain/professional";
+import { updateBarber } from "@/lib/domain/professional";
 import type { NotificationPrefs } from "@/lib/domain/types";
 import { deleteImage } from "@/lib/domain/upload";
 import { apiError, apiOk } from "@/lib/http";
@@ -97,7 +97,7 @@ export async function GET() {
   }
 
   try {
-    const barber = await getBarber(workspace.barber);
+    const barber = workspace.row;
     if (!barber) return apiError("No barber profile to edit.", 404, "no_barber");
     return apiOk({ barber, prefs: prefsView(actor.profile.prefs) });
   } catch (error) {
@@ -129,7 +129,7 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
-    let barber = await getBarber(workspace.barber);
+    let barber = workspace.row;
     if (!barber) return apiError("No barber profile to edit.", 404, "no_barber");
     const previous = barber;
     if (parsed.data.profile) {

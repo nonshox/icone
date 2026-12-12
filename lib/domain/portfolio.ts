@@ -4,7 +4,7 @@ import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
 
-import { clean, create, first, list, num, remove, str, update, type Row } from "./crud";
+import { clean, create, list, num, remove, str, update, type Row } from "./crud";
 import type { PortfolioItem } from "./types";
 
 const SIZES = { url: 512, fileId: 36, note: 128, group: 64 };
@@ -43,20 +43,26 @@ export async function allPortfolio(barberId: string): Promise<PortfolioItem[]> {
   return rows.map(toPortfolioItem);
 }
 
-export async function featuredPortfolio(barberId: string, limit = 6): Promise<PortfolioItem[]> {
-  const rows = await list(TABLES.portfolio, [
-    Query.equal("barber_id", barberId),
-    Query.equal("visible", true),
-    Query.equal("featured", true),
-    Query.orderAsc("sort_order"),
-    Query.limit(limit),
-  ]);
-  return rows.map(toPortfolioItem);
-}
-
-export async function portfolioGroups(barberId: string): Promise<string[]> {
-  const rows = await allPortfolio(barberId);
-  return [...new Set(rows.map((row) => row.group).filter(Boolean))];
+/** Visible portfolio items for several barbers at once, grouped. */
+export async function publicPortfolioForMany(
+  barberIds: string[],
+): Promise<Map<string, PortfolioItem[]>> {
+  const unique = [...new Set(barberIds.filter(Boolean))];
+  const out = new Map<string, PortfolioItem[]>();
+  for (let offset = 0; offset < unique.length; offset += 50) {
+    const rows = await list(TABLES.portfolio, [
+      Query.equal("barber_id", unique.slice(offset, offset + 50)),
+      Query.equal("visible", true),
+      Query.orderAsc("sort_order"),
+      Query.limit(500),
+    ]);
+    for (const row of rows.map(toPortfolioItem)) {
+      const bucket = out.get(row.barber) ?? [];
+      bucket.push(row);
+      out.set(row.barber, bucket);
+    }
+  }
+  return out;
 }
 
 export async function addPortfolioItem(input: {
@@ -129,28 +135,4 @@ export async function reorderPortfolio(barberId: string, orderedIds: string[]): 
       .filter((id) => known.has(id))
       .map((id, index) => update(TABLES.portfolio, id, { sort_order: index })),
   );
-}
-
-export async function setFeatured(barberId: string, id: string): Promise<void> {
-  const current = await allPortfolio(barberId);
-  await Promise.all(
-    current.map((row) => update(TABLES.portfolio, row.id, { featured: row.id === id })),
-  );
-}
-
-export async function coverImage(barberId: string): Promise<string> {
-  const featured = await featuredPortfolio(barberId, 1);
-  if (featured.length > 0) return featured[0].url;
-  const rows = await list(TABLES.portfolio, [
-    Query.equal("barber_id", barberId),
-    Query.equal("visible", true),
-    Query.orderAsc("sort_order"),
-    Query.limit(1),
-  ]);
-  return rows.length > 0 ? str(rows[0].file_id) || str(rows[0].url) : "";
-}
-
-export async function hasPortfolio(barberId: string): Promise<boolean> {
-  const row = await first(TABLES.portfolio, [Query.equal("barber_id", barberId)]);
-  return row !== null;
 }

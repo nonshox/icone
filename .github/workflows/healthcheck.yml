@@ -1,0 +1,23 @@
+name: Health check
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    name: Probe /api/health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the deployment
+        env:
+          APP_URL: ${{ vars.APP_URL || 'https://icone.uz' }}
+        run: |
+          set -euo pipefail
+          body=$(curl --fail --silent --show-error --max-time 20 "$APP_URL/api/health")
+          echo "$body"

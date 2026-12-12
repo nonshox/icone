@@ -1,6 +1,5 @@
 import "server-only";
 
-import { parseItems } from "./booking-record";
 import type { BookingItemSnapshot, OfferedService } from "./types";
 
 /**
@@ -21,40 +20,5 @@ export function snapshotOffers(offers: OfferedService[]): BookingItemSnapshot[] 
       price: Number.isFinite(offer.ownPrice) ? Math.max(0, Math.round(offer.ownPrice)) : 0,
       time: Number.isFinite(offer.ownTime) ? Math.max(0, Math.round(offer.ownTime)) : 0,
     }))
-    .filter((item) => Boolean(item.service));
-}
-
-/**
- * Read a booking's `items` column without ever throwing on old or corrupt
- * data. `parseItems()` understands both legacy id arrays and snapshots; this
- * wrapper keeps the shape stable even if an older row carries only an id.
- */
-export function describeItems(value: unknown): BookingItemSnapshot[] {
-  let parsed: unknown = [];
-  try {
-    parsed = parseItems(value);
-  } catch {
-    parsed = [];
-  }
-
-  if (!Array.isArray(parsed)) return [];
-  return parsed
-    .map((entry) => {
-      const row = (entry && typeof entry === "object" ? entry : { service: entry }) as Record<
-        string,
-        unknown
-      >;
-      const service = typeof row.service === "string" ? row.service.trim() : "";
-      const name = typeof row.name === "string" && row.name.trim() ? row.name : service;
-      const price =
-        typeof row.price === "number" && Number.isFinite(row.price)
-          ? Math.max(0, Math.round(row.price))
-          : 0;
-      const time =
-        typeof row.time === "number" && Number.isFinite(row.time)
-          ? Math.max(0, Math.round(row.time))
-          : 0;
-      return { service, name, price, time };
-    })
     .filter((item) => Boolean(item.service));
 }

@@ -64,17 +64,26 @@ export async function servicesFor(barberId: string): Promise<OfferedService[]> {
   return base.filter((s) => s.active);
 }
 
-export async function canPerform(barberId: string, serviceId: string): Promise<boolean> {
-  const offered = await servicesFor(barberId);
-  return offered.some((service) => service.id === serviceId && service.active);
-}
-
-export async function resolveOfferBase(
-  barberId: string,
-  serviceId: string,
-): Promise<OfferedService | null> {
-  const offered = await servicesForBase(barberId);
-  return offered.find((service) => service.id === serviceId) ?? null;
+/** Active services for several barbers at once, grouped by workspace id. */
+export async function servicesForMany(barberIds: string[]): Promise<Map<string, OfferedService[]>> {
+  const unique = [...new Set(barberIds.filter(Boolean))];
+  const out = new Map<string, OfferedService[]>();
+  for (let offset = 0; offset < unique.length; offset += 50) {
+    const chunk = unique.slice(offset, offset + 50);
+    const [current, legacy] = await Promise.all([
+      list(TABLES.services, [Query.equal("barber_id", chunk), Query.limit(500)]),
+      list(TABLES.services, [Query.equal("barber", chunk), Query.limit(500)]),
+    ]);
+    const byId = new Map([...current, ...legacy].map((row) => [row.$id, row]));
+    for (const row of byId.values()) {
+      const service = toService(row);
+      if (!service.active || !service.barber) continue;
+      const bucket = out.get(service.barber) ?? [];
+      bucket.push({ ...service, ownPrice: service.price, ownTime: service.time, assigned: true });
+      out.set(service.barber, bucket);
+    }
+  }
+  return out;
 }
 
 export async function resolveOffer(
@@ -101,11 +110,6 @@ export async function resolveOffers(
     resolved.push(offer);
   }
   return resolved;
-}
-
-export async function performedIds(barberId: string): Promise<Set<string>> {
-  const offered = await servicesFor(barberId);
-  return new Set(offered.filter((s) => s.active).map((s) => s.id));
 }
 
 export async function createService(input: {

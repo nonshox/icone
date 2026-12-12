@@ -27,13 +27,16 @@ const SESSION_COOKIE = "icone_session";
  * import server-only modules or the Appwrite SDK.
  */
 export function proxy(request: NextRequest) {
-  if (!request.cookies.has(SESSION_COOKIE)) {
+  const pathname = request.nextUrl.pathname;
+  // A guest manage link carries its own signed token; the page validates it.
+  const guestManageLink =
+    /^\/bookings\/[^/]+$/.test(pathname) && request.nextUrl.searchParams.has("token");
+
+  if (!request.cookies.has(SESSION_COOKIE) && !guestManageLink) {
     const signIn = new URL("/sign-in", request.url);
     signIn.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(signIn, 307);
   }
-
-  const pathname = request.nextUrl.pathname;
 
   if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
     const segments = pathname.split("/").filter(Boolean).slice(1);

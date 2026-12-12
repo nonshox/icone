@@ -4,10 +4,9 @@ import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
 
-import { count as countRows, create, get, list, num, str, update } from "./crud";
+import { count as countRows, create, get, list, str, update } from "./crud";
 import { notify } from "./notify";
 import { barbersForUser, getBarber, toBarber, updateBarber } from "./professional";
-import { bookingOwnerQuery } from "./booking-record";
 import { setReviewState, refreshBarberRating } from "./review";
 import { shopClock } from "./time";
 
@@ -132,36 +131,49 @@ export async function listUsers(filter: {
   state?: string;
   limit?: number;
 }): Promise<AdminUser[]> {
-  const queries: string[] = [];
-  const rows = await list(TABLES.users, [
-    ...queries,
-    Query.orderDesc("$createdAt"),
-    Query.limit(Math.min(200, filter.limit ?? 100)),
-  ]);
+  const limit = Math.min(200, filter.limit ?? 100);
+  const needle = (filter.q ?? "").trim().toLowerCase();
+  const page = 100;
+  const out: AdminUser[] = [];
 
-  const users = rows
-    .map((row) => {
-      const st = str(row.state, "active");
-      return {
+  // Without a query one page is enough. With a query, page until enough
+  // matches are found instead of silently searching only the first 100.
+  for (let offset = 0; offset < 2000 && out.length < limit; offset += page) {
+    const rows = await list(TABLES.users, [
+      ...(filter.state ? [Query.equal("state", filter.state)] : []),
+      Query.select(["$id", "name", "phone", "role", "state", "locale"]),
+      Query.orderDesc("$createdAt"),
+      Query.limit(page),
+      Query.offset(offset),
+    ]);
+
+    for (const row of rows) {
+      const state = str(row.state, "active");
+      const user: AdminUser = {
         id: row.$id,
         name: str(row.name),
         phone: str(row.phone),
         role: str(row.role, "client"),
-        state: st === "suspended" ? "suspended" : "active",
+        state: state === "suspended" ? "suspended" : "active",
         locale: str(row.locale, "uz"),
         created: row.$createdAt,
       };
-    })
-    .filter((u) => !filter.state || u.state === filter.state);
+      if (
+        needle &&
+        !user.name.toLowerCase().includes(needle) &&
+        !user.phone.includes(needle) &&
+        !user.id.toLowerCase().includes(needle)
+      ) {
+        continue;
+      }
+      out.push(user);
+      if (out.length >= limit) break;
+    }
 
-  if (!filter.q) return users;
-  const needle = filter.q.toLowerCase();
-  return users.filter(
-    (user) =>
-      user.name.toLowerCase().includes(needle) ||
-      user.phone.includes(needle) ||
-      user.id.toLowerCase().includes(needle),
-  );
+    if (rows.length < page || (!needle && !filter.state)) break;
+  }
+
+  return out;
 }
 
 /** Suspend or restore an account everywhere it can act. */
@@ -247,54 +259,4 @@ export async function moderateReview(
 ): Promise<void> {
   const review = await setReviewState(id, state);
   await refreshBarberRating(review.barber);
-}
-
-/* ------------------------------------------------------------- export */
-
-export type ExportRow = Record<string, string | number>;
-
-/**
- * Turn one solo barber's appointments into CSV. Nothing financial is included,
- * because the platform never handles money.
- */
-export async function exportBookings(
-  barberId: string,
-  range: { from: string; to: string },
-): Promise<string> {
-  const rows = await list(TABLES.bookings, [
-    bookingOwnerQuery(barberId),
-    Query.greaterThanEqual("date", range.from),
-    Query.lessThanEqual("date", range.to),
-    Query.orderAsc("date"),
-    Query.limit(1000),
-  ]);
-
-  const header = ["date", "start", "end", "status", "source", "barber", "service", "price", "note"];
-
-  const lines = [header.join(",")];
-  for (const row of rows) {
-    lines.push(
-      [
-        str(row.date),
-        str(row.start_minute ?? row.start),
-        str(row.end_minute ?? row.end),
-        str(row.status),
-        str(row.source, "online"),
-        str(row.barber_id ?? row.barber),
-        "",
-        num(row.total_price ?? row.price),
-        csv(str(row.note)),
-      ].join(","),
-    );
-  }
-
-  return lines.join("\n");
-}
-
-function csv(value: string): string {
-  // Spreadsheet formula injection guard: a note must never execute when the
-  // owner opens the export in Excel or Sheets.
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  const escaped = safe.replace(/"/g, '""');
-  return /[",\n]/.test(escaped) ? `"${escaped}"` : escaped;
 }

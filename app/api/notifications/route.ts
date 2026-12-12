@@ -52,10 +52,14 @@ export async function GET(request: NextRequest) {
 
   const raw = Number(request.nextUrl.searchParams.get("limit") ?? 20);
   const limit = Number.isFinite(raw) ? Math.min(Math.max(Math.trunc(raw), 1), 50) : 20;
+  const rawOffset = Number(request.nextUrl.searchParams.get("offset") ?? 0);
+  const offset = Number.isFinite(rawOffset)
+    ? Math.min(Math.max(Math.trunc(rawOffset), 0), 10_000)
+    : 0;
 
   try {
     const [notifications, unread] = await Promise.all([
-      listNotifications(guarded.actor.userId, { limit }),
+      listNotifications(guarded.actor.userId, { limit, offset }),
       unreadCount(guarded.actor.userId),
     ]);
     return apiOk({
@@ -102,7 +106,8 @@ export async function PATCH(request: NextRequest) {
     } else {
       const id = parsed.data.id ?? "";
       const row = await get(TABLES.notifications, id);
-      if (!row || str(row.user) !== userId) {
+      const owner = str(row?.user_id) || str(row?.user);
+      if (!row || owner !== userId) {
         return apiError("That notification was not found.", 404, "not_found");
       }
       await markRead(userId, id);

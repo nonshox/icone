@@ -28,6 +28,7 @@ import {
 
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/client/use-hydrated";
 import { formatDate, formatPrice, label } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
 import { publicProfileHref } from "@/lib/navigation";
@@ -411,6 +412,10 @@ export function MapCanvas({
   className,
 }: Props) {
   const t = useT();
+  // Tiles and pins depend on the measured viewport, so they only render after
+  // hydration. A server-rendered map would paint an 800×480 placeholder and
+  // then mismatch every tile position on the first client pass.
+  const mounted = useHydrated();
   // `zoomRef` holds the committed integer level; `displayZoom` is the value
   // actually drawn. Tiles are fetched at the rounded level and scaled to the
   // fraction between levels, so zooming glides instead of snapping.
@@ -855,7 +860,7 @@ export function MapCanvas({
           className="pointer-events-none absolute inset-0 origin-center overflow-hidden rounded-xl will-change-transform dark:brightness-[0.85] dark:contrast-[1.15] dark:invert-[0.92] dark:hue-rotate-180"
           style={{ transform: `scale(${tileScale})` }}
         >
-          {tiles.map((tile) => (
+          {(mounted ? tiles : []).map((tile) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={`${tile.x}-${tile.y}-${tileZoom}`}
@@ -872,7 +877,7 @@ export function MapCanvas({
           ))}
         </div>
 
-        {radiusStyle ? (
+        {mounted && radiusStyle ? (
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl"
@@ -888,7 +893,7 @@ export function MapCanvas({
           </div>
         ) : null}
 
-        {points.map((point) => {
+        {(mounted ? points : []).map((point) => {
           const at = project(point.lat, point.lng);
           if (at.x < -32 || at.y < -32 || at.x > size.width + 32 || at.y > size.height + 32) {
             return null;
@@ -939,7 +944,8 @@ export function MapCanvas({
           );
         })}
 
-        {activePoint &&
+        {mounted &&
+        activePoint &&
         activeAt &&
         activeAt.x > -40 &&
         activeAt.y > -40 &&
@@ -956,7 +962,7 @@ export function MapCanvas({
           />
         ) : null}
 
-        {myLocation ? (
+        {mounted && myLocation ? (
           <span
             aria-label={t("map.myLocation")}
             title={t("map.myLocation")}
@@ -970,7 +976,7 @@ export function MapCanvas({
           </span>
         ) : null}
 
-        {pin ? (
+        {mounted && pin ? (
           <span
             aria-hidden
             className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full"

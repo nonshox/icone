@@ -1,7 +1,7 @@
 "use client";
 
 import { usePolling } from "@/lib/store/realtime";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { BookingRow, Status } from "@/lib/domain/types";
 
@@ -13,22 +13,29 @@ export const bookingKeys = {
   detail: (id: string) => keys.booking(id),
 };
 
+export const BOOKINGS_PAGE_SIZE = 20;
+
 export function useBookings(options?: { scope?: "upcoming" | "past"; from?: string }) {
   const scope = options?.scope ?? "all";
   const from = options?.from ?? "";
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: keys.bookings(scope, from),
-    queryFn: () => {
-      const params = new URLSearchParams();
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({
+        limit: String(BOOKINGS_PAGE_SIZE),
+        offset: String(pageParam),
+      });
       if (scope === "upcoming" || scope === "past") {
         params.set("scope", scope);
         params.set("from", from);
       }
-      const qs = params.toString();
-      return api<{ bookings: BookingRow[] }>(`/api/bookings${qs ? `?${qs}` : ""}`).then(
+      return api<{ bookings: BookingRow[] }>(`/api/bookings?${params.toString()}`).then(
         (r) => r.bookings,
       );
     },
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) =>
+      last.length < BOOKINGS_PAGE_SIZE ? undefined : pages.length * BOOKINGS_PAGE_SIZE,
     enabled: (scope !== "upcoming" && scope !== "past") || Boolean(from),
     staleTime: 10_000,
     refetchInterval: usePolling(15_000),
@@ -37,14 +44,16 @@ export function useBookings(options?: { scope?: "upcoming" | "past"; from?: stri
 }
 
 /**
- * One visit. The detail route already resolves its `reviewed` flag.
+ * One visit. The detail route already resolves its `reviewed` flag. A guest
+ * manage link passes its signed token instead of a session.
  */
-export function useBooking(id: string) {
+export function useBooking(id: string, token = "") {
   return useQuery({
-    queryKey: bookingKeys.detail(id),
+    queryKey: token ? [...bookingKeys.detail(id), "guest", token] : bookingKeys.detail(id),
     queryFn: async () => {
+      const suffix = token ? `?token=${encodeURIComponent(token)}` : "";
       const { booking } = await api<{ booking: BookingRow }>(
-        `/api/bookings/${encodeURIComponent(id)}`,
+        `/api/bookings/${encodeURIComponent(id)}${suffix}`,
       );
       return booking;
     },
@@ -79,11 +88,14 @@ export function useCreateBooking() {
       date: string;
       start: number;
       note?: string;
+      /** Guest checkout only: the booking is made without an account. */
+      name?: string;
+      phone?: string;
     }) =>
-      api<{ booking: BookingRow }>("/api/bookings", {
+      api<{ booking: BookingRow; managePath?: string }>("/api/bookings", {
         method: "POST",
         body: JSON.stringify(input),
-      }).then((r) => r.booking),
+      }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: keys.bookingsRoot });
       void queryClient.invalidateQueries({ queryKey: keys.agendaRoot });

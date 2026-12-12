@@ -48,4 +48,9 @@ describe("proxy context and workspace preferences", () => {
   it("does not change context on public pages", () => {
     expect(proxy(request("/book")).cookies.get("icone_context")).toBeUndefined();
   });
+
+  it("lets a guest manage link through but still guards /bookings", () => {
+    expect(proxy(request("/bookings/bk1?token=signed", false)).status).toBe(200);
+    expect(proxy(request("/bookings/bk1", false)).status).toBe(307);
+  });
 });

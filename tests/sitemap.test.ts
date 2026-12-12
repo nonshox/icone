@@ -2,13 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   listBarbers: vi.fn(),
-  servicesFor: vi.fn(),
-  publicPortfolio: vi.fn(),
+  servicesForMany: vi.fn(),
+  publicPortfolioForMany: vi.fn(),
 }));
 
 vi.mock("@/lib/domain/professional", () => ({ listBarbers: mocks.listBarbers }));
-vi.mock("@/lib/domain/catalog", () => ({ servicesFor: mocks.servicesFor }));
-vi.mock("@/lib/domain/portfolio", () => ({ publicPortfolio: mocks.publicPortfolio }));
+vi.mock("@/lib/domain/catalog", () => ({ servicesForMany: mocks.servicesForMany }));
+vi.mock("@/lib/domain/portfolio", () => ({
+  publicPortfolioForMany: mocks.publicPortfolioForMany,
+}));
 
 import sitemap from "@/app/sitemap";
 import { SITE_URL } from "@/lib/seo/site";
@@ -29,8 +31,10 @@ describe("sitemap", () => {
       }),
       makeBarber({ id: "tg_no_slug", slug: "" }),
     ]);
-    mocks.servicesFor.mockResolvedValue([{ id: "s1" }]);
-    mocks.publicPortfolio.mockResolvedValue([{ id: "p1" }]);
+    mocks.servicesForMany.mockResolvedValue(new Map([["tg_123", [{ id: "s1" }]]]));
+    mocks.publicPortfolioForMany.mockResolvedValue(
+      new Map([["tg_123", [{ id: "p1", fileId: "", url: "" }]]]),
+    );
 
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);

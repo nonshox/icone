@@ -11,7 +11,7 @@ vi.mock("@/lib/domain/crud", () => ({
   num: (value: unknown, fallback = 0) => (typeof value === "number" ? value : fallback),
 }));
 
-import { listBarberServices } from "@/lib/domain/catalog";
+import { listBarberServices, servicesForMany } from "@/lib/domain/catalog";
 
 beforeEach(() => {
   mocks.list.mockReset();
@@ -60,5 +60,23 @@ describe("listBarberServices", () => {
 
     expect(services).toHaveLength(1);
     expect(services[0].id).toBe("s1");
+  });
+});
+
+describe("servicesForMany", () => {
+  it("groups active services per barber and skips inactive ones", async () => {
+    mocks.list.mockImplementation(async (_table: string, queries: string[]) => {
+      if (!queries.join(" ").includes('"barber_id"')) return [];
+      return [
+        { $id: "s1", barber_id: "b1", name: "Cut", active: true, price: 1, duration_min: 30 },
+        { $id: "s2", barber_id: "b2", name: "Beard", active: true, price: 2, duration_min: 15 },
+        { $id: "s3", barber_id: "b2", name: "Old", active: false, price: 3, duration_min: 15 },
+      ];
+    });
+
+    const grouped = await servicesForMany(["b1", "b2"]);
+
+    expect(grouped.get("b1")?.map((service) => service.id)).toEqual(["s1"]);
+    expect(grouped.get("b2")?.map((service) => service.id)).toEqual(["s2"]);
   });
 });

@@ -142,10 +142,11 @@ Rules of thumb:
     for the locales you touch.
 11. **Use the shared design system.** Keep surfaces and general foreground
     colors neutral and theme-aware; use the blue primary tokens for primary
-    actions, selected states and focus. Use subtle borders and spacing instead
-    of shadows, rounded surfaces and Base UI/shadcn primitives from
-    `components/ui`. Do not fork a second button/card/empty state inside a
-    feature folder.
+    actions, selected states and focus. Content hierarchy comes from hairline
+    borders, spacing and typography; soft elevation and glass are reserved for
+    floating chrome (header, dock, sticky bar, sheets, menus). Use the shared
+    glass utilities and Base UI/shadcn primitives from `components/ui`. Do not
+    fork a second button/card/empty state inside a feature folder.
 12. **Keep public SEO pages and private surfaces separate.** Private routes are
     noindex and disallowed in `robots.ts`; do not add auth-only content to a
     public page.

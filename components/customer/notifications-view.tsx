@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, LoadingRows, message } from "@/components/ui/ap
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useMarkNotificationRead, useNotifications } from "@/lib/api/customer-queries";
+import { useInfiniteNotifications, useMarkNotificationRead } from "@/lib/api/customer-queries";
 import { useProfile } from "@/lib/api/queries";
 import { useT } from "@/lib/i18n/use-t";
 import { formatDate } from "@/lib/domain/time";
@@ -18,7 +18,7 @@ import { formatDate } from "@/lib/domain/time";
 export function NotificationsView() {
   const t = useT();
   const profile = useProfile();
-  const inbox = useNotifications();
+  const inbox = useInfiniteNotifications();
   const mark = useMarkNotificationRead();
 
   function markOne(id: string) {
@@ -55,8 +55,8 @@ export function NotificationsView() {
     return <ErrorState fallback={t("customer.loadError")} />;
   }
 
-  const items = inbox.data?.notifications ?? [];
-  const unread = inbox.data?.unread ?? 0;
+  const items = inbox.data?.pages.flatMap((page) => page.notifications) ?? [];
+  const unread = inbox.data?.pages[0]?.unread ?? 0;
 
   return (
     <div className="space-y-5">
@@ -149,6 +149,18 @@ export function NotificationsView() {
           })}
         </ul>
       )}
+
+      {inbox.hasNextPage ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => void inbox.fetchNextPage()}
+          disabled={inbox.isFetchingNextPage}
+        >
+          <T k={inbox.isFetchingNextPage ? "common.loading" : "common.loadMore"} />
+        </Button>
+      ) : null}
     </div>
   );
 }

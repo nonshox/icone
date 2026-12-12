@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { requireCap, requireUser, type Guarded } from "@/lib/api/guard";
 import { type Actor, type Capability, type Scope } from "@/lib/domain/access";
+import type { BarberRow } from "@/lib/domain/professional";
 import { apiError, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -14,12 +15,13 @@ export type { Guarded };
 /**
  * The workspace a request acts on.
  *
- * A solo barber's professional row is the only workspace scope.
+ * `row` is the workspace document already loaded by `getActor()`, so a route
+ * does not have to read the same barber again.
  */
-export type Workspace = { barber: string };
+export type Workspace = { barber: string; row: BarberRow | null };
 
 export function workspaceOf(actor: Actor): Workspace {
-  return { barber: actor.barber?.id ?? "" };
+  return { barber: actor.barber?.id ?? "", row: actor.barber };
 }
 
 export type WorkspaceGuarded =

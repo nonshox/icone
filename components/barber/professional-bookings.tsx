@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Phone } from "lucide-react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
@@ -96,6 +97,16 @@ export function ProfessionalBookings() {
                 </span>
               </span>
               <StatusBadge status={row.status} />
+              {row.customerPhone ? (
+                <a
+                  href={`tel:${row.customerPhone.replace(/[^\d+]/g, "")}`}
+                  aria-label={t("booking.call")}
+                  title={t("booking.call")}
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <Phone className="size-3.5" aria-hidden />
+                </a>
+              ) : null}
               <span className="flex flex-wrap gap-1">
                 {allowedTransitions(row.status).map((status) => (
                   <Button

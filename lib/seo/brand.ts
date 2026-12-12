@@ -18,5 +18,3 @@ export const BRAND = {
   /** The official Telegram entry point (identity + support). */
   telegramBot: `https://t.me/${publicConfig.telegramBotUsername}`,
 } as const;
-
-export type BrandAlias = (typeof BRAND.aliases)[number];

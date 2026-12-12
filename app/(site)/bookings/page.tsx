@@ -28,7 +28,7 @@ export default function BookingsPage() {
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="narrow">
-        <h1 className="page-title mb-4">
+        <h1 className="page-title mb-5">
           <T k="visits.title" />
         </h1>
         <Suspense fallback={<VisitsSkeleton />}>

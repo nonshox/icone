@@ -19,7 +19,6 @@ export type Status = (typeof STATUSES)[number];
 
 /** Statuses that hold a slot open on the calendar. */
 export const HOLDING_STATUSES: readonly Status[] = ["pending", "confirmed"];
-export const BUSY_STATUSES: readonly Status[] = HOLDING_STATUSES;
 
 /**
  * Every stored spelling that normalizes to a holding status. Raw Appwrite
@@ -31,6 +30,17 @@ export const HOLDING_STATUS_VALUES: readonly string[] = [
   "confirmed",
   "booked",
   "accepted",
+];
+
+/** Stored spellings of a visit that is finished or will not happen. */
+export const TERMINAL_STATUS_VALUES: readonly string[] = [
+  "completed",
+  "done",
+  "cancelled",
+  "cancel",
+  "rejected",
+  "no_show",
+  "noshow",
 ];
 
 export function isHolding(status: Status): boolean {
@@ -88,14 +98,6 @@ export function isDismissed(status: Status): boolean {
 
 export type StatusLabel = Record<Status, string>;
 
-export const STATUS_LABEL: StatusLabel = {
-  pending: "Pending",
-  confirmed: "Confirmed",
-  completed: "Completed",
-  cancelled: "Cancelled",
-  no_show: "No-show",
-};
-
 /** Dictionary key for a canonical status label (the UI has two legacy aliases). */
 export function statusLabelKey(status: Status): string {
   if (status === "completed") return "status.done";
@@ -135,13 +137,6 @@ export type Profile = {
   /** Notification toggles stored in dedicated users columns. */
   prefs: NotificationPrefs;
 };
-
-/** Defaults applied when a member has never saved preferences. */
-export const DEFAULT_PREFS = {
-  booking: true,
-  reminder: true,
-  updates: true,
-} as const;
 
 export type NotificationPrefs = {
   booking: boolean;
@@ -328,17 +323,6 @@ export type AgendaResponse = {
   breaks: BreakRow[];
   bookings: AgendaBooking[];
   summary: AgendaSummary;
-};
-
-export type AppointmentLogEntry = {
-  id: string;
-  booking: string;
-  from: Status | "";
-  to: Status;
-  actor: string;
-  note: string;
-  kind: string;
-  at: number | string;
 };
 
 /**

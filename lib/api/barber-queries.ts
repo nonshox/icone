@@ -163,19 +163,6 @@ export function useBarberPortfolio() {
   });
 }
 
-export function useBarberNotifications() {
-  return useQuery({
-    queryKey: barberKeys.notifications,
-    queryFn: () =>
-      api<{ notifications: NotificationRow[] }>("/api/barber/notifications").then(
-        (r) => r.notifications,
-      ),
-    staleTime: 10_000,
-    refetchInterval: usePolling(15_000),
-    refetchOnWindowFocus: true,
-  });
-}
-
 export function useBarberSettings() {
   return useQuery({
     queryKey: barberKeys.settings,
@@ -265,30 +252,6 @@ export function useReorderBarberPortfolio() {
         body: JSON.stringify({ order }),
       }).then((r) => r.items),
     onSuccess: () => refresh(client, true),
-  });
-}
-
-export function useMarkBarberNotification() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) =>
-      api<{ notification: NotificationRow }>("/api/barber/notifications", {
-        method: "PATCH",
-        body: JSON.stringify({ id }),
-      }).then((r) => r.notification),
-    onSuccess: () => refresh(client),
-  });
-}
-
-export function useMarkAllBarberNotifications() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: () =>
-      api<{ changed: number }>("/api/barber/notifications", {
-        method: "PATCH",
-        body: JSON.stringify({ all: true }),
-      }).then((r) => r.changed),
-    onSuccess: () => refresh(client),
   });
 }
 

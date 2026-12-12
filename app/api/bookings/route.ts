@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/api/guard";
+import { normalizePhone } from "@/lib/auth/phone";
 import { TABLES } from "@/lib/appwrite/db";
 import { can, onBarber, readableBarbers } from "@/lib/domain/access";
 import { toBooking, book } from "@/lib/domain/booking";
@@ -15,9 +16,10 @@ import { customerBooking, staffBooking } from "@/lib/domain/dto";
 import { appointmentParams, notify, notifyMany } from "@/lib/domain/notify";
 import { getBarber } from "@/lib/domain/professional";
 import { isDate } from "@/lib/domain/time";
-import { HOLDING_STATUS_VALUES } from "@/lib/domain/types";
+import { HOLDING_STATUS_VALUES, TERMINAL_STATUS_VALUES } from "@/lib/domain/types";
+import { guestBookingPath } from "@/lib/guest-booking";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 const bodySchema = z
   .object({
@@ -29,6 +31,9 @@ const bodySchema = z
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     start: z.number().int().min(0).max(1439),
     note: z.string().trim().max(200).default(""),
+    /** Guest checkout: name and phone replace the account identity. */
+    name: z.string().trim().max(64).optional(),
+    phone: z.string().trim().max(32).optional(),
   })
   .refine((body) => Boolean(body.services?.length || body.service), {
     message: "Choose at least one service.",
@@ -117,6 +122,14 @@ export async function GET(request: NextRequest) {
     }
 
     const scope = params.get("scope");
+    const pageSize = Math.min(
+      100,
+      Math.max(1, Math.trunc(Number(params.get("limit") ?? 30)) || 30),
+    );
+    const pageOffset = Math.min(
+      10_000,
+      Math.max(0, Math.trunc(Number(params.get("offset") ?? 0)) || 0),
+    );
     if (scope === "workspace") {
       const staff = actor.profile.role === "admin" || actor.summary.staff;
       if (!staff) {
@@ -149,7 +162,8 @@ export async function GET(request: NextRequest) {
         Query.greaterThanEqual("date", from),
         Query.orderAsc("date"),
         Query.orderAsc("start_minute"),
-        Query.limit(100),
+        Query.limit(pageSize),
+        Query.offset(pageOffset),
       ]);
       const bookings = await toBookingRows(rows.map(toBooking));
       return apiOk({ bookings: bookings.map(customerBooking) });
@@ -160,23 +174,28 @@ export async function GET(request: NextRequest) {
       if (!from || !isDate(from)) {
         return apiError("Pick a valid date.", 400, "bad_date");
       }
+      // Past by date or already finished/cancelled, so the filter stays in the
+      // query and the page can be paginated without gaps.
       const rows = await list(TABLES.bookings, [
         bookingCustomerQuery(actor.userId),
+        Query.or([
+          Query.lessThan("date", from),
+          Query.equal("status", [...TERMINAL_STATUS_VALUES]),
+        ]),
         Query.orderDesc("date"),
         Query.orderDesc("start_minute"),
-        Query.limit(100),
+        Query.limit(pageSize),
+        Query.offset(pageOffset),
       ]);
-      const past = rows
-        .map(toBooking)
-        .filter((b) => !["pending", "confirmed"].includes(b.status) || b.date < from);
-      const bookings = await toBookingRows(past);
+      const bookings = await toBookingRows(rows.map(toBooking));
       return apiOk({ bookings: bookings.map(customerBooking) });
     }
 
     const rows = await list(TABLES.bookings, [
       bookingCustomerQuery(actor.userId),
       Query.orderDesc("$createdAt"),
-      Query.limit(100),
+      Query.limit(pageSize),
+      Query.offset(pageOffset),
     ]);
     const bookings = await withReviewed(await toBookingRows(rows.map(toBooking)));
     return apiOk({ bookings: bookings.map(customerBooking) });
@@ -192,11 +211,15 @@ export async function POST(request: NextRequest) {
     return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   }
 
+  // Guests may book too; they get a signed manage link instead of an account.
   const guarded = await requireUser();
-  if (!guarded.ok) return guarded.response;
+  const actor = guarded.ok ? guarded.actor : null;
 
-  const actor = guarded.actor;
-  const limit = await rateLimit(`book:${actor.userId}`, 12, 60 * 60_000);
+  const limit = await rateLimit(
+    actor ? `book:${actor.userId}` : `book:${clientIp(request)}`,
+    actor ? 12 : 6,
+    60 * 60_000,
+  );
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   let body: unknown;
@@ -211,6 +234,16 @@ export async function POST(request: NextRequest) {
     return apiError("Check the booking details and try again.", 400, "invalid_booking");
   }
 
+  let guestName = "";
+  let guestPhone = "";
+  if (!actor) {
+    guestName = parsed.data.name?.trim() ?? "";
+    guestPhone = normalizePhone(parsed.data.phone ?? "") ?? "";
+    if (guestName.length < 2 || !guestPhone) {
+      return apiError("Enter your name and phone number.", 400, "invalid_guest");
+    }
+  }
+
   // keep the legacy primary service first; `book()` resolves every id against
   // this barber and computes one duration and one price for the whole visit.
   const services = [
@@ -222,9 +255,9 @@ export async function POST(request: NextRequest) {
 
   try {
     const result = await book({
-      user: actor.userId,
-      customerName: actor.profile.name,
-      customerPhone: actor.profile.phone,
+      user: actor?.userId ?? "",
+      customerName: actor ? actor.profile.name : guestName,
+      customerPhone: actor ? actor.profile.phone : guestPhone,
       barber: parsed.data.barber,
       services,
       date: parsed.data.date,
@@ -245,23 +278,30 @@ export async function POST(request: NextRequest) {
     const link = `/bookings/${row.id}`;
 
     // Notifications are best effort: a confirmed chair is never rolled back.
-    await notify({
-      userId: actor.userId,
-      key: result.booking.status === "pending" ? "booked" : "confirmed",
-      params,
-      link,
-    }).catch((error) => console.error("[booking] customer notice failed", error));
+    if (actor) {
+      await notify({
+        userId: actor.userId,
+        key: result.booking.status === "pending" ? "booked" : "confirmed",
+        params,
+        link,
+      }).catch((error) => console.error("[booking] customer notice failed", error));
+    }
 
     const chair = await getBarber(result.booking.barber).catch(() => null);
     const staff = new Set<string>(chair?.user ? [chair.user] : []);
     if (staff.size > 0) {
-      await notifyMany([...staff], { key: "booked", params, link }).catch((error) =>
+      await notifyMany([...staff], { key: "booked", params, link: "/workspace" }).catch((error) =>
         console.error("[booking] staff notice failed", error),
       );
     }
 
+    const managePath = actor ? undefined : guestBookingPath(result.booking.id);
     return NextResponse.json(
-      { ok: true as const, booking: customerBooking({ ...row, reviewed: false }) },
+      {
+        ok: true as const,
+        booking: customerBooking({ ...row, reviewed: false }),
+        ...(managePath ? { managePath } : {}),
+      },
       { status: 201 },
     );
   } catch (error) {

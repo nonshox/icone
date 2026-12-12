@@ -4,6 +4,7 @@ import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import { Account, Users, type Models } from "node-appwrite";
 
 import { createAdminClient } from "@/lib/appwrite/server";
+import { withBookingLeases } from "@/lib/domain/booking-lock";
 import { serverEnv } from "@/lib/env";
 import { publicConfig } from "@/lib/public-config";
 import { sendMessage } from "@/lib/telegram/webhook";
@@ -217,16 +218,32 @@ export async function pendingNonceForChat(chatId: number): Promise<string | null
   }
 }
 
-/** Redeem the code in the same browser/app that requested it. */
-export async function verifyPhoneLogin(
-  nonce: string,
-  code: string,
-): Promise<{
+type PhoneLoginResult = {
   session: Models.Session | null;
   userId: string;
   phone: string;
   triesLeft: number;
-}> {
+};
+
+/**
+ * Redeem the code in the same browser/app that requested it.
+ *
+ * Attempts for one nonce are serialized with a short lease: without it, two
+ * concurrent guesses both read the same tries count and the 5-try cap can be
+ * exceeded.
+ */
+export async function verifyPhoneLogin(nonce: string, code: string): Promise<PhoneLoginResult> {
+  const locked = await withBookingLeases([`otp:verify:${nonce}`], async (guard) => {
+    await guard.assert();
+    return verifyPhoneLoginLocked(nonce, code);
+  });
+  if (!locked.ok) {
+    return { session: null, userId: "", phone: "", triesLeft: MAX_TRIES - 1 };
+  }
+  return locked.value;
+}
+
+async function verifyPhoneLoginLocked(nonce: string, code: string): Promise<PhoneLoginResult> {
   const users = new Users(createAdminClient());
   const pendingId = pendingUserId(nonce);
   let pending: Models.User<Models.Preferences>;

@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { LocateFixed, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { LocateFixed, MapPin, Scissors, Search } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -76,6 +76,20 @@ export function DiscoverySearch({
   const [placeDraft, setPlaceDraft] = useState<string | null>(null);
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState(false);
+  const whereRef = useRef<HTMLDivElement | null>(null);
+
+  // A tap anywhere outside closes the chooser. Blur alone is unreliable on
+  // touch devices, especially when the tapped element is not focusable.
+  useEffect(() => {
+    if (!suggestionsOpen) return;
+    function onPointerDown(event: PointerEvent) {
+      if (whereRef.current?.contains(event.target as Node)) return;
+      setSuggestionsOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [suggestionsOpen]);
 
   const query = queryDraft ?? value.q;
 
@@ -134,6 +148,8 @@ export function DiscoverySearch({
   }
 
   function commitPlace() {
+    // Blur is also "touched outside": always close, even with nothing typed.
+    setSuggestionsOpen(false);
     if (placeDraft === null) return;
     const text = placeDraft.trim();
     onChange({
@@ -149,7 +165,14 @@ export function DiscoverySearch({
   }
 
   function locate() {
-    if (!navigator.geolocation) return;
+    // The suggestion list is a transient chooser: once a choice is made it
+    // must close, whether geolocation succeeds or not.
+    setSuggestionsOpen(false);
+    setLocateError(false);
+    if (!navigator.geolocation) {
+      setLocateError(true);
+      return;
+    }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
@@ -164,7 +187,10 @@ export function DiscoverySearch({
         setPlaceDraft(null);
         setLocating(false);
       },
-      () => setLocating(false),
+      () => {
+        setLocating(false);
+        setLocateError(true);
+      },
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 60_000 },
     );
   }
@@ -177,33 +203,43 @@ export function DiscoverySearch({
         onSubmit?.({ ...value, q: query });
       }}
       className={cn(
-        "flex flex-col gap-1 rounded-2xl border border-input bg-background p-1.5 sm:flex-row sm:items-center sm:rounded-full sm:pl-2",
+        "relative flex flex-col gap-1 divide-y divide-border/60 rounded-[1.4rem] border border-border/70 bg-card/75 p-1.5 backdrop-blur-xl soft-shadow transition-colors focus-within:border-border sm:flex-row sm:items-center sm:divide-y-0 sm:rounded-full sm:pl-2",
         className,
       )}
     >
       {/* What */}
-      <div className="flex min-w-0 flex-1 items-center rounded-full px-3 transition-colors focus-within:bg-muted/40">
+      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 transition-colors focus-within:bg-foreground/[0.04]">
+        <Scissors className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <Input
           type="search"
           value={query}
           onChange={(event) => setQueryDraft(event.target.value)}
           placeholder={t("discovery.servicePlaceholder")}
           aria-label={t("discovery.searchLabel")}
-          className="h-10 border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0"
+          enterKeyHint="search"
+          className="h-11 border-0 bg-transparent p-0 text-[15px] text-ellipsis shadow-none focus-visible:ring-0 sm:h-10 sm:text-sm"
         />
       </div>
 
-      <span aria-hidden className="mx-1 hidden h-6 w-px bg-border sm:block" />
+      <span aria-hidden className="mx-1 hidden h-6 w-px bg-border/70 sm:block" />
 
       {/* Where */}
-      <div className="relative flex min-w-0 flex-1 items-center rounded-full px-3 transition-colors focus-within:bg-muted/40">
+      <div
+        ref={whereRef}
+        className="relative flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 transition-colors focus-within:bg-foreground/[0.04]"
+      >
+        <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <Input
           value={placeText}
           onChange={(event) => {
             setPlaceDraft(event.target.value);
+            setLocateError(false);
             setSuggestionsOpen(true);
           }}
-          onFocus={() => setSuggestionsOpen(true)}
+          onFocus={() => {
+            setLocateError(false);
+            setSuggestionsOpen(true);
+          }}
           onBlur={commitPlace}
           onKeyDown={(event) => {
             if (event.key !== "Enter") return;
@@ -214,18 +250,19 @@ export function DiscoverySearch({
           placeholder={t("discovery.locationPlaceholder")}
           aria-label={t("location.regionLabel")}
           autoComplete="off"
-          className="h-10 border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0"
+          enterKeyHint="done"
+          className="h-11 border-0 bg-transparent p-0 text-[15px] text-ellipsis shadow-none focus-visible:ring-0 sm:h-10 sm:text-sm"
         />
 
         {suggestionsOpen ? (
-          <ul className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-border bg-popover p-1 text-popover-foreground">
+          <ul className="glass-panel absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl p-1.5 text-popover-foreground soft-shadow">
             <li>
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={locate}
                 disabled={locating}
-                className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted"
+                className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-muted/70"
               >
                 <LocateFixed
                   className={cn("size-3.5 shrink-0", locating && "animate-pulse")}
@@ -241,7 +278,7 @@ export function DiscoverySearch({
                   // Keep the input focused so the pick, not blur, wins.
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => pickPlace(place)}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted"
+                  className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-muted/70"
                 >
                   <span className="min-w-0 flex-1 truncate">{shortName(place)}</span>
                   <span className="shrink-0 text-[10px] text-muted-foreground">
@@ -252,17 +289,26 @@ export function DiscoverySearch({
             ))}
           </ul>
         ) : null}
+
+        {locateError ? (
+          <p
+            role="status"
+            className="absolute inset-x-0 top-full z-20 mt-1 px-1 text-[11px] leading-snug text-destructive"
+          >
+            {t("map.locationError")}
+          </p>
+        ) : null}
       </div>
 
       <span aria-hidden className="mx-1 hidden h-6 w-px bg-border sm:block" />
 
       {/* When */}
-      <div className="flex min-w-0 flex-1 items-center rounded-full px-3 transition-colors focus-within:bg-muted/40">
+      <div className="flex min-w-0 flex-1 items-center rounded-full px-3 transition-colors focus-within:bg-foreground/[0.04]">
         <DatePicker
           value={value.date}
           onChange={(date) => onChange({ date })}
           placeholder={t("discovery.anyDate")}
-          className="h-10 w-full justify-start border-0 bg-transparent px-0 text-sm shadow-none hover:bg-transparent [&_svg]:hidden"
+          className="h-11 w-full justify-start border-0 bg-transparent px-0 text-[15px] shadow-none hover:bg-transparent sm:h-10 sm:text-sm"
         />
         {value.date ? (
           <Button
@@ -281,9 +327,10 @@ export function DiscoverySearch({
       <Button
         type="submit"
         aria-label={t("common.search")}
-        className="h-10 w-full shrink-0 rounded-full bg-foreground px-0 text-background hover:bg-foreground/90 sm:w-10"
+        className="h-11 w-full shrink-0 gap-2 rounded-full bg-foreground px-0 text-background lip-shadow hover:bg-foreground/90 sm:h-10 sm:w-10 sm:gap-0"
       >
         <Search className="size-4" aria-hidden />
+        <span className="text-sm font-medium sm:hidden">{t("common.search")}</span>
       </Button>
     </form>
   );

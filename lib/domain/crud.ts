@@ -96,10 +96,11 @@ export async function getMany(table: string, ids: string[]): Promise<Row[]> {
   const unique = [...new Set(ids.filter(Boolean))];
   if (unique.length === 0) return [];
   const out: Row[] = [];
-  // Chunk so a busy day's bookings never silently lose their names.
-  for (let offset = 0; offset < unique.length; offset += 50) {
-    const batch = unique.slice(offset, offset + 50);
-    out.push(...(await list(table, [Query.equal("$id", batch), Query.limit(50)])));
+  // 100 values per equality query is Appwrite's documented maximum; chunk so a
+  // busy day's bookings never silently lose their names.
+  for (let offset = 0; offset < unique.length; offset += 100) {
+    const batch = unique.slice(offset, offset + 100);
+    out.push(...(await list(table, [Query.equal("$id", batch), Query.limit(100)])));
   }
   return out;
 }
@@ -159,13 +160,4 @@ export async function createOrGet(
     }
     throw error;
   }
-}
-
-/** Bump a counter column and return the new value. */
-export async function bump(table: string, id: string, key: string, delta: number): Promise<number> {
-  const row = await get(table, id);
-  if (!row) return 0;
-  const next = Math.max(0, num(row[key]) + delta);
-  await update(table, id, { [key]: next });
-  return next;
 }

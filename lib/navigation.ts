@@ -67,15 +67,6 @@ const telegramLink: NavLink = {
 };
 
 /**
- * The single link that invites a customer to the professional side. Shown once,
- * quietly — never as a whole "for barbers" section to customers.
- */
-export const becomeBarberCta: NavLink = {
-  href: "/become-barber",
-  label: "nav.becomeBarber",
-};
-
-/**
  * The single menu panel, shared by the desktop dropdown, the mobile sheet and
  * the footer. Every link points at a real route (or the real Telegram bot).
  */

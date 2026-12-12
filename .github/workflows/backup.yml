@@ -1,0 +1,39 @@
+name: Database backup
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # daily 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Export Appwrite collections
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APPWRITE_ENDPOINT: ${{ secrets.APPWRITE_ENDPOINT }}
+      APPWRITE_PROJECT_ID: ${{ secrets.APPWRITE_PROJECT_ID }}
+      APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+      APPWRITE_DATABASE_ID: ${{ secrets.APPWRITE_DATABASE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Export
+        run: |
+          if [ -z "$APPWRITE_API_KEY" ]; then
+            echo "Set APPWRITE_ENDPOINT, APPWRITE_PROJECT_ID, APPWRITE_API_KEY and APPWRITE_DATABASE_ID repository secrets."
+            exit 1
+          fi
+          node scripts/db-backup.mjs --out=backup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appwrite-backup-${{ github.run_id }}
+          path: backup
+          retention-days: 30

@@ -122,7 +122,7 @@ export function SiteBreadcrumbs({ bareOnly = false }: { bareOnly?: boolean }) {
   const iconLinkClass = buttonVariants({
     variant: "outline",
     size: "icon-sm",
-    className: "shrink-0",
+    className: "shrink-0 rounded-full border-border/70 bg-card/50 backdrop-blur-md",
   });
   const handleBack = (event: MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -140,9 +140,19 @@ export function SiteBreadcrumbs({ bareOnly = false }: { bareOnly?: boolean }) {
     router.back();
   };
 
+  const current = crumbs[crumbs.length - 1]?.label ?? "";
+  // Top-level destinations already have their own h1 and a bottom tab; a second
+  // title bar there only repeats the page and eats phone space.
+  const topLevel = crumbs.length <= 2;
+
   return (
-    <div className="border-b border-border/60 bg-background/95">
-      <div className="mx-auto flex min-h-10 w-full max-w-7xl items-center gap-1.5 px-4 sm:px-6 lg:px-8">
+    <div
+      className={cn(
+        "border-b border-border/50 bg-background/60 backdrop-blur-xl",
+        topLevel && "hidden sm:block",
+      )}
+    >
+      <div className="mx-auto flex min-h-10 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
         {clean !== "/" ? (
           <Link
             href={backHref}
@@ -154,11 +164,18 @@ export function SiteBreadcrumbs({ bareOnly = false }: { bareOnly?: boolean }) {
             <ChevronLeft className="size-4" aria-hidden />
           </Link>
         ) : null}
-        <Link href="/" aria-label={t("nav.home")} title={t("nav.home")} className={iconLinkClass}>
+        <Link
+          href="/"
+          aria-label={t("nav.home")}
+          title={t("nav.home")}
+          className={cn(iconLinkClass, "hidden sm:inline-flex")}
+        >
           <House aria-hidden />
         </Link>
 
-        <nav aria-label={t("nav.breadcrumb")} className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 truncate text-sm font-medium sm:hidden">{current}</span>
+
+        <nav aria-label={t("nav.breadcrumb")} className="hidden min-w-0 flex-1 sm:block">
           <ol className="flex items-center gap-1.5 overflow-hidden text-xs text-muted-foreground">
             {crumbs.map((crumb, i) => {
               if (i === 0) return null;

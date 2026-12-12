@@ -156,6 +156,17 @@ export async function rateLimit(
         documentId: id,
         data: { count: used + 1, expires: resetAt },
       });
+      // Near the limit, one lost increment would let a burst through. Re-read
+      // once and retry when our write was overwritten (Appwrite has no atomic
+      // increment, so this narrows the race instead of pretending to remove it).
+      if (used + 1 >= limit) {
+        const verified = await db.getDocument({
+          databaseId: database,
+          collectionId: COLLECTION,
+          documentId: id,
+        });
+        if (count(verified.count) < used + 1) continue;
+      }
       return allowed(limit - used - 1);
     } catch (error) {
       if (isConflict(error) && attempt < MAX_ATTEMPTS) continue;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Phone, Send } from "lucide-react";
 
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
@@ -133,23 +134,27 @@ export function BarberCustomers() {
                   <TableRow key={customer.id}>
                     <TableCell className="font-medium">{customer.name}</TableCell>
                     <TableCell className="text-muted-foreground">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
                         {customer.telegram ? (
                           <a
                             href={customer.telegram}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-primary underline-offset-4 hover:underline"
+                            aria-label="Telegram"
+                            title="Telegram"
+                            className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                           >
-                            Telegram
+                            <Send className="size-3.5" aria-hidden />
                           </a>
                         ) : null}
                         {customer.phone ? (
                           <a
                             href={`tel:${customer.phone.replace(/[^\d+]/g, "")}`}
-                            className="inline-flex items-center rounded-md border border-input px-2 py-1 text-xs font-medium text-foreground hover:bg-muted"
+                            aria-label={t("booking.call")}
+                            title={t("booking.call")}
+                            className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                           >
-                            {t("booking.call")}
+                            <Phone className="size-3.5" aria-hidden />
                           </a>
                         ) : null}
                         {!customer.telegram && !customer.phone ? "—" : null}

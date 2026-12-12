@@ -24,25 +24,25 @@ export default function HomePage() {
       {/* Server-rendered crawl paths: the live profile cards above are fetched
           on the client, so the home page also links the static service pages
           and the full directory for search and AI crawlers. */}
-      <section
-        aria-labelledby="home-services"
-        className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 lg:px-8"
-      >
-        <div className="border-t border-border/80 pt-6">
+      <section aria-labelledby="home-services" className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="border-t border-border/80 pt-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="home-services" className="text-sm font-semibold">
+            <h2 id="home-services" className="text-sm font-semibold text-foreground">
               <T k="nav.services" />
             </h2>
-            <Link href="/barbers" className="text-sm font-medium text-brand-strong hover:underline">
+            <Link
+              href="/barbers"
+              className="text-sm font-medium text-muted-foreground hover:text-foreground hover:underline"
+            >
               <T k="nav.barbers" />
             </Link>
           </div>
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="mt-4 flex flex-wrap gap-2">
             {PUBLIC_SERVICES.map((service) => (
               <li key={service.slug}>
                 <Link
                   href={`/services/${service.slug}`}
-                  className="inline-flex rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="inline-flex rounded-xl border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-foreground/15 hover:bg-secondary hover:text-foreground"
                 >
                   {service.name}
                 </Link>

@@ -113,10 +113,6 @@ export async function readableBarbers(actor: Actor): Promise<string[]> {
     .map((workspace) => workspace.id);
 }
 
-export function isAdmin(actor: Actor | null): boolean {
-  return actor?.profile.role === "admin";
-}
-
 /** Who is this booking for, from the actor's point of view? */
 export type BookingAudience = "none" | "owner" | "staff" | "admin";
 

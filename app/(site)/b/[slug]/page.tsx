@@ -18,6 +18,7 @@ import {
 
 import { NextSlots } from "@/components/barber-profile/next-slots";
 import { PortfolioGallery } from "@/components/barber-profile/portfolio-gallery";
+import { ProfileMobileCta } from "@/components/barber-profile/profile-mobile-cta";
 import { T } from "@/components/i18n/t";
 import { ShareProfile } from "@/components/share/share-profile";
 import { ErrorState } from "@/components/ui/app-state";
@@ -158,7 +159,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <Card>
+    <Card className="border-border/70 soft-shadow">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}
@@ -216,6 +217,10 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
 
   const [hours, reviews, menu, portfolio] = loaded;
   const previewService = menu.find((service) => service.featured) ?? menu[0] ?? null;
+  const fromPrice = menu.reduce(
+    (min, service) => (service.price > 0 && service.price < min ? service.price : min),
+    Number.POSITIVE_INFINITY,
+  );
 
   const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://icone.uz";
   const url = profileUrl(site, barber.slug);
@@ -314,13 +319,13 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
     <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
       <JsonLd data={jsonLd} />
       <div className="space-y-4">
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden border-border/70 bg-gradient-to-br from-card via-card to-primary/[0.035] soft-shadow">
           <CardContent className="p-4 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-4">
                 <span
                   aria-hidden
-                  className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-muted-foreground sm:size-20"
+                  className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-[1.25rem] bg-muted text-muted-foreground ring-1 ring-black/[0.05] sm:size-20"
                 >
                   {imageUrl(barber.photo) ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -371,8 +376,9 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
 
               <div className="flex flex-wrap gap-2">
                 <Link
+                  id="profile-book-cta"
                   href={bookingHref(barber)}
-                  className={cn(buttonVariants({ size: "sm" }), "h-9 rounded-lg")}
+                  className={cn(buttonVariants({ size: "sm" }), "h-9 rounded-full px-4 lip-shadow")}
                 >
                   <CalendarDays className="size-3.5" aria-hidden />
                   <T k="barber.bookChair" />
@@ -457,7 +463,7 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
                 </div>
                 {barber.lat && barber.lng ? (
                   <div className="mt-3 space-y-1.5">
-                    <div className="overflow-hidden rounded-2xl border border-border">
+                    <div className="overflow-hidden rounded-2xl border border-border/70 soft-shadow">
                       <MapCanvas
                         center={{ lat: barber.lat, lng: barber.lng }}
                         points={[
@@ -510,7 +516,7 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
                 {barber.phone && barber.showPhone !== false ? (
                   <a
                     href={`tel:${barber.phone.replace(/[^\d+]/g, "")}`}
-                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+                    className="inline-flex h-9 items-center gap-2 rounded-full border border-border/70 bg-card/60 px-3.5 text-sm font-medium backdrop-blur-md hover:bg-card"
                   >
                     <Phone className="size-4 text-brand-strong" aria-hidden />
                     {barber.phone}
@@ -521,7 +527,7 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
                     href={`https://t.me/${barber.telegram.replace(/^@/, "")}`}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+                    className="inline-flex h-9 items-center gap-2 rounded-full border border-border/70 bg-card/60 px-3.5 text-sm font-medium backdrop-blur-md hover:bg-card"
                   >
                     <ExternalLink className="size-4 text-brand-strong" aria-hidden />@
                     {barber.telegram.replace(/^@/, "")}
@@ -544,7 +550,7 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
                           href={href}
                           target="_blank"
                           rel="noreferrer noopener"
-                          className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+                          className="inline-flex h-9 items-center gap-2 rounded-full border border-border/70 bg-card/60 px-3.5 text-sm font-medium backdrop-blur-md hover:bg-card"
                         >
                           <ExternalLink className="size-4 text-brand-strong" aria-hidden />
                           {label}
@@ -693,6 +699,13 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
           </Section>
         ) : null}
       </div>
+      <ProfileMobileCta
+        targetId="profile-book-cta"
+        href={bookingHref(barber)}
+        name={barber.name}
+        title={barber.title}
+        price={Number.isFinite(fromPrice) ? fromPrice : null}
+      />
     </div>
   );
 }
@@ -715,7 +728,7 @@ function DetailSkeleton() {
 export default function BarberPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="default">
+      <PageMain width="default" className="pb-20 sm:pb-16">
         <Suspense fallback={<DetailSkeleton />}>
           <BarberDetail params={params} />
         </Suspense>

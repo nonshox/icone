@@ -130,10 +130,6 @@ export async function setPrefs(userId: string, prefs: NotificationPrefs): Promis
   }
 }
 
-export async function suspendProfile(userId: string, suspended: boolean): Promise<void> {
-  await update(TABLES.users, userId, { state: suspended ? "suspended" : "active" });
-}
-
 export async function markPhoneVerified(userId: string, phoneNumber: string): Promise<void> {
   await update(TABLES.users, userId, { phone: clean(phoneNumber, SIZES.phone) });
 }

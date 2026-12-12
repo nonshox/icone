@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   list: vi.fn(),
+  getMany: vi.fn(),
   getBooking: vi.fn(),
   reconcile: vi.fn(),
   ensureReminder: vi.fn(),
+  ensureReminders: vi.fn(),
   listDueNow: vi.fn(),
   listUnsettled: vi.fn(),
   markSent: vi.fn(),
@@ -15,6 +17,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/domain/crud", () => ({
   list: mocks.list,
+  getMany: mocks.getMany,
   str: (value: unknown, fallback = "") => (typeof value === "string" ? value : fallback),
   num: (value: unknown, fallback = 0) => (typeof value === "number" ? value : fallback),
 }));
@@ -36,6 +39,7 @@ vi.mock("@/lib/domain/reminders", async (importOriginal) => {
   return {
     ...actual,
     ensureReminder: mocks.ensureReminder,
+    ensureReminders: mocks.ensureReminders,
     listDueNow: mocks.listDueNow,
     listUnsettled: mocks.listUnsettled,
     markSent: mocks.markSent,
@@ -60,6 +64,10 @@ const DATE = "2030-01-01";
 beforeEach(() => {
   for (const mock of Object.values(mocks)) mock.mockReset();
   mocks.list.mockResolvedValue([]);
+  mocks.getMany.mockImplementation(async (_table: string, ids: string[]) =>
+    Promise.all(ids.map(async (id) => ({ ...((await mocks.getBooking(id)) ?? {}), $id: id }))),
+  );
+  mocks.ensureReminders.mockResolvedValue(0);
   mocks.listDueNow.mockResolvedValue([]);
   mocks.listUnsettled.mockResolvedValue([]);
   mocks.reconcile.mockResolvedValue(0);
@@ -85,14 +93,14 @@ describe("runReminders planning", () => {
 
     await runReminders();
 
-    expect(mocks.ensureReminder).toHaveBeenCalledWith(
+    expect(mocks.ensureReminders).toHaveBeenCalledWith([
       expect.objectContaining({
         user: "tg_1",
         booking: "bk1",
         date: DATE,
         at: 480,
       }),
-    );
+    ]);
   });
 
   it("settles a legacy reminder without due_at", async () => {

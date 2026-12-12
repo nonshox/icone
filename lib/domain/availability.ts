@@ -6,7 +6,9 @@ import { TABLES } from "@/lib/appwrite/db";
 
 import { list, num, str, type Row } from "./crud";
 import { bookingOwnerQuery } from "./booking-record";
+import { resolveOffers } from "./catalog";
 import { getBarber, isBookable, type BarberRow } from "./professional";
+import { visitTime } from "./pricing";
 import { getBreaks, getDay, getHours } from "./schedule";
 import { addDays, isDate, label, shopClock, today, weekday } from "./time";
 import { HOLDING_STATUS_VALUES, type BreakRow, type Slot, type Window } from "./types";
@@ -153,6 +155,7 @@ export async function busyFor(
       bookingOwnerQuery(barberId),
       Query.equal("date", date),
       Query.equal("status", [...HOLDING_STATUS_VALUES]),
+      Query.select(["$id", "start", "start_minute", "end", "end_minute"]),
       Query.limit(page),
       Query.offset(offset),
     ]);
@@ -164,6 +167,56 @@ export async function busyFor(
     start: num(row.start_minute ?? row.start),
     end: num(row.end_minute ?? row.end),
   }));
+}
+
+/* ------------------------------------------------------------ day context */
+
+export type DayContext = {
+  barber: BarberRow;
+  date: string;
+  windows: Window[];
+  busy: Array<{ id: string; start: number; end: number }>;
+};
+
+/**
+ * Everything one booking decision needs for a barber/day, read once.
+ *
+ * `book`, `reschedule`, `getSlots` and `isFree` share this instead of each
+ * re-reading the barber, weekly hours, breaks, date override and busy rows.
+ */
+export async function loadDayContext(barber: BarberRow, date: string): Promise<DayContext> {
+  if (!isBookable(barber) || !isBookableDate(date)) {
+    return { barber, date, windows: [], busy: [] };
+  }
+  const [windows, busy] = await Promise.all([getWindows(barber, date), busyFor(barber.id, date)]);
+  return { barber, date, windows, busy };
+}
+
+/** Whether one interval is inside a working window and clear of every booking. */
+export function intervalFits(context: DayContext, start: number, end: number): boolean {
+  if (end <= start) return false;
+  const inside = context.windows.some((window) => start >= window.start && end <= window.end);
+  return inside && !overlaps(start, end, context.busy);
+}
+
+/** Slots for an already loaded day, on the barber's grid. */
+export function slotsOf(context: DayContext, time: number, stepOverride?: number): Slot[] {
+  if (context.windows.length === 0 || time <= 0) return [];
+  const step = stepOverride ?? context.barber.step ?? DEFAULT_STEP;
+  const seen = new Set<number>();
+  const slots: Slot[] = [];
+
+  for (const window of context.windows) {
+    const first = Math.ceil(window.start / step) * step;
+    for (let start = first; start + time <= window.end; start += step) {
+      if (seen.has(start)) continue;
+      if (overlaps(start, start + time, context.busy)) continue;
+      seen.add(start);
+      slots.push({ start, end: start + time, label: label(start) });
+    }
+  }
+
+  return slots.sort((a, b) => a.start - b.start);
 }
 
 /* ------------------------------------------------------------------ slots */
@@ -186,26 +239,57 @@ export type SlotQuery = {
 export async function getSlots(query: SlotQuery): Promise<Slot[]> {
   const barber = await getBarber(query.barber);
   if (!barber) return [];
+  const context = await loadDayContext(barber, query.date);
+  return slotsOf(context, query.time, query.step);
+}
 
-  const windows = await getWindows(barber, query.date);
-  if (windows.length === 0 || query.time <= 0) return [];
+/**
+ * Earliest real opening for a multi-service visit, across barbers.
+ *
+ * Each barber resolves the requested services itself (a barber who does not
+ * offer one is skipped) and the visit duration comes from that barber's own
+ * prices. Days are scanned in order, so the first day with any opening wins;
+ * the caller gets one request instead of fanning out from the browser.
+ */
+export async function firstOpening(input: {
+  barbers: string[];
+  services: string[];
+  from?: string;
+  days?: number;
+  maxBarbers?: number;
+}): Promise<{ barber: string; date: string; start: number; end: number } | null> {
+  const clock = shopClock();
+  const from =
+    input.from && isDate(input.from) && input.from >= clock.date ? input.from : clock.date;
+  const span = Math.min(HORIZON_DAYS, Math.max(1, input.days ?? 7));
+  const ids = [...new Set(input.barbers.filter(Boolean))].slice(0, input.maxBarbers ?? 16);
 
-  const busy = await busyFor(barber.id, query.date);
-  const step = query.step ?? barber.step ?? DEFAULT_STEP;
-  const seen = new Set<number>();
-  const slots: Slot[] = [];
+  const prepared: Array<{ id: string; barber: BarberRow; time: number }> = [];
+  for (const id of ids) {
+    const barber = await getBarber(id);
+    if (!barber || !isBookable(barber)) continue;
+    const offers = await resolveOffers(id, input.services);
+    if (!offers || offers.some((offer) => !offer.active)) continue;
+    prepared.push({ id, barber, time: visitTime(offers, barber.buffer) });
+  }
+  if (prepared.length === 0) return null;
 
-  for (const window of windows) {
-    const first = Math.ceil(window.start / step) * step;
-    for (let start = first; start + query.time <= window.end; start += step) {
-      if (seen.has(start)) continue;
-      if (overlaps(start, start + query.time, busy)) continue;
-      seen.add(start);
-      slots.push({ start, end: start + query.time, label: label(start) });
-    }
+  for (let offset = 0; offset < span; offset += 1) {
+    const date = addDays(from, offset);
+    const results = await Promise.all(
+      prepared.map(async ({ id, barber, time }) => {
+        const context = await loadDayContext(barber, date);
+        const slots = slotsOf(context, time);
+        return slots[0] ? { barber: id, date, start: slots[0].start, end: slots[0].end } : null;
+      }),
+    );
+    const hit = results
+      .filter((row): row is NonNullable<typeof row> => row !== null)
+      .sort((a, b) => a.start - b.start)[0];
+    if (hit) return hit;
   }
 
-  return slots.sort((a, b) => a.start - b.start);
+  return null;
 }
 
 /** Whether one interval is entirely free and inside working hours. */
@@ -216,38 +300,9 @@ export async function isFree(input: {
   end: number;
 }): Promise<boolean> {
   const barber = await getBarber(input.barber);
-  if (!barber || !isBookable(barber)) return false;
-
-  const windows = await getWindows(barber, input.date);
-  const inside = windows.some((window) => input.start >= window.start && input.end <= window.end);
-  if (!inside) return false;
-
-  const busy = await busyFor(barber.id, input.date);
-  return !overlaps(input.start, input.end, busy);
-}
-
-/**
- * First free slot on or after `from`, scanning ahead day by day.
- * Returns null when nothing opens inside the horizon.
- */
-export async function nextFree(input: {
-  barber: string;
-  time: number;
-  from?: string;
-  days?: number;
-}): Promise<{ date: string; start: number; end: number } | null> {
-  const clock = shopClock();
-  const from = input.from && input.from >= clock.date ? input.from : clock.date;
-  const span = Math.min(HORIZON_DAYS, Math.max(1, input.days ?? 14));
-
-  for (let offset = 0; offset < span; offset += 1) {
-    const date = addDays(from, offset);
-    const slots = await getSlots({ barber: input.barber, date, time: input.time });
-    if (slots.length > 0) {
-      return { date, start: slots[0].start, end: slots[0].end };
-    }
-  }
-  return null;
+  if (!barber) return false;
+  const context = await loadDayContext(barber, input.date);
+  return intervalFits(context, input.start, input.end);
 }
 
 /* ---------------------------------------------------- "any available" */
@@ -257,76 +312,6 @@ export type Candidate = {
   date: string;
   start: number;
 };
-
-/**
- * Earliest slot across every professional who can perform the whole visit.
- *
- * `barbers` must already be qualified — pass the result of
- * `qualifiedBarbers()` so an employee who does not do a service never shows
- * up as "any available barber".
- */
-export async function firstAvailable(
-  barbers: string[],
-  time: number,
-  options: { date?: string; days?: number } = {},
-): Promise<Candidate | null> {
-  const clock = shopClock();
-  const from = options.date && options.date >= clock.date ? options.date : clock.date;
-  const span = Math.min(HORIZON_DAYS, Math.max(1, options.days ?? 14));
-
-  let best: Candidate | null = null;
-
-  for (const barber of barbers) {
-    for (let offset = 0; offset < span; offset += 1) {
-      const date = addDays(from, offset);
-      if (best && date > best.date) break;
-
-      const slots = await getSlots({ barber, date, time });
-      if (slots.length === 0) continue;
-
-      const candidate = { barber, date, start: slots[0].start };
-      if (
-        !best ||
-        candidate.date < best.date ||
-        (candidate.date === best.date && candidate.start < best.start)
-      ) {
-        best = candidate;
-      }
-      break;
-    }
-  }
-
-  return best;
-}
-
-/** A day-by-day map of whether a professional has anything open. */
-export async function openDays(
-  barberId: string,
-  time: number,
-  days = 30,
-): Promise<Array<{ date: string; free: number }>> {
-  const clock = shopClock();
-  const out: Array<{ date: string; free: number }> = [];
-
-  for (let offset = 0; offset < days; offset += 1) {
-    const date = addDays(clock.date, offset);
-    const slots = await getSlots({ barber: barberId, date, time });
-    if (slots.length > 0) out.push({ date, free: slots.length });
-  }
-
-  return out;
-}
-
-/** True when a professional has at least one slot on a given day. */
-export async function hasFreeSlot(barberId: string, date: string, time: number): Promise<boolean> {
-  const slots = await getSlots({ barber: barberId, date, time });
-  return slots.length > 0;
-}
-
-/** Row helper shared by the discovery filters. */
-export function rowMinutes(row: Row): number {
-  return num(row.end_minute ?? row.end) - num(row.start_minute ?? row.start);
-}
 
 export function rowOwner(row: Row): string {
   return str(row.barber_id) || str(row.barber);

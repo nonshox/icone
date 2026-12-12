@@ -1,7 +1,8 @@
 "use client";
 import { displayPlaceName } from "@/lib/utils";
 
-import { CalendarDays, Clock, Loader2, MapPin, Navigation, Star } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { CalendarDays, CalendarPlus, Clock, Loader2, MapPin, Navigation, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -15,7 +16,9 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
+import { api } from "@/lib/api/client";
 import {
+  bookingKeys,
   useBarbers,
   useBooking,
   useCreateReview,
@@ -23,32 +26,108 @@ import {
   useSetStatus,
 } from "@/lib/api/queries";
 import { useShopClock } from "@/lib/client/date";
-import { canCustomerCancelAt, formatDate, formatPrice, label } from "@/lib/domain/time";
+import {
+  canCustomerCancelAt,
+  formatDate,
+  formatPrice,
+  label,
+  shopInstant,
+} from "@/lib/domain/time";
 import { CANCELLABLE, type BookingRow } from "@/lib/domain/types";
 import { bookingHref } from "@/lib/navigation";
 import { RebookButton } from "./rebook-button";
 import { RescheduleControl } from "./reschedule-control";
 import { useServiceNames } from "./use-service-names";
 
-export function BookingDetail({ id }: { id: string }) {
+/** RFC 5545 text escaping for one calendar property. */
+function icsText(value: string): string {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
+/** A downloadable calendar event at the real Tashkent instant. */
+function calendarHref(
+  row: BookingRow,
+  summary: string,
+  description: string,
+  location: string,
+): string {
+  const stamp = (ms: number) =>
+    new Date(ms)
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}/, "");
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//icone//booking//EN",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:${row.id}@icone.uz`,
+    `DTSTAMP:${stamp(Date.now())}`,
+    `DTSTART:${stamp(shopInstant(row.date, row.start))}`,
+    `DTEND:${stamp(shopInstant(row.date, row.end))}`,
+    `SUMMARY:${icsText(summary)}`,
+    `DESCRIPTION:${icsText(description)}`,
+    ...(location ? [`LOCATION:${icsText(location)}`] : []),
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join("\r\n"))}`;
+}
+
+export function BookingDetail({ id, token }: { id: string; token?: string }) {
   const t = useT();
   const clock = useShopClock();
-  const visit = useBooking(id);
+  const visit = useBooking(id, token);
   const barbers = useBarbers();
   const setStatus = useSetStatus();
   const review = useCreateReview();
   const profile = useProfile();
   const serviceNames = useServiceNames();
+  const queryClient = useQueryClient();
   const [rate, setRate] = useState("5");
   const [note, setNote] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
 
   const row = visit.data;
 
+  // A guest manage link has no session, so the token travels with the request.
+  const cancelGuest = useMutation({
+    mutationFn: () =>
+      api(`/api/bookings/${encodeURIComponent(id)}?token=${encodeURIComponent(token ?? "")}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "cancelled" }),
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: bookingKeys.detail(id) });
+      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
+    },
+  });
+  const cancelling = token ? cancelGuest.isPending : setStatus.isPending;
+
   function cancelVisit(visit: BookingRow) {
     if (!window.confirm(t("visits.cancelAsk"))) return;
 
     setActionError(null);
+    if (token) {
+      cancelGuest.mutate(undefined, {
+        onSuccess: () =>
+          toast.success(t("visits.cancelled"), {
+            description: `${formatDate(visit.date)} ${label(visit.start)}`,
+          }),
+        onError: (error) => {
+          const text = message(error, t("auth.tryAgain"));
+          setActionError(text);
+          toast.error(t("visits.cancelFailed"), { description: text });
+        },
+      });
+      return;
+    }
+
     setStatus.mutate(
       { id: visit.id, status: "cancelled" },
       {
@@ -116,6 +195,15 @@ export function BookingDetail({ id }: { id: string }) {
   const canRebook =
     row.status === "completed" || row.status === "no_show" || row.status === "cancelled";
   const canReview = row.status === "completed" && !row.reviewed;
+  const locationText = barber
+    ? [
+        displayPlaceName(barber.district),
+        displayPlaceName(barber.city),
+        displayPlaceName(barber.region),
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : "";
 
   return (
     <div className="space-y-4">
@@ -132,9 +220,30 @@ export function BookingDetail({ id }: { id: string }) {
             <T k="visits.bookAgain" />
           </Link>
         )}
+        {row.status !== "cancelled" && row.status !== "no_show" ? (
+          <a
+            href={calendarHref(
+              row,
+              serviceNames(row),
+              `${row.barberName}${row.customerName ? ` · ${row.customerName}` : ""}`,
+              locationText,
+            )}
+            download={`icone-${row.date}.ics`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <CalendarPlus className="size-3.5" aria-hidden />
+            <T k="visits.addToCalendar" />
+          </a>
+        ) : null}
       </div>
 
       <FormError text={actionError} />
+
+      {token ? (
+        <p className="rounded-xl border border-border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+          <T k="visits.guestNotice" />
+        </p>
+      ) : null}
 
       <Card>
         <CardHeader>
@@ -273,16 +382,10 @@ export function BookingDetail({ id }: { id: string }) {
             <>
               <Separator />
               <div className="space-y-3">
-                <RescheduleControl booking={row} />
+                {token ? null : <RescheduleControl booking={row} />}
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button
-                    variant="outline"
-                    disabled={setStatus.isPending}
-                    onClick={() => cancelVisit(row)}
-                  >
-                    {setStatus.isPending ? (
-                      <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                    ) : null}
+                  <Button variant="outline" disabled={cancelling} onClick={() => cancelVisit(row)}>
+                    {cancelling ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
                     <T k="visits.cancel" />
                   </Button>
                   <p className="text-xs text-muted-foreground">
@@ -295,7 +398,7 @@ export function BookingDetail({ id }: { id: string }) {
             </>
           ) : null}
 
-          {canReview ? (
+          {canReview && !token ? (
             <div className="space-y-4">
               <Separator />
               <div>

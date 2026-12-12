@@ -2,6 +2,7 @@
 import Link from "next/link";
 
 import { PageMain } from "@/components/layout/page-main";
+import { T } from "@/components/i18n/t";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Card, CardContent } from "@/components/ui/card";
 import { routeMetadata } from "@/lib/metadata";
@@ -55,23 +56,26 @@ export default async function BarbersIndexPage() {
       />
       <PageMain width="wide">
         <p className="eyebrow-brand">ICONE</p>
-        <h1 className="page-title text-balance">Toshkent sartaroshlari</h1>
+        <h1 className="page-title text-balance">
+          <T k="nav.barbers" />
+        </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          Ommaviy sartarosh profillari, xizmatlar, narxlar va portfolio. Profilni ko&apos;rib,
-          bo&apos;sh vaqtni tekshirib, onlayn bron qiling.
+          <T k="barbers.intro" />
         </p>
         <p className="mt-4 text-sm">
           <Link href="/book" className="font-medium text-brand-strong hover:underline">
-            Book a barber
+            <T k="nav.book" />
           </Link>
           {" · "}
           <Link href="/services" className="font-medium text-brand-strong hover:underline">
-            Services
+            <T k="nav.services" />
           </Link>
         </p>
 
         {barbers.length === 0 ? (
-          <p className="mt-8 text-sm text-muted-foreground">Hozircha sartaroshlar yo&apos;q.</p>
+          <p className="mt-8 text-sm text-muted-foreground">
+            <T k="search.empty" />
+          </p>
         ) : (
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {barbers.map((barber) => {
@@ -102,7 +106,7 @@ export default async function BarbersIndexPage() {
                           )}
                         </h2>
                         <p className="truncate text-xs text-muted-foreground">
-                          {barber.title || "sartarosh"}
+                          {barber.title || <T k="booking.barber" />}
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground">
                           {[barber.district, barber.city].filter(Boolean).join(", ")}
@@ -114,7 +118,7 @@ export default async function BarbersIndexPage() {
                                 href={publicPortfolioHref(barber)}
                                 className="text-brand-strong hover:underline"
                               >
-                                Portfolio
+                                <T k="work.portfolio.title" />
                               </Link>
                               {" · "}
                             </>
@@ -123,7 +127,7 @@ export default async function BarbersIndexPage() {
                             href={bookingHref(barber)}
                             className="text-brand-strong hover:underline"
                           >
-                            Bron qilish
+                            <T k="common.book" />
                           </Link>
                         </p>
                       </div>

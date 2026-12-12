@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 import type { SearchResult } from "@/lib/domain/discovery";
 import type { Barber, Service, Slot } from "@/lib/domain/types";
@@ -30,11 +30,67 @@ export function useBookingSearch(query: string) {
   });
 }
 
+/** One page size for the paginated directory. */
+export const SEARCH_PAGE_SIZE = 20;
+
+/**
+ * Paged results for /book. The offset is client state, never a URL filter; the
+ * caller owns the whitelisted search URL.
+ */
+export function useInfiniteBookingSearch(query: string) {
+  return useInfiniteQuery({
+    queryKey: [...keys.bookingSearch(query), "infinite", SEARCH_PAGE_SIZE],
+    queryFn: ({ pageParam }) => {
+      const url = new URL(query, "http://local");
+      url.searchParams.set("limit", String(SEARCH_PAGE_SIZE));
+      url.searchParams.set("offset", String(pageParam));
+      return api<{ results: SearchResult[] }>(`${url.pathname}${url.search}`).then(
+        (r) => r.results,
+      );
+    },
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) =>
+      last.length < SEARCH_PAGE_SIZE ? undefined : pages.length * SEARCH_PAGE_SIZE,
+    enabled: Boolean(query),
+    staleTime: 30_000,
+  });
+}
+
 export function useServices() {
   return useQuery({
     queryKey: keys.services,
     queryFn: () => api<{ services: Service[] }>("/api/services").then((r) => r.services),
     staleTime: 5 * 60_000,
+  });
+}
+
+/** Active services for one barber, resolved server-side (both owner columns). */
+export function useBarberServices(barber: string) {
+  return useQuery({
+    queryKey: [...keys.services, "barber", barber] as const,
+    queryFn: () =>
+      api<{ services: Service[] }>(`/api/services?barber=${encodeURIComponent(barber)}`).then(
+        (r) => r.services,
+      ),
+    enabled: Boolean(barber),
+    staleTime: 5 * 60_000,
+  });
+}
+
+/**
+ * Resolve one public booking key (slug or document id) to a barber.
+ * The directory list is capped, so deep links must not depend on it.
+ */
+export function useBarberByKey(key: string) {
+  return useQuery({
+    queryKey: ["barbers", "resolve", key] as const,
+    queryFn: () =>
+      api<{ barber: Barber }>(`/api/barbers/resolve?key=${encodeURIComponent(key)}`)
+        .then((r) => r.barber)
+        .catch(() => null),
+    enabled: Boolean(key),
+    staleTime: 5 * 60_000,
+    retry: false,
   });
 }
 

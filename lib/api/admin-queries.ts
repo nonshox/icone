@@ -39,8 +39,6 @@ export type BookingDetail = {
   history: Array<Record<string, unknown>>;
 };
 export type DashboardData = Record<string, number | string>;
-export type DayOverride = DayRow;
-export type Hour = HourRow;
 export type AdminHour = HourRow & { id: string; barber: string; scope?: string };
 export type AdminDay = DayRow & { id: string; barber: string };
 export type AdminBreak = BreakRow & { id: string; barber: string; scope?: string };
@@ -72,7 +70,11 @@ export type AdminReview = {
   booking: string;
   rate: number;
   note: string;
+  reply?: string;
+  state: "pending" | "published" | "hidden";
   created: string;
+  userName?: string;
+  repliedAt?: number;
 };
 
 export const adminKeys = {
@@ -103,6 +105,27 @@ export function useAdminBarbers() {
     queryKey: adminKeys.barbers,
     queryFn: () =>
       api<{ barbers: AdminBarber[] }>("/api/admin/barbers").then((result) => result.barbers),
+  });
+}
+
+export function useAdminNotice() {
+  return useQuery({
+    queryKey: ["admin", "announcements"],
+    queryFn: () => api<{ notice: string }>("/api/admin/announcements"),
+  });
+}
+
+export function useSaveNotice() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (notice: string) =>
+      api<{ notice: string }>("/api/admin/announcements", {
+        method: "POST",
+        body: JSON.stringify({ notice }),
+      }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["admin", "announcements"] });
+    },
   });
 }
 
@@ -203,23 +226,6 @@ export function useAdminPortfolio(barber = "") {
       api<{ items: PortfolioItem[] }>(`/api/admin/portfolio${suffix}`).then(
         (result) => result.items,
       ),
-  });
-}
-
-/* ----------------------------------------------------------------- writes */
-
-export function useCreateBarber() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (input: NewBarber) =>
-      api<{ barber: AdminBarber }>("/api/admin/barbers", {
-        method: "POST",
-        body: JSON.stringify(input),
-      }).then((result) => result.barber),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: adminKeys.barbers });
-      void client.invalidateQueries({ queryKey: keys.barbers });
-    },
   });
 }
 
@@ -422,12 +428,13 @@ export function useDeleteAdminBreak() {
   });
 }
 
-export function useDeleteReview() {
+export function useSetReviewState() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) =>
-      api<{ ok: true }>(`/api/admin/reviews?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
+    mutationFn: (input: { id: string; state: "published" | "hidden" }) =>
+      api<{ ok: true }>("/api/admin/reviews", {
+        method: "PATCH",
+        body: JSON.stringify(input),
       }),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: adminKeys.reviews });
@@ -546,11 +553,4 @@ export function useDeletePortfolioItem() {
       void client.invalidateQueries({ queryKey: ["admin", "portfolio"] });
     },
   });
-}
-
-export function useRefreshAdmin() {
-  const client = useQueryClient();
-  return () => {
-    void client.invalidateQueries({ queryKey: ["admin"] });
-  };
 }

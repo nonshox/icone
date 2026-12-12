@@ -49,12 +49,14 @@ function placeKey(place: Place): string {
   return `${place.kind}:${place.name.replace(PLACE_NAME_TAIL, "").trim().toLowerCase()}:${place.parent}`;
 }
 
-function mergePlaces(dynamic: Place[]): {
+export type PlaceDirectory = {
   regions: Place[];
   cities: Place[];
   districts: Place[];
   byId: Map<string, Place>;
-} {
+};
+
+function mergePlaces(dynamic: Place[]): PlaceDirectory {
   const byId = new Map<string, Place>(UZ_PLACES.map((place) => [place.id, place]));
   for (const place of dynamic) byId.set(place.id, place);
 
@@ -81,12 +83,11 @@ function mergePlaces(dynamic: Place[]): {
 }
 
 /** Active places. Falls back to built-in Uzbekistan places when DB has none. */
-export async function loadPlaces(): Promise<{
-  regions: Place[];
-  cities: Place[];
-  districts: Place[];
-  byId: Map<string, Place>;
-}> {
+const PLACES_TTL = 5 * 60_000;
+let placesCache: { at: number; value: PlaceDirectory } | null = null;
+let placesPending: Promise<PlaceDirectory> | null = null;
+
+async function readPlaces(): Promise<PlaceDirectory> {
   try {
     const rows = await list("places", placeQueries());
     const dynamic = rows.map(toPlace);
@@ -97,36 +98,38 @@ export async function loadPlaces(): Promise<{
   }
 }
 
+/**
+ * The place directory, cached briefly in-process.
+ *
+ * It changes only when an admin edits the (usually absent) places collection,
+ * while discovery and every location picker read it per request.
+ */
+export async function loadPlaces(): Promise<PlaceDirectory> {
+  if (placesCache && Date.now() - placesCache.at < PLACES_TTL) return placesCache.value;
+  if (placesPending) return placesPending;
+
+  placesPending = readPlaces()
+    .then((value) => {
+      placesCache = { at: Date.now(), value };
+      return value;
+    })
+    .finally(() => {
+      placesPending = null;
+    });
+  return placesPending;
+}
+
 export async function loadPlacesByParent(parent: string): Promise<Place[]> {
-  try {
-    const rows = await list("places", [
-      Query.equal("active", true),
-      Query.equal("parent", parent),
-      Query.orderAsc("sort"),
-      Query.orderAsc("name"),
-      Query.limit(5000),
-    ]);
-    const dynamic = rows.map(toPlace);
-    return dynamic.length > 0 ? dynamic : staticPlacesByParent(parent);
-  } catch {
-    return staticPlacesByParent(parent);
-  }
+  const all = await loadPlaces();
+  const rows = [...all.byId.values()]
+    .filter((place) => place.parent === parent)
+    .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+  return rows.length > 0 ? rows : staticPlacesByParent(parent);
 }
 
 export async function loadRegions(): Promise<Place[]> {
-  try {
-    const rows = await list("places", [
-      Query.equal("active", true),
-      Query.equal("kind", "region"),
-      Query.orderAsc("sort"),
-      Query.orderAsc("name"),
-      Query.limit(100),
-    ]);
-    const dynamic = rows.map(toPlace);
-    return dynamic.length > 0 ? dynamic : staticRegions();
-  } catch {
-    return staticRegions();
-  }
+  const regions = (await loadPlaces()).regions;
+  return regions.length > 0 ? regions : staticRegions();
 }
 
 export async function getPlace(id: string): Promise<Place | null> {
@@ -180,15 +183,6 @@ export async function placeLabel(id: string): Promise<{ city: string; district: 
 
   const parent = place.parent ? await getPlace(place.parent) : null;
   return { city: parent?.name ?? "", district: place.name };
-}
-
-export async function placeCenter(id: string): Promise<{ lat: number; lng: number }> {
-  const place = await getPlace(id);
-  if (!place) return { lat: 0, lng: 0 };
-  if (place.lat || place.lng) return { lat: place.lat, lng: place.lng };
-
-  const parent = place.kind === "district" && place.parent ? await getPlace(place.parent) : null;
-  return { lat: parent?.lat ?? place.lat, lng: parent?.lng ?? place.lng };
 }
 
 /* -------------------------------------------------------------- categories */
@@ -439,14 +433,4 @@ export function distanceKm(
   const lat2 = (b.lat * Math.PI) / 180;
   const h = Math.sin(dLat / 2) ** 2 + Math.sin(dLng / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
   return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(Math.max(0, h)))) * 10) / 10;
-}
-
-/** "1.2 km" away, or nothing when we have no coordinates. */
-export function distanceLabel(
-  from: { lat: number; lng: number },
-  to: { lat: number; lng: number },
-): string {
-  const km = distanceKm(from, to);
-  if (!km) return "";
-  return km < 1 ? `${Math.round(km * 1000)} m` : `${km} km`;
 }

@@ -1,0 +1,46 @@
+name: Database cleanup
+
+on:
+  schedule:
+    - cron: "0 4 * * 0" # weekly, Sunday 04:00 UTC
+  workflow_dispatch:
+    inputs:
+      auth:
+        description: "Also remove abandoned otp_/chat_ auth users"
+        type: boolean
+        default: false
+      events:
+        description: "Also remove event rows older than a year"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: Remove expired rows
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APPWRITE_ENDPOINT: ${{ secrets.APPWRITE_ENDPOINT }}
+      APPWRITE_PROJECT_ID: ${{ secrets.APPWRITE_PROJECT_ID }}
+      APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+      APPWRITE_DATABASE_ID: ${{ secrets.APPWRITE_DATABASE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Cleanup
+        run: |
+          if [ -z "$APPWRITE_API_KEY" ]; then
+            echo "Set APPWRITE_ENDPOINT, APPWRITE_PROJECT_ID, APPWRITE_API_KEY and APPWRITE_DATABASE_ID repository secrets."
+            exit 1
+          fi
+          FLAGS="--yes"
+          if [ "${{ inputs.auth }}" = "true" ]; then FLAGS="$FLAGS --auth"; fi
+          if [ "${{ inputs.events }}" = "true" ]; then FLAGS="$FLAGS --events"; fi
+          node scripts/db-cleanup.mjs $FLAGS

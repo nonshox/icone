@@ -20,14 +20,14 @@ const SIZES = {
   name: 64,
   title: 64,
   slug: 64,
-  bio: 512,
+  bio: 1024,
   photo: 512,
   entrance: 160,
   placeId: 64,
   skills: 48,
   phone: 32,
   social: 256,
-  policy: 512,
+  policy: 2000,
 };
 
 function toPoint(row: Row): { lat: number; lng: number } {
@@ -169,11 +169,6 @@ export async function barbersForUser(userId: string): Promise<BarberRow[]> {
   });
 }
 
-export async function getCanonicalBarber(): Promise<BarberRow | null> {
-  const rows = await listBarbers();
-  return rows[0] ?? null;
-}
-
 export async function listBarbers(queries: string[] = [], limit = 100): Promise<BarberRow[]> {
   const rows = await list(TABLES.barbers, [...queries, Query.limit(Math.max(limit, 100))]);
   return rows.map(toBarber).filter(isBookable).slice(0, limit);
@@ -182,20 +177,6 @@ export async function listBarbers(queries: string[] = [], limit = 100): Promise<
 /* ------------------------------------------------------------------ writes */
 
 export type BarberSeed = Partial<Barber> & { user: string };
-
-export async function ensureBarber(userId: string, seed: Partial<Barber> = {}): Promise<BarberRow> {
-  const existing = await barberForUser(userId);
-  if (existing) return existing;
-
-  const name = clean(seed.name, SIZES.name) || "Barber";
-  return createBarber({
-    ...seed,
-    user: userId,
-    name,
-    city: seed.city || "Tashkent",
-    phone: seed.phone || "",
-  });
-}
 
 /** Lowercase ASCII slug. Never derived from ids, phones or other private data. */
 function slugify(value: string): string {
@@ -477,8 +458,4 @@ export async function unlinkBarberOwner(barberId: string): Promise<WorkspaceUnli
 
   const row = await update(TABLES.barbers, barberId, { user: "" });
   return { ok: true, barber: toBarber(row) };
-}
-
-export async function getBarberByUser(userId: string): Promise<Barber | null> {
-  return barberForUser(userId);
 }

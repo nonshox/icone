@@ -35,6 +35,7 @@ new one that supersedes it.
 | 0023 | One identity, one onboarding path, no audit mirror | accepted |
 | 0024 | SEO architecture: one canonical URL per record | accepted |
 | 0025 | Refined neutral palette and typographic scale | accepted; supersedes 0022's values |
+| 0026 | Glass chrome and the floating mobile dock | accepted; refines 0025 |
 
 Current audit findings (including known gaps in these decisions) live in
 [`../architecture.md`](../architecture.md#21-architecture-audit).

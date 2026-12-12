@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
     openNow: params.get("open") === "1",
     sort: SORT_KEYS.includes(sort as SortKey) ? (sort as SortKey) : undefined,
     limit: Number(params.get("limit")) || undefined,
+    offset: numberParam(params, "offset"),
     date: params.get("date") ?? undefined,
   };
 

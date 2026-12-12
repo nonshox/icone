@@ -56,18 +56,30 @@ export function navigationFor(input: {
   workspace?: ContextWorkspace | null;
 }): NavSet {
   if (input.mode === "admin") {
-    const primary: NavItem[] = [
-      { key: "dashboard", href: "/admin", labelKey: "admin.nav.dashboard", exact: true },
-      { key: "users", href: "/admin/users", labelKey: "admin.nav.users" },
-      { key: "barbers", href: "/admin/barbers", labelKey: "admin.nav.barbers" },
-      { key: "schedule", href: "/admin/schedule", labelKey: "admin.nav.schedule" },
-      { key: "appointments", href: "/admin/appointments", labelKey: "admin.nav.appointments" },
-    ];
-    const byKey = new Map(primary.map((item) => [item.key, item]));
+    const items = {
+      dashboard: { key: "dashboard", href: "/admin", labelKey: "admin.nav.dashboard", exact: true },
+      users: { key: "users", href: "/admin/users", labelKey: "admin.nav.users" },
+      barbers: { key: "barbers", href: "/admin/barbers", labelKey: "admin.nav.barbers" },
+      schedule: { key: "schedule", href: "/admin/schedule", labelKey: "admin.nav.schedule" },
+      appointments: {
+        key: "appointments",
+        href: "/admin/appointments",
+        labelKey: "admin.nav.appointments",
+      },
+      services: { key: "services", href: "/admin/services", labelKey: "admin.nav.services" },
+      reviews: { key: "reviews", href: "/admin/reviews", labelKey: "admin.nav.reviews" },
+    } satisfies Record<string, NavItem>;
+
+    const manage: NavItem = {
+      key: "manage",
+      labelKey: "workspace.nav.manage",
+      children: [items.schedule, items.services, items.reviews],
+    };
+
     return {
-      primary,
-      mobile: ["dashboard", "appointments", "barbers"].map((key) => byKey.get(key)!),
-      more: ["users", "schedule"].map((key) => byKey.get(key)!),
+      primary: [items.dashboard, items.users, items.barbers, items.appointments, manage],
+      mobile: [items.dashboard, items.appointments, items.barbers],
+      more: [items.users, items.schedule, items.services, items.reviews],
     };
   }
 
@@ -86,9 +98,12 @@ export function navigationFor(input: {
       { key: "book", href: "/book", labelKey: "nav.book" },
       { key: "visits", href: "/bookings", labelKey: "nav.myVisits" },
     ],
+    // Customer tabs mirror an app: discover, book, manage visits, account.
     mobile: [
+      { key: "home", href: "/", labelKey: "nav.home", exact: true },
       { key: "book", href: "/book", labelKey: "nav.book" },
       { key: "visits", href: "/bookings", labelKey: "nav.myVisits" },
+      { key: "account", href: "/account", labelKey: "nav.account" },
     ],
     more: [],
   };

@@ -9,6 +9,7 @@ import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useMe } from "@/lib/api/queries";
+import { useHydrated } from "@/lib/client/use-hydrated";
 import {
   useMarkNotificationRead,
   useNotifications,
@@ -28,8 +29,9 @@ import { cn } from "@/lib/utils";
  */
 export function NotificationMenu() {
   const me = useMe();
+  const mounted = useHydrated();
 
-  if (me.isPending) {
+  if (!mounted || me.isPending) {
     return <div className="size-9 animate-pulse rounded-full bg-muted" aria-hidden />;
   }
   if (!me.data?.user) return null;

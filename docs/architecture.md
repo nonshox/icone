@@ -563,14 +563,22 @@ the only onboarding path (ADR 0023).
 
 ## 16. Design system
 
-- Tailwind CSS v4 with theme tokens in `app/globals.css`. Light mode is a warm
-  neutral canvas (`#FBFBFA`) with white cards, near-black foreground text, one
-  blue primary action color (`#2563EB`), hairline borders (`#E8E8E4`) and
+- Tailwind CSS v4 with theme tokens in `app/globals.css`. Light mode is a clean
+  near-white canvas (`#FCFCFB`) with white cards, near-black foreground text, one
+  blue primary action color (`#2563EB`), hairline borders (`#EAEAE7`) and
   restrained semantic `success`/`warning`/`info` colors next to the red
-  destructive. General text stays neutral; dark mode mirrors the scale. Shadows
-  are globally disabled.
-- Surfaces use borders, spacing and typography rather than shadows. The glass
-  utilities are reserved for transient overlays where transparency helps.
+  destructive. General text stays neutral; dark mode mirrors the scale.
+- Content hierarchy still comes from borders, spacing and typography. Soft
+  elevation (`soft-shadow`, `float-shadow`, `lip-shadow`) is reserved for chrome
+  that floats over content: the sticky header, breadcrumb strip, mobile dock,
+  profile booking bar, sheets, dialogs and menus.
+- Glass utilities (`glass`, `glass-panel`, `glass-dock`, `glass-chip`) combine a
+  translucent surface with backdrop blur and are used for that same floating
+  chrome and the discovery search bar; photos and long lists keep opaque white
+  cards.
+- The phone dock is a floating, rounded glass bar with four tabs and a raised
+  primary Book action. Content clearance is `5.75rem + safe-area`; the profile
+  booking bar sits at `5rem + safe-area`, directly above it.
 - Type: Geist Sans/Mono with Latin **and Cyrillic** subsets (Russian renders in
   the product font). Shared utilities: `page-title`, `editorial-title`,
   `section-title`, `eyebrow`, `meta`, `numeric`.
@@ -760,6 +768,32 @@ The remaining parallel structures were removed (ADR 0023):
 Still open by design: reminder uniqueness needs a verified index; the rate
 limiter is not atomic; OTP attempt counting is read-modify-write. A real audit
 store, if wanted later, is a new feature.
+
+### Follow-up pass: performance and interface (2026-12-12)
+
+- Search results are paginated (`offset` in the domain/API, infinite list with
+  “Load more” on `/book`).
+- A booking deep link resolves its barber directly (`/api/barbers/resolve`)
+  instead of depending on the capped directory list, and the booking form loads
+  that barber's own service menu.
+- “Find another opening” is one server request (`/api/availability/next`)
+  instead of one availability call per barber per day from the browser.
+- The sitemap batches services and portfolio reads per barber chunk; the
+  reminder planner batches reminder and booking reads; the places directory is
+  cached; discovery caches `getSlots` once per barber/date/duration.
+- `requireWorkspace` exposes the workspace document already loaded by
+  `getActor()`, so agenda/settings do not read the same barber twice.
+- Workspace routes share one page header; admin pages render their description;
+  public identity fields fall back to stored city/district names.
+- Geist loads the Cyrillic subset, the unused display serif was removed, and
+  the mobile tab bar no longer shifts when a tab becomes active.
+- Web auth is only phone-share → code or Mini App `initData`; the ticket flow
+  and the `chat_*` helper account are gone.
+- The `updates` notification preference is stored in the `preferences` JSON.
+- Known API error codes render translated copy instead of always showing the
+  generic fallback.
+- TanStack Query refetches on mount/reconnect again; polling pauses while
+  Appwrite Realtime is connected.
 
 The list below is the original audit; items that remain open still apply.
 

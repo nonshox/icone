@@ -14,10 +14,14 @@ export { useMe, useProfile } from "./session-queries";
 export type { AvailabilityInput, AvailabilityQuote } from "./discovery-queries";
 export {
   availabilityQuery,
+  SEARCH_PAGE_SIZE,
   useAvailability,
   useAvailabilityQuote,
+  useBarberByKey,
+  useBarberServices,
   useBarbers,
   useBookingSearch,
+  useInfiniteBookingSearch,
   useServices,
 } from "./discovery-queries";
 export {

@@ -3,14 +3,15 @@ import "server-only";
 import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
-import { getBooking, reconcileBookings } from "@/lib/domain/booking";
+import { reconcileBookings } from "@/lib/domain/booking";
 import { toBooking } from "@/lib/domain/booking-record";
 import { withBookingLeases } from "@/lib/domain/booking-lock";
-import { list } from "@/lib/domain/crud";
+import { getMany, list } from "@/lib/domain/crud";
 import { notify } from "@/lib/domain/notify";
 import { getBarbers } from "@/lib/domain/professional";
 import {
   ensureReminder,
+  ensureReminders,
   getReminder,
   listDueNow,
   listUnsettled,
@@ -19,7 +20,7 @@ import {
   REMINDER_LEAD_MINUTES,
 } from "@/lib/domain/reminders";
 import { addDays, hasStarted, label, today } from "@/lib/domain/time";
-import { HOLDING_STATUS_VALUES, isHolding } from "@/lib/domain/types";
+import { HOLDING_STATUS_VALUES, isHolding, type Booking } from "@/lib/domain/types";
 
 export type ReminderCounts = {
   created: number;
@@ -63,30 +64,42 @@ export async function runReminders(options: ReminderOptions = {}): Promise<Remin
       Query.limit(100),
     ]);
 
+    const inputs: Array<{ user: string; booking: string; date: string; at: number }> = [];
     for (const row of rows) {
       const booking = toBooking(row);
       if (!booking.user.startsWith("tg_") || hasStarted(booking.date, booking.start)) {
         counts.skipped += 1;
         continue;
       }
-
-      const created = await ensureReminder({
+      inputs.push({
         user: booking.user,
         booking: booking.id,
         date: booking.date,
         at: booking.start - REMINDER_LEAD_MINUTES,
       });
-      if (created) counts.created += 1;
     }
+
+    // One batched read for every booking instead of two per booking.
+    counts.created += await ensureReminders(inputs);
   };
 
   await plan(date);
   await plan(tomorrow);
 
+  /** Resolve the bookings behind a reminder page in one chunked read. */
+  const bookingsById = async (ids: string[]): Promise<Map<string, Booking>> => {
+    const unique = [...new Set(ids.filter(Boolean))];
+    if (unique.length === 0) return new Map();
+    const rows = await getMany(TABLES.bookings, unique);
+    return new Map(rows.map((row) => [row.$id, toBooking(row)]));
+  };
+
   // Rows written before `due_at` existed cannot be selected by a due query.
   // Settle them explicitly: re-queue from the booking, or close them.
-  for (const reminder of await listUnsettled()) {
-    const booking = await getBooking(reminder.booking);
+  const unsettled = await listUnsettled();
+  const unsettledBookings = await bookingsById(unsettled.map((row) => row.booking));
+  for (const reminder of unsettled) {
+    const booking = unsettledBookings.get(reminder.booking) ?? null;
     if (
       !booking ||
       !isHolding(booking.status) ||
@@ -107,8 +120,10 @@ export async function runReminders(options: ReminderOptions = {}): Promise<Remin
     counts.skipped += 1;
   }
 
-  for (const reminder of await listDueNow()) {
-    const booking = await getBooking(reminder.booking);
+  const due = await listDueNow();
+  const dueBookings = await bookingsById(due.map((row) => row.booking));
+  for (const reminder of due) {
+    const booking = dueBookings.get(reminder.booking) ?? null;
 
     if (!booking || !isHolding(booking.status) || hasStarted(booking.date, booking.start)) {
       // Cancelled, deleted, or already started: never remind now.

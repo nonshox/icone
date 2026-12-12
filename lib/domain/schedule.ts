@@ -5,7 +5,7 @@ import { Query } from "node-appwrite";
 import { TABLES } from "@/lib/appwrite/db";
 
 import { clean, create, get, list, num, remove, str, update, type Row } from "./crud";
-import { addDays, isDate, shopClock } from "./time";
+import { isDate, shopClock } from "./time";
 import type { BreakRow, DayRow, HourRow } from "./types";
 
 /**
@@ -27,8 +27,6 @@ import type { BreakRow, DayRow, HourRow } from "./types";
 const MAX_ROWS = 40;
 /** New barbers who never configured hours are open Mon–Sat 10:00–20:00. */
 const DEFAULT_WEEKDAY_WINDOW = { start: 10 * 60, end: 20 * 60 };
-
-export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
 function ownerQueries(owner: string): string[] {
   // The deployed hours/breaks/days collections have `owner` only. The legacy
@@ -359,22 +357,6 @@ export async function clearDay(owner: string, date: string): Promise<void> {
   await Promise.all(rows.map((row) => remove(TABLES.days, row.$id)));
 }
 
-export async function closeRange(input: {
-  owner: string;
-  from: string;
-  to: string;
-  note?: string;
-}): Promise<void> {
-  if (!isDate(input.from) || !isDate(input.to)) return;
-  let cur = input.from;
-  let guard = 0;
-  while (cur <= input.to && guard < 60) {
-    await setDay({ owner: input.owner, date: cur, open: false, note: input.note ?? "" });
-    cur = addDays(cur, 1);
-    guard += 1;
-  }
-}
-
 /* --------------------------------------------------------------- admin reads */
 
 export type OwnedHour = HourRow & { id: string; owner: string };
@@ -421,10 +403,4 @@ export async function daysWithIds(owner: string): Promise<OwnedDay[]> {
 
 export async function getBarberHours(owner: string) {
   return getHours(owner);
-}
-export async function getBarberBreaks(owner: string) {
-  return getBreaks(owner);
-}
-export async function getBarberDays(owner: string, from?: string) {
-  return listDays(owner, from);
 }

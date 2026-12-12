@@ -35,7 +35,7 @@ function SheetContent({ className, children, ...props }: DialogPopupProps) {
       <DialogPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-[360px] flex-col border-l border-border bg-card text-card-foreground  duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right",
+          "fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-[380px] flex-col border-l border-border/70 bg-card text-card-foreground duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right md:inset-y-2 md:right-2 md:h-[calc(100dvh-1rem)] md:rounded-[1.5rem] md:border md:border-[var(--glass-border)] md:bg-card/90 md:shadow-[var(--shadow-float)] md:backdrop-blur-2xl",
           className,
         )}
         {...props}
@@ -51,7 +51,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-header"
       className={cn(
-        "flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3",
+        "flex shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-card/50 px-4 py-3 backdrop-blur-md",
         className,
       )}
       {...props}
@@ -64,7 +64,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-footer"
       className={cn(
-        "flex shrink-0 flex-col gap-2 border-t border-border bg-card px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]",
+        "flex shrink-0 flex-col gap-2 border-t border-border/70 bg-card/70 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-md",
         className,
       )}
       {...props}
@@ -76,7 +76,7 @@ function SheetTitle({ className, ...props }: React.ComponentProps<typeof DialogP
   return (
     <DialogPrimitive.Title
       data-slot="sheet-title"
-      className={cn("font-heading text-base font-medium", className)}
+      className={cn("font-heading text-base font-medium tracking-tight", className)}
       {...props}
     />
   );

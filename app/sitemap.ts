@@ -116,37 +116,41 @@ async function barberRoutes(
   barbers: Awaited<ReturnType<typeof publicBarbers>>,
 ): Promise<MetadataRoute.Sitemap> {
   try {
-    const { servicesFor } = await import("@/lib/domain/catalog");
-    const { publicPortfolio } = await import("@/lib/domain/portfolio");
+    const [{ servicesForMany }, { publicPortfolioForMany }] = await Promise.all([
+      import("@/lib/domain/catalog"),
+      import("@/lib/domain/portfolio"),
+    ]);
+    const ids = barbers.map((barber) => barber.id);
+    // Two chunked reads for every barber instead of two per barber.
+    const [services, portfolios] = await Promise.all([
+      servicesForMany(ids),
+      publicPortfolioForMany(ids),
+    ]);
+
     const base = barbers.map((barber) => {
       const entry = route(publicProfileHref(barber), "weekly", 0.8);
       const photo = imageUrl(barber.photo);
       return photo ? { ...entry, images: [photo] } : entry;
     });
-    const detailRoutes = await Promise.all(
-      barbers.map(async (barber) => {
-        const [services, portfolio] = await Promise.all([
-          servicesFor(barber.id).catch(() => []),
-          publicPortfolio(barber.id).catch(() => []),
-        ]);
-        const serviceRoutes = services.map((service) =>
-          route(publicServiceHref(barber, service.id), "weekly", 0.7),
-        );
-        const portfolioImages = portfolio
-          .map((item) => imageUrl(item.fileId || item.url))
-          .filter(Boolean)
-          .slice(0, 100);
-        const portfolioRoutes = portfolio.length
-          ? [
-              {
-                ...route(publicPortfolioHref(barber), "weekly", 0.7),
-                ...(portfolioImages.length ? { images: portfolioImages } : {}),
-              },
-            ]
-          : [];
-        return [...serviceRoutes, ...portfolioRoutes];
-      }),
-    );
+    const detailRoutes = barbers.map((barber) => {
+      const serviceRoutes = (services.get(barber.id) ?? []).map((service) =>
+        route(publicServiceHref(barber, service.id), "weekly", 0.7),
+      );
+      const portfolio = portfolios.get(barber.id) ?? [];
+      const portfolioImages = portfolio
+        .map((item) => imageUrl(item.fileId || item.url))
+        .filter(Boolean)
+        .slice(0, 100);
+      const portfolioRoutes = portfolio.length
+        ? [
+            {
+              ...route(publicPortfolioHref(barber), "weekly", 0.7),
+              ...(portfolioImages.length ? { images: portfolioImages } : {}),
+            },
+          ]
+        : [];
+      return [...serviceRoutes, ...portfolioRoutes];
+    });
     return [...base, ...detailRoutes.flat()];
   } catch {
     return [];
