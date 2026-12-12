@@ -54,22 +54,42 @@ function compactDuration(minutes: number): string {
   return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
 }
 
+/** Money compact enough for a third of a phone width; the full value stays in the title. */
+function compactUzs(value: number): string {
+  if (value >= 1_000_000) {
+    const millions = value / 1_000_000;
+    return `${millions >= 10 ? Math.round(millions) : millions.toFixed(1).replace(/\.0$/, "")} mln`;
+  }
+  if (value >= 1_000) return `${Math.round(value / 1_000)}k`;
+  return String(value);
+}
+
 function Metric({
   labelKey,
   value,
+  hint,
   icon: Icon,
 }: {
   labelKey: string;
   value: string;
+  /** Full value for the native tooltip when `value` is abbreviated. */
+  hint?: string;
   icon: typeof Clock;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card px-3 py-2">
-      <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-        <Icon className="size-3" aria-hidden />
-        <T k={labelKey} />
+    <div className="min-w-0 rounded-lg border border-border bg-card px-2 py-1.5 sm:px-3 sm:py-2">
+      <p className="flex min-w-0 items-center gap-1 text-[10px] leading-none text-muted-foreground sm:text-[11px]">
+        <Icon className="size-3.5 shrink-0 text-primary sm:size-4" aria-hidden />
+        <span className="truncate">
+          <T k={labelKey} />
+        </span>
       </p>
-      <p className="mt-1 text-sm font-semibold tabular-nums">{value}</p>
+      <p
+        className="mt-1 truncate text-xs leading-none font-semibold tabular-nums sm:text-sm"
+        title={hint}
+      >
+        {value}
+      </p>
     </div>
   );
 }
@@ -363,14 +383,15 @@ export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
           {summary ? (
             <div className="grid grid-cols-3 gap-2">
               <Metric
-                labelKey="work.dashboard.todayCount"
+                labelKey="common.today"
                 value={String(bookings.length)}
                 icon={CalendarClock}
               />
               <Metric labelKey="work.dashboard.remaining" value={String(remaining)} icon={Clock} />
               <Metric
                 labelKey="work.dashboard.revenue"
-                value={formatPrice(summary.revenueUzs)}
+                value={`${compactUzs(summary.revenueUzs)} UZS`}
+                hint={formatPrice(summary.revenueUzs)}
                 icon={Wallet}
               />
             </div>
