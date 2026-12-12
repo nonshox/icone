@@ -246,6 +246,19 @@ export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="space-y-4">
+      {summary ? (
+        <div className="grid grid-cols-3 gap-2">
+          <Metric labelKey="common.today" value={String(bookings.length)} icon={CalendarClock} />
+          <Metric labelKey="work.dashboard.remaining" value={String(remaining)} icon={Clock} />
+          <Metric
+            labelKey="work.dashboard.revenue"
+            value={`${compactUzs(summary.revenueUzs)} UZS`}
+            hint={formatPrice(summary.revenueUzs)}
+            icon={Wallet}
+          />
+        </div>
+      ) : null}
+
       <div className="flex items-center justify-end gap-1.5">
         <NavChildrenMenu
           item={{
@@ -346,23 +359,6 @@ export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
                 </div>
               </div>
             </section>
-          ) : null}
-
-          {summary ? (
-            <div className="grid grid-cols-3 gap-2">
-              <Metric
-                labelKey="common.today"
-                value={String(bookings.length)}
-                icon={CalendarClock}
-              />
-              <Metric labelKey="work.dashboard.remaining" value={String(remaining)} icon={Clock} />
-              <Metric
-                labelKey="work.dashboard.revenue"
-                value={`${compactUzs(summary.revenueUzs)} UZS`}
-                hint={formatPrice(summary.revenueUzs)}
-                icon={Wallet}
-              />
-            </div>
           ) : null}
 
           <section className="space-y-2">
