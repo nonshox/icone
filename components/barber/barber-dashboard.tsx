@@ -273,11 +273,6 @@ export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
                   href: "/workspace/services",
                   labelKey: "workspace.nav.services",
                 },
-                {
-                  key: "appointments",
-                  href: "/workspace/appointments",
-                  labelKey: "workspace.nav.appointments",
-                },
               ],
             }}
             active={false}
