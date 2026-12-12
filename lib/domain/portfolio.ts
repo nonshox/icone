@@ -7,7 +7,7 @@ import { TABLES } from "@/lib/appwrite/db";
 import { clean, create, first, list, num, remove, str, update, type Row } from "./crud";
 import type { PortfolioItem } from "./types";
 
-const SIZES = { url: 512, note: 128, group: 64 };
+const SIZES = { url: 512, fileId: 36, note: 128, group: 64 };
 
 export function toPortfolioItem(row: Row): PortfolioItem {
   const fileId = str(row.file_id) || str(row.url);
@@ -71,7 +71,7 @@ export async function addPortfolioItem(input: {
     barber: input.barber,
     barber_id: input.barber,
     url: clean(input.url, SIZES.url),
-    file_id: clean(input.url, SIZES.url),
+    file_id: clean(input.url, SIZES.fileId),
     note: clean(input.note ?? "", SIZES.note),
     caption: clean(input.note ?? "", SIZES.note),
     group: clean(input.group ?? "", SIZES.group),
@@ -91,9 +91,9 @@ export async function updatePortfolioItem(
 ): Promise<PortfolioItem> {
   const data: Record<string, unknown> = {};
   if (typeof patch.url === "string" || typeof patch.fileId === "string") {
-    const v = clean(patch.fileId ?? patch.url ?? "", SIZES.url);
-    data.file_id = v;
-    data.url = v;
+    const source = patch.fileId ?? patch.url ?? "";
+    data.file_id = clean(source, SIZES.fileId);
+    data.url = clean(source, SIZES.url);
   }
   if (typeof patch.note === "string") {
     data.caption = clean(patch.note, SIZES.note);

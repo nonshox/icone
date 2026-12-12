@@ -1,7 +1,7 @@
 import "server-only";
 
 import { databaseId, TABLES } from "@/lib/appwrite/db";
-import { requireUser } from "@/lib/api/guard";
+import { getCurrentUser } from "@/lib/auth/session";
 import { apiOk } from "@/lib/http";
 import { signalToken } from "@/lib/signals";
 
@@ -13,11 +13,11 @@ import { signalToken } from "@/lib/signals";
  * HttpOnly cookie; the token only identifies a public, PII-free signal row.
  */
 export async function GET() {
-  const guarded = await requireUser();
-  // Guests have nothing to subscribe to; this is not an error worth reporting.
-  if (!guarded.ok) return apiOk({ realtime: null });
+  // Only the session is needed here: no profile or workspace reads.
+  const user = await getCurrentUser();
+  if (!user) return apiOk({ realtime: null });
 
-  const token = signalToken(guarded.actor.userId);
+  const token = signalToken(user.id);
   return apiOk({
     realtime: token ? { token, databaseId: databaseId(), collectionId: TABLES.signals } : null,
   });

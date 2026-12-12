@@ -1,5 +1,6 @@
 "use client";
 
+import { usePolling } from "@/lib/store/realtime";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
@@ -156,7 +157,7 @@ export function useAdminDashboard() {
     queryFn: () =>
       api<{ stats: DashboardData }>("/api/admin/dashboard").then((result) => result.stats),
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    refetchInterval: usePolling(30_000),
     refetchOnWindowFocus: true,
   });
 }
@@ -175,7 +176,7 @@ export function useAdminAppointments(filter: AppointmentFilter = {}) {
         (result) => result.bookings,
       ),
     staleTime: 10_000,
-    refetchInterval: 15_000,
+    refetchInterval: usePolling(15_000),
     refetchOnWindowFocus: true,
   });
 }
@@ -189,7 +190,7 @@ export function useAdminAppointmentDetail(id: string | null) {
       ).then((result) => result.detail),
     enabled: Boolean(id),
     staleTime: 5_000,
-    refetchInterval: 10_000,
+    refetchInterval: usePolling(10_000),
     refetchOnWindowFocus: true,
   });
 }

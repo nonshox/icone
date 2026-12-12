@@ -1,5 +1,6 @@
 "use client";
 
+import { usePolling } from "@/lib/store/realtime";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
 import type {
@@ -107,7 +108,7 @@ export function useAgendaDay(date: string, workspace: string) {
     queryFn: () => api<AgendaResponse>(`/api/barber/agenda?date=${encodeURIComponent(date)}`),
     enabled: Boolean(date && workspace),
     staleTime: 5_000,
-    refetchInterval: 10_000,
+    refetchInterval: usePolling(10_000),
     refetchOnWindowFocus: true,
   });
 }
@@ -136,7 +137,7 @@ export function useBarberCustomers() {
     queryKey: barberKeys.customers,
     queryFn: () => api<{ customers: Customer[] }>("/api/barber/customers").then((r) => r.customers),
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    refetchInterval: usePolling(30_000),
     refetchOnWindowFocus: true,
   });
 }
@@ -150,7 +151,7 @@ export function useBarberCustomer(id: string) {
       ),
     enabled: Boolean(id),
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    refetchInterval: usePolling(30_000),
     refetchOnWindowFocus: true,
   });
 }
@@ -170,7 +171,7 @@ export function useBarberNotifications() {
         (r) => r.notifications,
       ),
     staleTime: 10_000,
-    refetchInterval: 15_000,
+    refetchInterval: usePolling(15_000),
     refetchOnWindowFocus: true,
   });
 }

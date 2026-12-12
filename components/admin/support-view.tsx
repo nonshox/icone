@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { T } from "@/components/i18n/t";
 import { useT } from "@/lib/i18n/use-t";
+import { usePolling } from "@/lib/store/realtime";
 
 import { Empty, ErrorState, LoadingRows } from "./admin-ui";
 
@@ -39,7 +40,7 @@ export function SupportView() {
       return (body.messages ?? []) as SupportMessage[];
     },
     staleTime: 10_000,
-    refetchInterval: 15_000,
+    refetchInterval: usePolling(15_000),
     refetchOnWindowFocus: true,
   });
 

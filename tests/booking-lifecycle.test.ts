@@ -210,6 +210,20 @@ describe("book", () => {
     expect(mocks.syncReminders).toHaveBeenCalled();
   });
 
+  it("refuses a start that is not on the barber's slot grid", async () => {
+    const result = await book({
+      user: "tg_1",
+      barber: "b1",
+      services: ["s1"],
+      date: "2030-01-01",
+      start: 607,
+    });
+
+    expect(result).toMatchObject({ ok: false, status: 400, code: "bad_time" });
+    expect(mocks.isFree).not.toHaveBeenCalled();
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
   it("refuses a customer who already holds an overlapping visit", async () => {
     mocks.list.mockResolvedValue([existingRow]);
 

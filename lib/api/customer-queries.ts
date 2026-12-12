@@ -1,5 +1,6 @@
 "use client";
 
+import { usePolling } from "@/lib/store/realtime";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { Locale, Notification, NotificationPrefs, Profile } from "@/lib/domain/types";
@@ -28,7 +29,7 @@ export function useNotifications(initial?: NotificationInbox) {
     queryFn: () => api<NotificationInbox>("/api/notifications?limit=50"),
     initialData: initial,
     staleTime: 10_000,
-    refetchInterval: 15_000,
+    refetchInterval: usePolling(15_000),
     refetchOnWindowFocus: true,
   });
 }

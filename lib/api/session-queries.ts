@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import type { Profile, SessionUser } from "@/lib/domain/types";
 import type { AppContext } from "@/lib/workspace";
@@ -42,21 +42,5 @@ export function useProfile() {
   return useQuery({
     ...meQuery,
     select: (response: MeResponse) => response.profile,
-  });
-}
-
-export function useUpdateProfile() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (input: { name?: string; phone?: string }) =>
-      api<{ profile: Profile }>("/api/me", {
-        method: "PATCH",
-        body: JSON.stringify(input),
-      }).then((r) => r.profile),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: keys.me });
-      void queryClient.invalidateQueries({ queryKey: keys.settings });
-    },
   });
 }

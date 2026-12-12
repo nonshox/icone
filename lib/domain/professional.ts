@@ -15,17 +15,19 @@ import { HOLDING_STATUS_VALUES, type Barber, type ProState } from "./types";
 export type BarberRow = Barber;
 
 const SIZES = {
-  name: 80,
-  title: 80,
-  slug: 80,
-  bio: 1024,
+  // Match the deployed string sizes: longer values make Appwrite reject the
+  // whole write, so the domain clamp is the last line of defence.
+  name: 64,
+  title: 64,
+  slug: 64,
+  bio: 512,
   photo: 512,
   entrance: 160,
   placeId: 64,
   skills: 48,
-  phone: 24,
-  social: 255,
-  policy: 2000,
+  phone: 32,
+  social: 256,
+  policy: 512,
 };
 
 function toPoint(row: Row): { lat: number; lng: number } {
@@ -86,9 +88,11 @@ export function toBarber(row: Row): BarberRow {
     approved: state === "active",
     featured: bool(row.featured),
     placeId,
-    region: place.region,
-    city: place.city || place.region,
-    district: place.district,
+    // The bundled place directory is the display source, but legacy rows may
+    // only have the stored name columns (or a place id from a dynamic row).
+    region: place.region || str(row.region),
+    city: place.city || str(row.city) || place.region,
+    district: place.district || str(row.district),
     entrance: str(row.entrance),
     lat,
     lng,
@@ -141,16 +145,21 @@ export const barberForUser = cache(async (userId: string): Promise<BarberRow | n
 export async function barbersForUser(userId: string): Promise<BarberRow[]> {
   if (!userId) return [];
 
-  const linked = await list(TABLES.barbers, [
-    Query.equal("user", userId),
+  // One query matches the explicit owner link and the legacy row whose id is
+  // the user id; the legacy row is kept only when it has no `user` attribute.
+  const rows = await list(TABLES.barbers, [
+    Query.or([Query.equal("user", userId), Query.equal("$id", userId)]),
     Query.orderAsc("$createdAt"),
     Query.limit(20),
   ]);
 
-  const legacy = await get(TABLES.barbers, userId);
-  if (legacy && (legacy.user === undefined || legacy.user === null)) linked.push(legacy);
-
-  const unique = new Map(linked.map((row) => [row.$id, toBarber(row)]));
+  const unique = new Map<string, BarberRow>();
+  for (const row of rows) {
+    const legacy = row.$id === userId && (row.user === undefined || row.user === null);
+    if (row.$id !== userId || legacy || row.user === userId) {
+      unique.set(row.$id, toBarber(row));
+    }
+  }
   return [...unique.values()].sort((a, b) => {
     // The legacy primary workspace (id === userId) stays first for the current
     // single-workspace UI; the switcher can choose another later.

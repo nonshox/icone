@@ -10,7 +10,7 @@
  */
 export { keys } from "./query-keys";
 export type { MeResponse } from "./session-queries";
-export { useMe, useProfile, useUpdateProfile } from "./session-queries";
+export { useMe, useProfile } from "./session-queries";
 export type { AvailabilityInput, AvailabilityQuote } from "./discovery-queries";
 export {
   availabilityQuery,

@@ -275,7 +275,7 @@ export async function notify(input: NotifyInput): Promise<boolean> {
       user: input.userId,
       user_id: input.userId,
       title: title.slice(0, 96),
-      body: body.slice(0, 2000),
+      body: body.slice(0, 512),
       kind: PREF_OF[input.key],
       state: "new",
       link: (input.link ?? "").slice(0, 256),

@@ -3,7 +3,7 @@ import "server-only";
 import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
-import { create, get, list, num, str, update, type Row } from "./crud";
+import { create, get, list, num, str, update, clean, type Row } from "./crud";
 import type { OfferedService, Service } from "./types";
 
 export function toService(row: Row): Service {
@@ -123,16 +123,16 @@ export async function createService(input: {
   const row = await create(TABLES.services, {
     barber: input.barber,
     barber_id: input.barber,
-    name: input.name.trim(),
-    note: (input.note ?? "").trim(),
-    description: (input.note ?? "").trim(),
+    name: clean(input.name, 64),
+    note: clean(input.note ?? "", 256),
+    description: clean(input.note ?? "", 10000),
     price: Math.max(0, Math.round(input.price)),
     time: Math.max(1, Math.round(input.time)),
     duration_min: Math.max(1, Math.round(input.time)),
     active: true,
-    image: (input.image ?? "").trim(),
-    image_id: (input.image ?? "").trim() || "",
-    category: (input.category ?? "Hair").trim(),
+    image: clean(input.image ?? "", 512),
+    image_id: clean(input.image ?? "", 36),
+    category: clean(input.category ?? "Hair", 32),
     featured: input.featured ?? false,
     sort: input.sort ?? 0,
     sort_order: input.sort ?? 0,
@@ -158,10 +158,10 @@ export async function updateService(
   }>,
 ): Promise<Service> {
   const data: Record<string, unknown> = {};
-  if (typeof patch.name === "string") data.name = patch.name.trim();
+  if (typeof patch.name === "string") data.name = clean(patch.name, 64);
   if (typeof patch.note === "string") {
-    data.description = patch.note.trim();
-    data.note = patch.note.trim();
+    data.description = clean(patch.note, 10000);
+    data.note = clean(patch.note, 256);
   }
   if (typeof patch.price === "number") data.price = Math.max(0, Math.round(patch.price));
   if (typeof patch.time === "number") {
@@ -171,10 +171,10 @@ export async function updateService(
   }
   if (typeof patch.active === "boolean") data.active = patch.active;
   if (typeof patch.image === "string") {
-    data.image_id = patch.image.trim();
-    data.image = patch.image.trim();
+    data.image_id = clean(patch.image, 36);
+    data.image = clean(patch.image, 512);
   }
-  if (typeof patch.category === "string") data.category = patch.category.trim();
+  if (typeof patch.category === "string") data.category = clean(patch.category, 32);
   if (typeof patch.featured === "boolean") data.featured = patch.featured;
   if (typeof patch.sort === "number") {
     data.sort_order = patch.sort;

@@ -64,21 +64,22 @@ describe("workspace resolution", () => {
     mocks.list.mockResolvedValue([
       { $id: "ws2", user: "u1", status: "active" },
       { $id: "ws3", user: "u1", status: "active" },
+      { $id: "u1", status: "active" },
     ]);
-    mocks.get.mockResolvedValue({ $id: "u1", status: "active" });
 
     const rows = await barbersForUser("u1");
 
     expect(rows.map((row) => row.id)).toEqual(["u1", "ws2", "ws3"]);
+    expect(mocks.list).toHaveBeenCalledTimes(1);
   });
 
   it("does not treat an explicitly unlinked legacy row as owned", async () => {
-    mocks.get.mockResolvedValue({ $id: "u2", user: "", status: "active" });
+    mocks.list.mockResolvedValue([{ $id: "u2", user: "", status: "active" }]);
     await expect(barbersForUser("u2")).resolves.toEqual([]);
   });
 
   it("does not claim a legacy row linked to somebody else", async () => {
-    mocks.get.mockResolvedValue({ $id: "u3", user: "other", status: "active" });
+    mocks.list.mockResolvedValue([{ $id: "u3", user: "other", status: "active" }]);
     await expect(barbersForUser("u3")).resolves.toEqual([]);
   });
 
@@ -86,8 +87,8 @@ describe("workspace resolution", () => {
     mocks.list.mockResolvedValue([
       { $id: "ws9", user: "u9", status: "active" },
       { $id: "ws8", user: "u9", status: "active" },
+      { $id: "u9", status: "active" },
     ]);
-    mocks.get.mockResolvedValue({ $id: "u9", status: "active" });
 
     const primary = await barberForUser("u9");
     expect(primary?.id).toBe("u9");

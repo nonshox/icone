@@ -1,5 +1,6 @@
 "use client";
 
+import { usePolling } from "@/lib/store/realtime";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { BookingRow, Status } from "@/lib/domain/types";
@@ -30,7 +31,7 @@ export function useBookings(options?: { scope?: "upcoming" | "past"; from?: stri
     },
     enabled: (scope !== "upcoming" && scope !== "past") || Boolean(from),
     staleTime: 10_000,
-    refetchInterval: 15_000,
+    refetchInterval: usePolling(15_000),
     refetchOnWindowFocus: true,
   });
 }
@@ -49,7 +50,7 @@ export function useBooking(id: string) {
     },
     enabled: Boolean(id),
     staleTime: 5_000,
-    refetchInterval: 10_000,
+    refetchInterval: usePolling(10_000),
     refetchOnWindowFocus: true,
   });
 }
@@ -62,7 +63,7 @@ export function useWorkspaceBookings(barber = "") {
         `/api/bookings?scope=workspace${barber ? `&barber=${encodeURIComponent(barber)}` : ""}`,
       ).then((response) => response.bookings),
     staleTime: 10_000,
-    refetchInterval: 15_000,
+    refetchInterval: usePolling(15_000),
     refetchOnWindowFocus: true,
   });
 }

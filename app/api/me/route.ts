@@ -16,12 +16,6 @@ import { CONTEXT_COOKIE, contextHome, resolveAppContext } from "@/lib/workspace"
 
 const bodySchema = z.object({
   name: z.string().trim().min(1).max(64).optional(),
-  phone: z
-    .string()
-    .trim()
-    .max(32)
-    .regex(/^[+\d\s()-]*$/, "Use digits and + ( ) - only.")
-    .optional(),
 });
 
 /**
@@ -75,7 +69,7 @@ export async function GET() {
   });
 }
 
-/** PATCH /api/me — update display name and phone. */
+/** PATCH /api/me — update the display name (phone is verified through Telegram). */
 export async function PATCH(request: NextRequest) {
   if (!isSameOrigin(request)) {
     return apiError("This request came from an unexpected origin.", 403, "bad_origin");

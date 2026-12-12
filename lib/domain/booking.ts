@@ -156,6 +156,11 @@ async function bookLocked(input: BookInput, guard: BookingLeaseGuard): Promise<B
   if (start < 0 || start > 1439) {
     return fail(400, "bad_time", "Pick one of the offered times.");
   }
+  // The slot list is anchored on the barber's grid; accepting an off-grid
+  // minute here would create a visit the availability engine never offers.
+  if (start % barber.step !== 0) {
+    return fail(400, "bad_time", "Pick one of the offered times.");
+  }
 
   if (input.date === clock.date && start < clock.minutes + LEAD_MINUTES) {
     return fail(409, "too_soon", `Pick a time at least ${LEAD_MINUTES} minutes from now.`);
@@ -209,7 +214,7 @@ async function bookLocked(input: BookInput, guard: BookingLeaseGuard): Promise<B
     ...bookingTimeData(start, end),
     price,
     status,
-    note: (input.note ?? "").slice(0, 2000),
+    note: (input.note ?? "").slice(0, 256),
     items: JSON.stringify(
       itemSnapshots.map((i) => ({
         service: i.service,
@@ -225,7 +230,7 @@ async function bookLocked(input: BookInput, guard: BookingLeaseGuard): Promise<B
     customer_id: input.user || "",
     barber_id: barber.id,
     customer_name: (input.customerName ?? "Customer").slice(0, 80) || "Customer",
-    customer_phone: (input.customerPhone ?? "").slice(0, 32),
+    customer_phone: (input.customerPhone ?? "").slice(0, 24),
     total_price: price,
     created_by: input.createdby ?? input.user ?? barber.id,
     private_note: "",

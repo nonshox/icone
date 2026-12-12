@@ -32,6 +32,9 @@ new one that supersedes it.
 | 0020 | Stable private workspace URLs and persistent context | accepted |
 | 0021 | One global navigation per context, independent workspace pages | accepted |
 | 0022 | Theme-aware blue accent with neutral surfaces | accepted; supersedes 0009 |
+| 0023 | One identity, one onboarding path, no audit mirror | accepted |
+| 0024 | SEO architecture: one canonical URL per record | accepted |
+| 0025 | Refined neutral palette and typographic scale | accepted; supersedes 0022's values |
 
 Current audit findings (including known gaps in these decisions) live in
 [`../architecture.md`](../architecture.md#21-architecture-audit).

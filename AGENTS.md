@@ -52,10 +52,10 @@ without an explicit decision and a new record in `docs/decisions/`.
 On Windows, if PowerShell blocks `npm.ps1` ("running scripts is disabled"),
 use `npm.cmd run <script>` or `cmd /c "npm run <script>"`.
 
-Note: several `package.json` scripts (`db:setup`, `db:migrate`, `db:backfill`,
-`db:staff`, `tg:webhook`, `tg:miniapp`, `check:i18n`, …) point at a `scripts/`
-directory that is **not present in this checkout**. Do not assume they work and
-do not silently invent replacements; ask before recreating them.
+Note: `check:i18n` and `realtime:setup` work. The remaining `db:*` and `tg:*`
+scripts in `package.json` point at files that are absent from this checkout
+(they exist in older git history). Do not assume they work and do not silently
+invent replacements; review the historical version before restoring one.
 
 ## Repository map
 
