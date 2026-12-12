@@ -37,13 +37,13 @@ export const en: Record<string, string> = {
   "nav.sitemap": "Sitemap",
   "nav.company": "Company",
   "nav.blog": "Blog",
-  "meta.about.title": "About icone - barber booking in Tashkent",
+  "meta.about.title": "About icone - barber booking in Uzbekistan",
   "meta.about.description":
-    "Learn about icone, a barber booking platform in Tashkent. Discover how customers book barbers online and how barbers manage services and schedules.",
+    "Learn about icone, a barber booking platform in Uzbekistan. Discover how customers book barbers online and how barbers manage services and schedules.",
   "about.eyebrow": "About icone",
-  "about.hero.title": "A simpler way to book a barber in Tashkent",
+  "about.hero.title": "A simpler way to book a barber in Uzbekistan",
   "about.hero.body":
-    "icone helps people in Tashkent find barbers and book visits online. Customers can compare services and choose a convenient time. Barbers get a clear profile, schedule, and booking flow.",
+    "icone helps people in Uzbekistan find barbers and book visits online. Customers can compare services and choose a convenient time. Barbers get a clear profile, schedule, and booking flow.",
   "about.cta.book": "Find a barber",
   "about.cta.barber": "For barbers",
   "about.cta.support": "Contact support",
@@ -63,9 +63,9 @@ export const en: Record<string, string> = {
   "about.section.barbers.title": "For barbers",
   "about.section.barbers.body":
     "icone helps barbers show their services, manage schedules, and receive bookings. Create a barber profile and grow your local presence.",
-  "about.section.local.title": "Built for Tashkent",
+  "about.section.local.title": "Built for Uzbekistan",
   "about.section.local.body":
-    "We focus on the local barber experience in Tashkent — practical services, real schedules, and easy booking for everyday visits.",
+    "We focus on the barber experience across Uzbekistan - practical services, real schedules, and easy booking for everyday visits.",
   "about.section.trust.title": "Simple and transparent",
   "about.trust.1": "Clear service and booking details before you confirm.",
   "about.trust.2": "Public pages show only public information.",
@@ -83,7 +83,7 @@ export const en: Record<string, string> = {
   "about.faq.1.q": "Is icone free to use for customers?",
   "about.faq.1.a": "Yes. Customers can browse barbers and services and book appointments online.",
   "about.faq.2.q": "Which city does icone focus on?",
-  "about.faq.2.a": "icone currently focuses on barber bookings in Tashkent, Uzbekistan.",
+  "about.faq.2.a": "icone works across Uzbekistan; barbers are currently concentrated in Tashkent.",
   "about.faq.3.q": "How can a barber join icone?",
   "about.faq.3.a":
     "A barber can sign in with Telegram, create a barber profile, and start after verification by the platform.",
@@ -797,9 +797,9 @@ export const en: Record<string, string> = {
   "meta.site.description":
     "Find and book barbers in Tashkent. Compare services, see available times, and book online with Telegram sign-in.",
   "meta.site.ogLocale": "en_US",
-  "meta.home.title": "icone — barber booking in Tashkent",
+  "meta.home.title": "icone - barber booking in Uzbekistan",
   "meta.home.description":
-    "Find barbers in Tashkent, compare services, and book a convenient time online. Simple barber booking with real profiles and clear details.",
+    "Find barbers in Uzbekistan, compare services, and book a convenient time online. Real profiles and clear details.",
   "meta.private.description": "Your private space on icone — sign in with Telegram.",
   "meta.terms.description": "The terms that apply when you book a chair through icone.",
   "meta.privacy.description": "What icone stores, why it stores it and the choices you have.",

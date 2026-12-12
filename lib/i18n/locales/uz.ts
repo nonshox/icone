@@ -38,13 +38,13 @@ export const uz: Record<string, string> = {
   "nav.sitemap": "Sayt xaritasi",
   "nav.company": "Kompaniya",
   "nav.blog": "Blog",
-  "meta.about.title": "icone haqida — Toshkentda sartaroshga yozilish",
+  "meta.about.title": "icone haqida - O‘zbekistonda sartaroshga yozilish",
   "meta.about.description":
-    "icone — Toshkentdagi sartaroshga yozilish platformasi haqida bilib oling. Mijozlar qanday onlayn yoziladi va sartaroshlar xizmat/jadvalni qanday boshqaradi.",
+    "icone - O‘zbekistondagi sartaroshga yozilish platformasi haqida bilib oling. Mijozlar qanday onlayn yoziladi va sartaroshlar xizmat/jadvalni qanday boshqaradi.",
   "about.eyebrow": "icone haqida",
-  "about.hero.title": "Toshkentda sartaroshga yozilishning oddiy yo‘li",
+  "about.hero.title": "O‘zbekistonda sartaroshga yozilishning oddiy yo‘li",
   "about.hero.body":
-    "icone Toshkentdagi odamlarga sartarosh topish va onlayn yozilishga yordam beradi. Mijozlar xizmatlarni solishtirib, qulay vaqtni tanlaydi. Sartaroshlar esa aniq profil, jadval va yozuvlar oqimini oladi.",
+    "icone O‘zbekistondagi odamlarga sartarosh topish va onlayn yozilishga yordam beradi. Mijozlar xizmatlarni solishtirib, qulay vaqtni tanlaydi. Sartaroshlar esa aniq profil, jadval va yozuvlar oqimini oladi.",
   "about.cta.book": "Sartarosh topish",
   "about.cta.barber": "Sartaroshlar uchun",
   "about.cta.support": "Yordamga yozish",
@@ -66,9 +66,9 @@ export const uz: Record<string, string> = {
   "about.section.barbers.title": "Sartaroshlar uchun",
   "about.section.barbers.body":
     "icone sartaroshlarga xizmatlarini ko‘rsatish, jadvalni boshqarish va yozuvlar olishga yordam beradi. Sartarosh profilini yarating va mahalliy mijozlarni ko‘paytiring.",
-  "about.section.local.title": "Toshkent uchun yaratilgan",
+  "about.section.local.title": "O‘zbekiston uchun yaratilgan",
   "about.section.local.body":
-    "Biz Toshkentdagi sartarosh tajribasiga e’tibor qaratamiz — amaliy xizmatlar, real jadval va kundalik tashriflar uchun oson yozilish.",
+    "Biz O‘zbekistondagi sartarosh tajribasiga e’tibor qaratamiz - amaliy xizmatlar, real jadval va kundalik tashriflar uchun oson yozilish.",
   "about.section.trust.title": "Oddiy va shaffof",
   "about.trust.1": "Tasdiqlashdan oldin xizmat va yozuv tafsilotlari aniq ko‘rinadi.",
   "about.trust.2": "Ochiq sahifalarda faqat ochiq ma’lumotlar ko‘rsatiladi.",
@@ -86,7 +86,7 @@ export const uz: Record<string, string> = {
   "about.faq.1.q": "Mijozlar uchun icone bepulmi?",
   "about.faq.1.a": "Ha. Mijozlar sartaroshlar va xizmatlarni ko‘rib, onlayn yozilishlari mumkin.",
   "about.faq.2.q": "icone qaysi shaharga mo‘ljallangan?",
-  "about.faq.2.a": "Hozircha icone Toshkent (O‘zbekiston)dagi sartarosh yozuvlariga qaratilgan.",
+  "about.faq.2.a": "icone O‘zbekiston bo‘ylab ishlaydi; hozircha sartaroshlar asosan Toshkentda ro‘yxatga olingan.",
   "about.faq.3.q": "Sartarosh icone’ga qanday qo‘shiladi?",
   "about.faq.3.a":
     "Sartarosh Telegram orqali kirib, profil yaratadi va platforma tasdiqlagach ishni boshlaydi.",
@@ -806,9 +806,9 @@ export const uz: Record<string, string> = {
   "meta.site.description":
     "Toshkentda sartaroshlarni toping va onlayn yoziling. Xizmatlarni solishtiring, bo'sh vaqtni ko'ring va Telegram orqali yoziling.",
   "meta.site.ogLocale": "uz_UZ",
-  "meta.home.title": "icone — Toshkentda sartarosh bron qilish",
+  "meta.home.title": "icone - O‘zbekistonda sartarosh bron qilish",
   "meta.home.description":
-    "Toshkentda sartarosh toping, xizmatlarni solishtiring va qulay vaqtga onlayn yoziling. Aniq profillar va oddiy yozilish.",
+    "O‘zbekistonda sartarosh toping, xizmatlarni solishtiring va qulay vaqtga onlayn yoziling. Aniq profillar va oddiy yozilish.",
   "meta.private.description": "icone dagi shaxsiy makingiz — Telegram bilan kiring.",
   "meta.terms.description": "icone orqali o'rin bron qilganda qo'llaniladigan shartlar.",
   "meta.privacy.description":
