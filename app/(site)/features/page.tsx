@@ -31,6 +31,36 @@ const features = [
     title: "Uch til: o‘zbek, rus, ingliz",
     body: "Interfeys o‘zbek (asosiy), rus va ingliz tillarida. Tilni istalgan vaqtda almashtiring.",
   },
+  {
+    href: "/barbers",
+    title: "Ochiq profil va portfolio",
+    body: "Har bir sartaroshning ommaviy profili: xizmatlar, narxlar, portfolio va bo‘sh vaqtni ko‘rish.",
+  },
+  {
+    href: "/book",
+    title: "Xarita va joylashuv bo‘yicha qidiruv",
+    body: "Sartaroshlarni joylashuv, xizmat turi va bo‘sh vaqt bo‘yicha filtrlang, keyin bron qiling.",
+  },
+  {
+    href: "/for-barbers",
+    title: "Komissiyasiz to‘lov modeli",
+    body: "Onlayn to‘lov yo‘q: mijoz sartaroshga to‘g‘ridan-to‘g‘ri to‘laydi, ko‘rsatilgan narx haqiqiy summa.",
+  },
+] as const;
+
+const faqs = [
+  {
+    q: "icone mijozlar uchun bepulmi?",
+    a: "Ha. Sartaroshlarni ko‘rish va bron qilish bepul; xizmat narxi sartaroshga to‘lanadi.",
+  },
+  {
+    q: "Telegram orqali kirish shartmi?",
+    a: "Ha. Kirish Telegram orqali amalga oshiriladi; alohida parol yo‘q.",
+  },
+  {
+    q: "Sartarosh bo‘lib qanday qo‘shilaman?",
+    a: "Telegram bilan kiring, /become-barber sahifasida profil yarating. Platforma tasdiqlagach ishni boshlaysiz.",
+  },
 ] as const;
 
 export default function FeaturesPage() {
@@ -45,8 +75,17 @@ export default function FeaturesPage() {
             name: "icone imkoniyatlari",
             url: `${site}/features`,
             description:
-              "icone platformasining asosiy imkoniyatlari: onlayn bron, sartarosh paneli, ko‘p tillilik.",
+              "icone platformasining imkoniyatlari: onlayn bron, sartarosh paneli, ochiq profil, xarita va ko‘p tillilik.",
             isPartOf: { "@id": `${site}/#website` },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((faq) => ({
+              "@type": "Question",
+              name: faq.q,
+              acceptedAnswer: { "@type": "Answer", text: faq.a },
+            })),
           },
           {
             "@context": "https://schema.org",
@@ -64,7 +103,8 @@ export default function FeaturesPage() {
             <p className="eyebrow-brand">Imkoniyatlar</p>
             <h1 className="page-title text-balance">icone nima taklif qiladi</h1>
             <p className="max-w-2xl text-muted-foreground">
-              icone — O‘zbekistonda (Toshkent) yaratilgan mahalliy bron platformasi. Interfeys{" "}
+              icone — O‘zbekiston uchun yaratilgan mahalliy bron platformasi. Hozircha asosiy qamrov
+              Toshkent, boshqa shaharlar sartarosh paydo bo‘lganda qo‘shiladi. Interfeys{" "}
               <strong className="text-foreground">o‘zbek, rus va ingliz</strong> tillarida ishlaydi,
               kirish esa <strong className="text-foreground">Telegram</strong> orqali oson (tez
               autentifikatsiya). Quyida asosiy imkoniyatlar bilan tanishing.
@@ -88,6 +128,23 @@ export default function FeaturesPage() {
               </Link>
             ))}
           </div>
+
+          <section className="space-y-4">
+            <h2 className="text-xl font-semibold tracking-tight">Tez-tez so‘raladigan savollar</h2>
+            <div className="space-y-2">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.q}
+                  className="group rounded-2xl border border-border/70 bg-card/60 px-4 py-3"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium">
+                    {faq.q}
+                  </summary>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{faq.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
 
           <div className="flex flex-wrap gap-3 pt-4">
             <Link href="/book" className={cn(buttonVariants({ size: "lg" }), "rounded-xl")}>
