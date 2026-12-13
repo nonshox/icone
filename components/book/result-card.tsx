@@ -35,12 +35,12 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
   const services = [...new Set(result.services)].slice(0, 4);
 
   return (
-    <article className="group overflow-hidden rounded-xl border border-border bg-card transition-[border-color] duration-150 hover:border-foreground/20">
+    <article className="group overflow-hidden rounded-xl border border-border bg-card transition-[border-color] duration-150 hover:border-foreground/15">
       <div className="flex gap-3 p-3 sm:gap-4 sm:p-4">
         <Link
           href={publicProfileHref(result)}
           aria-label={`${result.name}: ${t("map.profile")}`}
-          className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-secondary ring-1 ring-black/[0.03] focus-visible:ring-2 focus-visible:ring-ring sm:size-28"
+          className="relative block size-[4.5rem] shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-border/50 focus-visible:ring-2 focus-visible:ring-ring sm:size-24"
         >
           {photo ? (
             <img
@@ -80,12 +80,12 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
                 {result.name}
               </h2>
               {result.subtitle ? (
-                <p className="truncate text-[11px] text-muted-foreground">{result.subtitle}</p>
+                <p className="truncate text-xs text-muted-foreground">{result.subtitle}</p>
               ) : null}
             </div>
             {result.price > 0 ? (
               <span className="shrink-0 text-right text-sm font-semibold tabular-nums text-foreground">
-                <span className="block text-[10px] font-medium text-muted-foreground">
+                <span className="block text-[10px] font-normal text-muted-foreground">
                   {t("common.startingAt")}
                 </span>
                 {formatPrice(result.price)}
@@ -160,11 +160,11 @@ export function ResultTile({ result, onBook }: { result: SearchResult; onBook?: 
   const next = result.next;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color] duration-150 hover:border-foreground/20">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color] duration-150 hover:border-foreground/15">
       <Link
         href={publicProfileHref(result)}
         aria-label={`${result.name}: ${t("map.profile")}`}
-        className="relative block aspect-[4/3] overflow-hidden bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative block aspect-[16/10] overflow-hidden bg-muted sm:aspect-[4/3]"
       >
         {photo ? (
           <img
@@ -198,19 +198,19 @@ export function ResultTile({ result, onBook }: { result: SearchResult; onBook?: 
         ) : null}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-4">
+      <div className="flex flex-1 flex-col gap-1.5 p-3.5">
         <div className="min-w-0">
-          <h2 className="truncate text-sm font-semibold tracking-[-0.02em] text-foreground">
+          <h2 className="truncate text-sm font-semibold tracking-[-0.01em] text-foreground">
             {result.name}
           </h2>
           {result.subtitle ? (
-            <p className="truncate text-[11px] text-muted-foreground">{result.subtitle}</p>
+            <p className="truncate text-xs text-muted-foreground">{result.subtitle}</p>
           ) : null}
         </div>
 
         {address ? (
-          <p className="flex items-start gap-1 text-[11px] text-muted-foreground">
-            <MapPin className="mt-0.5 size-3 shrink-0 text-muted-foreground/60" aria-hidden />
+          <p className="flex items-start gap-1 text-xs text-muted-foreground">
+            <MapPin className="mt-0.5 size-3 shrink-0 text-muted-foreground/70" aria-hidden />
             <span className="line-clamp-1 min-w-0 flex-1">{address}</span>
             {result.distance > 0 ? (
               <span className="shrink-0 tabular-nums">
@@ -230,13 +230,11 @@ export function ResultTile({ result, onBook }: { result: SearchResult; onBook?: 
           </div>
         ) : null}
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+        <div className="mt-auto flex items-end justify-between gap-3 pt-1.5">
           <div className="min-w-0">
             {result.price > 0 ? (
-              <p className="text-sm leading-tight font-semibold tabular-nums text-foreground">
-                <span className="block text-[10px] font-medium text-muted-foreground">
-                  {t("common.startingAt")}
-                </span>
+              <p className="text-sm font-semibold tabular-nums text-foreground">
+                <span className="mr-1 text-[11px] font-normal text-muted-foreground">{t("common.startingAt")}</span>
                 {formatPrice(result.price)}
               </p>
             ) : null}

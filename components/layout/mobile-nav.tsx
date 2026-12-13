@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { usePathname } from "next/navigation";
 
-import { T } from "@/components/i18n/t";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useMe } from "@/lib/api/queries";
 import { haptic } from "@/lib/client/haptic";
@@ -17,41 +16,44 @@ import { effectiveContext } from "@/lib/workspace";
 import { NavChildrenMenu } from "./nav-children-menu";
 import { NAV_ICONS, type NavIcon } from "./nav-icons";
 
-/** One tab's icon and label; the booking tab gets the raised primary treatment. */
+/**
+ * One tab's icon and label.
+ *
+ * `accent` marks the booking destination (primary-colored icon), but the
+ * filled pill is reserved for the active route: previously the book tab was
+ * always filled and read as permanently selected.
+ */
 function TabContent({
   icon: Icon,
   label,
   active,
-  primary = false,
+  accent = false,
 }: {
   icon: NavIcon;
   label: string;
   active: boolean;
-  primary?: boolean;
+  accent?: boolean;
 }) {
   return (
     <>
       <span
         className={cn(
-          "grid place-items-center transition-[background-color,color,transform] duration-200",
-          primary
-            ? "size-9 rounded-full bg-primary text-primary-foreground shadow-[0_8px_18px_-9px_rgba(37,99,235,0.35)]"
-            : cn(
-                "size-8 rounded-[0.6rem]",
-                active ? "bg-secondary text-secondary-foreground" : "text-muted-foreground",
-              ),
+          "grid size-7 place-items-center rounded-lg transition-[background-color,color] duration-200",
+          active
+            ? accent
+              ? "bg-primary text-primary-foreground"
+              : "bg-secondary text-foreground"
+            : accent
+              ? "text-primary"
+              : "text-muted-foreground",
         )}
       >
-        <Icon className={primary ? "size-[18px]" : "size-[19px]"} strokeWidth={primary ? 2 : 1.9} aria-hidden />
+        <Icon className="size-[18px]" strokeWidth={active ? 2.1 : 1.85} aria-hidden />
       </span>
       <span
         className={cn(
-          "min-w-0 max-w-full truncate text-[10px] leading-none tracking-[0.02em]",
-          active
-            ? "font-semibold"
-            : primary
-              ? "font-medium"
-              : "font-medium",
+          "min-w-0 max-w-full truncate text-[10px] leading-none tracking-[0.01em]",
+          active ? "font-semibold text-foreground" : "font-medium text-muted-foreground",
         )}
       >
         {label}
@@ -78,17 +80,17 @@ function MobileNavInner() {
 
   const tabClass = (active: boolean) =>
     cn(
-      "group/tab relative flex h-[3.5rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.4rem] px-1 text-center transition-[background-color,color,transform] duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
-      active ? "bg-secondary text-secondary-foreground" : "hover:bg-secondary/50 hover:text-foreground",
+      "group/tab relative flex h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-center transition-[color,transform] duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]",
+      active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
     );
 
   return (
     <>
       <nav
         aria-label={t("nav.main")}
-        className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className="glass-dock mx-auto flex max-w-[34rem] items-stretch gap-1.5 rounded-[2rem] p-1.5">
+        <div className="glass-dock mx-auto flex max-w-[28rem] items-stretch gap-0.5 rounded-2xl p-1">
           {mobile.map((item) => {
             const Icon = NAV_ICONS[item.key] ?? NAV_ICONS.home;
             const active = isNavItemActive(pathname, item);
@@ -122,7 +124,7 @@ function MobileNavInner() {
                   icon={Icon}
                   label={t(item.labelKey)}
                   active={active}
-                  primary={item.key === "book"}
+                  accent={item.key === "book"}
                 />
               </Link>
             );
@@ -142,16 +144,16 @@ function MobileNavInner() {
             >
               <span
                 className={cn(
-                  "grid size-8 place-items-center rounded-[0.6rem] transition-colors",
+                  "grid size-7 place-items-center rounded-lg transition-colors",
                   moreActive ? "bg-secondary text-secondary-foreground" : "text-muted-foreground",
                 )}
               >
-                <MoreHorizontal className="size-[19px]" strokeWidth={1.9} aria-hidden />
+                <MoreHorizontal className="size-[18px]" strokeWidth={moreActive ? 2.1 : 1.9} aria-hidden />
               </span>
               <span
                 className={cn(
-                  "min-w-0 max-w-full truncate text-[10px] leading-none tracking-[0.02em]",
-                  moreActive ? "font-semibold" : "font-medium",
+                  "min-w-0 max-w-full truncate text-[10px] leading-none tracking-[0.01em]",
+                  moreActive ? "font-semibold text-foreground" : "font-medium text-muted-foreground",
                 )}
               >
                 {t("nav.more")}
@@ -162,12 +164,12 @@ function MobileNavInner() {
       </nav>
 
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-        <SheetContent className="max-w-[20rem]">
+        <SheetContent className="max-w-[19rem]">
           <SheetHeader>
             <SheetTitle>{t("nav.more")}</SheetTitle>
           </SheetHeader>
-          <nav aria-label={t("nav.more")} className="flex-1 overflow-y-auto px-4 py-4">
-            <ul className="space-y-0.5">
+          <nav aria-label={t("nav.more")} className="flex-1 overflow-y-auto px-3 py-3">
+            <ul className="space-y-1">
               {more.map((item) => {
                 const Icon = NAV_ICONS[item.key] ?? NAV_ICONS.home;
                 const active = isNavItemActive(pathname, item);

@@ -24,8 +24,8 @@ export default function HomePage() {
       {/* Server-rendered crawl paths: the live profile cards above are fetched
           on the client, so the home page also links the static service pages
           and the full directory for search and AI crawlers. */}
-      <section aria-labelledby="home-services" className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="border-t border-border/80 pt-8">
+      <section aria-labelledby="home-services" className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-16 lg:px-8">
+        <div className="border-t border-border/80 pt-6 sm:pt-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="home-services" className="text-sm font-semibold text-foreground">
               <T k="nav.services" />

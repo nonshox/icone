@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import type { DialogBackdropProps, DialogPopupProps } from "@base-ui/react/dialog";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /**
  * Minimal shadcn-style right-side sheet, built on Base UI's Dialog so focus
@@ -35,7 +35,7 @@ function SheetContent({ className, children, ...props }: DialogPopupProps) {
       <DialogPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-[380px] flex-col border-l border-border/70 bg-card text-card-foreground duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right md:inset-y-2 md:right-2 md:h-[calc(100dvh-1rem)] md:rounded-[1.5rem] md:border md:border-[var(--glass-border)] md:bg-card/90 md:shadow-[var(--shadow-float)] md:backdrop-blur-2xl",
+          "fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-[380px] flex-col border-l border-border/70 bg-card text-card-foreground duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right md:inset-y-2 md:right-2 md:h-[calc(100dvh-1rem)] md:rounded-[1.5rem] md:border md:border-[var(--glass-border)] md:bg-card/90 md:shadow-[var(--shadow-float)] md:backdrop-blur-lg",
           className,
         )}
         {...props}

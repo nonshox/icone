@@ -14,8 +14,8 @@ import { SiteHeader } from "@/components/layout/site-header";
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <div className="flex flex-1 flex-col pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-0">
-        <Suspense fallback={<div className="h-14 border-b border-border/60 sm:h-16" aria-hidden />}>
+      <div className="flex flex-1 flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
+        <Suspense fallback={<div className="h-14 border-b border-border/60" aria-hidden />}>
           <SiteHeader />
         </Suspense>
         <SiteBreadcrumbs />

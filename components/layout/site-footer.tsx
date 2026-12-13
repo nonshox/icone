@@ -27,32 +27,28 @@ function FooterLink({ link }: { link: NavLink }) {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border/80 bg-background">
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_2fr] lg:gap-8">
-          <div className="max-w-sm space-y-2">
+    <footer className="border-t border-border/70 bg-background">
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_2fr] lg:gap-10">
+          <div className="max-w-sm space-y-2.5">
             <Logo showName />
-            <p className="text-sm text-muted-foreground">
+            <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               <T k="footer.tag" />
             </p>
           </div>
 
-          <div className="grid grid-cols-3 items-stretch gap-x-2 gap-y-4 sm:gap-x-4 sm:gap-y-5">
+          <div className="grid grid-cols-3 gap-x-4 gap-y-6 sm:gap-x-8">
             {footerSections.map((section) => {
               const headingId = `footer-${section.title.replace(/\./g, "-")}`;
               return (
-                <section
-                  key={section.title}
-                  aria-labelledby={headingId}
-                  className="flex h-full flex-col"
-                >
+                <section key={section.title} aria-labelledby={headingId}>
                   <h2
                     id={headingId}
-                    className="mb-2 text-xs font-semibold tracking-[0.04em] text-foreground"
+                    className="mb-2.5 text-xs font-semibold tracking-[0.02em] text-foreground"
                   >
                     <T k={section.title} />
                   </h2>
-                  <ul className="flex-1 space-y-1.5">
+                  <ul className="space-y-2">
                     {section.links.map((link) => (
                       <li key={link.href}>
                         <FooterLink link={link} />

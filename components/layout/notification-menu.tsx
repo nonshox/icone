@@ -80,7 +80,7 @@ function SignedInNotifications() {
       <PopoverContent
         align="end"
         sideOffset={10}
-        className="w-80 max-w-[calc(100vw-2rem)] overflow-hidden bg-popover/95 p-0 backdrop-blur-xl"
+        className="w-80 max-w-[calc(100vw-2rem)] overflow-hidden bg-popover/95 p-0 backdrop-blur-md"
       >
         <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
           <p className="text-sm font-medium">
@@ -165,7 +165,7 @@ function SignedInNotifications() {
                           {item.body}
                         </span>
                       ) : null}
-                      <span className="mt-1 block text-[11px] text-muted-foreground">
+                      <span className="mt-1 block text-xs text-muted-foreground">
                         {formatDate(item.created.slice(0, 10))}
                       </span>
                     </span>

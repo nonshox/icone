@@ -45,25 +45,22 @@ export function ProfileMobileCta({
   if (!shown) return null;
 
   return (
-    <div className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 animate-in duration-200 fade-in-0 slide-in-from-bottom-2 md:hidden">
-      <div className="glass-dock mx-auto flex max-w-md items-center gap-2.5 rounded-[1.4rem] px-3 py-2">
+    <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 animate-in duration-200 fade-in-0 slide-in-from-bottom-2 md:hidden">
+      <div className="glass-dock mx-auto flex max-w-md items-center gap-2.5 rounded-2xl px-3 py-2">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{name}</p>
           {price !== null ? (
-            <p className="flex items-baseline gap-1 text-[11px] whitespace-nowrap text-muted-foreground tabular-nums">
+            <p className="flex items-baseline gap-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
               <T k="common.startingAt" />
               <span className="font-medium text-foreground">{formatPrice(price)}</span>
             </p>
           ) : title ? (
-            <p className="truncate text-[11px] text-muted-foreground">{title}</p>
+            <p className="truncate text-xs text-muted-foreground">{title}</p>
           ) : null}
         </div>
         <Link
           href={href}
-          className={cn(
-            buttonVariants({ size: "lg" }),
-            "h-9 shrink-0 gap-1 rounded-full px-3 text-xs lip-shadow",
-          )}
+          className={cn(buttonVariants({ size: "sm" }), "h-9 shrink-0 gap-1.5 rounded-xl px-3.5")}
         >
           <CalendarDays className="size-3.5" aria-hidden />
           <T k="barber.bookChair" />

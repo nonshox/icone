@@ -27,7 +27,8 @@ export function PageMain({
     <main
       id={id}
       className={cn(
-        "mx-auto w-full flex-1 px-4 pt-6 pb-12 sm:px-6 sm:pt-8 sm:pb-16 lg:px-8",
+        // The mobile dock already reserves its own clearance in the site layout.
+        "mx-auto w-full flex-1 px-4 pt-4 pb-6 sm:px-6 sm:pt-6 sm:pb-12 lg:px-8",
         widths[width],
         className,
       )}

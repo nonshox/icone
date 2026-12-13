@@ -26,7 +26,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useMe } from "@/lib/api/queries";
@@ -97,14 +96,14 @@ function LanguageRow() {
   const names: Record<Locale, string> = { uz: "O‘zbekcha", ru: "Русский", en: "English" };
 
   return (
-    <div className="flex gap-0.5 px-1.5">
+    <div className="flex gap-1 px-0.5">
       {options.map((option) => (
         <ChoiceButton
           key={option}
           active={locale === option}
           label={names[option]}
           onClick={() => setLocale(option)}
-          className="flex-1"
+          className="h-8 flex-1"
         >
           {option.toUpperCase()}
         </ChoiceButton>
@@ -121,13 +120,13 @@ function ThemeToggle() {
     <Button
       type="button"
       variant="ghost"
-      size="icon-xs"
+      size="icon-sm"
       aria-label={t("nav.theme")}
-      className="shrink-0 rounded-lg"
+      className="size-9 shrink-0 rounded-xl"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
-      <Moon className="size-3.5 dark:hidden" aria-hidden />
-      <Sun className="hidden size-3.5 dark:block" aria-hidden />
+      <Moon className="size-4 dark:hidden" aria-hidden />
+      <Sun className="hidden size-4 dark:block" aria-hidden />
     </Button>
   );
 }
@@ -261,16 +260,15 @@ export function ProfileMenu() {
             </DropdownMenuLabel>
             <LanguageRow />
           </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <div className="flex items-center gap-2 px-1.5 py-1">
+          <div className="mt-1 flex items-center gap-1.5 px-0.5">
             <ThemeToggle />
-            <DropdownMenuItem
-              render={<Link href="/sign-in" />}
-              className="h-8 flex-1 justify-center gap-1.5 text-xs"
+            <Link
+              href="/sign-in"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               <UserRound className="size-3.5" aria-hidden />
               <T k="nav.signIn" />
-            </DropdownMenuItem>
+            </Link>
           </div>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -315,77 +313,75 @@ export function ProfileMenu() {
         <Avatar name={name} />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="max-h-[75vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto bg-popover border border-border/70">
+      <DropdownMenuContent
+        align="end"
+        className="max-h-[78vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto"
+      >
         {showSwitcher ? (
-          <>
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>
-                <T k="profile.context" />
-              </DropdownMenuLabel>
-              <div className="flex gap-0.5 px-1.5">
-                {contexts.map((context) => (
+          <DropdownMenuGroup className="rounded-xl bg-secondary/40 p-1.5">
+            <DropdownMenuLabel className="px-1.5 pt-0.5">
+              <T k="profile.context" />
+            </DropdownMenuLabel>
+            <div className="flex gap-1 px-0.5">
+              {contexts.map((context) => (
+                <ChoiceButton
+                  key={context}
+                  active={mode === context}
+                  disabled={selectContext.isPending}
+                  onClick={() => selectContext.mutate(context)}
+                  className="h-8 flex-1"
+                >
+                  {t(`profile.${context}`)}
+                </ChoiceButton>
+              ))}
+            </div>
+
+            {mode === "barber" && selectable.length > 1 ? (
+              <div className="mt-1 flex flex-wrap gap-1 px-0.5">
+                {selectable.map((workspace) => (
                   <ChoiceButton
-                    key={context}
-                    active={mode === context}
-                    disabled={selectContext.isPending}
-                    onClick={() => selectContext.mutate(context)}
-                    className="flex-1"
+                    key={workspace.id}
+                    active={activeWorkspace?.id === workspace.id}
+                    disabled={selectWorkspace.isPending}
+                    onClick={() => selectWorkspace.mutate(workspace)}
                   >
-                    {t(`profile.${context}`)}
+                    {workspace.name || workspace.slug || workspace.id}
                   </ChoiceButton>
                 ))}
               </div>
-
-              {mode === "barber" && selectable.length > 1 ? (
-                <div className="mt-1.5 flex flex-wrap gap-0.5 px-1.5">
-                  {selectable.map((workspace) => (
-                    <ChoiceButton
-                      key={workspace.id}
-                      active={activeWorkspace?.id === workspace.id}
-                      disabled={selectWorkspace.isPending}
-                      onClick={() => selectWorkspace.mutate(workspace)}
-                    >
-                      {workspace.name || workspace.slug || workspace.id}
-                    </ChoiceButton>
-                  ))}
-                </div>
-              ) : null}
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-          </>
+            ) : null}
+          </DropdownMenuGroup>
         ) : null}
 
-        <DropdownMenuGroup>
-          {roleLinks[mode].map(({ href, icon, labelKey }) => (
-            <MenuLink
-              key={href}
-              href={href}
-              icon={icon}
-              active={pathname === href || pathname.startsWith(`${href}/`)}
-            >
-              <T k={labelKey} />
-            </MenuLink>
-          ))}
-        </DropdownMenuGroup>
+        {roleLinks[mode].length > 0 ? (
+          <DropdownMenuGroup className={showSwitcher ? "mt-1" : undefined}>
+            {roleLinks[mode].map(({ href, icon, labelKey }) => (
+              <MenuLink
+                key={href}
+                href={href}
+                icon={icon}
+                active={pathname === href || pathname.startsWith(`${href}/`)}
+              >
+                <T k={labelKey} />
+              </MenuLink>
+            ))}
+          </DropdownMenuGroup>
+        ) : null}
 
-        <DropdownMenuSeparator />
-
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>
+        <DropdownMenuGroup className="mt-1 rounded-xl bg-secondary/40 p-1.5">
+          <DropdownMenuLabel className="px-1.5 pt-0.5">
             <T k="nav.language" />
           </DropdownMenuLabel>
           <LanguageRow />
         </DropdownMenuGroup>
 
-        <DropdownMenuSeparator />
-
-        <div className="flex items-center gap-2 px-1.5 py-1">
+        <div className="mt-1.5 flex items-center gap-1.5 px-0.5">
           <ThemeToggle />
           <button
             type="button"
             onClick={() => void signOut()}
             disabled={pending}
-            className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-destructive/10 px-2 text-xs font-medium text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-destructive/10 px-2 text-xs font-medium text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
           >
             <LogOut className="size-3.5" aria-hidden />
             <T k="nav.signOut" />

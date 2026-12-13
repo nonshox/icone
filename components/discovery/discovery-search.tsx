@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { LocateFixed, MapPin, Scissors, Search } from "lucide-react";
+import { LocateFixed, MapPin, Scissors, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -203,12 +203,12 @@ export function DiscoverySearch({
         onSubmit?.({ ...value, q: query });
       }}
       className={cn(
-        "relative flex flex-col gap-1 divide-y divide-border/60 rounded-[1.4rem] border border-border/70 bg-card/75 p-1.5 backdrop-blur-xl soft-shadow transition-colors focus-within:border-border sm:flex-row sm:items-center sm:divide-y-0 sm:rounded-full sm:pl-2",
+        "relative flex flex-col gap-0.5 rounded-2xl border border-border bg-card p-1.5 shadow-sm transition-colors focus-within:border-foreground/15 sm:flex-row sm:items-center sm:gap-1",
         className,
       )}
     >
       {/* What */}
-      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 transition-colors focus-within:bg-foreground/[0.04]">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 transition-colors focus-within:bg-muted/50">
         <Scissors className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <Input
           type="search"
@@ -217,16 +217,16 @@ export function DiscoverySearch({
           placeholder={t("discovery.servicePlaceholder")}
           aria-label={t("discovery.searchLabel")}
           enterKeyHint="search"
-          className="h-11 border-0 bg-transparent p-0 text-[15px] text-ellipsis shadow-none focus-visible:ring-0 sm:h-10 sm:text-sm"
+          className="h-10 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
         />
       </div>
 
-      <span aria-hidden className="mx-1 hidden h-6 w-px bg-border/70 sm:block" />
+      <span aria-hidden className="mx-0.5 hidden h-6 w-px bg-border sm:block" />
 
       {/* Where */}
       <div
         ref={whereRef}
-        className="relative flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 transition-colors focus-within:bg-foreground/[0.04]"
+        className="relative flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 transition-colors focus-within:bg-muted/50"
       >
         <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <Input
@@ -251,11 +251,11 @@ export function DiscoverySearch({
           aria-label={t("location.regionLabel")}
           autoComplete="off"
           enterKeyHint="done"
-          className="h-11 border-0 bg-transparent p-0 text-[15px] text-ellipsis shadow-none focus-visible:ring-0 sm:h-10 sm:text-sm"
+          className="h-10 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
         />
 
         {suggestionsOpen ? (
-          <ul className="glass-panel absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl p-1.5 text-popover-foreground soft-shadow">
+          <ul className="glass-panel absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl p-1.5 text-popover-foreground">
             <li>
               <button
                 type="button"
@@ -300,15 +300,15 @@ export function DiscoverySearch({
         ) : null}
       </div>
 
-      <span aria-hidden className="mx-1 hidden h-6 w-px bg-border sm:block" />
+      <span aria-hidden className="mx-0.5 hidden h-6 w-px bg-border sm:block" />
 
       {/* When */}
-      <div className="flex min-w-0 flex-1 items-center rounded-full px-3 transition-colors focus-within:bg-foreground/[0.04]">
+      <div className="flex min-w-0 flex-1 items-center rounded-xl px-2 transition-colors focus-within:bg-muted/50 sm:px-3">
         <DatePicker
           value={value.date}
           onChange={(date) => onChange({ date })}
           placeholder={t("discovery.anyDate")}
-          className="h-11 w-full justify-start border-0 bg-transparent px-0 text-[15px] shadow-none hover:bg-transparent sm:h-10 sm:text-sm"
+          className="h-10 w-full justify-start border-0 bg-transparent px-0 text-sm shadow-none hover:bg-transparent"
         />
         {value.date ? (
           <Button
@@ -319,7 +319,7 @@ export function DiscoverySearch({
             onClick={() => onChange({ date: "" })}
             className="shrink-0 rounded-full text-muted-foreground"
           >
-            <span aria-hidden>×</span>
+            <X className="size-3.5" aria-hidden />
           </Button>
         ) : null}
       </div>
@@ -327,10 +327,10 @@ export function DiscoverySearch({
       <Button
         type="submit"
         aria-label={t("common.search")}
-        className="h-11 w-full shrink-0 gap-2 rounded-full bg-foreground px-0 text-background lip-shadow hover:bg-foreground/90 sm:h-10 sm:w-10 sm:gap-0"
+        className="h-10 w-full shrink-0 gap-2 rounded-xl px-4 sm:w-auto sm:min-w-[6.5rem]"
       >
         <Search className="size-4" aria-hidden />
-        <span className="text-sm font-medium sm:hidden">{t("common.search")}</span>
+        <span className="text-sm font-medium">{t("common.search")}</span>
       </Button>
     </form>
   );

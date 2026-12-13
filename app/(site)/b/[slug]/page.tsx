@@ -159,7 +159,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <Card className="border-border/70 soft-shadow">
+    <Card className="border-border/70">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}
@@ -319,13 +319,13 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
     <div className="grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
       <JsonLd data={jsonLd} />
       <div className="space-y-4">
-        <Card className="overflow-hidden border-border/70 bg-gradient-to-br from-card via-card to-primary/[0.035] soft-shadow">
+        <Card className="overflow-hidden border-border/70">
           <CardContent className="p-4 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex items-start gap-4">
+              <div className="flex items-start gap-3.5 sm:gap-4">
                 <span
                   aria-hidden
-                  className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-[1.25rem] bg-muted text-muted-foreground ring-1 ring-black/[0.05] sm:size-20"
+                  className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-muted-foreground ring-1 ring-border/60 sm:size-20"
                 >
                   {imageUrl(barber.photo) ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -334,9 +334,9 @@ async function BarberDetail({ params }: { params: Promise<{ slug: string }> }) {
                     <ImageIcon className="size-7" aria-hidden />
                   )}
                 </span>
-                <div className="min-w-0 pt-1">
+                <div className="min-w-0 pt-0.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
+                    <h1 className="text-xl font-semibold tracking-[-0.03em] sm:text-3xl">
                       {barber.name}
                     </h1>
                     {barber.verified ? (

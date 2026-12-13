@@ -50,7 +50,7 @@ export function NavChildrenMenu({
       >
         <Settings2 className="size-4 shrink-0" aria-hidden />
         {showLabel ? (
-          <span className="min-w-0 max-w-full truncate text-[10px] leading-none font-medium">
+          <span className="min-w-0 max-w-full truncate text-[11px] leading-none font-medium">
             {label}
           </span>
         ) : null}
@@ -58,7 +58,7 @@ export function NavChildrenMenu({
       <DropdownMenuContent
         align={align}
         side={side}
-        className={cn("w-64", contentClassName)}
+        className={cn("w-60", contentClassName)}
       >
         {item.children?.map((child) => {
           const Icon = NAV_ICONS[child.key];
@@ -66,7 +66,7 @@ export function NavChildrenMenu({
             <DropdownMenuItem
               key={child.key}
               render={child.href ? <Link href={child.href} /> : undefined}
-              className="gap-2 px-3 py-2 text-sm"
+              className="gap-2.5 px-2.5 py-2 text-sm"
             >
               {Icon ? <Icon className="size-4 text-muted-foreground shrink-0" aria-hidden /> : null}
               <span className="min-w-0 truncate">{t(child.labelKey)}</span>

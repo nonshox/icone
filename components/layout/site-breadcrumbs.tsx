@@ -148,11 +148,11 @@ export function SiteBreadcrumbs({ bareOnly = false }: { bareOnly?: boolean }) {
   return (
     <div
       className={cn(
-        "border-b border-border/50 bg-background/60 backdrop-blur-xl",
+        "border-b border-border/60 bg-background/90 backdrop-blur-md",
         topLevel && "hidden sm:block",
       )}
     >
-      <div className="mx-auto flex min-h-10 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-10 w-full max-w-7xl items-center gap-2 px-4 py-1 sm:px-6 lg:px-8">
         {clean !== "/" ? (
           <Link
             href={backHref}

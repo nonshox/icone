@@ -49,7 +49,7 @@ export async function generateMetadata({
 export default function BookPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="wide" className="pt-3 sm:pt-4">
+      <PageMain width="wide" className="pt-3 sm:pt-5">
         <JsonLd
           data={{
             "@context": "https://schema.org",
@@ -60,17 +60,17 @@ export default function BookPage() {
             ],
           }}
         />
-        <div className="mb-5">
+        <div className="mb-4 sm:mb-5">
           <h1 className="page-title">
             <T k="booking.title" />
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             <T k="booking.subtitle" />
           </p>
         </div>
         <Suspense
           fallback={
-            <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-border/70 bg-card/50 text-sm text-muted-foreground backdrop-blur-md">
+            <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">
               <T k="common.loading" />
             </div>
           }
