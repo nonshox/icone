@@ -75,7 +75,7 @@ export default function BrandPage() {
         <div className="mx-auto max-w-3xl space-y-8">
           <header className="space-y-4">
             <p className="eyebrow-brand">Brend</p>
-            <h1 className="page-title text-balance">icone — bu nima?</h1>
+            <h1 className="sr-only">icone — bu nima?</h1>
             <p className="text-lg leading-relaxed text-muted-foreground">
               <strong className="text-foreground">icone</strong> nomi{" "}
               <strong className="text-foreground">“icon”</strong> (belgi, ramz) va{" "}

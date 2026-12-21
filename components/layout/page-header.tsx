@@ -24,12 +24,10 @@ export function PageHeader({
     <header
       className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}
     >
-      <div className="min-w-0 space-y-1">
-        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h1 className="page-title">{title}</h1>
-        {description ? (
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
-        ) : null}
+      <div className="sr-only">
+        {eyebrow ? <p>{eyebrow}</p> : null}
+        <h1>{title}</h1>
+        {description ? <p>{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </header>

@@ -1,46 +1,56 @@
-"use client";
+﻿"use client";
 
-import { ArrowRight, Scissors } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { T } from "@/components/i18n/t";
-import { ErrorState, LoadingRows } from "@/components/ui/app-state";
 import { buttonVariants } from "@/components/ui/button";
-import { useT } from "@/lib/i18n/use-t";
+import { api } from "@/lib/api/client";
 import { useBookingSearch } from "@/lib/api/queries";
+import { imageUrl } from "@/lib/client/files";
+import { formatPrice } from "@/lib/domain/time";
+import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
-import { ResultTile } from "@/components/book/result-card";
+import { bookingHref, publicProfileHref } from "@/lib/navigation";
 
 import { DiscoverySearch, EMPTY_DISCOVERY } from "./discovery-search";
 import { bookPath } from "./query";
 
-const SERVICES = [
-  { value: "Hair", key: "category.Hair" },
-  { value: "Beard", key: "category.Beard" },
-  { value: "Combo", key: "category.Combo" },
-  { value: "Kids", key: "category.Kids" },
-  { value: "Styling", key: "category.Styling" },
-] as const;
+const CATEGORY_KEY: Record<string, string> = {
+  Hair: "category.Hair",
+  Beard: "category.Beard",
+  Combo: "category.Combo",
+  Kids: "category.Kids",
+  Styling: "category.Styling",
+};
 
 export function DiscoveryExperience() {
   const router = useRouter();
   const t = useT();
   const [value, setValue] = useState(EMPTY_DISCOVERY);
-  const featured = useBookingSearch("/api/search?limit=3");
+  const featured = useBookingSearch("/api/search?limit=4&sort=recommended");
+  const places = useQuery({
+    queryKey: ["places-categories"],
+    queryFn: () => api<{ categories: Array<{ id: string; name: string }> }>("/api/places"),
+    staleTime: 30 * 60_000,
+  });
+
+  const categories = (places.data?.categories ?? []).map((c) => c.name).filter(Boolean);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 sm:pb-14 lg:px-8">
-      <section className="py-5 sm:py-10 lg:py-14">
+    <div className="bg-background">
+      <section className="mx-auto flex min-h-[75svh] w-full max-w-7xl flex-col justify-center px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="mx-auto max-w-3xl">
-          <p className="eyebrow-brand mb-2 text-center sm:mb-3">
+          <p className="eyebrow-brand mb-2 text-center">
             <T k="nav.barbers" />
           </p>
           <h1 className="editorial-title text-center">
             <T k="discovery.heroTitle" />
           </h1>
-          <p className="mx-auto mt-2.5 max-w-xl text-center text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-[15px]">
+          <p className="mx-auto mt-2.5 max-w-xl text-center text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
             <T k="discovery.heroSubtitle" />
           </p>
 
@@ -48,99 +58,114 @@ export function DiscoveryExperience() {
             value={value}
             onChange={(patch) => setValue((current) => ({ ...current, ...patch }))}
             onSubmit={(next) => router.push(bookPath(next))}
-            className="mx-auto mt-4 max-w-3xl sm:mt-6"
+            className="mx-auto mt-5 max-w-3xl"
           />
 
-          <nav
-            aria-label={t("discovery.browseServices")}
-            className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mt-4 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
-          >
-            {SERVICES.map(({ value, key }) => (
-              <Link
-                key={value}
-                href={`/book?service=${encodeURIComponent(value)}`}
-                className="inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/15 hover:bg-secondary hover:text-foreground"
-              >
-                <T k={key} />
-              </Link>
-            ))}
-          </nav>
+          {categories.length > 0 ? (
+            <nav
+              aria-label={t("discovery.browseServices")}
+              className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
+            >
+              {categories.map((name) => {
+                const key = CATEGORY_KEY[name];
+                return (
+                  <Link
+                    key={name}
+                    href={`/book?service=${encodeURIComponent(name)}`}
+                    className="inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/20 hover:bg-secondary hover:text-foreground"
+                  >
+                    {key ? t(key) : name}
+                  </Link>
+                );
+              })}
+            </nav>
+          ) : null}
         </div>
       </section>
 
-      <section aria-labelledby="discovery-featured" className="border-t border-border/70 pt-5 sm:pt-8">
-        <div className="flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="eyebrow mb-1.5">
-              <T k="discovery.viewAll" />
-            </p>
-            <h2
-              id="discovery-featured"
-              className="text-lg font-semibold tracking-[-0.025em] text-balance sm:text-2xl"
-            >
-              <T k="discovery.featuredTitle" />
+      <section aria-labelledby="home-recommended" className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 sm:pb-10 lg:px-8">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div>
+            <p className="eyebrow mb-1.5"><T k="landing.barbersTitle" /></p>
+            <h2 id="home-recommended" className="text-lg font-semibold tracking-[-0.02em] text-foreground sm:text-xl">
+              <T k="landing.barbersTitle" />
             </h2>
           </div>
           <Link
-            href="/book"
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            href="/book?sort=recommended"
+            className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             <T k="discovery.viewAll" />
-            <ArrowRight className="size-3.5" aria-hidden />
+            <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
 
-        <div className="mt-4">
-          {featured.isPending ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <LoadingRows count={3} rowClassName="min-h-[220px] rounded-xl" />
-            </div>
-          ) : featured.isError ? (
-            <ErrorState
-              error={featured.error}
-              fallback={t("map.loadError")}
-              onRetry={() => void featured.refetch()}
-            />
-          ) : featured.data?.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.data.slice(0, 3).map((result) => (
-                <ResultTile key={result.id} result={result} />
-              ))}
-            </div>
-          ) : (
-            <p className="py-6 text-sm text-muted-foreground">
-              <T k="search.empty" />
-            </p>
-          )}
-        </div>
-      </section>
-
-      <section className="pt-6 sm:pt-10">
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-            <div className="flex min-w-0 items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                <Scissors className="size-[18px]" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <h2 className="section-title">
-                  <T k="discovery.forBarbersTitle" />
-                </h2>
-                <p className="mt-1 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                  <T k="discovery.forBarbersBody" />
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/become-barber"
-              className={cn(buttonVariants({ size: "default" }), "w-full shrink-0 sm:w-auto")}
-            >
-              <T k="discovery.forBarbersCta" />
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
+        {featured.data?.length ? (
+          <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {featured.data.slice(0, 4).map((result) => {
+              const photo = imageUrl(result.photo || result.cover);
+              return (
+                <article
+                  key={result.id}
+                  className="min-w-[260px] flex-1 overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/20 sm:min-w-0"
+                >
+                  <Link href={publicProfileHref(result)} className="block">
+                    <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                      {photo ? (
+                        <img src={photo} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+                      ) : (
+                        <div className="grid size-full place-items-center text-sm font-medium text-muted-foreground">
+                          {result.name.slice(0, 1)}
+                        </div>
+                      )}
+                      {result.rating > 0 ? (
+                        <span className="glass-chip absolute right-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-foreground tabular-nums">
+                          <Star className="size-3 text-muted-foreground/70" aria-hidden />
+                          {result.rating.toFixed(1)}
+                        </span>
+                      ) : null}
+                    </div>
+                  </Link>
+                  <div className="p-3">
+                    <Link href={publicProfileHref(result)} className="block truncate text-sm font-semibold text-foreground hover:underline">
+                      {result.name}
+                    </Link>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {[result.subtitle, result.city].filter(Boolean).join(" · ") || t("search.empty")}
+                    </p>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="text-sm font-medium tabular-nums text-foreground">
+                        {result.price > 0 ? formatPrice(result.price) : <span className="text-xs font-normal text-muted-foreground">{t("common.book")}</span>}
+                      </span>
+                      <Link
+                        href={bookingHref(result)}
+                        className={cn(buttonVariants({ size: "sm" }), "h-8 px-3 text-xs")}
+                      >
+                        {t("common.book")}
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-        </div>
+        ) : featured.isPending ? (
+          <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="min-w-[260px] flex-1 overflow-hidden rounded-2xl border border-border bg-card sm:min-w-0">
+                <div className="aspect-[4/3] animate-pulse bg-muted/50" />
+                <div className="space-y-2 p-3">
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-muted/50" />
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-muted/40" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : null}
       </section>
     </div>
   );
 }
+
+
+

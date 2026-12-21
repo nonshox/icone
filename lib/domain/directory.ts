@@ -2,6 +2,7 @@ import "server-only";
 
 import { Query } from "node-appwrite";
 
+import { TABLES } from "@/lib/appwrite/db";
 import { bool, getMany, list, num, str, type Row } from "./crud";
 import type { Place } from "./types";
 import { UZ_PLACES, staticPlaces, staticPlacesByParent, staticRegions } from "./uz-places";
@@ -190,12 +191,39 @@ export async function placeLabel(id: string): Promise<{ city: string; district: 
 export type Category = { id: string; name: string };
 
 export async function loadCategories(): Promise<Category[]> {
-  const rows = await list("categories", [
-    Query.equal("active", true),
-    Query.orderAsc("name"),
-    Query.limit(50),
-  ]);
-  return rows.map((row) => ({ id: row.$id, name: str(row.name) })).filter((row) => row.name);
+  try {
+    const rows = await list("categories", [
+      Query.equal("active", true),
+      Query.orderAsc("name"),
+      Query.limit(50),
+    ]);
+    const mapped = rows.map((row) => ({ id: row.$id, name: str(row.name) })).filter((row) => row.name);
+    if (mapped.length > 0) return mapped;
+  } catch {
+    try {
+      const rows = await list("categories", [Query.orderAsc("name"), Query.limit(50)]);
+      const mapped = rows.map((row) => ({ id: row.$id, name: str(row.name) })).filter((row) => row.name);
+      if (mapped.length > 0) return mapped;
+    } catch {
+      // fall through to services-derived categories
+    }
+  }
+
+  // Derive from real services in DB when the categories table is empty/missing.
+  try {
+    const rows = await list(TABLES.services, [Query.equal("active", true), Query.limit(200)]);
+    const seen = new Set<string>();
+    const out: Category[] = [];
+    for (const row of rows) {
+      const name = str(row.category).trim();
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      out.push({ id: name.toLowerCase(), name });
+    }
+    return out;
+  } catch {
+    return [];
+  }
 }
 
 /* ------------------------------------------------------------- formatting */

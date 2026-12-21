@@ -27,7 +27,7 @@ export default function LegalPage() {
         }}
       />
       <PageMain width="narrow">
-        <h1 className="page-title">Legal</h1>
+        <h1 className="sr-only">Legal</h1>
         <p className="mt-3 text-sm text-muted-foreground">ICONE qoidalari va maxfiylik siyosati.</p>
         <div className="mt-6 space-y-3">
           <div className="rounded-2xl border border-border bg-card p-5">

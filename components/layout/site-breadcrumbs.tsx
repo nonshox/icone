@@ -115,7 +115,7 @@ export function SiteBreadcrumbs({ bareOnly = false }: { bareOnly?: boolean }) {
   const crumbs = buildCrumbs(pathname, t);
   const clean = pathname.split("?")[0].replace(/\/+$/, "") || "/";
   // The home page is the root: no breadcrumb bar there.
-  if (clean === "/") return null;
+  if (clean === "/" || clean === "/book") return null;
   const isBareRoute = clean === "/sign-in" || clean === "/start";
   if (bareOnly !== isBareRoute) return null;
   const backHref = [...crumbs.slice(0, -1)].reverse().find((crumb) => crumb.href)?.href ?? "/";

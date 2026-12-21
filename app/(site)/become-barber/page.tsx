@@ -64,7 +64,7 @@ export default function BecomeBarberPage() {
           }}
         />
         <div className="flex items-center justify-between gap-3">
-          <h1 className="page-title">
+          <h1 className="sr-only">
             <T k="apply.title" />
           </h1>
           <Suspense fallback={null}>

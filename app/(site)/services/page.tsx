@@ -63,7 +63,7 @@ export default function ServicesPage() {
           <p className="eyebrow-brand">
             <T k="services.eyebrow" />
           </p>
-          <h1 className="page-title">
+          <h1 className="sr-only">
             <T k="services.title" />
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">

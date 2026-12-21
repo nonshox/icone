@@ -67,7 +67,7 @@ export default function BlogsPage() {
           <p className="eyebrow-brand">
             <T k="blog.eyebrow" />
           </p>
-          <h1 className="page-title">
+          <h1 className="sr-only">
             <T k="blog.title" />
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">

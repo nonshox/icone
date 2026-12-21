@@ -104,7 +104,7 @@ async function PortfolioContent({ params }: Props) {
     <>
       <JsonLd data={jsonLd} />
       <p className="eyebrow">{barber.name}</p>
-      <h1 className="page-title">Portfolio</h1>
+      <h1 className="sr-only">Portfolio</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {barber.name} · {barber.city || "Toshkent"}
       </p>

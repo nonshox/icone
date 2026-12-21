@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Check, CheckCheck, Inbox } from "lucide-react";
 import Link from "next/link";
@@ -74,7 +74,7 @@ export function NotificationsView() {
             type="button"
             variant="outline"
             size="sm"
-            className="h-9 rounded-xl"
+            className="h-9"
             disabled={mark.isPending || unread === 0}
             onClick={markAll}
           >
@@ -106,7 +106,7 @@ export function NotificationsView() {
             );
             return (
               <li key={item.id}>
-                <Card size="sm" className={item.state === "new" ? "border-l-2 border-l-brand" : ""}>
+                <Card size="sm" className={item.state === "new" ? "border-primary/20 bg-primary/[0.02]" : ""}>
                   <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -129,7 +129,7 @@ export function NotificationsView() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="h-9 rounded-xl"
+                        className="h-9"
                         disabled={mark.isPending}
                         onClick={() => markOne(item.id)}
                       >
@@ -164,3 +164,4 @@ export function NotificationsView() {
     </div>
   );
 }
+

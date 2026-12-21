@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ export function PageMain({
       id={id}
       className={cn(
         // The mobile dock already reserves its own clearance in the site layout.
-        "mx-auto w-full flex-1 px-4 pt-4 pb-6 sm:px-6 sm:pt-6 sm:pb-12 lg:px-8",
+        "mx-auto w-full flex-1 px-4 pt-3 pb-5 sm:px-6 sm:pt-5 sm:pb-8 lg:px-8",
         widths[width],
         className,
       )}
@@ -37,3 +37,4 @@ export function PageMain({
     </main>
   );
 }
+

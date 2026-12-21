@@ -130,7 +130,7 @@ export default async function ServicePage({ params }: Props) {
           <p className="eyebrow-brand">
             <T k="services.eyebrow" />
           </p>
-          <h1 className="page-title">{name}</h1>
+          <h1 className="sr-only">{name}</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">{service.intro}</p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Link href={bookingHref} className={cn(buttonVariants(), "rounded-xl")}>

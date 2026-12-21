@@ -46,7 +46,7 @@ export default function FeatureForBarbersPage() {
       <PageMain width="default" className="py-8 sm:py-12">
         <div className="mx-auto max-w-3xl space-y-6">
           <p className="eyebrow-brand">Imkoniyat</p>
-          <h1 className="page-title text-balance">Sartaroshlar uchun ish paneli</h1>
+          <h1 className="sr-only">Sartaroshlar uchun ish paneli</h1>
           <p className="text-muted-foreground leading-relaxed">
             icone sartaroshga o‘z ishini raqamli boshqarishga yordam beradi: ish kunlari va
             soatlarini sozlash, xizmatlar va narxlarni qo‘shish, mijozlar bazasini yuritish hamda

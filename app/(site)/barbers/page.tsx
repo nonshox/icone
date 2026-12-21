@@ -56,7 +56,7 @@ export default async function BarbersIndexPage() {
       />
       <PageMain width="wide">
         <p className="eyebrow-brand">ICONE</p>
-        <h1 className="page-title text-balance">
+        <h1 className="sr-only">
           <T k="nav.barbers" />
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">

@@ -35,7 +35,7 @@ export default function NotificationsPage() {
   return (
     <div className="flex flex-1 flex-col">
       <PageMain width="narrow">
-        <h1 className="page-title">
+        <h1 className="sr-only">
           <T k="nav.inbox" />
         </h1>
 

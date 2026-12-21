@@ -87,7 +87,7 @@ export default function SupportPage() {
           <p className="eyebrow-brand">
             <T k="support.eyebrow" />
           </p>
-          <h1 className="page-title">
+          <h1 className="sr-only">
             <T k="support.title" />
           </h1>
         </div>

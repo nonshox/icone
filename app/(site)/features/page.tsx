@@ -101,7 +101,7 @@ export default function FeaturesPage() {
         <div className="mx-auto max-w-4xl space-y-8">
           <header className="space-y-4">
             <p className="eyebrow-brand">Imkoniyatlar</p>
-            <h1 className="page-title text-balance">icone nima taklif qiladi</h1>
+            <h1 className="sr-only">icone nima taklif qiladi</h1>
             <p className="max-w-2xl text-muted-foreground">
               icone — O‘zbekiston uchun yaratilgan mahalliy bron platformasi. Hozircha asosiy qamrov
               Toshkent, boshqa shaharlar sartarosh paydo bo‘lganda qo‘shiladi. Interfeys{" "}

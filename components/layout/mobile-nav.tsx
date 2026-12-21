@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
@@ -16,49 +16,31 @@ import { effectiveContext } from "@/lib/workspace";
 import { NavChildrenMenu } from "./nav-children-menu";
 import { NAV_ICONS, type NavIcon } from "./nav-icons";
 
-/**
- * One tab's icon and label.
- *
- * `accent` marks the booking destination (primary-colored icon), but the
- * filled pill is reserved for the active route: previously the book tab was
- * always filled and read as permanently selected.
- */
 function TabContent({
   icon: Icon,
   label,
   active,
-  accent = false,
 }: {
   icon: NavIcon;
   label: string;
   active: boolean;
-  accent?: boolean;
 }) {
   return (
-    <>
+    <span className="inline-flex min-w-0 items-center justify-center gap-0.5 px-0.5">
+      <Icon
+        className={cn("size-[18px] shrink-0 transition-colors duration-200", active ? "text-primary" : "text-muted-foreground")}
+        strokeWidth={active ? 2.2 : 1.8}
+        aria-hidden
+      />
       <span
         className={cn(
-          "grid size-7 place-items-center rounded-lg transition-[background-color,color] duration-200",
-          active
-            ? accent
-              ? "bg-primary text-primary-foreground"
-              : "bg-secondary text-foreground"
-            : accent
-              ? "text-primary"
-              : "text-muted-foreground",
-        )}
-      >
-        <Icon className="size-[18px]" strokeWidth={active ? 2.1 : 1.85} aria-hidden />
-      </span>
-      <span
-        className={cn(
-          "min-w-0 max-w-full truncate text-[10px] leading-none tracking-[0.01em]",
-          active ? "font-semibold text-foreground" : "font-medium text-muted-foreground",
+          "min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[10px] leading-none tracking-[0.01em] transition-[max-width,opacity,color] duration-200",
+          active ? "max-w-[3.75rem] font-semibold text-primary opacity-100" : "max-w-0 opacity-0",
         )}
       >
         {label}
       </span>
-    </>
+    </span>
   );
 }
 
@@ -77,20 +59,31 @@ function MobileNavInner() {
   if (mobile.length === 0) return null;
 
   const moreActive = more.some((item) => isNavItemActive(pathname, item));
+  const mobileActiveIndex = mobile.findIndex((item) => isNavItemActive(pathname, item));
+  const activeIndex = moreActive ? mobile.length : mobileActiveIndex;
+  const hasActive = activeIndex >= 0;
+  const itemsCount = mobile.length + (more.length > 0 ? 1 : 0);
 
-  const tabClass = (active: boolean) =>
-    cn(
-      "group/tab relative flex h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-center transition-[color,transform] duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]",
-      active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-    );
+  const tabClass =
+    "group/tab relative z-10 flex h-9 min-w-0 flex-1 items-center justify-center rounded-full px-0.5 text-center transition-transform duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]";
 
   return (
     <>
       <nav
         aria-label={t("nav.main")}
-        className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className="glass-dock mx-auto flex max-w-[28rem] items-stretch gap-0.5 rounded-2xl p-1">
+        <div className="glass-dock relative mx-auto flex max-w-[25rem] items-center gap-px rounded-full p-1">
+          {hasActive ? (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-1.5 left-1.5 rounded-full bg-primary/10 ring-1 ring-primary/10 transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+              style={{
+                width: `calc((100% - 0.75rem - ${(itemsCount - 1) * 0.25}rem) / ${itemsCount})`,
+                transform: `translateX(calc(${activeIndex * 100}% + ${activeIndex * 0.25}rem))`,
+              }}
+            />
+          ) : null}
           {mobile.map((item) => {
             const Icon = NAV_ICONS[item.key] ?? NAV_ICONS.home;
             const active = isNavItemActive(pathname, item);
@@ -104,7 +97,7 @@ function MobileNavInner() {
                   align="center"
                   side="top"
                   showLabel
-                  triggerClassName={tabClass(active)}
+                  triggerClassName={tabClass}
                 />
               );
             }
@@ -118,14 +111,9 @@ function MobileNavInner() {
                 aria-label={t(item.labelKey)}
                 title={t(item.labelKey)}
                 aria-current={active ? "page" : undefined}
-                className={tabClass(active)}
+                className={tabClass}
               >
-                <TabContent
-                  icon={Icon}
-                  label={t(item.labelKey)}
-                  active={active}
-                  accent={item.key === "book"}
-                />
+                <TabContent icon={Icon} label={t(item.labelKey)} active={active} />
               </Link>
             );
           })}
@@ -140,23 +128,22 @@ function MobileNavInner() {
               aria-label={t("nav.more")}
               aria-haspopup="dialog"
               aria-expanded={moreOpen}
-              className={tabClass(moreActive)}
+              className={tabClass}
             >
-              <span
-                className={cn(
-                  "grid size-7 place-items-center rounded-lg transition-colors",
-                  moreActive ? "bg-secondary text-secondary-foreground" : "text-muted-foreground",
-                )}
-              >
-                <MoreHorizontal className="size-[18px]" strokeWidth={moreActive ? 2.1 : 1.9} aria-hidden />
-              </span>
-              <span
-                className={cn(
-                  "min-w-0 max-w-full truncate text-[10px] leading-none tracking-[0.01em]",
-                  moreActive ? "font-semibold text-foreground" : "font-medium text-muted-foreground",
-                )}
-              >
-                {t("nav.more")}
+              <span className="inline-flex min-w-0 items-center justify-center gap-0.5 px-0.5">
+                <MoreHorizontal
+                  className={cn("size-[18px] shrink-0 transition-colors duration-200", moreActive ? "text-primary" : "text-muted-foreground")}
+                  strokeWidth={moreActive ? 2.2 : 1.8}
+                  aria-hidden
+                />
+                <span
+                  className={cn(
+                    "min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[10px] leading-none tracking-[0.01em] transition-[max-width,opacity,color] duration-200",
+                    moreActive ? "max-w-[3.75rem] font-semibold text-primary opacity-100" : "max-w-0 opacity-0",
+                  )}
+                >
+                  {t("nav.more")}
+                </span>
               </span>
             </button>
           ) : null}
@@ -185,7 +172,7 @@ function MobileNavInner() {
                       className={cn(
                         "flex min-h-10 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
                         active
-                          ? "bg-secondary font-medium text-secondary-foreground"
+                          ? "bg-primary/10 font-medium text-primary"
                           : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground",
                       )}
                     >
@@ -210,3 +197,5 @@ export function MobileNav() {
     </Suspense>
   );
 }
+
+

@@ -47,7 +47,7 @@ export default function ForBarbersSeoPage() {
       <PageMain width="default" className="py-8 sm:py-12">
         <div className="mx-auto max-w-3xl space-y-6">
           <p className="eyebrow-brand">Sartaroshlar uchun</p>
-          <h1 className="page-title text-balance">icone bilan daromadingizni oshiring</h1>
+          <h1 className="sr-only">icone bilan daromadingizni oshiring</h1>
           <p className="text-muted-foreground leading-relaxed">
             icone — O‘zbekistonda yaratilgan sartarosh bron platformasi. Online yozilish orqali
             bo‘sh vaqtlarni kamaytiring, mijozlar sizni osongina topsin va kunlik bandlikni

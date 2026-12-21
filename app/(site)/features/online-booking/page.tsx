@@ -46,7 +46,7 @@ export default function FeatureOnlineBookingPage() {
       <PageMain width="default" className="py-8 sm:py-12">
         <div className="mx-auto max-w-3xl space-y-6">
           <p className="eyebrow-brand">Imkoniyat</p>
-          <h1 className="page-title text-balance">Onlayn sartarosh bron qilish</h1>
+          <h1 className="sr-only">Onlayn sartarosh bron qilish</h1>
           <p className="text-muted-foreground leading-relaxed">
             icone’da mijozlar Toshkentdagi sartaroshlarni ko‘radi, xizmat narxi va davomiyligini
             solishtiradi, bo‘sh vaqtlarni real vaqtda ko‘rib bron qiladi. Ro‘yxatdan o‘tish jarayoni

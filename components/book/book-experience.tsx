@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { MapPin, Scissors, SlidersHorizontal, Star, X } from "lucide-react";
+import { Map as MapIcon, MapPin, Scissors, SlidersHorizontal, Star, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -10,6 +10,13 @@ import { EmptyState, ErrorState, LoadingRows } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Sheet,
   SheetClose,
@@ -114,7 +121,7 @@ const CATEGORY_KEYS: Record<string, string> = {
 /**
  * /book is the one place to search, compare and book. It owns the URL as the
  * source of truth for discovery filters and the draft target: the home screen,
- * `/book?…` deep links and the sign-in round trip all arrive here with the
+ * `/book?â€¦` deep links and the sign-in round trip all arrive here with the
  * same grammar, documented in docs/API.md.
  */
 export function BookExperience() {
@@ -148,10 +155,9 @@ export function BookExperience() {
     lng: lngParam || undefined,
   };
 
-  // Results first on phones: the list is the fast path, the map is one tap away.
-  // Desktop keeps both side by side (CSS, not a JS breakpoint, so SSR matches).
+  // Map is the default view.
   const [mapChoice, setMapChoice] = useState<boolean | null>(null);
-  const showMap = mapChoice ?? false;
+  const showMap = mapChoice ?? true;
 
   // Debounce the price input; selection filters write immediately.
   useEffect(() => {
@@ -396,7 +402,7 @@ export function BookExperience() {
   const chips: Array<{ id: string; label: string; clear: () => void }> = [];
   const chip = (id: string, label: string, clear: () => void) => chips.push({ id, label, clear });
   if (params.get("maxPrice")) {
-    chip("price", `${t("common.price")} ≤ ${formatPrice(Number(params.get("maxPrice")))}`, () => {
+    chip("price", `${t("common.price")} â‰¤ ${formatPrice(Number(params.get("maxPrice")))}`, () => {
       setMaxPriceDraft(null);
       patchParams({ maxPrice: null });
     });
@@ -407,94 +413,86 @@ export function BookExperience() {
   if (appliedBounds) {
     chip("area", t("map.searchThisArea"), () => clearArea());
   }
-  if (sort !== "recommended") {
-    chip("sort", t(`map.sort.${sort}`), () => patchParams({ sort: null }));
-  }
+
 
   return (
     <>
       <DraftSync />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <div className="min-w-0 space-y-3">
-          <DiscoverySearch
-            value={smartValue}
-            onChange={applyDiscovery}
-            live
-            onSubmit={() =>
-              document.getElementById("book-results")?.scrollIntoView({ behavior: "smooth" })
-            }
-          />
+      <div
+        className={
+          showMap
+            ? "grid"
+            : "flex h-[calc(100dvh-3.5rem-4.25rem-env(safe-area-inset-bottom)-1px)] flex-col gap-2 overflow-hidden px-3 pt-2.5 sm:px-6 sm:pt-3 md:h-[calc(100dvh-3.5rem-1px)] lg:px-8"
+        }
+      >
+        <div className={showMap ? "min-w-0" : "flex min-h-0 min-w-0 flex-1 flex-col gap-2"}>
+          {!showMap ? (
+            <DiscoverySearch
+              value={smartValue}
+              onChange={applyDiscovery}
+              live
+              onSubmit={() =>
+                document.getElementById("book-results")?.scrollIntoView({ behavior: "smooth" })
+              }
+            />
+          ) : null}
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Button
-              type="button"
-              size="sm"
-              variant={chips.length > 0 ? "secondary" : "outline"}
-              aria-label={t("map.filters").replace("{n}", String(chips.length))}
-              onClick={() => {
-                haptic("light");
-                setFiltersOpen(true);
-              }}
-              className="h-9 gap-1.5 rounded-full border-border/70 bg-card/60 px-3 text-xs backdrop-blur-md sm:h-8 sm:px-2.5"
-            >
-              <SlidersHorizontal className="size-3.5" aria-hidden />
-              {t("map.filters").replace("{n}", String(chips.length))}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={params.get("open") === "1" ? "secondary" : "outline"}
-              aria-pressed={params.get("open") === "1"}
-              onClick={() => {
-                haptic("light");
-                patchParams({ open: params.get("open") === "1" ? null : "1" });
-              }}
-              className="h-9 rounded-full border-border/70 bg-card/60 px-3 text-xs backdrop-blur-md sm:h-8 sm:px-2.5"
-            >
-              <T k="map.openNow" />
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={showMap ? "secondary" : "outline"}
-              onClick={() => {
-                haptic("light");
-                setMapChoice(!showMap);
-              }}
-              className="h-9 rounded-full border-border/70 bg-card/60 px-3 text-xs backdrop-blur-md sm:h-8 sm:px-2.5 lg:hidden"
-            >
-              <T k={showMap ? "map.hideMap" : "map.showMap"} />
-            </Button>
-          </div>
-
-          {/* Quick sort stays one tap away on phones instead of hiding in Filters. */}
-          <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
-            {SORTS.map((key) => {
-              const active = sort === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    haptic("light");
-                    patchParams({ sort: key === "recommended" ? null : key });
-                  }}
-                  className={cn(
-                    "h-9 shrink-0 rounded-full border px-3 text-xs backdrop-blur-md transition-colors sm:h-8",
-                    active
-                      ? "border-primary/30 bg-primary/[0.08] font-medium text-primary"
-                      : "border-border/70 bg-card/60 text-muted-foreground hover:bg-card hover:text-foreground",
-                  )}
+                    {!showMap ? (
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                size="sm"
+                variant={chips.length > 0 ? "secondary" : "outline"}
+                aria-label={t("map.filters").replace("{n}", String(chips.length))}
+                onClick={() => {
+                  haptic("light");
+                  setFiltersOpen(true);
+                }}
+                className="relative h-8 w-8 shrink-0 rounded-full border-border/70 bg-card/60 p-0 backdrop-blur-md"
+              >
+                <SlidersHorizontal className="size-4" aria-hidden />
+                {chips.length > 0 ? (
+                  <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-primary text-[9px] font-semibold text-primary-foreground">
+                    {chips.length}
+                  </span>
+                ) : null}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label={t("map.showMap")}
+                onClick={() => {
+                  haptic("light");
+                  setMapChoice(true);
+                }}
+                className="h-8 w-8 shrink-0 rounded-full border-border/70 bg-card/60 p-0 backdrop-blur-md"
+              >
+                <MapIcon className="size-4" aria-hidden />
+              </Button>
+              <Select
+                value={sort}
+                onValueChange={(v) => v && patchParams({ sort: v === "recommended" ? null : v })}
+              >
+                <SelectTrigger
+                  size="sm"
+                  aria-label={t("map.sort")}
+                  className="h-8 min-w-0 flex-1 rounded-full border-border/70 bg-card/60 text-xs backdrop-blur-md"
                 >
-                  {t(`map.sort.${key}`)}
-                </button>
-              );
-            })}
-          </div>
-
-          <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
+                  <SelectValue>{t(`map.sort.${sort}`)}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {SORTS.map((key) => (
+                    <SelectItem key={key} value={key}>
+                      {t(`map.sort.${key}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+<Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
             <DialogContent className="max-w-[480px]">
               <DialogHeader>
                 <div className="min-w-0">
@@ -591,29 +589,6 @@ export function BookExperience() {
                     ))}
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>
-                    <T k="map.sort" />
-                  </Label>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {SORTS.map((key) => (
-                      <button
-                        key={key}
-                        type="button"
-                        aria-pressed={sort === key}
-                        onClick={() => patchParams({ sort: key === "recommended" ? null : key })}
-                        className={cn(
-                          "rounded-lg border px-3 py-2 text-left text-sm transition-colors",
-                          sort === key
-                            ? "border-primary bg-primary/5 font-medium text-primary"
-                            : "border-border hover:bg-muted",
-                        )}
-                      >
-                        {t(`map.sort.${key}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
                 <label className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5 text-sm">
                   <span>
                     <T k="map.openNow" />
@@ -637,7 +612,7 @@ export function BookExperience() {
             </DialogContent>
           </Dialog>
 
-          {chips.length > 0 ? (
+          {!showMap && chips.length > 0 ? (
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5" aria-live="polite">
               {chips.map((item) => (
                 <Button
@@ -665,21 +640,30 @@ export function BookExperience() {
             </div>
           ) : null}
 
-          <div id="book-results" className="scroll-mt-20 space-y-3">
-            {resultsQuery.isLoading ? (
-              <span aria-hidden className="block h-6 w-28 animate-pulse rounded-full bg-muted" />
-            ) : (
-              <p
-                aria-live="polite"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur-md tabular-nums"
-              >
-                <span className="size-1.5 rounded-full bg-primary/70" aria-hidden />
-                {t("map.resultsFound").replace("{n}", String(results.length))}
-              </p>
-            )}
+          <div
+            id="book-results"
+            className={
+              showMap
+                ? "scroll-mt-20"
+                : "scroll-mt-20 min-h-0 flex-1 space-y-2.5 overflow-y-auto pb-4"
+            }
+          >
+            {!showMap ? (
+              resultsQuery.isLoading ? (
+                <span aria-hidden className="block h-6 w-28 animate-pulse rounded-full bg-muted" />
+              ) : (
+                <p
+                  aria-live="polite"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur-md tabular-nums"
+                >
+                  <span className="size-1.5 rounded-full bg-primary/70" aria-hidden />
+                  {t("map.resultsFound").replace("{n}", String(results.length))}
+                </p>
+              )
+            ) : null}
 
             {showMap ? (
-              <div className="lg:hidden">
+              <div className="relative">
                 <MapCanvas
                   center={mapCenter}
                   points={mapPoints}
@@ -695,12 +679,26 @@ export function BookExperience() {
                     const row = results.find((r) => r.id === point.id);
                     if (row) openBooking(row);
                   }}
-                  className="h-[calc(100dvh-15rem)] min-h-[340px] rounded-2xl border-0 soft-shadow"
+                  className="h-[calc(100dvh-3.5rem-4.25rem-env(safe-area-inset-bottom)-1px)] min-h-[320px] w-full rounded-none border-0 soft-shadow md:h-[calc(100dvh-3.5rem-1px)]"
                 />
+                <div className="absolute inset-x-0 top-3 z-10 flex justify-center">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      haptic("light");
+                      setMapChoice(false);
+                    }}
+                    className="h-9 rounded-full border border-border bg-card/95 px-4 text-xs font-medium shadow-sm backdrop-blur-md"
+                  >
+                    <T k="map.showList" />
+                  </Button>
+                </div>
               </div>
             ) : null}
 
-            <div className={showMap ? "hidden lg:block" : ""}>
+            <div className={showMap ? "hidden" : ""}>
               {resultsQuery.isLoading ? (
                 <LoadingRows className="min-h-[180px]" />
               ) : resultsQuery.isError ? (
@@ -738,40 +736,6 @@ export function BookExperience() {
           </div>
         </div>
 
-        <div className="hidden lg:block">
-          <div className="sticky top-20">
-            {mapPoints.length === 0 ? (
-              <div className="grid aspect-square max-h-[calc(100dvh-8rem)] min-h-[420px] w-full place-items-center rounded-2xl border border-border/70 bg-card/50 px-6 text-center backdrop-blur-md">
-                <div>
-                  <p className="text-sm font-medium">
-                    <T k="search.noMapTitle" />
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    <T k="search.noMapBody" />
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <MapCanvas
-                center={mapCenter}
-                points={mapPoints}
-                selected={selectedPoint}
-                onSelect={(id) => setSelectedPoint(id)}
-                onDeselect={() => setSelectedPoint(null)}
-                onMove={setPendingBounds}
-                onSearchArea={applySearchArea}
-                canSearchArea={canSearchArea}
-                searchAreaActive={Boolean(appliedBounds)}
-                onLocate={locateMe}
-                onBook={(point) => {
-                  const row = results.find((r) => r.id === point.id);
-                  if (row) openBooking(row);
-                }}
-                className="aspect-square h-auto max-h-[calc(100dvh-8rem)] min-h-[420px] w-full rounded-2xl soft-shadow"
-              />
-            )}
-          </div>
-        </div>
       </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
@@ -841,3 +805,11 @@ export function BookExperience() {
     </>
   );
 }
+
+
+
+
+
+
+
+

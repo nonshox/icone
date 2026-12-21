@@ -51,7 +51,7 @@ export default function ForBarbersIncomePage() {
       <PageMain width="default" className="py-8 sm:py-12">
         <div className="mx-auto max-w-3xl space-y-6">
           <p className="eyebrow-brand">Sartaroshlar uchun</p>
-          <h1 className="page-title text-balance">Online bron bilan daromadni oshiring</h1>
+          <h1 className="sr-only">Online bron bilan daromadni oshiring</h1>
           <p className="text-muted-foreground leading-relaxed">
             icone orqali mijozlar sizni 24/7 topadi va yoziladi. Qo‘lda yozib olish va
             kechiktirilgan javoblar o‘rniga aniq jadval va avtomatlashtirilgan oqim — bu bo‘sh

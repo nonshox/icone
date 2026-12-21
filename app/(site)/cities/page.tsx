@@ -67,7 +67,7 @@ export default function CitiesIndexPage() {
         <div className="mx-auto max-w-4xl space-y-8">
           <div className="space-y-4">
             <p className="eyebrow-brand">icone — O‘zbekiston</p>
-            <h1 className="page-title text-balance">Shaharlar bo‘yicha sartaroshga yozilish</h1>
+            <h1 className="sr-only">Shaharlar bo‘yicha sartaroshga yozilish</h1>
             <p className="max-w-2xl text-muted-foreground">
               icone O‘zbekistonda ishlaydi. Quyidagi shaharlardan birini tanlang va sartaroshlarni
               ko‘rib, onlayn yoziling. Platforma{" "}

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { BookExperience } from "@/components/book/book-experience";
@@ -49,7 +49,7 @@ export async function generateMetadata({
 export default function BookPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <PageMain width="wide" className="pt-3 sm:pt-5">
+      <PageMain width="wide" className="p-0 sm:p-0 lg:p-0">
         <JsonLd
           data={{
             "@context": "https://schema.org",
@@ -60,14 +60,7 @@ export default function BookPage() {
             ],
           }}
         />
-        <div className="mb-4 sm:mb-5">
-          <h1 className="page-title">
-            <T k="booking.title" />
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            <T k="booking.subtitle" />
-          </p>
-        </div>
+        <h1 className="sr-only"><T k="booking.title" /></h1>
         <Suspense
           fallback={
             <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">
@@ -81,3 +74,5 @@ export default function BookPage() {
     </div>
   );
 }
+
+

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, MapPin, Scissors, Search, X } from "lucide-react";
@@ -203,12 +203,12 @@ export function DiscoverySearch({
         onSubmit?.({ ...value, q: query });
       }}
       className={cn(
-        "relative flex flex-col gap-0.5 rounded-2xl border border-border bg-card p-1.5 shadow-sm transition-colors focus-within:border-foreground/15 sm:flex-row sm:items-center sm:gap-1",
+        "relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-0.5 rounded-2xl border border-border bg-card p-1 shadow-sm transition-colors focus-within:border-primary/30 sm:flex sm:flex-row sm:items-center sm:gap-1",
         className,
       )}
     >
       {/* What */}
-      <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 transition-colors focus-within:bg-muted/50">
+      <div className="col-start-1 row-start-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 transition-colors focus-within:bg-muted/50">
         <Scissors className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <Input
           type="search"
@@ -217,7 +217,7 @@ export function DiscoverySearch({
           placeholder={t("discovery.servicePlaceholder")}
           aria-label={t("discovery.searchLabel")}
           enterKeyHint="search"
-          className="h-10 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+          className="h-8 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0 sm:h-9"
         />
       </div>
 
@@ -226,7 +226,7 @@ export function DiscoverySearch({
       {/* Where */}
       <div
         ref={whereRef}
-        className="relative flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 transition-colors focus-within:bg-muted/50"
+        className="relative col-start-1 row-start-2 flex min-w-0 flex-1 items-center gap-2 rounded-full bg-muted/50 px-2.5 transition-colors focus-within:bg-muted sm:row-start-1 sm:gap-2.5 sm:bg-transparent sm:px-3"
       >
         <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <Input
@@ -251,7 +251,7 @@ export function DiscoverySearch({
           aria-label={t("location.regionLabel")}
           autoComplete="off"
           enterKeyHint="done"
-          className="h-10 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+          className="h-8 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0 sm:h-9"
         />
 
         {suggestionsOpen ? (
@@ -303,12 +303,12 @@ export function DiscoverySearch({
       <span aria-hidden className="mx-0.5 hidden h-6 w-px bg-border sm:block" />
 
       {/* When */}
-      <div className="flex min-w-0 flex-1 items-center rounded-xl px-2 transition-colors focus-within:bg-muted/50 sm:px-3">
+      <div className="col-start-2 row-start-2 flex min-w-0 flex-1 items-center rounded-full bg-muted/50 px-1.5 transition-colors focus-within:bg-muted sm:row-start-1 sm:bg-transparent sm:px-3">
         <DatePicker
           value={value.date}
           onChange={(date) => onChange({ date })}
           placeholder={t("discovery.anyDate")}
-          className="h-10 w-full justify-start border-0 bg-transparent px-0 text-sm shadow-none hover:bg-transparent"
+          className="h-8 w-full justify-start border-0 bg-transparent px-0 text-sm shadow-none hover:bg-transparent sm:h-9"
         />
         {value.date ? (
           <Button
@@ -327,11 +327,13 @@ export function DiscoverySearch({
       <Button
         type="submit"
         aria-label={t("common.search")}
-        className="h-10 w-full shrink-0 gap-2 rounded-xl px-4 sm:w-auto sm:min-w-[6.5rem]"
+        className="col-start-2 row-start-1 h-8 shrink-0 gap-1.5 self-center rounded-full px-3 sm:row-start-1 sm:h-9 sm:min-w-[6rem] sm:px-4"
       >
         <Search className="size-4" aria-hidden />
-        <span className="text-sm font-medium">{t("common.search")}</span>
+        <span className="text-xs font-medium sm:text-sm">{t("common.search")}</span>
       </Button>
     </form>
   );
 }
+
+

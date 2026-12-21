@@ -99,7 +99,7 @@ export default function SitemapPage() {
         <div className="mx-auto max-w-4xl space-y-8">
           <header className="space-y-3">
             <p className="eyebrow-brand">icone</p>
-            <h1 className="page-title text-balance">Sayt xaritasi</h1>
+            <h1 className="sr-only">Sayt xaritasi</h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
               Barcha ommaviy sahifalar bir joyda. Qidiruv tizimlari uchun mashina o‘qiydigan
               versiya:{" "}

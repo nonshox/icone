@@ -93,7 +93,7 @@ export default function AboutPage() {
           <p className="eyebrow-brand">
             <T k="about.eyebrow" />
           </p>
-          <h1 className="page-title text-balance">
+          <h1 className="sr-only">
             <T k="about.hero.title" />
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">

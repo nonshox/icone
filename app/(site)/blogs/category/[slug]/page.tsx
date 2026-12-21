@@ -54,7 +54,7 @@ export default async function BlogCategoryPage({ params }: Props) {
       <PageMain width="wide">
         <div className="max-w-3xl space-y-3">
           <p className="eyebrow-brand">icone</p>
-          <h1 className="page-title">{label}</h1>
+          <h1 className="sr-only">{label}</h1>
           <p className="text-sm text-muted-foreground">
             {label} bo‘yicha maqolalar.{" "}
             <Link href="/blogs" className="font-medium text-brand-strong hover:underline">

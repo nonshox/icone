@@ -46,7 +46,7 @@ export default function FeatureMultiLanguagePage() {
       <PageMain width="default" className="py-8 sm:py-12">
         <div className="mx-auto max-w-3xl space-y-6">
           <p className="eyebrow-brand">Imkoniyat</p>
-          <h1 className="page-title text-balance">Uch tilda ishlash: o‘zbek, rus, ingliz</h1>
+          <h1 className="sr-only">Uch tilda ishlash: o‘zbek, rus, ingliz</h1>
           <p className="text-muted-foreground leading-relaxed">
             icone foydalanuvchilarga qulay bo‘lishi uchun interfeys uch tilda tarjima qilingan.
             Tilni sayt menyusidagi til tanlovidan o‘zgartirishingiz mumkin; tanlangan til keyingi

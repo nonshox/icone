@@ -90,7 +90,7 @@ export default async function CityPage({ params }: Props) {
       <PageMain width="default" className="py-8 sm:py-12">
         <div className="mx-auto max-w-3xl space-y-6">
           <p className="eyebrow-brand">icone — O‘zbekiston</p>
-          <h1 className="page-title text-balance">{city.h1Uz}</h1>
+          <h1 className="sr-only">{city.h1Uz}</h1>
           <p className="text-muted-foreground leading-relaxed">{city.introUz}</p>
           <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             {city.bulletsUz.map((b) => (

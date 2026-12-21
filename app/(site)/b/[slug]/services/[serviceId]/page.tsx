@@ -141,7 +141,7 @@ async function ServiceContent({ params }: Props) {
     <>
       <JsonLd data={jsonLd} />
       <p className="eyebrow">{barber.name}</p>
-      <h1 className="page-title">{service.name}</h1>
+      <h1 className="sr-only">{service.name}</h1>
       {service.category ? (
         <p className="text-sm text-muted-foreground">{service.category}</p>
       ) : null}
