@@ -35,8 +35,8 @@ export type AdminUser = {
 };
 export type BookingDetail = {
   booking: BookingRow;
-  review: Record<string, unknown> | null;
-  history: Array<Record<string, unknown>>;
+  review: Review | null;
+  history: BookingRow[];
 };
 export type DashboardData = Record<string, number | string>;
 export type AdminHour = HourRow & { id: string; barber: string; scope?: string };

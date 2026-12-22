@@ -19,7 +19,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      aria-label="icone — home"
+      aria-label="icone"
       className={cn("inline-flex shrink-0 items-center gap-2", className)}
     >
       <Image

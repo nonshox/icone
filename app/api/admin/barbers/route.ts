@@ -56,8 +56,8 @@ const patchSchema = z.preprocess(
         social: z.string().trim().max(256).optional(),
         policy: z.string().trim().max(512).optional(),
         confirm: z.boolean().optional(),
-        featured: z.boolean().optional(),
-        verified: z.boolean().optional(),
+        // `featured` and `verified` are their own ops (the discriminator above
+        // always routes them there); listing them here was dead typing.
         state: z.enum(["pending", "active", "suspended"]).optional(),
       })
       .strict(),

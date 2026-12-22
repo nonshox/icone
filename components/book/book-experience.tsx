@@ -159,6 +159,13 @@ export function BookExperience() {
   const [mapChoice, setMapChoice] = useState<boolean | null>(null);
   const showMap = mapChoice ?? true;
 
+  // Latest URL for callbacks that fire later (debounce, geolocation): a
+  // closure over `params` would silently drop a filter changed meanwhile.
+  const paramsRef = useRef(params);
+  useEffect(() => {
+    paramsRef.current = params;
+  }, [params]);
+
   // Debounce the price input; selection filters write immediately.
   useEffect(() => {
     if (maxPriceDraft === null) return;
@@ -172,20 +179,22 @@ export function BookExperience() {
 
   /** Merge a patch into the current URL, dropping keys set to null. */
   function patchParams(patch: Record<string, string | null>) {
+    const current = paramsRef.current;
     if ("city" in patch || "district" in patch) {
       saveLocationPreference(
-        "city" in patch ? (patch.city ?? "") : (params.get("city") ?? ""),
-        "district" in patch ? (patch.district ?? "") : (params.get("district") ?? ""),
+        "city" in patch ? (patch.city ?? "") : (current.get("city") ?? ""),
+        "district" in patch ? (patch.district ?? "") : (current.get("district") ?? ""),
       );
     }
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(current.toString());
     for (const [key, value] of Object.entries(patch)) {
       if (value === null || value === "") next.delete(key);
       else next.set(key, value);
     }
     const query = next.toString();
     const href = query ? `/book?${query}` : "/book";
-    if (href !== `${"/book"}${params.toString() ? `?${params.toString()}` : ""}`) {
+    const here = current.toString();
+    if (href !== (here ? `/book?${here}` : "/book")) {
       router.replace(href, { scroll: false });
     }
   }
@@ -671,6 +680,7 @@ export function BookExperience() {
             {showMap ? (
               <div className="relative">
                 <MapCanvas
+                  captureScroll
                   center={mapCenter}
                   points={mapPoints}
                   selected={selectedPoint}

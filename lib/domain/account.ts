@@ -37,7 +37,9 @@ export function toProfile(row: Row): Profile {
       booking: row.booking !== false,
       reminder: row.reminder !== false,
       updates: stored.updates !== false,
-      phoneVerified: Boolean(phone),
+      // A stored number is only "verified" when it came from a trusted flow;
+      // the Mini App share is marked unverified because it is client input.
+      phoneVerified: Boolean(phone) && stored.phoneUnverified !== true,
     },
   };
 }
@@ -131,5 +133,24 @@ export async function setPrefs(userId: string, prefs: NotificationPrefs): Promis
 }
 
 export async function markPhoneVerified(userId: string, phoneNumber: string): Promise<void> {
-  await update(TABLES.users, userId, { phone: clean(phoneNumber, SIZES.phone) });
+  const row = await get(TABLES.users, userId);
+  const prefs = row ? storedPreferences(row) : {};
+  await update(TABLES.users, userId, {
+    phone: clean(phoneNumber, SIZES.phone),
+    preferences: JSON.stringify({ ...prefs, phoneUnverified: false }),
+  });
+}
+
+/**
+ * Record that a phone was accepted from an unverified source (the Mini App
+ * contact share, where the server cannot prove the number belongs to the
+ * caller). It is still stored so the barber can reach the customer, but it is
+ * not presented as verified.
+ */
+export async function markPhoneUnverified(userId: string): Promise<void> {
+  const row = await get(TABLES.users, userId);
+  const prefs = row ? storedPreferences(row) : {};
+  await update(TABLES.users, userId, {
+    preferences: JSON.stringify({ ...prefs, phoneUnverified: true }),
+  });
 }

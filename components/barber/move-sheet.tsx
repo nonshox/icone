@@ -78,7 +78,7 @@ export function MoveSheet({ booking, onClose }: { booking: BookingRow; onClose: 
             <label className="text-sm font-medium" htmlFor="move-date">
               <T k="common.date" />
             </label>
-            <DatePicker value={date} onChange={setDate} placeholder={t("common.date")} />
+            <DatePicker id="move-date" value={date} onChange={setDate} placeholder={t("common.date")} />
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium" htmlFor="move-time">

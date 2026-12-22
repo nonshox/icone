@@ -7,7 +7,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/appwrite/server";
 import { normalizePhone } from "@/lib/auth/phone";
 import { verifyWebAppInitData } from "@/lib/auth/telegram";
-import { ensureProfile, markPhoneVerified, updateProfile } from "@/lib/domain/account";
+import { ensureProfile, markPhoneUnverified, updateProfile } from "@/lib/domain/account";
 import { serverEnv } from "@/lib/env";
 import { apiError, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -59,7 +59,9 @@ export async function POST(request: NextRequest) {
       phone,
       username: telegram.username ?? "",
     });
-    await markPhoneVerified(userId, phone);
+    // initData proves the Telegram account, not the number: keep it usable
+    // but never mark it verified. The bot contact-share flow is the proof.
+    await markPhoneUnverified(userId);
     return NextResponse.json({ ok: true as const });
   } catch (error) {
     console.error("[auth] telegram phone share failed", error);

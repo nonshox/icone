@@ -55,7 +55,15 @@ const patchSchema = z.preprocess(
           .max(480)
           .optional(),
       })
-      .strict(),
+      .strict()
+      .refine(
+        (value) =>
+          value.name !== undefined ||
+          value.note !== undefined ||
+          value.price !== undefined ||
+          value.time !== undefined,
+        { message: "Nothing to update." },
+      ),
   ]),
 );
 

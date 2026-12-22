@@ -104,6 +104,8 @@ export async function DELETE(request: NextRequest) {
     return apiError("This request came from an unexpected origin.", 403, "bad_origin");
   const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
+  const limit = await rateLimit(`admin:days:delete:${guard.actor.userId}`, 60, 10 * 60_000);
+  if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   const id = request.nextUrl.searchParams.get("id") ?? "";
   if (id.length > 36) return apiError("That day no longer exists.", 404, "not_found");

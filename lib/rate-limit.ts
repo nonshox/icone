@@ -185,8 +185,17 @@ export async function rateLimit(
  * callers keep their existing key semantics.
  */
 export function clientIp(request: Request): string {
+  // Prefer headers the platform sets itself (Vercel overwrites these). The
+  // first X-Forwarded-For entry is only a fallback: on a proxy that appends
+  // rather than overwrites it is attacker-controlled.
+  const vercel = request.headers.get("x-vercel-forwarded-for");
+  if (vercel) return vercel.split(",")[0]!.trim();
+
+  const real = request.headers.get("x-real-ip");
+  if (real) return real.trim();
+
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0]!.trim();
 
-  return request.headers.get("x-real-ip") ?? "local";
+  return "local";
 }

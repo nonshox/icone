@@ -103,7 +103,7 @@ export function UsersView() {
   }
 
   function onChairError(cause: unknown) {
-    const text = cause instanceof Error ? cause.message : t("admin.saveError");
+    const text = message(cause, t("admin.saveError"));
     setErrorText(text);
     toast.error(t("admin.saveError"), { description: text });
   }

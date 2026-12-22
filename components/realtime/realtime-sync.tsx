@@ -54,6 +54,15 @@ export function RealtimeSync() {
     if (!token || !databaseId || !collectionId) return;
     let disposed = false;
     let unsubscribe: (() => void) | undefined;
+    let quiet: ReturnType<typeof setTimeout> | undefined;
+
+    // "Connected" is only proven by a real event. Polling stays enabled until
+    // then, and a quiet channel falls back to polling after five minutes.
+    const markAlive = () => {
+      setConnected(true);
+      if (quiet) clearTimeout(quiet);
+      quiet = setTimeout(() => setConnected(false), 5 * 60_000);
+    };
 
     void (async () => {
       try {
@@ -68,12 +77,12 @@ export function RealtimeSync() {
           (event) => {
             const payload = event.payload as { $id?: string } | undefined;
             if (payload?.$id !== token) return;
+            markAlive();
             for (const queryKey of REFRESH_KEYS) {
               void queryClient.invalidateQueries({ queryKey });
             }
           },
         );
-        setConnected(true);
       } catch (error) {
         // Enhancement only: polling remains the fallback on any failure.
         console.warn("[realtime] subscription unavailable", error);
@@ -83,6 +92,7 @@ export function RealtimeSync() {
 
     return () => {
       disposed = true;
+      if (quiet) clearTimeout(quiet);
       unsubscribe?.();
       setConnected(false);
     };

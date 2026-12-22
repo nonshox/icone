@@ -28,10 +28,20 @@ export function isSameOrigin(request: Request): boolean {
   if (!origin) return true;
 
   const host = request.headers.get("host");
-  if (!host) return true;
+  // An Origin without a Host is not a normal browser request: reject it
+  // rather than skipping the check.
+  if (!host) return false;
 
   try {
-    return new URL(origin).host === host;
+    const claimed = new URL(origin);
+    if (claimed.host !== host) return false;
+    // The scheme matters too (http origin against an https app). A
+    // TLS-terminating proxy is reflected by x-forwarded-proto.
+    const forwarded = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const actual = forwarded
+      ? `${forwarded}:`
+      : new URL(request.url).protocol;
+    return claimed.protocol === actual;
   } catch {
     return false;
   }

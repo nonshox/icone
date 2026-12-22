@@ -19,6 +19,7 @@ import { useEffect, type ComponentType, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
+import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -203,7 +204,7 @@ export function ProfileMenu() {
       );
     },
     onError: (error) =>
-      toast.error(error instanceof Error ? error.message : t("work.toast.failed")),
+      toast.error(message(error, t("work.toast.failed"))),
   });
 
   const selectWorkspace = useMutation({
@@ -220,7 +221,7 @@ export function ProfileMenu() {
       router.refresh();
     },
     onError: (error) =>
-      toast.error(error instanceof Error ? error.message : t("work.toast.failed")),
+      toast.error(message(error, t("work.toast.failed"))),
   });
 
   useEffect(() => {

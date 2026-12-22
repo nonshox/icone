@@ -282,21 +282,24 @@ export async function POST(request: NextRequest) {
     const link = `/bookings/${row.id}`;
 
     // Notifications are best effort: a confirmed chair is never rolled back.
-    if (actor) {
-      await notify({
-        userId: actor.userId,
-        key: result.booking.status === "pending" ? "booked" : "confirmed",
-        params,
-        link,
-      }).catch((error) => console.error("[booking] customer notice failed", error));
-    }
+    // An idempotent replay of the same request must not notify twice.
+    if (!result.replayed) {
+      if (actor) {
+        await notify({
+          userId: actor.userId,
+          key: result.booking.status === "pending" ? "booked" : "confirmed",
+          params,
+          link,
+        }).catch((error) => console.error("[booking] customer notice failed", error));
+      }
 
-    const chair = await getBarber(result.booking.barber).catch(() => null);
-    const staff = new Set<string>(chair?.user ? [chair.user] : []);
-    if (staff.size > 0) {
-      await notifyMany([...staff], { key: "booked", params, link: "/workspace" }).catch((error) =>
-        console.error("[booking] staff notice failed", error),
-      );
+      const chair = await getBarber(result.booking.barber).catch(() => null);
+      const staff = new Set<string>(chair?.user ? [chair.user] : []);
+      if (staff.size > 0) {
+        await notifyMany([...staff], { key: "booked", params, link: "/workspace" }).catch(
+          (error) => console.error("[booking] staff notice failed", error),
+        );
+      }
     }
 
     const managePath = actor ? undefined : guestBookingPath(result.booking.id);

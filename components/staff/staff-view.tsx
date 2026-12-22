@@ -553,6 +553,7 @@ export function StaffView() {
                   <T k="common.date" />
                 </Label>
                 <DatePicker
+                  id="d-date"
                   value={dayDate}
                   onChange={setDayDate}
                   className="h-9"

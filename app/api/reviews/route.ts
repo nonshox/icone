@@ -9,7 +9,7 @@ import { notify } from "@/lib/domain/notify";
 import { getBarber } from "@/lib/domain/professional";
 import { createReview, refreshBarberRating, reviewsWithAuthors } from "@/lib/domain/review";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   booking: z.string().trim().min(1).max(36),
@@ -19,6 +19,8 @@ const bodySchema = z.object({
 
 /** GET /api/reviews?barber= — public reviews for one chair. */
 export async function GET(request: NextRequest) {
+  const limit = await rateLimit(`reviews:${clientIp(request)}`, 60, 60_000);
+  if (!limit.ok) return tooManyRequests(limit.retryAfter);
   const barber = request.nextUrl.searchParams.get("barber");
   if (!barber) return apiError("Pick a barber.", 400, "no_barber");
 

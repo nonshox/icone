@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { message as errorMessage } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,7 +31,7 @@ export function SupportForm() {
       setMessage("");
       toast.success(t("common.saved"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("common.error"));
+      toast.error(errorMessage(err, t("common.error")));
     } finally {
       setPending(false);
     }

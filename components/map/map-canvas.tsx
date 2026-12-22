@@ -376,6 +376,11 @@ type Props = {
   /** Extra styling from the host (e.g. sticky positioning), never a new look. */
   className?: string;
   /**
+   * Take over wheel/touch scrolling. Only a full-screen map should; an embedded
+   * one must let the page scroll.
+   */
+  captureScroll?: boolean;
+  /**
    * Follow an externally changed `center` (default). Turn it off while a
    * placed pin drives the center, so tapping never jumps the view.
    */
@@ -409,6 +414,7 @@ export function MapCanvas({
   searchAreaActive,
   canSearchArea = true,
   followCenter = true,
+  captureScroll = false,
   className,
 }: Props) {
   const t = useT();
@@ -568,14 +574,14 @@ export function MapCanvas({
   // scrolling. A native non-passive listener is the reliable way to zoom.
   useEffect(() => {
     const node = frame.current;
-    if (!node) return;
+    if (!node || !captureScroll) return;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       changeZoom(event.deltaY < 0 ? 1 : -1);
     };
     node.addEventListener("wheel", onWheel, { passive: false });
     return () => node.removeEventListener("wheel", onWheel);
-  }, [changeZoom]);
+  }, [captureScroll, changeZoom]);
 
   const locate = useCallback(() => {
     setLocationFailed(false);
@@ -736,7 +742,11 @@ export function MapCanvas({
         aria-label={t("nav.map")}
         onKeyDown={onKeyDown}
         onDoubleClick={() => changeZoom(1)}
-        className="relative h-full min-h-[220px] w-full cursor-grab touch-none outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing sm:min-h-[240px]"
+        className={cn(
+          "relative h-full min-h-[220px] w-full cursor-grab outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing sm:min-h-[240px]",
+          // Embedded maps keep vertical page scrolling; full-screen captures.
+          captureScroll ? "touch-none" : "touch-pan-y",
+        )}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });

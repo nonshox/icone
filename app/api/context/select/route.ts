@@ -76,8 +76,12 @@ export async function POST(request: NextRequest) {
   });
   const options = preferenceCookieOptions();
   response.cookies.set(CONTEXT_COOKIE, context, options);
-  if (workspace) {
+  if (context === "barber" && workspace) {
     response.cookies.set(WORKSPACE_COOKIE, workspaceKey(workspace), options);
+  } else if (context !== "barber") {
+    // Leaving the professional context must not leave a stale workspace
+    // preference behind for the next request.
+    response.cookies.set(WORKSPACE_COOKIE, "", { ...options, maxAge: 0 });
   }
   return response;
 }

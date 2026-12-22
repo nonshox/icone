@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { imageUrl } from "@/lib/client/files";
@@ -16,6 +16,8 @@ export function PortfolioGallery({ items }: Props) {
   const t = useT();
   const [open, setOpen] = useState<number | null>(null);
   const active = open === null ? null : items[open];
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (open === null) return;
@@ -33,6 +35,16 @@ export function PortfolioGallery({ items }: Props) {
       document.body.style.overflow = prev;
     };
   }, [open, items.length]);
+
+  // Move focus into the lightbox and give it back on close (keyboard users
+  // must not stay behind the overlay).
+  const isOpen = open !== null;
+  useEffect(() => {
+    if (!isOpen) return;
+    returnFocus.current = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
+    return () => returnFocus.current?.focus?.();
+  }, [isOpen]);
 
   return (
     <>
@@ -71,7 +83,9 @@ export function PortfolioGallery({ items }: Props) {
 
       {active && open !== null ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4 sm:p-6"
+          ref={dialogRef}
+          tabIndex={-1}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4 outline-none sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={t("barber.recentWork")}

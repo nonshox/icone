@@ -62,7 +62,11 @@ export async function get(table: string, id: string): Promise<Row | null> {
       documentId: id,
     });
   } catch (error) {
-    if (error instanceof AppwriteException && error.code === 404) return null;
+    // 400 from a single-document read means a malformed id, which cannot
+    // exist: treat it as not found instead of a 502 at the route.
+    if (error instanceof AppwriteException && (error.code === 404 || error.code === 400)) {
+      return null;
+    }
     throw error;
   }
 }

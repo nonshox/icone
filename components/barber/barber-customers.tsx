@@ -36,7 +36,8 @@ function Detail({ detail }: { detail: CustomerDetail }) {
           <p className="text-xs text-muted-foreground">
             <T k="work.customers.visits" />
           </p>
-          <p className="text-lg font-semibold tabular-nums">{rows.length}</p>
+          {/* Same rule as the list column: real visits, not every booking. */}
+          <p className="text-lg font-semibold tabular-nums">{detail.customer.visits}</p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">

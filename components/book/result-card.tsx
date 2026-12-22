@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { ImageIcon, MapPin, Star } from "lucide-react";
 import Link from "next/link";
@@ -31,7 +31,7 @@ function addressParts(parts: Array<string | undefined>): string[] {
 export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: () => void }) {
   const t = useT();
   const photo = imageUrl(result.photo || result.cover);
-  const address = addressParts([result.address, result.district, result.city]).join(" · ");
+  const address = addressParts([result.address, result.district, result.city]).join(" Â· ");
   const services = [...new Set(result.services)].slice(0, 4);
 
   return (
@@ -125,7 +125,7 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
             {result.next ? (
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-                {formatDate(result.next.date)} · {timeLabel(result.next.start)}
+                {formatDate(result.next.date)} Â· {timeLabel(result.next.start)}
               </span>
             ) : null}
           </div>
@@ -147,107 +147,6 @@ export function ResultCard({ result, onBook }: { result: SearchResult; onBook?: 
               </Link>
             )}
           </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export function ResultTile({ result, onBook }: { result: SearchResult; onBook?: () => void }) {
-  const t = useT();
-  const photo = imageUrl(result.photo || result.cover);
-  const address = addressParts([result.address, result.district, result.city]).join(" · ");
-  const next = result.next;
-
-  return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color] duration-150 hover:border-foreground/15">
-      <Link
-        href={publicProfileHref(result)}
-        aria-label={`${result.name}: ${t("map.profile")}`}
-        className="relative block aspect-[16/10] overflow-hidden bg-muted sm:aspect-[4/3]"
-      >
-        {photo ? (
-          <img
-            src={photo}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-            onError={(event) => {
-              event.currentTarget.style.display = "none";
-            }}
-          />
-        ) : (
-          <span className="grid size-full place-items-center text-muted-foreground/50">
-            <ImageIcon className="size-8" aria-hidden />
-          </span>
-        )}
-
-        {result.rating > 0 ? (
-          <span className="glass-chip absolute top-3 right-3 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-foreground tabular-nums">
-            <Star className="size-3 text-muted-foreground/60" aria-hidden />
-            {result.rating.toFixed(1)}
-          </span>
-        ) : null}
-
-        {next ? (
-          <span className="glass-chip absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-medium text-foreground tabular-nums">
-            <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-            {formatDate(next.date)} · {timeLabel(next.start)}
-          </span>
-        ) : null}
-      </Link>
-
-      <div className="flex flex-1 flex-col gap-1.5 p-3.5">
-        <div className="min-w-0">
-          <h2 className="truncate text-sm font-semibold tracking-[-0.01em] text-foreground">
-            {result.name}
-          </h2>
-          {result.subtitle ? (
-            <p className="truncate text-xs text-muted-foreground">{result.subtitle}</p>
-          ) : null}
-        </div>
-
-        {address ? (
-          <p className="flex items-start gap-1 text-xs text-muted-foreground">
-            <MapPin className="mt-0.5 size-3 shrink-0 text-muted-foreground/70" aria-hidden />
-            <span className="line-clamp-1 min-w-0 flex-1">{address}</span>
-            {result.distance > 0 ? (
-              <span className="shrink-0 tabular-nums">
-                {result.distance.toFixed(1)} {t("discovery.km")}
-              </span>
-            ) : null}
-          </p>
-        ) : null}
-
-        {result.services.length > 0 ? (
-          <div className="flex flex-wrap gap-1">
-            {[...new Set(result.services)].slice(0, 3).map((service) => (
-              <span key={service} className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
-                {service}
-              </span>
-            ))}
-          </div>
-        ) : null}
-
-        <div className="mt-auto flex items-end justify-between gap-3 pt-1.5">
-          <div className="min-w-0">
-            {result.price > 0 ? (
-              <p className="text-sm font-semibold tabular-nums text-foreground">
-                <span className="mr-1 text-[11px] font-normal text-muted-foreground">{t("common.startingAt")}</span>
-                {formatPrice(result.price)}
-              </p>
-            ) : null}
-          </div>
-          {onBook ? (
-            <Button type="button" size="sm" onClick={onBook} aria-label={`${t("common.book")}: ${result.name}`} className="h-8 shrink-0 rounded-lg px-3">
-              {t("common.book")}
-            </Button>
-          ) : (
-            <Link href={bookingHref(result)} className={cn(buttonVariants({ size: "sm" }), "h-8 shrink-0 rounded-lg px-3")} aria-label={`${t("common.book")}: ${result.name}`}>
-              {t("common.book")}
-            </Link>
-          )}
         </div>
       </div>
     </article>

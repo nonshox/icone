@@ -15,7 +15,6 @@ import {
 
 const bodySchema = z.object({
   workspace: z.string().trim().min(1).max(64),
-  next: z.string().trim().max(512).optional(),
 });
 
 /** Only private workspace paths may be a redirect target. */

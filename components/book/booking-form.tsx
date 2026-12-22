@@ -168,7 +168,8 @@ export function BookingForm() {
     (id) =>
       resolved.find((item) => item.id === id)?.name ??
       services.data?.find((item) => item.id === id)?.name ??
-      id,
+      // Never show a raw document id to the customer.
+      t("common.service"),
   );
   const totalPrice =
     quote.data?.price ??

@@ -11,7 +11,12 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  */
 
 function guestSecret(): string {
-  return process.env.GUEST_SECRET?.trim() || process.env.TELEGRAM_WEBHOOK_SECRET?.trim() || "";
+  // Same minimums as the env schema; a weak secret disables guest links
+  // instead of signing them with something guessable.
+  const guest = (process.env.GUEST_SECRET ?? "").trim();
+  if (guest.length >= 32) return guest;
+  const webhook = (process.env.TELEGRAM_WEBHOOK_SECRET ?? "").trim();
+  return webhook.length >= 16 ? webhook : "";
 }
 
 /** Token for one booking, or "" when no secret is configured. */

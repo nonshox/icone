@@ -10,12 +10,6 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "db:setup": "node scripts/setup-appwrite.mjs",
-    "db:migrate": "node scripts/migrate.mjs",
-    "db:backfill": "node scripts/backfill-offers.mjs && node scripts/backfill-customers.mjs && node scripts/backfill-conversations.mjs",
-    "db:staff": "node scripts/staff.mjs",
-    "tg:webhook": "node scripts/telegram-webhook.mjs",
-    "tg:miniapp": "node scripts/telegram-miniapp.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -28,9 +22,6 @@
     "db:backup": "node scripts/db-backup.mjs",
     "db:restore": "node scripts/db-restore.mjs",
     "db:cleanup": "node scripts/db-cleanup.mjs",
-    "db:cleanup-uploads": "node scripts/cleanup-uploads.mjs",
-    "db:migrate:v2": "node scripts/migrate-v2.mjs",
-    "db:migrate:v2:dry": "node scripts/migrate-v2.mjs --dry-run",
     "realtime:setup": "node scripts/setup-signals.mjs"
   },
   "dependencies": {

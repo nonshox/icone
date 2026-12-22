@@ -6,26 +6,22 @@ import { z } from "zod";
 
 import { requireUser } from "@/lib/api/guard";
 import { createAdminClient } from "@/lib/appwrite/server";
-import { setPrefs, updateProfile } from "@/lib/domain/account";
+import { setLocale, setPrefs, updateProfile } from "@/lib/domain/account";
 import type { NotificationPrefs, Profile } from "@/lib/domain/types";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   name: z.string().trim().min(1).max(64).optional(),
-  // phone changes require Telegram verification; ignore manual edits
-  phone: z
-    .string()
-    .trim()
-    .max(32)
-    .regex(/^[+\d\s()-]*$/, "Use digits and + ( ) - only.")
-    .optional(),
+  // No phone field: the number is only ever written by the Telegram flows.
   prefs: z
     .object({
       booking: z.boolean().optional(),
       reminder: z.boolean().optional(),
     })
     .optional(),
+  // Persisted so Telegram notifications use the language the user chose.
+  locale: z.enum(["uz", "ru", "en"]).optional(),
 });
 
 /** Preferences use the same canonical keys in the UI and the domain. */
@@ -92,6 +88,10 @@ export async function PATCH(request: NextRequest) {
         updates: current.updates,
       };
       profile = await setPrefs(userId, next);
+    }
+
+    if (fields.locale && fields.locale !== profile.locale) {
+      profile = await setLocale(userId, fields.locale);
     }
 
     if (fields.name && fields.name !== guarded.actor.profile.name) {

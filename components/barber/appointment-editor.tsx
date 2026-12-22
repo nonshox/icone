@@ -317,6 +317,7 @@ export function AppointmentEditor({
             <T k="common.date" />
           </Label>
           <DatePicker
+            id="editor-date"
             value={date}
             onChange={(value) => {
               setPickedDate(value);

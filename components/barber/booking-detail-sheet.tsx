@@ -4,6 +4,7 @@ import { CalendarClock, Phone, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
+import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -41,7 +42,7 @@ function ActionButtons({
         onError: (error) => {
           haptic("error");
           toast.error(t("work.toast.failed"), {
-            description: error instanceof Error ? error.message : t("common.tryAgain"),
+            description: message(error, t("common.tryAgain")),
           });
         },
       },

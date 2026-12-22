@@ -166,7 +166,7 @@ export type SearchResult = {
   verified: boolean;
   services: string[];
   next: { date: string; start: number } | null;
-  openNow: boolean;
+  openNow?: boolean;
   slug: string;
 };
 
@@ -702,7 +702,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
   if (!needsLive) {
     visible = ranked
       .slice(offset, offset + limit)
-      .map((row) => ({ ...row, next: null, open: true }));
+      .map((row) => ({ ...row, next: null }));
   } else {
     const checked: RankedRow[] = [];
     const wanted = offset + limit;
@@ -730,7 +730,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
             next = window ? window.next : await withNext(row.candidate, within);
             fits = window ? window.hasWindow : true;
           }
-          const open = query.openNow ? await isOpenNow(row.candidate.anchor) : true;
+          const open = query.openNow ? await isOpenNow(row.candidate.anchor) : undefined;
           return { ...row, next, open, fits };
         }),
       );
@@ -766,7 +766,7 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     verified: row.candidate.verified,
     services: row.candidate.services.slice(0, 4),
     next: row.next ?? null,
-    openNow: row.open ?? true,
+    openNow: row.open,
     slug: row.candidate.slug,
   }));
 }

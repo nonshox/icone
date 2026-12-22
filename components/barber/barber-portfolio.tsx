@@ -371,12 +371,13 @@ export function BarberPortfolio() {
                   t={t}
                   deleting={remove.isPending}
                   onEdit={() => edit(item)}
-                  onDelete={() =>
+                  onDelete={() => {
+                    if (!window.confirm(t("admin.confirmRemoveImage"))) return;
                     remove.mutate(item.id, {
                       onSuccess: () => toast.success(t("work.toast.removed")),
                       onError: (error) => toast.error(message(error, t("work.toast.failed"))),
-                    })
-                  }
+                    });
+                  }}
                 />
               ))}
             </div>

@@ -37,12 +37,6 @@ import { STATUSES, statusLabelKey, type BookingRow, type Status } from "@/lib/do
 
 import { Empty, FormError, LoadingRows, Section, StatusBadge, message } from "./admin-ui";
 
-type Investigation = {
-  booking: BookingRow;
-  review?: { rate: number; note: string } | null;
-  history?: BookingRow[];
-};
-
 export function AppointmentsView() {
   const t = useT();
   const [filter, setFilter] = useState<AppointmentFilter>({});
@@ -113,6 +107,7 @@ export function AppointmentsView() {
               <T k="common.date" />
             </Label>
             <DatePicker
+              id="appt-date"
               value={filter.date ?? ""}
               onChange={(value) => {
                 setSelectedId(null);
@@ -272,9 +267,8 @@ export function AppointmentsView() {
 
 function InvestigationDetail({ detail }: { detail: BookingDetail }) {
   const t = useT();
-  const data = detail as unknown as Investigation;
-  const booking = data.booking;
-  const history = data.history ?? [];
+  const booking = detail.booking;
+  const history = detail.history ?? [];
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -292,7 +286,9 @@ function InvestigationDetail({ detail }: { detail: BookingDetail }) {
       <Detail
         label={<T k="admin.review" />}
         value={
-          data.review ? `${data.review.rate}/5 — ${data.review.note || "—"}` : t("admin.noReview")
+          detail.review
+            ? `${detail.review.rate}/5 — ${detail.review.note || "—"}`
+            : t("admin.noReview")
         }
       />
       <div className="sm:col-span-2">

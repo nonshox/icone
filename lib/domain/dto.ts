@@ -38,6 +38,11 @@ export type PublicBarber = Omit<Barber, "phone" | "telegram" | "user"> & {
  * profile's own visibility switches; everything else is the public profile.
  */
 export function publicBarber(barber: Barber): PublicBarber {
+  // Contact details belong to a publicly bookable profile. A pending/draft
+  // workspace can still be previewed, but its phone and Telegram stay private
+  // (same rule as `isBookable()` in the professional domain).
+  const publicProfile =
+    barber.state === "active" || (barber.verified && barber.state !== "suspended");
   return {
     id: barber.id,
     name: barber.name,
@@ -64,8 +69,8 @@ export function publicBarber(barber: Barber): PublicBarber {
     years: barber.years,
     skills: barber.skills,
     langs: barber.langs,
-    phone: barber.showPhone ? barber.phone : "",
-    telegram: barber.showTelegram ? barber.telegram : "",
+    phone: barber.showPhone && publicProfile ? barber.phone : "",
+    telegram: barber.showTelegram && publicProfile ? barber.telegram : "",
     showPhone: barber.showPhone,
     showTelegram: barber.showTelegram,
     social: barber.social,

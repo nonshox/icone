@@ -14,7 +14,7 @@ export function toService(row: Row): Service {
     price: num(row.price),
     time: num(row.duration_min ?? row.time),
     active: row.active !== false,
-    image: str(row.image_id) || str(row.image),
+    image: str(row.image) || str(row.image_id),
     category: str(row.category, "Hair"),
     featured: row.featured === true,
     barber: str(row.barber_id) || str(row.barber),
@@ -135,7 +135,8 @@ export async function createService(input: {
     duration_min: Math.max(1, Math.round(input.time)),
     active: true,
     image: clean(input.image ?? "", 512),
-    image_id: clean(input.image ?? "", 36),
+    // The id column is 36 chars: only real storage ids belong there.
+    image_id: /^[A-Za-z0-9._-]{1,36}$/.test(input.image ?? "") ? input.image : "",
     category: clean(input.category ?? "Hair", 32),
     featured: input.featured ?? false,
     sort: input.sort ?? 0,
@@ -175,7 +176,7 @@ export async function updateService(
   }
   if (typeof patch.active === "boolean") data.active = patch.active;
   if (typeof patch.image === "string") {
-    data.image_id = clean(patch.image, 36);
+    data.image_id = /^[A-Za-z0-9._-]{1,36}$/.test(patch.image) ? patch.image : "";
     data.image = clean(patch.image, 512);
   }
   if (typeof patch.category === "string") data.category = clean(patch.category, 32);

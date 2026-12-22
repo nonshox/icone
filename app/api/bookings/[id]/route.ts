@@ -211,10 +211,9 @@ export async function PATCH(request: NextRequest, context: Context) {
     return guarded.ok ? apiError("Sign in to continue.", 401, "signed_out") : guarded.response;
   }
 
-  if (!actor) {
-    const guestLimit = await rateLimit(`booking-guest:${clientIp(request)}`, 30, 10 * 60_000);
-    if (!guestLimit.ok) return tooManyRequests(guestLimit.retryAfter);
-  }
+  const limitKey = actor ? `booking:${actor.userId}` : `booking-guest:${clientIp(request)}`;
+  const limited = await rateLimit(limitKey, actor ? 60 : 30, 10 * 60_000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfter);
 
   const { id } = await context.params;
   // Appwrite rejects malformed document ids with a 400 that would surface as a

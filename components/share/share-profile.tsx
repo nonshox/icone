@@ -2,7 +2,6 @@
 
 import { CalendarDays, Check, Copy, Loader2, MessageCircle, Send, Share2, X } from "lucide-react";
 import Link from "next/link";
-import QRCode from "qrcode";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
@@ -61,7 +60,12 @@ export function ShareProfile({
   useEffect(() => {
     if (!open || !url) return;
     let cancelled = false;
-    QRCode.toDataURL(url, { width: 192, margin: 2, errorCorrectionLevel: "M" })
+    // The QR library is only needed when the dialog is open; keep it out of
+    // every profile page's initial bundle.
+    void import("qrcode")
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(url, { width: 192, margin: 2, errorCorrectionLevel: "M" }),
+      )
       .then((dataUrl) => {
         if (!cancelled) {
           setQr(dataUrl);

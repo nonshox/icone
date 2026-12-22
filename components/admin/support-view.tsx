@@ -4,11 +4,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { message } from "@/components/ui/app-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { T } from "@/components/i18n/t";
+import { api } from "@/lib/api/client";
+import { formatDate, label, shopClock } from "@/lib/domain/time";
 import { useT } from "@/lib/i18n/use-t";
 import { usePolling } from "@/lib/store/realtime";
 
@@ -33,36 +36,28 @@ export function SupportView() {
 
   const q = useQuery({
     queryKey: ["admin", "support"],
-    queryFn: async () => {
-      const res = await fetch("/api/admin/support", { credentials: "same-origin" });
-      const body = await res.json();
-      if (!res.ok || !body?.ok) throw new Error(body?.error?.message || "Failed");
-      return (body.messages ?? []) as SupportMessage[];
-    },
+    queryFn: () =>
+      api<{ messages: SupportMessage[] }>("/api/admin/support").then((r) => r.messages ?? []),
     staleTime: 10_000,
     refetchInterval: usePolling(15_000),
     refetchOnWindowFocus: true,
   });
 
   const m = useMutation({
-    mutationFn: async (input: {
+    mutationFn: (input: {
       id: string;
       status?: "open" | "closed";
       reply?: string;
       note?: string;
-    }) => {
-      const res = await fetch("/api/admin/support", {
+    }) =>
+      api("/api/admin/support", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
-      });
-      const body = await res.json().catch(() => null);
-      if (!res.ok || !body?.ok) throw new Error(body?.error?.message || "Failed");
-    },
+      }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["admin", "support"] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : t("admin.saveError")),
+    onError: (e) => toast.error(message(e, t("admin.saveError"))),
   });
 
   const rows = (q.data ?? []).filter((r) => r.status === filter);
@@ -116,7 +111,11 @@ export function SupportView() {
                   <p className="text-xs text-muted-foreground">Note: {row.note}</p>
                 ) : null}
                 <p className="text-xs text-muted-foreground">
-                  {new Date(row.created).toLocaleString()}
+                  {/* Shop time, not the admin browser's timezone. */}
+                  {(() => {
+                    const clock = shopClock(new Date(row.created));
+                    return `${formatDate(clock.date)} ${label(clock.minutes)}`;
+                  })()}
                 </p>
 
                 {row.status === "open" ? (

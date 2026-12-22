@@ -90,7 +90,7 @@ export async function PATCH(request: NextRequest) {
 
   const parsed = bodySchema.safeParse(body);
   if (!parsed.success) {
-    return apiError("Check your name and phone.", 400, "invalid_profile");
+    return apiError("Check your name.", 400, "invalid_profile");
   }
 
   try {

@@ -334,7 +334,12 @@ export async function setDay(input: {
   ]);
   const start = Math.max(0, Math.min(1439, Math.round(input.start ?? 0)));
   const end = Math.max(0, Math.min(1440, Math.round(input.end ?? 0)));
-  if (input.open && end <= start) throw new Error("invalid_hours");
+  // "Open with no custom hours and no note" means: follow the normal week.
+  // It must be decided before the invalid-hours check, which would otherwise
+  // reject the 0..0 default.
+  const hasRange = input.start !== undefined || input.end !== undefined;
+  const clearsOverride = input.open && !hasRange && !input.note;
+  if (input.open && hasRange && end <= start) throw new Error("invalid_hours");
   const data = {
     owner: input.owner,
     date: input.date,
@@ -345,16 +350,14 @@ export async function setDay(input: {
   };
 
   if (existing.length > 0) {
-    // "Open with no custom hours and no note" means: remove the override and
-    // follow the normal week.
-    if (input.open && !input.start && !input.end && !input.note) {
+    if (clearsOverride) {
       await remove(TABLES.days, existing[0].$id);
       return;
     }
     await update(TABLES.days, existing[0].$id, data);
     return;
   }
-  if (input.open && !input.start && !input.end && !input.note) return;
+  if (clearsOverride) return;
   await create(TABLES.days, data);
 }
 

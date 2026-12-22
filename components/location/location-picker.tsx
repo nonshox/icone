@@ -128,7 +128,9 @@ export function LocationPicker({
   onChange: (patch: Partial<LocationValue>) => void;
   compact?: boolean;
   /** Fired when a placement is picked so callers can persist it immediately. */
-  onPick?: (point: { lat: number; lng: number }) => void;
+  /** Fires after reverse geocoding, with the resolved place so callers never
+   *  persist coordinates against a stale place id. */
+  onPick?: (point: { lat: number; lng: number; placeId: string }) => void;
 }) {
   const t = useT();
   const [geocodeState, setGeocodeState] = useState<"idle" | "loading" | "saved" | "error">("idle");
@@ -167,6 +169,7 @@ export function LocationPicker({
   async function savePoint(point: { lat: number; lng: number }) {
     onChange({ lat: point.lat, lng: point.lng });
     setGeocodeState("loading");
+    let placeId = "";
     try {
       const query = new URLSearchParams({ lat: String(point.lat), lng: String(point.lng) });
       const result = await api<GeocodeResponse>(`/api/geocode?${query.toString()}`);
@@ -175,7 +178,7 @@ export function LocationPicker({
         matchPlace(districts, result.district) ??
         matchPlace(cities, result.city) ??
         matchPlace(regions, result.region);
-      const placeId = result.districtId || result.cityId || result.regionId || fallback?.id || "";
+      placeId = result.districtId || result.cityId || result.regionId || fallback?.id || "";
       onChange({ placeId, lat: point.lat, lng: point.lng });
       setGeocodeState("saved");
     } catch (error) {
@@ -183,7 +186,9 @@ export function LocationPicker({
       onChange({ lat: point.lat, lng: point.lng });
       setGeocodeState("error");
     }
-    onPick?.(point);
+    // Pass the resolved id explicitly: the parent's state update above is not
+    // visible in its current render closure yet.
+    onPick?.({ ...point, placeId });
   }
 
   function chooseRegion(id: string) {

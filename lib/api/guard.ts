@@ -44,7 +44,3 @@ export async function requireAdmin(): Promise<Guarded> {
   }
   return guarded;
 }
-
-export function failure(response: NextResponse): { ok: false; response: NextResponse } {
-  return { ok: false, response };
-}

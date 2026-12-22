@@ -6,8 +6,9 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
-import { list } from "@/lib/domain/crud";
+import { get, list, str } from "@/lib/domain/crud";
 import { allPortfolio, deletePortfolioItem, toPortfolioItem } from "@/lib/domain/portfolio";
+import { deleteImage } from "@/lib/domain/upload";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -54,6 +55,10 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
+    const row = await get(TABLES.portfolio, parsed.data.id);
+    if (!row) return apiError("That image no longer exists.", 404, "not_found");
+    // Moderation removes the stored file too, not just its row.
+    await deleteImage(str(row.url) || str(row.file_id)).catch(() => undefined);
     await deletePortfolioItem(parsed.data.id);
     return apiOk();
   } catch (error) {

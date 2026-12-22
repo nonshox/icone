@@ -1,6 +1,5 @@
 const COOKIE_NAME = "icone_location";
 const MAX_AGE = 60 * 60 * 24 * 365;
-const listeners = new Set<() => void>();
 
 export type LocationPreference = {
   city: string;
@@ -47,6 +46,6 @@ export function saveLocationPreference(city: string, district: string): void {
     document.cookie = `${COOKIE_NAME}=${value}${cookieSuffix()}`;
   }
 
+  // Refresh the cache so the next read sees the saved value.
   readLocationPreference();
-  for (const listener of listeners) listener();
 }

@@ -2,7 +2,8 @@ import "server-only";
 
 import { databaseId, TABLES } from "@/lib/appwrite/db";
 import { getCurrentUser } from "@/lib/auth/session";
-import { apiOk } from "@/lib/http";
+import { apiOk, tooManyRequests } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 import { signalToken } from "@/lib/signals";
 
 /**
@@ -16,6 +17,9 @@ export async function GET() {
   // Only the session is needed here: no profile or workspace reads.
   const user = await getCurrentUser();
   if (!user) return apiOk({ realtime: null });
+
+  const limit = await rateLimit(`realtime-token:${user.id}`, 60, 60_000);
+  if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   const token = signalToken(user.id);
   return apiOk({

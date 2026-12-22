@@ -45,7 +45,8 @@ export type BookFailure = {
   message: string;
 };
 
-export type BookResult = { ok: true; booking: Booking } | BookFailure;
+/** `replayed` marks an idempotent retry of an existing booking (no new row). */
+export type BookResult = { ok: true; booking: Booking; replayed?: true } | BookFailure;
 
 const fail = (status: number, code: string, message: string): BookFailure => ({
   ok: false,
@@ -191,7 +192,7 @@ async function bookLocked(input: BookInput, guard: BookingLeaseGuard): Promise<B
       );
     if (same) {
       // Idempotent replay: same user retried the same slot (e.g. lost response).
-      return { ok: true, booking: same };
+      return { ok: true, booking: same, replayed: true };
     }
     const clash = mine.map(toBooking).some((booking) => start < booking.end && booking.start < end);
     if (clash) {

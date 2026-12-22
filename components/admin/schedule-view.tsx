@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { T } from "@/components/i18n/t";
+import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
@@ -96,7 +97,7 @@ export function ScheduleView() {
         onError: (error) => {
           const text = t("work.toast.failed");
           setHourError(text);
-          toast.error(text, { description: error.message });
+          toast.error(text, { description: message(error, t("common.tryAgain")) });
         },
       },
     );
@@ -118,7 +119,7 @@ export function ScheduleView() {
           setBreakNote("");
         },
         onError: (error) => {
-          const text = error.message;
+          const text = message(error, t("work.toast.failed"));
           setBreakError(text);
           toast.error(t("work.toast.failed"), { description: text });
         },
@@ -153,7 +154,7 @@ export function ScheduleView() {
         onError: (error) => {
           const text = t("work.toast.failed");
           setDayError(text);
-          toast.error(text, { description: error.message });
+          toast.error(text, { description: message(error, t("common.tryAgain")) });
         },
       },
     );
@@ -215,7 +216,7 @@ export function ScheduleView() {
                     deleteHour.mutate(row.id, {
                       onSuccess: () => toast.success(t("work.toast.removed")),
                       onError: (error) =>
-                        toast.error(t("work.toast.failed"), { description: error.message }),
+                        toast.error(t("work.toast.failed"), { description: message(error, t("common.tryAgain")) }),
                     })
                   }
                 >
@@ -314,7 +315,7 @@ export function ScheduleView() {
                     deleteBreak.mutate(row.id, {
                       onSuccess: () => toast.success(t("work.toast.removed")),
                       onError: (error) =>
-                        toast.error(t("work.toast.failed"), { description: error.message }),
+                        toast.error(t("work.toast.failed"), { description: message(error, t("common.tryAgain")) }),
                     })
                   }
                 >
@@ -431,7 +432,7 @@ export function ScheduleView() {
                     deleteDay.mutate(row.id, {
                       onSuccess: () => toast.success(t("work.toast.removed")),
                       onError: (error) =>
-                        toast.error(t("work.toast.failed"), { description: error.message }),
+                        toast.error(t("work.toast.failed"), { description: message(error, t("common.tryAgain")) }),
                     })
                   }
                 >
@@ -447,10 +448,11 @@ export function ScheduleView() {
           className="mt-4 grid gap-2 border-t border-border/60 pt-4 sm:grid-cols-2"
         >
           <div className="space-y-1">
-            <Label className="text-xs">
+            <Label htmlFor="admin-day-date" className="text-xs">
               <T k="common.date" />
             </Label>
             <DatePicker
+              id="admin-day-date"
               value={dayDate}
               onChange={setDayDate}
               className="h-9"

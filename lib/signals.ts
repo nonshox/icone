@@ -21,7 +21,10 @@ import { create, update } from "./domain/crud";
  */
 
 export function signalSecret(): string {
-  return process.env.SIGNAL_SECRET?.trim() ?? "";
+  // Same minimum as the env schema: a too-short secret must not silently
+  // produce weak HMAC ids (and Realtime simply stays off).
+  const secret = (process.env.SIGNAL_SECRET ?? "").trim();
+  return secret.length >= 32 ? secret : "";
 }
 
 /** Stable, non-reversible document id for one account's signal. */

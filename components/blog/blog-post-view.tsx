@@ -59,10 +59,10 @@ export function BlogPostView({ post }: { post: BlogPost }) {
 
       {showToc ? (
         <nav
-          aria-label="Mundarija"
+          aria-labelledby="post-toc"
           className="mt-8 max-w-3xl rounded-2xl border border-border bg-card p-4"
         >
-          <h2 className="text-sm font-semibold">
+          <h2 id="post-toc" className="text-sm font-semibold">
             <T k="blog.toc" />
           </h2>
           <ol className="mt-2 space-y-1 text-sm">

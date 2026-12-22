@@ -31,7 +31,9 @@ export async function GET(request: NextRequest) {
 
   const param = request.nextUrl.searchParams.get("date") ?? "";
   const clock = shopClock();
-  const date = isDate(param) ? param : clock.date;
+  // A malformed date is a client error, not "show me today".
+  if (param && !isDate(param)) return apiError("Pick a valid date.", 400, "bad_date");
+  const date = param || clock.date;
 
   try {
     // getActor() already resolved this workspace for the request.

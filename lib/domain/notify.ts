@@ -196,13 +196,22 @@ export async function markRead(userId: string, id?: string): Promise<void> {
     await update(TABLES.notifications, id, data);
     return;
   }
-  const rows = await list(TABLES.notifications, [
-    ownerQuery(userId),
-    unreadQuery(),
-    Query.select(["$id"]),
-    Query.limit(100),
-  ]);
-  await Promise.all(rows.map((row) => update(TABLES.notifications, row.$id, data)));
+  // Page until nothing unread is left: a single capped read left the badge
+  // non-zero after "mark all" for busy inboxes. Always read the first page:
+  // marking rows read removes them from this filter, so offsets would skip.
+  const page = 100;
+  for (let round = 0; round < 100; round += 1) {
+    const rows = await list(TABLES.notifications, [
+      ownerQuery(userId),
+      unreadQuery(),
+      Query.select(["$id"]),
+      Query.orderAsc("$id"),
+      Query.limit(page),
+    ]);
+    if (rows.length === 0) break;
+    await Promise.all(rows.map((row) => update(TABLES.notifications, row.$id, data)));
+    if (rows.length < page) break;
+  }
 }
 
 /* -------------------------------------------------------------- telegram */

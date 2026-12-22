@@ -257,13 +257,14 @@ export function BarberServices() {
                           className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                           aria-label={`${t("common.remove")} ${service.name}`}
                           disabled={remove.isPending}
-                          onClick={() =>
+                          onClick={() => {
+                            if (!window.confirm(t("work.services.removeAsk"))) return;
                             remove.mutate(service.id, {
                               onSuccess: () => toast.success(t("work.toast.removed")),
                               onError: (error) =>
                                 toast.error(message(error, t("work.toast.failed"))),
-                            })
-                          }
+                            });
+                          }}
                         >
                           <Trash2 aria-hidden />
                         </Button>

@@ -92,6 +92,7 @@ export function RescheduleControl({ booking }: { booking: BookingRow }) {
               <T k="visits.newDate" />
             </Label>
             <DatePicker
+              id={`reschedule-date-${booking.id}`}
               value={date}
               min={shopDate}
               max={maxDate}

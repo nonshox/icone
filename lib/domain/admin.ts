@@ -226,14 +226,13 @@ export async function listProfessionals(filter: {
     };
   });
 
-  if (typeof filter.verified === "boolean") {
-    return professionals.filter((row) => row.verified === filter.verified);
-  }
-  if (filter.q) {
-    const needle = filter.q.toLowerCase();
-    return professionals.filter((row) => String(row.name).toLowerCase().includes(needle));
-  }
-  return professionals;
+  // Both filters combine; checking one used to ignore the other.
+  const needle = (filter.q ?? "").toLowerCase();
+  return professionals.filter(
+    (row) =>
+      (typeof filter.verified !== "boolean" || row.verified === filter.verified) &&
+      (!needle || String(row.name).toLowerCase().includes(needle)),
+  );
 }
 
 export async function verifyProfessional(barberId: string, verified: boolean): Promise<void> {

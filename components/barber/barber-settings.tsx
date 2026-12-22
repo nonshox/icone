@@ -52,11 +52,11 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
     setNotificationPrefs((current) => ({ ...current, [key]: value }));
   }
 
-  function profilePayload(extra?: { lat: number; lng: number }) {
+  function profilePayload(extra?: { lat: number; lng: number; placeId: string }) {
     const lat = extra?.lat ?? (Number(form.lat) || 0);
     const lng = extra?.lng ?? (Number(form.lng) || 0);
     return {
-      placeId: form.placeId || undefined,
+      placeId: extra?.placeId || form.placeId || undefined,
       policy: form.policy.trim(),
       confirm: form.confirm,
       // Always include coordinates so map-pick and explicit clear are persisted.
@@ -82,7 +82,7 @@ function SettingsForm({ chair, prefs }: { chair: Barber; prefs: NotificationPref
     );
   }
 
-  function saveLocation(point: { lat: number; lng: number }) {
+  function saveLocation(point: { lat: number; lng: number; placeId: string }) {
     save.mutate(
       {
         profile: profilePayload(point),

@@ -21,6 +21,7 @@ import { AppointmentEditor } from "@/components/barber/appointment-editor";
 import { BookingDetailSheet } from "@/components/barber/booking-detail-sheet";
 import { MoveSheet } from "@/components/barber/move-sheet";
 import { T } from "@/components/i18n/t";
+import { message } from "@/components/ui/app-state";
 import { NavChildrenMenu } from "@/components/layout/nav-children-menu";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -223,7 +224,7 @@ export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
         onError: (error) => {
           haptic("error");
           toast.error(t("work.toast.failed"), {
-            description: error instanceof Error ? error.message : t("common.tryAgain"),
+            description: message(error, t("common.tryAgain")),
           });
         },
       },

@@ -9,12 +9,20 @@ import type { PortfolioItem } from "./types";
 
 const SIZES = { url: 512, fileId: 36, note: 128, group: 64 };
 
+/** A value that actually fits the storage-id column (never a long URL). */
+function fileIdOf(value: string): string {
+  return /^[A-Za-z0-9._-]{1,36}$/.test(value) ? value : "";
+}
+
 export function toPortfolioItem(row: Row): PortfolioItem {
-  const fileId = str(row.file_id) || str(row.url);
+  // `url` is the display/delete source (it may be a full URL), `fileId` the
+  // storage name. Never let a truncated id column shadow a longer URL.
+  const url = str(row.url) || str(row.file_id);
+  const fileId = str(row.file_id) || url;
   return {
     id: row.$id,
     barber: str(row.barber_id) || str(row.barber),
-    url: fileId,
+    url,
     fileId,
     note: str(row.caption) || str(row.note),
     group: str(row.category) || str(row.group),
@@ -83,7 +91,7 @@ export async function addPortfolioItem(input: {
     barber: input.barber,
     barber_id: input.barber,
     url: clean(input.url, SIZES.url),
-    file_id: clean(input.url, SIZES.fileId),
+    file_id: fileIdOf(input.url),
     note: clean(input.note ?? "", SIZES.note),
     caption: clean(input.note ?? "", SIZES.note),
     group: clean(input.group ?? "", SIZES.group),
@@ -104,7 +112,7 @@ export async function updatePortfolioItem(
   const data: Record<string, unknown> = {};
   if (typeof patch.url === "string" || typeof patch.fileId === "string") {
     const source = patch.fileId ?? patch.url ?? "";
-    data.file_id = clean(source, SIZES.fileId);
+    data.file_id = fileIdOf(source);
     data.url = clean(source, SIZES.url);
   }
   if (typeof patch.note === "string") {

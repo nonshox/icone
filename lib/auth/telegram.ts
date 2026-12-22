@@ -28,8 +28,9 @@ export function verifyWebAppInitData(initData: string, botToken: string): Telegr
   if (!providedHash) return null;
 
   params.delete("hash");
+  // Telegram sorts by plain byte order; localeCompare uses locale collation.
   const checkString = [...params.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
 
@@ -108,6 +109,12 @@ export async function signInWithTelegram(tg: TelegramUser): Promise<{
     if (!user.name.trim()) {
       user = await users.updateName({ userId, name: displayName });
     }
+  }
+
+  // The session user exposes this id; the phone flow was the only writer.
+  const prefs = user.prefs as Record<string, unknown>;
+  if (prefs.telegramId !== tg.id) {
+    user = await users.updatePrefs({ userId, prefs: { ...prefs, telegramId: tg.id } });
   }
 
   const token = await users.createToken({ userId, length: 64, expire: 120 });

@@ -12,6 +12,36 @@ type Folder = Parameters<typeof uploadImage>[1];
 const FOLDERS = new Set<Folder>(["avatar", "logo", "cover", "portfolio", "service"]);
 
 /**
+ * Read a multipart body without ever buffering more than `max` bytes.
+ *
+ * `request.formData()` parses the whole body first, so the Content-Length check
+ * alone is advisory. Consuming the stream with a cap keeps a signed-in caller
+ * from exhausting memory with a huge upload; the parsed part is then checked
+ * again by the domain.
+ */
+async function boundedFormData(request: NextRequest, max: number): Promise<FormData | null> {
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  // The stream yields Uint8Array<ArrayBufferLike>; Blob's DOM typing wants
+  // ArrayBuffer-backed views. The bytes are the same.
+  const body = new Blob(chunks as unknown as BlobPart[]);
+  const replay = new Request(request.url, { method: "POST", headers: request.headers, body });
+  return replay.formData();
+}
+
+/**
  * POST /api/uploads — store one image in Appwrite Storage.
  *
  * The file is sent as multipart/form-data. We never read a filename or path
@@ -38,7 +68,9 @@ export async function POST(request: NextRequest) {
 
   let form: FormData;
   try {
-    form = await request.formData();
+    const parsed = await boundedFormData(request, MAX_UPLOAD_BYTES + 64 * 1024);
+    if (!parsed) return apiError("That image is larger than 5 MB.", 413, "invalid_file");
+    form = parsed;
   } catch {
     return apiError("Invalid upload. Send a form with a file.", 400, "invalid_body");
   }

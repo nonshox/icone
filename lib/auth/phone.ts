@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { Account, Users, type Models } from "node-appwrite";
+import { Account, Query, Users, type Models } from "node-appwrite";
 
 import { createAdminClient } from "@/lib/appwrite/server";
 import { withBookingLeases } from "@/lib/domain/booking-lock";
@@ -54,7 +54,14 @@ type Prefs = Record<string, unknown>;
 
 export function normalizePhone(raw: string): string | null {
   const digits = raw.replace(/[^\d]/g, "");
-  return digits.length >= 7 && digits.length <= 15 ? digits : null;
+  // icone only serves Uzbekistan: accept +998 XX XXX XX XX, the 8-prefixed
+  // local dialing form, or the bare 9-digit number. Keep the caller's digits.
+  const local = digits.startsWith("998")
+    ? digits.slice(3)
+    : digits.startsWith("8")
+      ? digits.slice(1)
+      : digits;
+  return local.length === 9 ? digits : null;
 }
 
 /** A short-lived, throwaway account that only holds an OTP request. */
@@ -119,6 +126,20 @@ async function ensureUser(
 }
 
 /**
+ * Delete abandoned `otp_` users. A pending account only lives for the OTP
+ * window (5 minutes); anything older is a login the user never finished.
+ * Best effort, one bounded page, never blocks the login itself.
+ */
+async function pruneExpiredPendingUsers(users: Users): Promise<void> {
+  const page = await users.list({ queries: [Query.limit(100)] });
+  const cutoff = Date.now() - 15 * 60_000;
+  const stale = page.users.filter(
+    (user) => user.$id.startsWith("otp_") && Date.parse(user.$createdAt) < cutoff,
+  );
+  await Promise.allSettled(stale.map((user) => users.delete({ userId: user.$id })));
+}
+
+/**
  * Start a login: the bot asks for the phone with a one-tap contact button and
  * sends the code to the same chat.
  */
@@ -127,6 +148,7 @@ export async function startPhoneLogin(lang: OtpLang = "uz"): Promise<{
   botLink: string;
 }> {
   const users = new Users(createAdminClient());
+  await pruneExpiredPendingUsers(users).catch(() => undefined);
   const nonce = randomBytes(8).toString("hex");
   const userId = pendingUserId(nonce);
   await ensureUser(userId);

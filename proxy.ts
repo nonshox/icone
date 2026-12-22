@@ -1,13 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { SESSION_COOKIE } from "@/lib/auth/cookies";
 import {
   CONTEXT_COOKIE,
   contextFromPath,
   preferenceCookieOptions,
   workspaceRoute,
 } from "@/lib/workspace";
-
-const SESSION_COOKIE = "icone_session";
 
 /**
  * Cheap pre-render guard plus navigation preferences.

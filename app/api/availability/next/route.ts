@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
 
   const barber = (params.get("barber") ?? "").trim();
   const from = params.get("from") ?? "";
-  const days = Math.min(14, Math.max(1, Number(params.get("days")) || 7));
+  const days = Math.min(14, Math.max(1, Math.trunc(Number(params.get("days")) || 7)));
 
   try {
     const barbers = barber ? [barber] : (await listBarbers([], 100)).map((row) => row.id);
