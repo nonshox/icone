@@ -14,7 +14,7 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
  * out one availability request per barber per day from the browser.
  */
 export async function GET(request: NextRequest) {
-  const limited = await rateLimit(`availability:${clientIp(request)}`, 60, 60_000);
+  const limited = await rateLimit(`availability-next:${clientIp(request)}`, 60, 60_000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
 
   const params = request.nextUrl.searchParams;

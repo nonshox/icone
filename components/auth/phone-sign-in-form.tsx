@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -10,6 +11,7 @@ import { message } from "@/components/ui/app-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keys } from "@/lib/api/query-keys";
 import { useT } from "@/lib/i18n/use-t";
 import { safeNextPath } from "@/lib/next-path";
 import { useLocaleStore } from "@/lib/store/locale";
@@ -22,6 +24,7 @@ export function PhoneSignInForm() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const params = useSearchParams();
   const next = safeNextPath(params.get("next"));
   const t = useT();
@@ -67,6 +70,8 @@ export function PhoneSignInForm() {
         error?: { message?: string };
       } | null;
       if (!response.ok) throw new Error(data?.error?.message ?? t("common.tryAgain"));
+      // Drop the guest ["me"] cache before leaving the auth surface.
+      await queryClient.invalidateQueries({ queryKey: keys.me });
       router.push(next);
       router.refresh();
     } catch (cause) {

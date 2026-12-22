@@ -92,6 +92,7 @@ export function fileOf(url: string): string {
 export async function uploadImage(
   file: File,
   folder: "avatar" | "logo" | "cover" | "portfolio" | "service",
+  ownerId?: string,
 ): Promise<UploadResult> {
   const type = file.type;
   const ext = extension(type);
@@ -119,8 +120,12 @@ export async function uploadImage(
       bucketId: bucketId(),
       fileId: name,
       file,
-      // New Appwrite permission syntax: action("role"), i.e. public read.
-      permissions: ['read("any")'],
+      // New Appwrite permission syntax: action("role"). Images are publicly
+      // readable; only the uploader may delete theirs, so a stored id from
+      // another account can never be deleted on their behalf.
+      permissions: ownerId
+        ? ['read("any")', `delete("user:${ownerId}")`]
+        : ['read("any")'],
     });
 
     // The row stores `id`; the URL is only for immediate preview.
@@ -145,6 +150,30 @@ export async function deleteImage(url: string): Promise<void> {
     if (error instanceof AppwriteException && error.code === 404) return;
     console.error("[upload] delete failed", error);
   }
+}
+
+/**
+ * Remove an image only when the caller uploaded it.
+ *
+ * Rows store the file name as a plain string, so a client could point its own
+ * row at somebody else's file and trigger the admin delete on the next edit.
+ * The file's permissions name its uploader; when ownership cannot be proven
+ * (legacy files, file security disabled, storage error) the file is kept.
+ * Orphaned storage is harmless; deleting another tenant's image is not.
+ */
+export async function deleteOwnImage(url: string, ownerId: string): Promise<void> {
+  const name = fileOf(url);
+  if (!name || !ownerId || /^(https?:|data:|blob:)/.test(url)) return;
+
+  try {
+    const file = await storage().getFile({ bucketId: bucketId(), fileId: name });
+    const owned = (file.$permissions ?? []).includes(`delete("user:${ownerId}")`);
+    if (!owned) return;
+  } catch {
+    return;
+  }
+
+  await deleteImage(url);
 }
 
 /** Cheap guard used by the upload route before any work happens. */

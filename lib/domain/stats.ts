@@ -213,10 +213,20 @@ export async function computeStats(filter: StatsFilter = {}): Promise<Stats> {
 }
 
 async function resolveNames(table: string, ids: string[]): Promise<Map<string, string>> {
-  const unique = ids.filter(Boolean);
+  const unique = [...new Set(ids.filter(Boolean))];
   if (unique.length === 0) return new Map();
 
-  const rows = await list(table, [Query.equal("$id", unique), Query.limit(100)]);
+  // Appwrite caps an equality query at 100 values; a busy window easily has
+  // more services or barbers than that.
+  const rows = [];
+  for (let offset = 0; offset < unique.length; offset += 100) {
+    rows.push(
+      ...(await list(table, [
+        Query.equal("$id", unique.slice(offset, offset + 100)),
+        Query.limit(100),
+      ])),
+    );
+  }
   return new Map(rows.map((row) => [row.$id, str(row.name)]));
 }
 

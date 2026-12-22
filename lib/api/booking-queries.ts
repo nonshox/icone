@@ -101,6 +101,7 @@ export function useCreateBooking() {
       void queryClient.invalidateQueries({ queryKey: keys.agendaRoot });
       void queryClient.invalidateQueries({ queryKey: keys.availabilityRoot });
       void queryClient.invalidateQueries({ queryKey: keys.availabilityQuoteRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.bookingSearchRoot });
     },
   });
 }
@@ -114,11 +115,13 @@ export function useSetStatus() {
         method: "PATCH",
         body: JSON.stringify({ status: input.status }),
       }).then((r) => r.booking),
-    onSuccess: () => {
+    onSuccess: (_booking, input) => {
       void queryClient.invalidateQueries({ queryKey: keys.bookingsRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.booking(input.id) });
       void queryClient.invalidateQueries({ queryKey: keys.agendaRoot });
       void queryClient.invalidateQueries({ queryKey: keys.availabilityRoot });
       void queryClient.invalidateQueries({ queryKey: keys.availabilityQuoteRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.bookingSearchRoot });
     },
   });
 }
@@ -138,6 +141,7 @@ export function useCancelBooking() {
       void queryClient.invalidateQueries({ queryKey: keys.agendaRoot });
       void queryClient.invalidateQueries({ queryKey: keys.availabilityRoot });
       void queryClient.invalidateQueries({ queryKey: keys.availabilityQuoteRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.bookingSearchRoot });
     },
   });
 }
@@ -162,6 +166,7 @@ export function useRescheduleBooking() {
       void queryClient.invalidateQueries({ queryKey: keys.agendaRoot });
       void queryClient.invalidateQueries({ queryKey: keys.availabilityRoot });
       void queryClient.invalidateQueries({ queryKey: keys.availabilityQuoteRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.bookingSearchRoot });
     },
   });
 }

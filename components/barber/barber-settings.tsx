@@ -33,7 +33,7 @@ function stateFrom(chair: Barber): FormState {
     lat: chair.lat ? String(chair.lat) : "",
     lng: chair.lng ? String(chair.lng) : "",
     policy: chair.policy ?? "",
-    confirm: chair.confirm ?? false,
+    confirm: chair.confirm ?? true,
   };
 }
 

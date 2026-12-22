@@ -13,7 +13,7 @@ import {
 import { setPrefs } from "@/lib/domain/account";
 import { updateBarber } from "@/lib/domain/professional";
 import type { NotificationPrefs } from "@/lib/domain/types";
-import { deleteImage } from "@/lib/domain/upload";
+import { deleteOwnImage } from "@/lib/domain/upload";
 import { apiError, apiOk } from "@/lib/http";
 
 const phone = z
@@ -29,7 +29,6 @@ const profileSchema = z.object({
   title: z.string().trim().max(64).optional(),
   bio: text.optional(),
   photo: link.optional(),
-  active: z.boolean().optional(),
   placeId: z.string().trim().max(64).optional(),
   entrance: z.string().trim().max(160).optional(),
   started: z.string().trim().max(7).optional(),
@@ -42,7 +41,6 @@ const profileSchema = z.object({
   facilities: text.optional(),
   policy: text.optional(),
   confirm: z.boolean().optional(),
-  featured: z.boolean().optional(),
   lat: z.number().min(-90).max(90).optional(),
   lng: z.number().min(-180).max(180).optional(),
 });
@@ -146,7 +144,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (parsed.data.profile?.photo && parsed.data.profile.photo !== previous.photo) {
-      await deleteImage(previous.photo).catch(() => undefined);
+      await deleteOwnImage(previous.photo, actor.userId).catch(() => undefined);
     }
 
     return apiOk({ barber, prefs: prefsView(prefs) });

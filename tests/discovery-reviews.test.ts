@@ -49,12 +49,12 @@ describe("summarizeReviewStats", () => {
     expect(stats.get("b1")).toEqual({ count: 1, total: 4 });
   });
 
-  it("clamps a malformed rating into the 0..5 range", () => {
+  it("clamps a high rating and ignores an unknown (zero) one, like the profile", () => {
     const stats = summarizeReviewStats([
       review({ id: "r1", barberId: "b1", status: "published", rate: 9 }),
       review({ id: "r2", barberId: "b1", status: "published", rate: -2 }),
     ]);
 
-    expect(stats.get("b1")).toEqual({ count: 2, total: 5 });
+    expect(stats.get("b1")).toEqual({ count: 1, total: 5 });
   });
 });

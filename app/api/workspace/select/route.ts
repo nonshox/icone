@@ -21,9 +21,19 @@ const bodySchema = z.object({
 /** Only private workspace paths may be a redirect target. */
 function safeNext(value: string | null | undefined): string {
   const next = (value ?? "").trim();
-  if (!next.startsWith("/workspace")) return "/workspace";
-  if (next.startsWith("//") || next.includes("\\")) return "/workspace";
-  return next;
+  if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
+    return "/workspace";
+  }
+  try {
+    // Normalize first: "/workspace/../admin" must not pass a prefix check.
+    const url = new URL(next, "http://workspace.local");
+    if (url.pathname !== "/workspace" && !url.pathname.startsWith("/workspace/")) {
+      return "/workspace";
+    }
+    return `${url.pathname}${url.search}`;
+  } catch {
+    return "/workspace";
+  }
 }
 
 /**

@@ -239,7 +239,7 @@ export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
   const nextWhen = !next
     ? ""
     : !isToday
-      ? `${t(`day.${weekday(day)}`)} Â· ${label(next.start)}`
+      ? `${t(`day.${weekday(day)}`)} · ${label(next.start)}`
       : minutesToNext > 0
         ? t("work.dashboard.inMinutes").replace("{minutes}", String(minutesToNext))
         : t("work.dashboard.now");
@@ -337,7 +337,7 @@ export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
                       {label(next.start)}
                     </span>
                     <span>{compactDuration(next.end - next.start)}</span>
-                    <span aria-hidden>Â·</span>
+                    <span aria-hidden>·</span>
                     <span>{formatPrice(next.price)}</span>
                     <StatusBadge status={next.status} />
                   </div>
@@ -438,7 +438,7 @@ export function BarberDashboard({ workspaceId }: { workspaceId: string }) {
                         </span>
                         <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
                           <span className="truncate">{booking.serviceName}</span>
-                          <span aria-hidden>Â·</span>
+                          <span aria-hidden>·</span>
                           <span className="shrink-0 tabular-nums">
                             {formatPrice(booking.price)}
                           </span>

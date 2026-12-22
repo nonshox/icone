@@ -28,11 +28,24 @@ export function useCreateReview() {
       }),
     onSuccess: (_result, input) => {
       // Mark both caches before refetching so the review form does not flash
-      // back on a stale list read.
-      queryClient.setQueriesData<{ id: string; reviewed?: boolean }[]>(
-        { queryKey: keys.bookingsRoot },
-        (list) => list?.map((row) => (row.id === input.booking ? { ...row, reviewed: true } : row)),
-      );
+      // back on a stale list read. `bookingsRoot` also holds infinite queries
+      // (`{ pages, pageParams }`), so both shapes must be handled: mapping an
+      // infinite page as if it were an array throws inside onSuccess and makes
+      // a successful review look failed.
+      type Row = { id: string; reviewed?: boolean };
+      type InfiniteRows = { pages: Row[][]; pageParams: unknown[] };
+      const mark = (row: Row) => (row.id === input.booking ? { ...row, reviewed: true } : row);
+      queryClient.setQueriesData<unknown>({ queryKey: keys.bookingsRoot }, (data: unknown) => {
+        if (Array.isArray(data)) return (data as Row[]).map(mark);
+        if (data && typeof data === "object" && Array.isArray((data as InfiniteRows).pages)) {
+          const infinite = data as InfiniteRows;
+          return {
+            ...infinite,
+            pages: infinite.pages.map((page) => (Array.isArray(page) ? page.map(mark) : page)),
+          };
+        }
+        return data;
+      });
       queryClient.setQueryData<{ id: string; reviewed?: boolean }>(
         keys.booking(input.booking),
         (row) => (row ? { ...row, reviewed: true } : row),

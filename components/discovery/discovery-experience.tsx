@@ -33,7 +33,7 @@ export function DiscoveryExperience() {
   const [value, setValue] = useState(EMPTY_DISCOVERY);
   const featured = useBookingSearch("/api/search?limit=4&sort=recommended");
   const places = useQuery({
-    queryKey: ["places-categories"],
+    queryKey: ["places"],
     queryFn: () => api<{ categories: Array<{ id: string; name: string }> }>("/api/places"),
     staleTime: 30 * 60_000,
   });
@@ -44,13 +44,13 @@ export function DiscoveryExperience() {
     <div className="bg-background">
       <section className="mx-auto flex min-h-[75svh] w-full max-w-7xl flex-col justify-center px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="mx-auto max-w-3xl">
-          <p className="eyebrow-brand mb-2 text-center">
+          <p className="eyebrow-brand mb-2 text-center text-xs sm:mb-3">
             <T k="nav.barbers" />
           </p>
           <h1 className="editorial-title text-center">
             <T k="discovery.heroTitle" />
           </h1>
-          <p className="mx-auto mt-2.5 max-w-xl text-center text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+          <p className="mx-auto mt-3 max-w-2xl text-center text-base leading-relaxed text-muted-foreground sm:mt-4 sm:text-lg">
             <T k="discovery.heroSubtitle" />
           </p>
 
@@ -71,7 +71,7 @@ export function DiscoveryExperience() {
                 return (
                   <Link
                     key={name}
-                    href={`/book?service=${encodeURIComponent(name)}`}
+                    href={`/book?category=${encodeURIComponent(name)}`}
                     className="inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/20 hover:bg-secondary hover:text-foreground"
                   >
                     {key ? t(key) : name}

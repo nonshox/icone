@@ -4,6 +4,7 @@ export const keys = {
   me: ["me"] as const,
   barbers: ["barbers"] as const,
   /** /book results ? one key per fully built /api/search URL. */
+  bookingSearchRoot: ["booking-search"] as const,
   bookingSearch: (query: string) => ["booking-search", query] as const,
   services: ["services"] as const,
   availabilityRoot: ["availability"] as const,

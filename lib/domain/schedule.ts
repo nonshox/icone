@@ -44,8 +44,14 @@ function firstNum(row: Row, keys: string[]): number {
 
 function toHour(row: Row): HourRow {
   const legacyWeekday = num(row.weekday, 0);
+  const clampDay = (value: number) => Math.max(0, Math.min(6, Math.trunc(value)));
   return {
-    day: row.day !== undefined ? num(row.day) : Math.max(0, Math.min(6, (legacyWeekday || 1) - 1)),
+    // Appwrite returns unset optional attributes as null: `day: null` must fall
+    // back to the legacy 1-based weekday (or Monday), not become Sunday.
+    day:
+      typeof row.day === "number"
+        ? clampDay(row.day)
+        : clampDay((legacyWeekday || 1) - 1),
     start: firstNum(row, ["start", "start_minute"]),
     end: firstNum(row, ["end", "end_minute"]),
   };
@@ -230,7 +236,9 @@ export async function addBreak(input: {
     Query.equal("day", input.day),
     Query.limit(50),
   ]);
-  if (existing.some((row) => start < num(row.end) && num(row.start) < end)) {
+  // Compare through the converter: a migrated row may only carry
+  // `start_minute`/`end_minute`, and raw reads would see 0..0.
+  if (existing.some((row) => start < toBreak(row).end && toBreak(row).start < end)) {
     return { ok: false, code: "overlap" };
   }
 
@@ -265,7 +273,10 @@ export async function removeBreakForDay(
     Query.equal("day", Math.max(0, Math.min(6, day))),
     Query.limit(50),
   ]);
-  const hit = rows.find((r) => num(r.start) === start && num(r.end) === end);
+  const hit = rows.find((row) => {
+    const item = toBreak(row);
+    return item.start === start && item.end === end;
+  });
   if (hit) await remove(TABLES.breaks, hit.$id);
 }
 

@@ -106,6 +106,7 @@ export async function DELETE(request: NextRequest) {
   if (!guard.ok) return guard.response;
 
   const id = request.nextUrl.searchParams.get("id") ?? "";
+  if (id.length > 36) return apiError("That day no longer exists.", 404, "not_found");
   if (!id) return apiError("Pick a day to remove.", 400, "invalid_id");
 
   try {

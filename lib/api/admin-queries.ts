@@ -287,6 +287,8 @@ export function useCreateService() {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: adminKeys.services });
       void client.invalidateQueries({ queryKey: keys.services });
+      // The professional menu is cached under its own ["barber"] root.
+      void client.invalidateQueries({ queryKey: ["barber"] });
     },
   });
 }
@@ -302,6 +304,8 @@ export function useSetServiceActive() {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: adminKeys.services });
       void client.invalidateQueries({ queryKey: keys.services });
+      // The professional menu is cached under its own ["barber"] root.
+      void client.invalidateQueries({ queryKey: ["barber"] });
     },
   });
 }
@@ -325,6 +329,8 @@ export function useUpdateService() {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: adminKeys.services });
       void client.invalidateQueries({ queryKey: keys.services });
+      // The professional menu is cached under its own ["barber"] root.
+      void client.invalidateQueries({ queryKey: ["barber"] });
     },
   });
 }

@@ -50,7 +50,7 @@ function envelope(
 
 export async function GET(request: NextRequest) {
   const ip = clientIp(request);
-  const limited = await rateLimit(`availability:${ip}`, 120, 60000);
+  const limited = await rateLimit(`availability-slots:${ip}`, 120, 60000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
   const params = request.nextUrl.searchParams;
   const requested = params.get("barber") ?? "";
@@ -63,6 +63,9 @@ export async function GET(request: NextRequest) {
 
   if (!requested || requested === "any") {
     return apiError("Pick a barber first.", 400, "no_barber");
+  }
+  if (requested.length > 36) {
+    return apiError("That barber is not taking bookings.", 404, "no_barber");
   }
   if (!isBookableDate(date)) {
     return apiError("Pick a valid date.", 400, "bad_date");

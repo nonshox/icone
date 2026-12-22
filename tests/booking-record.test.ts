@@ -129,9 +129,9 @@ describe("normalizers", () => {
     expect(normalizeStatus("noshow")).toBe("no_show");
   });
 
-  it("treats an unknown status as cancelled but reports it", () => {
+  it("treats an unknown status as holding (pending) but reports it", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(normalizeStatus("mystery")).toBe("cancelled");
+    expect(normalizeStatus("mystery")).toBe("pending");
     expect(error).toHaveBeenCalled();
     error.mockRestore();
   });

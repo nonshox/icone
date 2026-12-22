@@ -15,6 +15,7 @@ import {
   getReminder,
   listDueNow,
   listUnsettled,
+  markSending,
   markSent,
   reminderMatchesBooking,
   REMINDER_LEAD_MINUTES,
@@ -58,11 +59,21 @@ export async function runReminders(options: ReminderOptions = {}): Promise<Remin
   };
 
   const plan = async (day: string) => {
-    const rows = await list(TABLES.bookings, [
-      Query.equal("date", day),
-      Query.equal("status", [...HOLDING_STATUS_VALUES]),
-      Query.limit(100),
-    ]);
+    // Page the whole day: a busy chair can hold more than one Appwrite page of
+    // bookings, and the rest would silently never get a reminder.
+    const rows: Awaited<ReturnType<typeof list>> = [];
+    const page = 100;
+    for (let offset = 0; offset < 5000; offset += page) {
+      const batch = await list(TABLES.bookings, [
+        Query.equal("date", day),
+        Query.equal("status", [...HOLDING_STATUS_VALUES]),
+        Query.orderAsc("$id"),
+        Query.limit(page),
+        Query.offset(offset),
+      ]);
+      rows.push(...batch);
+      if (batch.length < page) break;
+    }
 
     const inputs: Array<{ user: string; booking: string; date: string; at: number }> = [];
     for (const row of rows) {
@@ -158,6 +169,10 @@ export async function runReminders(options: ReminderOptions = {}): Promise<Remin
       const latest = await getReminder(reminder.id);
       if (!latest || latest.state !== "pending") return "skipped" as const;
 
+      // Claim before sending: if the send or the close below dies, the row
+      // stays out of the pending query instead of being delivered again.
+      await markSending(reminder.id);
+
       let delivered = false;
       try {
         const barbers = await getBarbers([booking.barber]);
@@ -180,7 +195,8 @@ export async function runReminders(options: ReminderOptions = {}): Promise<Remin
       }
 
       // Close the row even after a failure: a retry could duplicate a message
-      // that Telegram accepted but whose response we never saw.
+      // that Telegram accepted but whose response we never saw. If this close
+      // fails the row stays `sending`, which is equally undeliverable.
       await markSent(reminder.id).catch(() => undefined);
       return delivered ? ("sent" as const) : ("failed" as const);
     });

@@ -14,7 +14,7 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
  * directly. Returns the public barber shape only.
  */
 export async function GET(request: NextRequest) {
-  const limited = await rateLimit(`barber:${clientIp(request)}`, 120, 60_000);
+  const limited = await rateLimit(`barber-resolve:${clientIp(request)}`, 120, 60_000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
 
   const key = (request.nextUrl.searchParams.get("key") ?? "").trim();

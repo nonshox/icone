@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { LocateFixed, MapPin, Scissors, Search, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -94,41 +94,54 @@ export function DiscoverySearch({
   const query = queryDraft ?? value.q;
 
   // Live mode writes the text query after a pause; the landing page only
-  // needs it on submit.
+  // needs it on submit. The draft is dropped only once the committed value
+  // catches up, otherwise the input snaps back to the old text for a frame.
   useEffect(() => {
-    if (!live || queryDraft === null) return;
-    const timer = setTimeout(() => {
-      onChange({ q: queryDraft.trim() });
-      setQueryDraft(null);
-    }, 300);
+    if (queryDraft === null) return;
+    const target = queryDraft.trim();
+    if (target === value.q) {
+      // Deferred so the effect does not set state synchronously; the input
+      // already shows the committed text, so there is no visible change.
+      const id = setTimeout(() => setQueryDraft(null), 0);
+      return () => clearTimeout(id);
+    }
+    if (!live) return;
+    const timer = setTimeout(() => onChange({ q: target }), 300);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, queryDraft]);
+  }, [live, queryDraft, value.q]);
 
+  // Only load the directory when the chooser is actually open: a closed
+  // picker must not cost a request on every page that renders the search bar.
   const placesQuery = useQuery({
-    queryKey: ["location-picker", "places"],
+    // One cache entry for the whole directory: the home category chips, the
+    // booking filters and this chooser all read the same /api/places payload.
+    queryKey: ["places"],
     queryFn: () => api<PlacesResponse>("/api/places"),
     staleTime: 10 * 60_000,
+    enabled: suggestionsOpen,
   });
-  const allPlaces = [
-    ...(placesQuery.data?.regions ?? []),
-    ...(placesQuery.data?.cities ?? []),
-    ...(placesQuery.data?.districts ?? []),
-  ];
+  const allPlaces = useMemo(
+    () => [
+      ...(placesQuery.data?.regions ?? []),
+      ...(placesQuery.data?.cities ?? []),
+      ...(placesQuery.data?.districts ?? []),
+    ],
+    [placesQuery.data],
+  );
   const selectedPlace = allPlaces.find(
     (place) => place.id === (value.regionId || value.cityId || value.districtId),
   );
 
-  const suggestionText = (placeDraft ?? "").trim().toLowerCase();
-  const suggestions = suggestionText
-    ? allPlaces
-        .filter((place) =>
-          [place.name, place.ru, place.en].some((name) =>
-            name.toLowerCase().includes(suggestionText),
-          ),
-        )
-        .slice(0, 6)
-    : [];
+  const suggestions = useMemo(() => {
+    const text = (placeDraft ?? "").trim().toLowerCase();
+    if (!text) return [];
+    return allPlaces
+      .filter((place) =>
+        [place.name, place.ru, place.en].some((name) => name.toLowerCase().includes(text)),
+      )
+      .slice(0, 6);
+  }, [allPlaces, placeDraft]);
 
   const nearMe = value.lat !== undefined && value.lng !== undefined;
   const placeText =

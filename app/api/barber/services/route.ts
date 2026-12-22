@@ -22,7 +22,7 @@ import {
   updateService,
 } from "@/lib/domain/catalog";
 import type { Service } from "@/lib/domain/types";
-import { deleteImage } from "@/lib/domain/upload";
+import { deleteOwnImage } from "@/lib/domain/upload";
 import { apiError, apiOk } from "@/lib/http";
 
 const createSchema = z.object({
@@ -155,7 +155,7 @@ export async function PATCH(request: NextRequest) {
     }
     const updated = await updateService(id, patch);
     if (typeof patch.image === "string" && patch.image !== existing.image) {
-      await deleteImage(existing.image).catch(() => undefined);
+      await deleteOwnImage(existing.image, guarded.actor.userId).catch(() => undefined);
     }
     return apiOk({ service: updated });
   } catch (error) {

@@ -7,7 +7,7 @@ import { Client, Databases, Query } from "node-appwrite";
 
 const REQUIRED = {
   users: ["name", "role", "state", "locale", "booking", "reminder"],
-  barbers: ["name", "user", "state", "slug", "placeId", "location"],
+  barbers: ["name", "user", "state", "slug", "placeId", "location", "confirm", "step", "buffer", "cutoff"],
   services: ["name", "price", "active", "barber", "barber_id", "duration_min"],
   bookings: [
     "user",

@@ -101,8 +101,10 @@ export function normalizeStatus(value: string): Status {
     case "pending":
       return "pending";
     default:
-      console.error("[booking] unknown status", value);
-      return "cancelled";
+      // Fail closed: an unknown status must keep blocking the slot. Mapping it
+      // to a terminal state would silently free the time and hide the visit.
+      console.error("[booking] unknown status, treating as pending", value);
+      return "pending";
   }
 }
 

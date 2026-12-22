@@ -4,6 +4,7 @@ import { Query } from "node-appwrite";
 
 import { TABLES } from "@/lib/appwrite/db";
 
+import { withBookingLeases } from "./booking-lock";
 import { count, first, getMany, list, num, str, update, type Row } from "./crud";
 import { toBooking, logStatus, getBooking } from "./booking";
 import { getBarbers } from "./professional";
@@ -64,17 +65,38 @@ async function logLength(bookingId: string): Promise<number | null> {
 /**
  * Move an appointment to its next state, recording who did it and why.
  *
- * Appwrite has no transactions, so safety is best-effort with two guards:
- * the booking row is re-read immediately before the write (the caller's copy
- * may be stale), and the append-only `events` is used as a deterministic
- * claim. We append our log row first, then check that (a) it is the only row
- * added since the trail we read and (b) the booking still has the status we
- * validated. Two staff tapping "complete" and "cancel" at the same moment
- * therefore produce exactly one winner; the loser is refused with 409 and
- * both outcomes are logged for diagnosis. A replay that finds the booking
- * already in the target state stays idempotent.
+ * Appwrite has no transactions, so safety is layered: a `booking:<id>` lease
+ * serializes transitions with reschedule and reconciliation, the booking row
+ * is re-read under that lease, and the append-only `events` is used as a
+ * deterministic claim. We append our log row, then check that (a) it is the
+ * only row added since the trail we read and (b) the booking still has the
+ * status we validated. Two staff tapping "complete" and "cancel" at the same
+ * moment therefore produce one winner; the loser is refused with 409 and both
+ * outcomes are logged. A replay that finds the booking in the target state
+ * stays idempotent.
  */
 export async function transition(input: {
+  booking: Booking;
+  to: Status;
+  by: string;
+  note?: string;
+  kind?: string;
+}): Promise<TransitionResult> {
+  // The same `booking:<id>` lease that reschedule and reconciliation hold:
+  // without it, two transitions can pass their checks and the later write
+  // clobbers a terminal state, and reconciliation can discard a row that was
+  // just completed.
+  const locked = await withBookingLeases([`booking:${input.booking.id}`], async (guard) => {
+    await guard.assert();
+    return transitionLocked(input);
+  });
+  if (!locked.ok) {
+    return fail(409, "busy", "This appointment is being updated. Try again.");
+  }
+  return locked.value;
+}
+
+async function transitionLocked(input: {
   booking: Booking;
   to: Status;
   by: string;

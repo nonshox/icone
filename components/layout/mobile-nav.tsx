@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useMe } from "@/lib/api/queries";
 import { haptic } from "@/lib/client/haptic";
+import { useHydrated } from "@/lib/client/use-hydrated";
 import { useT } from "@/lib/i18n/use-t";
 import { isNavItemActive, navigationFor } from "@/lib/navigation-context";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,7 @@ function MobileNavInner() {
   const pathname = usePathname();
   const t = useT();
   const me = useMe();
+  const hydrated = useHydrated();
   const [moreOpen, setMoreOpen] = useState(false);
 
   const mode = effectiveContext(pathname, me.data?.context);
@@ -56,7 +58,9 @@ function MobileNavInner() {
   const { mobile, more } =
     mode === "barber" && !workspace ? { mobile: [], more: [] } : navigationFor({ mode, workspace });
 
-  if (mobile.length === 0) return null;
+  // Role-aware tabs depend on a query, so the server HTML and the first client
+  // render must agree: render nothing until hydration decides.
+  if (!hydrated || mobile.length === 0) return null;
 
   const moreActive = more.some((item) => isNavItemActive(pathname, item));
   const mobileActiveIndex = mobile.findIndex((item) => isNavItemActive(pathname, item));

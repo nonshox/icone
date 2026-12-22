@@ -1,9 +1,7 @@
 import "server-only";
 
-import { Account } from "node-appwrite";
 import { NextRequest, NextResponse } from "next/server";
 
-import { createSessionClient } from "@/lib/appwrite/server";
 import { SESSION_COOKIE, clearSessionCookieOptions } from "@/lib/auth/cookies";
 import { CONTEXT_COOKIE, WORKSPACE_COOKIE, preferenceCookieOptions } from "@/lib/workspace";
 
@@ -12,17 +10,15 @@ function safeNext(value: string | null): string {
   return value;
 }
 
-/** GET /api/auth/cleanup - clear stale session cookie and redirect to sign-in. */
+/**
+ * GET /api/auth/cleanup - clear a stale session cookie and redirect to sign-in.
+ *
+ * This is a navigable GET reached from a redirect, so it must stay
+ * side-effect-free on the server: it never revokes the Appwrite session (a
+ * cross-site link could otherwise force a logout). It only drops the local
+ * cookie; signing out for real is the POST logout route.
+ */
 export async function GET(request: NextRequest) {
-  const sessionSecret = request.cookies.get(SESSION_COOKIE)?.value;
-  if (sessionSecret) {
-    try {
-      await new Account(createSessionClient(sessionSecret)).deleteSession({ sessionId: "current" });
-    } catch {
-      // already invalid
-    }
-  }
-
   const next = safeNext(request.nextUrl.searchParams.get("next"));
   const url = new URL("/sign-in", request.url);
   url.searchParams.set("next", next);

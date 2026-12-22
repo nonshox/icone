@@ -6,6 +6,7 @@ import { CheckCircle2, Circle, ExternalLink } from "lucide-react";
 import { T } from "@/components/i18n/t";
 import { useBarberPortfolio, useBarberServices, useBarberSettings } from "@/lib/api/barber-queries";
 import { useMe } from "@/lib/api/queries";
+import { useMyChair } from "@/lib/api/staff-queries";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
@@ -22,11 +23,13 @@ export function SetupChecklist() {
   const settings = useBarberSettings();
   const services = useBarberServices();
   const portfolio = useBarberPortfolio();
+  const chair = useMyChair();
 
   const barber = settings.data?.barber;
   const slug = barber?.slug || me.data?.activeWorkspace?.slug || "";
   const serviceCount = services.data?.length ?? 0;
   const portfolioCount = portfolio.data?.length ?? 0;
+  const hoursDone = (chair.data?.hours.length ?? 0) > 0 || (chair.data?.days.length ?? 0) > 0;
 
   const items: Item[] = [
     {
@@ -45,7 +48,7 @@ export function SetupChecklist() {
       key: "hours",
       label: t("workspace.setup.hours"),
       href: "/workspace/schedule",
-      done: false,
+      done: hoursDone,
     },
     {
       key: "services",
@@ -69,7 +72,8 @@ export function SetupChecklist() {
 
   const doneCount = items.filter((i) => i.done).length;
   const allDone = doneCount === items.length;
-  const loading = settings.isPending || services.isPending || portfolio.isPending;
+  const loading =
+    settings.isPending || services.isPending || portfolio.isPending || chair.isPending;
 
   if (loading) {
     return <div className="h-28 animate-pulse rounded-2xl border border-border bg-muted/30" aria-hidden />;

@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   listDueNow: vi.fn(),
   listUnsettled: vi.fn(),
   markSent: vi.fn(),
+  markSending: vi.fn(),
   getReminder: vi.fn(),
   notify: vi.fn(),
   getBarbers: vi.fn(),
@@ -43,6 +44,7 @@ vi.mock("@/lib/domain/reminders", async (importOriginal) => {
     listDueNow: mocks.listDueNow,
     listUnsettled: mocks.listUnsettled,
     markSent: mocks.markSent,
+    markSending: mocks.markSending,
     getReminder: mocks.getReminder,
   };
 });
@@ -73,6 +75,7 @@ beforeEach(() => {
   mocks.reconcile.mockResolvedValue(0);
   mocks.notify.mockResolvedValue(true);
   mocks.markSent.mockResolvedValue(undefined);
+  mocks.markSending.mockResolvedValue(undefined);
   mocks.getReminder.mockResolvedValue({ id: "r1", state: "pending" });
   mocks.getBarbers.mockResolvedValue(new Map([["b1", { name: "Ali Barber" }]]));
 });

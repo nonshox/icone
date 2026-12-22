@@ -239,11 +239,12 @@ async function ensureWithRows(
   const legacy = rows.filter((row) => row.$id !== canonical?.$id);
 
   if (canonical) {
-    const stale =
-      num(canonical.due_at) !== dueAt ||
-      str(canonical.status) !== "pending" ||
-      str(canonical.user_id) !== data.user;
-    if (stale) await writeReminder(canonical.$id, fields);
+    // Re-queue only when the reminder no longer describes this visit. A row
+    // that is already sent/failed for the same due time must stay closed:
+    // planning runs every 15 minutes and resurrecting it would re-deliver the
+    // reminder until the appointment starts.
+    const moved = num(canonical.due_at) !== dueAt || str(canonical.user_id) !== data.user;
+    if (moved) await writeReminder(canonical.$id, fields);
     for (const row of legacy) await retire(row.$id);
     return false;
   }
@@ -356,6 +357,17 @@ export async function listUnsettled(limit = 100): Promise<Reminder[]> {
     Query.limit(limit),
   ]);
   return rows.map(toReminder);
+}
+
+/**
+ * Claim a reminder immediately before the Telegram call.
+ *
+ * `listDueNow()` only selects `pending`, so a row stuck in `sending` (process
+ * died, close failed) is never delivered twice. Losing one message is better
+ * than spamming the customer, and Telegram has no idempotency key.
+ */
+export async function markSending(id: string): Promise<void> {
+  await update(TABLES.reminders, id, { status: "sending", state: "sending" });
 }
 
 export async function markSent(id: string): Promise<void> {

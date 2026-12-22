@@ -1,10 +1,12 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
+import { keys } from "@/lib/api/query-keys";
 
 /**
  * The whole site is the Telegram Mini App. Any page opened from Telegram signs
@@ -12,6 +14,7 @@ import { Button } from "@/components/ui/button";
  */
 export function TelegramAutoSignIn() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [needPhone, setNeedPhone] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -32,6 +35,10 @@ export function TelegramAutoSignIn() {
           body: JSON.stringify({ initData }),
         });
         if (!response.ok || cancelled) return;
+
+        // The header/nav read ["me"] through TanStack Query; without this the
+        // guest payload survives the sign-in and the UI stays signed out.
+        await queryClient.invalidateQueries({ queryKey: keys.me });
 
         const me = await fetch("/api/me").catch(() => null);
         const data = (await me?.json().catch(() => null)) as {
@@ -84,7 +91,7 @@ export function TelegramAutoSignIn() {
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, [queryClient, router]);
 
   async function sharePhone() {
     const webapp = window.Telegram?.WebApp;

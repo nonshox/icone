@@ -67,7 +67,7 @@ const SEARCH_PARAMS = [
   "date",
   "from",
   "to",
-  "service",
+  "category",
   "maxPrice",
   "minPrice",
   "minRating",
@@ -92,7 +92,7 @@ const FILTER_PARAMS = [
   "regionId",
   "from",
   "to",
-  "service",
+  "category",
   "maxPrice",
   "lat",
   "lng",
@@ -108,7 +108,7 @@ const FILTER_PARAMS = [
   "limit",
 ] as const;
 
-const SORTS = ["recommended", "soonest", "rating", "price"] as const;
+const SORTS = ["recommended", "nearest", "soonest", "rating", "price"] as const;
 /** Seed category names are English; show them in the visitor's language. */
 const CATEGORY_KEYS: Record<string, string> = {
   Hair: "category.Hair",
@@ -121,7 +121,7 @@ const CATEGORY_KEYS: Record<string, string> = {
 /**
  * /book is the one place to search, compare and book. It owns the URL as the
  * source of truth for discovery filters and the draft target: the home screen,
- * `/book?â€¦` deep links and the sign-in round trip all arrive here with the
+ * `/book?…` deep links and the sign-in round trip all arrive here with the
  * same grammar, documented in docs/API.md.
  */
 export function BookExperience() {
@@ -241,7 +241,10 @@ export function BookExperience() {
     const next = new URLSearchParams();
     for (const key of SEARCH_PARAMS) {
       if (key === "sort") continue;
-      for (const value of params.getAll(key)) next.append(key, value);
+      // The UI exposes categories under `category`; the search API calls the
+      // same filter `service`.
+      const apiKey = key === "category" ? "service" : key;
+      for (const value of params.getAll(key)) next.append(apiKey, value);
     }
     if (sort !== "recommended") next.set("sort", sort);
     const query = next.toString();
@@ -349,10 +352,13 @@ export function BookExperience() {
     return { lat: 41.311, lng: 69.279 };
   }, [mapCenterOverride, latParam, lngParam, mapPoints]);
 
+  // Categories only feed the filters sheet, which exists in list mode. The
+  // full-screen map must not pay for a directory request it cannot show.
   const places = useQuery({
-    queryKey: ["booking-places"],
+    queryKey: ["places"],
     queryFn: () => api<{ categories: Array<{ id: string; name: string }> }>("/api/places"),
     staleTime: 30 * 60_000,
+    enabled: !showMap,
   });
   // A booking deep link, a legacy chair link or a rebook all arrive with a
   // draft target. Open the sheet once, without fighting the visitor's close.
@@ -402,7 +408,7 @@ export function BookExperience() {
   const chips: Array<{ id: string; label: string; clear: () => void }> = [];
   const chip = (id: string, label: string, clear: () => void) => chips.push({ id, label, clear });
   if (params.get("maxPrice")) {
-    chip("price", `${t("common.price")} â‰¤ ${formatPrice(Number(params.get("maxPrice")))}`, () => {
+    chip("price", `${t("common.price")} ≤ ${formatPrice(Number(params.get("maxPrice")))}`, () => {
       setMaxPriceDraft(null);
       patchParams({ maxPrice: null });
     });
@@ -525,14 +531,14 @@ export function BookExperience() {
                     </Label>
                     <div className="flex flex-wrap gap-1.5">
                       {(places.data?.categories ?? []).map((category) => {
-                        const selected = params.get("service") === category.name;
+                        const selected = params.get("category") === category.name;
                         return (
                           <button
                             key={category.id}
                             type="button"
                             aria-pressed={selected}
                             onClick={() =>
-                              patchParams({ service: selected ? null : category.name })
+                              patchParams({ category: selected ? null : category.name })
                             }
                             className={cn(
                               "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
@@ -698,7 +704,8 @@ export function BookExperience() {
               </div>
             ) : null}
 
-            <div className={showMap ? "hidden" : ""}>
+            {!showMap ? (
+            <div>
               {resultsQuery.isLoading ? (
                 <LoadingRows className="min-h-[180px]" />
               ) : resultsQuery.isError ? (
@@ -733,6 +740,7 @@ export function BookExperience() {
                 </div>
               )}
             </div>
+            ) : null}
           </div>
         </div>
 

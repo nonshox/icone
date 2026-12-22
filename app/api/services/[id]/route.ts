@@ -11,6 +11,7 @@ type Context = { params: Promise<{ id: string }> };
 /** GET /api/services/:id — one menu item. */
 export async function GET(_request: NextRequest, context: Context) {
   const { id } = await context.params;
+  if (!id || id.length > 36) return apiError("Service not found.", 404, "not_found");
 
   try {
     const service = await getService(id);

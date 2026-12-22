@@ -198,16 +198,19 @@ export function BookingForm() {
   // A guest confirms with a name and phone instead of an account.
   const guestReady =
     !guest || (guestName.trim().length >= 2 && guestPhone.replace(/\D/g, "").length >= 9);
-  const ready =
+  // Guest details are collected on the review step, so the review step must be
+  // reachable before they exist; `guestReady` only gates the final submit.
+  const stepReady =
     servicesInDraft.length > 0 &&
     Boolean(matchedBarber && date && start !== null) &&
-    slotValid &&
-    guestReady;
+    slotValid;
+  const ready = stepReady && guestReady;
   const dateStep = 1;
   const reviewStep = 2;
   const steps = ["booking.services", "booking.dateTime", "booking.review"] as const;
-  const availableSteps = [true, servicesInDraft.length > 0 && Boolean(matchedBarber), ready];
-  const canContinue = activeStep === 0 ? servicesInDraft.length > 0 : ready;
+  const availableSteps = [true, servicesInDraft.length > 0 && Boolean(matchedBarber), stepReady];
+  const canContinue =
+    activeStep === 0 ? servicesInDraft.length > 0 : activeStep === dateStep ? stepReady : ready;
   const selectedBarber = barber;
   const summaryBarber = selectedBarber ? barberLabel(selectedBarber) : t("booking.barber");
 
@@ -301,6 +304,9 @@ export function BookingForm() {
     if (!matchedBarber || !date || start === null || servicesInDraft.length === 0) return;
     submittingRef.current = true;
     if (authUnavailable) {
+      // Release the guard: the session may recover after the refetch, and a
+      // stuck ref would silently ignore every later submit.
+      submittingRef.current = false;
       toast.error(t("booking.authUnavailable"));
       void me.refetch();
       return;

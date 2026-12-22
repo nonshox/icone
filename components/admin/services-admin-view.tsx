@@ -25,6 +25,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { imageUrl } from "@/lib/client/files";
 import {
   useAdminBarbers,
   useAdminServices,
@@ -140,11 +141,23 @@ export function ServicesAdminView() {
         </Empty>
       ) : (
         <ul className="space-y-2">
-          {rows.map((service) => (
+          {rows.map((service) => {
+            const photo = imageUrl(service.image);
+            return (
             <li
               key={service.id}
               className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2.5"
             >
+              {photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={photo}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="size-9 shrink-0 rounded-lg object-cover"
+                />
+              ) : null}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{service.name}</p>
                 <p className="text-xs text-muted-foreground tabular-nums">
@@ -185,7 +198,8 @@ export function ServicesAdminView() {
                 <T k={service.active ? "work.services.hide" : "work.services.show"} />
               </Button>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 

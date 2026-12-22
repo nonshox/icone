@@ -20,9 +20,10 @@ type Context = { params: Promise<{ id: string }> };
  */
 export async function GET(request: NextRequest, context: Context) {
   const ip = clientIp(request);
-  const limited = await rateLimit(`barber:${ip}`, 120, 60000);
+  const limited = await rateLimit(`barber-detail:${ip}`, 120, 60000);
   if (!limited.ok) return tooManyRequests(limited.retryAfter);
   const { id } = await context.params;
+  if (!id || id.length > 36) return apiError("Barber not found.", 404, "not_found");
 
   try {
     const barber = await getBarber(id);

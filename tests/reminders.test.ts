@@ -126,6 +126,28 @@ describe("ensureReminder", () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
+  it("never reopens a sent row for the same due time", async () => {
+    byBookingId = [
+      {
+        $id: "r1",
+        kind: "reminder",
+        due_at: shopInstant("2026-12-11", 510),
+        status: "sent",
+        user_id: "tg_1",
+      },
+    ];
+
+    const created = await ensureReminder({
+      user: "tg_1",
+      booking: "bk1",
+      date: "2026-12-11",
+      at: 510,
+    });
+
+    expect(created).toBe(false);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
   it("reopens a sent row when the booking moved", async () => {
     byBookingId = [
       { $id: "r1", due_at: shopInstant("2026-12-11", 480), status: "sent", user_id: "tg_1" },

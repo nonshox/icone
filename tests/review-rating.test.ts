@@ -62,13 +62,19 @@ describe("refreshBarberRating", () => {
 
   it("counts every page, not only the newest 100 reviews", async () => {
     const firstPage = Array.from({ length: 100 }, (_, index) => review(`r${index}`, 4));
-    mocks.list.mockResolvedValueOnce(firstPage).mockResolvedValueOnce([review("last", 5)]);
+    // Two queries per page: v2 owner column, then legacy owner column.
+    mocks.list
+      .mockResolvedValueOnce(firstPage)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([review("last", 5)])
+      .mockResolvedValueOnce([]);
 
     const rating = await refreshBarberRating("b1");
 
     expect(rating).toBe(4);
     expect(mocks.update).toHaveBeenCalledWith("barbers", "b1", { rating: 4 });
-    expect(mocks.list).toHaveBeenCalledTimes(2);
+    // Two pages × two owner-column queries.
+    expect(mocks.list).toHaveBeenCalledTimes(4);
   });
 });
 

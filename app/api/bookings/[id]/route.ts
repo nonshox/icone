@@ -45,6 +45,9 @@ export async function GET(request: NextRequest, context: Context) {
   }
 
   const { id } = await context.params;
+  // Appwrite rejects malformed document ids with a 400 that would surface as a
+  // misleading 502; anything over the 36-char id limit cannot exist.
+  if (!id || id.length > 36) return apiError("That appointment was not found.", 404, "not_found");
 
   try {
     const detail = await appointmentDetail(id);
@@ -99,6 +102,9 @@ export async function POST(request: NextRequest, context: Context) {
   if (!limit.ok) return tooManyRequests(limit.retryAfter);
 
   const { id } = await context.params;
+  // Appwrite rejects malformed document ids with a 400 that would surface as a
+  // misleading 502; anything over the 36-char id limit cannot exist.
+  if (!id || id.length > 36) return apiError("That appointment was not found.", 404, "not_found");
 
   let body: unknown;
   try {
@@ -211,6 +217,9 @@ export async function PATCH(request: NextRequest, context: Context) {
   }
 
   const { id } = await context.params;
+  // Appwrite rejects malformed document ids with a 400 that would surface as a
+  // misleading 502; anything over the 36-char id limit cannot exist.
+  if (!id || id.length > 36) return apiError("That appointment was not found.", 404, "not_found");
 
   let body: unknown;
   try {

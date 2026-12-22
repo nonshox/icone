@@ -116,7 +116,11 @@ export async function getWindows(barber: BarberRow, date: string): Promise<Windo
  * The agenda needs past days and far dates for display; booking still uses
  * `getWindows()` with its horizon and lead-time checks.
  */
-export async function getDayWindows(barber: BarberRow, date: string): Promise<Window[]> {
+export async function getDayWindows(
+  barber: BarberRow,
+  date: string,
+  options: { clipToNow?: boolean } = {},
+): Promise<Window[]> {
   if (!isBookable(barber)) return [];
   if (!isDate(date)) return [];
 
@@ -126,7 +130,9 @@ export async function getDayWindows(barber: BarberRow, date: string): Promise<Wi
   windows = subtract(windows, ownBreaks);
 
   const clock = shopClock();
-  if (date === clock.date) {
+  // Display surfaces (the agenda) need the real day to compute utilization;
+  // only bookable windows are clipped to the lead time.
+  if ((options.clipToNow ?? true) && date === clock.date) {
     const floor = clock.minutes + LEAD_MINUTES;
     windows = windows
       .map((window) => ({ start: Math.max(window.start, floor), end: window.end }))

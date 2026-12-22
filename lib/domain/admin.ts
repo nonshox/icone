@@ -182,9 +182,13 @@ export async function setUserState(userId: string, state: "active" | "suspended"
 
   const workspaces = await barbersForUser(userId);
   await Promise.all(
-    workspaces.map((workspace) =>
-      updateBarber(workspace.id, { state: state === "suspended" ? "suspended" : "active" }),
-    ),
+    workspaces.map((workspace) => {
+      if (state === "suspended") return updateBarber(workspace.id, { state: "suspended" });
+      // Restore only what suspension took: a pending or draft workspace must
+      // not become active (and publicly bookable) because its owner returns.
+      if (workspace.state === "suspended") return updateBarber(workspace.id, { state: "active" });
+      return Promise.resolve();
+    }),
   );
 
   await notify({

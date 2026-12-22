@@ -105,9 +105,13 @@ export function toBarber(row: Row): BarberRow {
     showTelegram: row.showTelegram !== false,
     social: str(row.social),
     policy: str(row.policy),
-    confirm: bool(row.confirm, false),
+    // A barber confirms new requests unless auto-confirm was explicitly
+    // enabled: a missing attribute must never silently confirm bookings.
+    confirm: bool(row.confirm, true),
     buffer: num(row.buffer, 0),
-    step: num(row.step, 15) || 15,
+    // Clamp on read too: a legacy negative/fractional step would hang or
+    // produce invalid starts in slotsOf().
+    step: Math.min(60, Math.max(5, Math.round(num(row.step, 15) || 15))),
     cutoff: num(row.cutoff, 120),
     views: 0,
   };
@@ -209,8 +213,9 @@ async function uniqueSlug(base: string, selfId?: string): Promise<string> {
  * Give a legacy row its permanent public slug.
  *
  * Slugs are never rewritten afterwards: changing one would break every shared
- * link. A concurrent first read may generate the same candidate twice, which
- * is harmless because both writes set the same value.
+ * link. The candidate is verified after the write because two first reads can
+ * race on the same free name; the loser retries with a suffix derived from its
+ * own workspace id, so a canonical URL can never point at another barber.
  */
 export async function ensureBarberSlug(
   barber: Pick<BarberRow, "id" | "name" | "slug">,
@@ -218,9 +223,21 @@ export async function ensureBarberSlug(
   const current = (barber.slug ?? "").trim();
   if (current) return current;
 
-  const slug = await uniqueSlug(barber.name || "barber", barber.id);
-  await update(TABLES.barbers, barber.id, { slug });
-  return slug;
+  const root = slugify(barber.name || "barber");
+  const suffix = barber.id.replace(/[^a-z0-9]/gi, "").slice(-6).toLowerCase() || "2";
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const slug = await uniqueSlug(attempt === 0 ? root : `${root}-${suffix}`, barber.id);
+    await update(TABLES.barbers, barber.id, { slug });
+    const rows = await list(TABLES.barbers, [
+      Query.equal("slug", slug),
+      Query.orderAsc("$createdAt"),
+      Query.limit(1),
+    ]);
+    if (!rows[0] || rows[0].$id === barber.id) return slug;
+  }
+  const fallback = `${root}-${suffix}`;
+  await update(TABLES.barbers, barber.id, { slug: fallback });
+  return fallback;
 }
 
 function skillsArray(value: unknown): string[] {
@@ -266,7 +283,8 @@ export async function createBarber(data: BarberSeed): Promise<BarberRow> {
       timezone: "Asia/Tashkent",
       state: data.state === "active" ? "active" : "pending",
       featured: !!data.featured,
-      confirm: !!(data.confirm ?? false),
+      // New workspaces start by confirming requests; auto-confirm is opt-in.
+      confirm: data.confirm !== false,
       step: Math.min(60, Math.max(5, Math.round(data.step ?? 15))),
       buffer: Math.min(120, Math.max(0, Math.round(data.buffer ?? 0))),
       cutoff: Math.min(1440, Math.max(0, Math.round(data.cutoff ?? 120))),

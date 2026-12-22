@@ -27,7 +27,10 @@ const serverEnvSchema = z.object({
     (value) => (value === "" ? undefined : value),
     z.string().min(32).optional(),
   ),
-  CRON_SECRET: z.string().min(16).optional(),
+  CRON_SECRET: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(16).optional(),
+  ),
   NEXT_PUBLIC_APP_VERSION: z.string().max(32).default("1.0.0"),
   NEXT_PUBLIC_APP_URL: z.string().url().default("https://icone.uz"),
 });

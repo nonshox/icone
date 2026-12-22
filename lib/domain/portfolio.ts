@@ -24,44 +24,50 @@ export function toPortfolioItem(row: Row): PortfolioItem {
   };
 }
 
+/**
+ * Rows for a set of workspaces, reading both owner-column generations and
+ * merging by id. The converter already understands both names, but a query on
+ * only one of them silently hides the other generation.
+ */
+async function rowsForOwners(barberIds: string[], limit: number): Promise<Row[]> {
+  const unique = [...new Set(barberIds.filter(Boolean))];
+  const byId = new Map<string, Row>();
+  for (let offset = 0; offset < unique.length; offset += 50) {
+    const chunk = unique.slice(offset, offset + 50);
+    const [current, legacy] = await Promise.all([
+      list(TABLES.portfolio, [Query.equal("barber_id", chunk), Query.limit(limit)]),
+      list(TABLES.portfolio, [Query.equal("barber", chunk), Query.limit(limit)]),
+    ]);
+    for (const row of [...current, ...legacy]) byId.set(row.$id, row);
+  }
+  return [...byId.values()];
+}
+
 export async function publicPortfolio(barberId: string): Promise<PortfolioItem[]> {
-  const rows = await list(TABLES.portfolio, [
-    Query.equal("barber_id", barberId),
-    Query.equal("visible", true),
-    Query.orderAsc("sort_order"),
-    Query.limit(200),
-  ]);
-  return rows.map(toPortfolioItem);
+  const rows = await rowsForOwners([barberId], 200);
+  return rows
+    .map(toPortfolioItem)
+    .filter((item) => item.public)
+    .sort((a, b) => a.sort - b.sort);
 }
 
 export async function allPortfolio(barberId: string): Promise<PortfolioItem[]> {
-  const rows = await list(TABLES.portfolio, [
-    Query.equal("barber_id", barberId),
-    Query.orderAsc("sort_order"),
-    Query.limit(200),
-  ]);
-  return rows.map(toPortfolioItem);
+  const rows = await rowsForOwners([barberId], 200);
+  return rows.map(toPortfolioItem).sort((a, b) => a.sort - b.sort);
 }
 
 /** Visible portfolio items for several barbers at once, grouped. */
 export async function publicPortfolioForMany(
   barberIds: string[],
 ): Promise<Map<string, PortfolioItem[]>> {
-  const unique = [...new Set(barberIds.filter(Boolean))];
   const out = new Map<string, PortfolioItem[]>();
-  for (let offset = 0; offset < unique.length; offset += 50) {
-    const rows = await list(TABLES.portfolio, [
-      Query.equal("barber_id", unique.slice(offset, offset + 50)),
-      Query.equal("visible", true),
-      Query.orderAsc("sort_order"),
-      Query.limit(500),
-    ]);
-    for (const row of rows.map(toPortfolioItem)) {
-      const bucket = out.get(row.barber) ?? [];
-      bucket.push(row);
-      out.set(row.barber, bucket);
-    }
+  for (const row of (await rowsForOwners(barberIds, 500)).map(toPortfolioItem)) {
+    if (!row.public || !row.barber) continue;
+    const bucket = out.get(row.barber) ?? [];
+    bucket.push(row);
+    out.set(row.barber, bucket);
   }
+  for (const bucket of out.values()) bucket.sort((a, b) => a.sort - b.sort);
   return out;
 }
 

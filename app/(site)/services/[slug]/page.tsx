@@ -76,7 +76,7 @@ export default async function ServicePage({ params }: Props) {
   const relatedArticles = [...BLOG_POSTS]
     .sort((a, b) => Number(b.category === preferred) - Number(a.category === preferred))
     .slice(0, 2);
-  const bookingHref = `/book?service=${encodeURIComponent(service.category)}`;
+  const bookingHref = `/book?category=${encodeURIComponent(service.category)}`;
 
   return (
     <div className="flex flex-1 flex-col">

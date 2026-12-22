@@ -23,10 +23,15 @@ export async function GET() {
     config = false;
   }
 
+  // Each probe runs inside its own promise: building the array eagerly would
+  // call serverEnv() outside allSettled and turn a missing config into a 500
+  // instead of a reported 503 check.
   const [users, database] = await Promise.allSettled([
     // One row is enough to prove the service responds; never page the account list.
-    new Users(createAdminClient()).list({ queries: [Query.limit(1)], total: true }),
-    list(TABLES.users, [Query.limit(1)]),
+    Promise.resolve().then(() =>
+      new Users(createAdminClient()).list({ queries: [Query.limit(1)], total: true }),
+    ),
+    Promise.resolve().then(() => list(TABLES.users, [Query.limit(1)])),
   ]);
 
   const checks = {

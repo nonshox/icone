@@ -134,7 +134,7 @@ export function LocationPicker({
   const [geocodeState, setGeocodeState] = useState<"idle" | "loading" | "saved" | "error">("idle");
 
   const placesQuery = useQuery({
-    queryKey: ["location-picker", "places"],
+    queryKey: ["places"],
     queryFn: () => api<PlacesResponse>("/api/places"),
     staleTime: 10 * 60_000,
   });

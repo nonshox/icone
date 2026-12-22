@@ -50,16 +50,36 @@ export function isVisible(review: Review): boolean {
   return review.state === "published";
 }
 
+/**
+ * Reviews for one workspace across both owner-column generations. A v2-only
+ * query hides rows written before the rename (they would also escape the
+ * one-review-per-booking check).
+ */
+async function reviewRows(barberId: string, limit: number, offset = 0): Promise<Row[]> {
+  const [current, legacy] = await Promise.all([
+    list(TABLES.reviews, [
+      Query.equal("barber_id", barberId),
+      Query.orderDesc("$createdAt"),
+      Query.limit(limit),
+      Query.offset(offset),
+    ]),
+    list(TABLES.reviews, [
+      Query.equal("barber", barberId),
+      Query.orderDesc("$createdAt"),
+      Query.limit(limit),
+      Query.offset(offset),
+    ]),
+  ]);
+  return [...new Map([...current, ...legacy].map((row) => [row.$id, row])).values()];
+}
+
 export async function listReviews(
   barberId: string,
   options: { visibleOnly?: boolean; limit?: number } = {},
 ): Promise<Review[]> {
-  const rows = await list(TABLES.reviews, [
-    Query.equal("barber_id", barberId),
-    Query.orderDesc("$createdAt"),
-    Query.limit(options.limit ?? 50),
-  ]);
-  const reviews = rows.map(toReview);
+  const reviews = (await reviewRows(barberId, options.limit ?? 50))
+    .map(toReview)
+    .sort((a, b) => (a.created < b.created ? 1 : -1));
   return options.visibleOnly === false ? reviews : reviews.filter(isVisible);
 }
 
@@ -73,7 +93,11 @@ export async function reviewsWithAuthors(barberId: string, limit = 50): Promise<
 }
 
 export async function reviewForBooking(bookingId: string): Promise<Review | null> {
-  const row = await first(TABLES.reviews, [Query.equal("booking_id", bookingId)]);
+  const [current, legacy] = await Promise.all([
+    first(TABLES.reviews, [Query.equal("booking_id", bookingId)]),
+    first(TABLES.reviews, [Query.equal("booking", bookingId)]),
+  ]);
+  const row = current ?? legacy;
   return row ? toReview(row) : null;
 }
 
@@ -89,12 +113,7 @@ async function visibleReviews(barberId: string): Promise<Review[]> {
   const out: Review[] = [];
   const page = 100;
   for (let offset = 0; offset < 5000; offset += page) {
-    const rows = await list(TABLES.reviews, [
-      Query.equal("barber_id", barberId),
-      Query.orderDesc("$createdAt"),
-      Query.limit(page),
-      Query.offset(offset),
-    ]);
+    const rows = await reviewRows(barberId, page, offset);
     out.push(...rows.map(toReview).filter(isVisible));
     if (rows.length < page) break;
   }

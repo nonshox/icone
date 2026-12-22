@@ -90,6 +90,7 @@ export async function DELETE(request: NextRequest) {
 
   const id = request.nextUrl.searchParams.get("id") ?? "";
   if (!id) return apiError("Pick an opening hour to remove.", 400, "invalid_id");
+  if (id.length > 36) return apiError("That window no longer exists.", 404, "not_found");
 
   try {
     const row = await get(TABLES.hours, id);

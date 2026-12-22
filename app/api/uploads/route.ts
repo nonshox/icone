@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await uploadImage(file, folder as Folder);
+    const result = await uploadImage(file, folder as Folder, guarded.actor.userId);
     if (!result.ok) return apiError(result.message, 400, "upload_failed");
     return apiOk({ id: result.id, url: result.url });
   } catch (error) {

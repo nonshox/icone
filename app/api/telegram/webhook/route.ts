@@ -82,12 +82,10 @@ export async function POST(request: NextRequest) {
     const contact = update.message?.contact;
     if (contact?.phone_number) {
       // A contact card may name somebody else; only the sender's own phone is
-      // an identity signal. Telegram sets user_id for the request_contact button.
-      if (
-        contact.user_id &&
-        update.message?.from?.id &&
-        contact.user_id !== update.message.from.id
-      ) {
+      // an identity signal. Telegram sets user_id for the request_contact
+      // button, so a card without it (a person with no Telegram account) is
+      // not proof of ownership either.
+      if (!update.message?.from?.id || contact.user_id !== update.message.from.id) {
         return ok();
       }
       const phone = contact.phone_number.replace(/[^\d]/g, "").slice(0, 15);

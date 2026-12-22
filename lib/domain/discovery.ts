@@ -9,6 +9,7 @@ import { distanceKm, loadPlaces } from "./directory";
 import { matchesLocation } from "./discovery-location";
 import { getSlots } from "./availability";
 import { isBookable, toBarber } from "./professional";
+import { normalizeReviewState } from "./review";
 import { addDays, shopClock } from "./time";
 import type { Place } from "./types";
 
@@ -300,13 +301,22 @@ async function attachIndependentServices(candidates: Candidate[]): Promise<Candi
   const ids = candidates.map((row) => row.id);
   if (ids.length === 0) return candidates;
 
-  const rows = await pagedByField(TABLES.services, "barber_id", ids, [Query.equal("active", true)]);
+  // Both owner generations, merged by id. `active` is filtered in memory so a
+  // legacy row without the attribute still counts (missing means active).
+  const [current, legacy] = await Promise.all([
+    pagedByField(TABLES.services, "barber_id", ids, []),
+    pagedByField(TABLES.services, "barber", ids, []),
+  ]);
+  const rows = [...new Map([...current, ...legacy].map((row) => [row.$id, row])).values()].filter(
+    (row) => row.active !== false,
+  );
   const byBarber = groupBy(rows, (row) => str(row.barber_id) || str(row.barber));
 
   return candidates.map((candidate) => {
     const offered = byBarber.get(candidate.id) ?? [];
+    // Ids too: profile links forward the chosen service as `?service=<id>`.
     candidate.services = offered
-      .flatMap((row) => [str(row.name), str(row.category)])
+      .flatMap((row) => [str(row.name), str(row.category), row.$id])
       .filter(Boolean);
     const prices = offered.map((row) => num(row.price)).filter((value) => value > 0);
     candidate.price = prices.length > 0 ? Math.min(...prices) : 0;
@@ -550,11 +560,18 @@ export async function search(query: SearchQuery = {}): Promise<SearchResult[]> {
     const addRegion = (region: Place) => {
       locationNames.add(region.name);
       regionNames.add(region.name);
+      // A barber is stored with the city/district name, so a region filter
+      // must match its children too (regionNames is only consulted for that
+      // filter).
       for (const city of placeData.cities) {
-        if (city.parent === region.id) locationNames.add(city.name);
+        if (city.parent !== region.id) continue;
+        locationNames.add(city.name);
+        regionNames.add(city.name);
       }
       for (const district of placeData.districts) {
-        if (district.parent === region.id) locationNames.add(district.name);
+        if (district.parent !== region.id) continue;
+        locationNames.add(district.name);
+        regionNames.add(district.name);
       }
       // Legacy compatibility: old "Toshkent" city maps to Toshkent shahri.
       if (/toshkent\s+shah/i.test(region.name)) locationNames.add("Toshkent");
@@ -848,12 +865,17 @@ export function summarizeReviewStats(rows: Row[]): Map<string, ReviewStats> {
   for (const row of rows) {
     if (seen.has(row.$id)) continue;
     seen.add(row.$id);
-    if ((str(row.status ?? row.state) || "pending") !== "published") continue;
+    // Same vocabulary and rating rule as the profile (review.ts): legacy
+    // `open`/`approved` are published, and a missing rating is unknown, not 0.
+    const state = normalizeReviewState(str(row.status) || str(row.state));
+    if (state !== "published") continue;
+    const rate = Math.min(5, Math.max(0, num(row.rating ?? row.rate)));
+    if (rate <= 0) continue;
     const key = str(row.barber_id) || str(row.barber);
     if (!key) continue;
     const current = stats.get(key) ?? { count: 0, total: 0 };
     current.count += 1;
-    current.total += Math.min(5, Math.max(0, num(row.rating ?? row.rate)));
+    current.total += rate;
     stats.set(key, current);
   }
   return stats;

@@ -19,7 +19,7 @@ import {
   reorderPortfolio,
   updatePortfolioItem,
 } from "@/lib/domain/portfolio";
-import { deleteImage } from "@/lib/domain/upload";
+import { deleteOwnImage } from "@/lib/domain/upload";
 import { apiError, apiOk } from "@/lib/http";
 
 const MAX_PORTFOLIO_ITEMS = 30;
@@ -156,7 +156,7 @@ export async function PATCH(request: NextRequest) {
     }
     const item = await updatePortfolioItem(id, patch);
     if (typeof patch.url === "string" && patch.url !== current.url) {
-      await deleteImage(current.url).catch(() => undefined);
+      await deleteOwnImage(current.url, guarded.actor.userId).catch(() => undefined);
     }
     return apiOk({ item });
   } catch (error) {
@@ -189,7 +189,7 @@ export async function DELETE(request: NextRequest) {
       return apiError("That photo is not yours.", 404, "not_found");
     }
     await deletePortfolioItem(parsed.data);
-    await deleteImage(current.url).catch(() => undefined);
+    await deleteOwnImage(current.url, guarded.actor.userId).catch(() => undefined);
     return apiOk();
   } catch (error) {
     return requestFailure(error, "Could not remove the photo.", "photo_failed");

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   cancelReminders: vi.fn(),
   count: vi.fn(),
   update: vi.fn(),
+  withBookingLeases: vi.fn(),
 }));
 
 vi.mock("@/lib/domain/booking", () => ({
@@ -15,6 +16,8 @@ vi.mock("@/lib/domain/booking", () => ({
   logStatus: mocks.logStatus,
   toBooking: mocks.toBooking,
 }));
+
+vi.mock("@/lib/domain/booking-lock", () => ({ withBookingLeases: mocks.withBookingLeases }));
 
 vi.mock("@/lib/domain/professional", () => ({ getBarbers: mocks.getBarbers }));
 vi.mock("@/lib/domain/reminders", () => ({ cancelReminders: mocks.cancelReminders }));
@@ -43,6 +46,12 @@ beforeEach(() => {
   mocks.update.mockResolvedValue(makeBookingRow({ status: "cancelled" }));
   mocks.toBooking.mockReturnValue(makeBookingRow({ status: "cancelled" }));
   mocks.cancelReminders.mockResolvedValue(0);
+  mocks.withBookingLeases.mockImplementation(
+    async (_keys: string[], fn: (guard: unknown) => Promise<unknown>) => ({
+      ok: true,
+      value: await fn({ keys: [], assert: async () => undefined }),
+    }),
+  );
 });
 
 describe("canTransition", () => {

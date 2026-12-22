@@ -380,18 +380,16 @@ export async function reconcileBookings(): Promise<number> {
     groups.set(key, list);
   }
 
-  // Cheap first pass: identify candidates from the snapshot.
+  // Cheap first pass: walk oldest-first and keep a row only when it does not
+  // overlap an already-kept winner. Keeping the oldest (not the earliest
+  // start) is what makes the sweep deterministic: a newer row that starts
+  // before an older booking must not shield that booking from settlement.
   const losers: Array<{ id: string; barber: string; date: string }> = [];
   for (const candidates of groups.values()) {
     const kept: Booking[] = [];
-    for (const row of [...candidates].sort((a, b) => a.start - b.start || a.end - b.end)) {
-      const overlap = kept.filter((other) => row.start < other.end && other.start < row.end);
-      if (overlap.length === 0) {
-        kept.push(row);
-        continue;
-      }
-      const winner = [...overlap, row].sort(olderFirst)[0];
-      if (winner.id === row.id) kept.push(row);
+    for (const row of [...candidates].sort(olderFirst)) {
+      const overlap = kept.some((other) => row.start < other.end && other.start < row.end);
+      if (!overlap) kept.push(row);
       else losers.push({ id: row.id, barber: row.barber, date: row.date });
     }
   }

@@ -108,9 +108,13 @@ export async function GET(request: NextRequest) {
 
       const queries = [Query.equal("date", date)];
       if (actor.profile.role !== "admin") {
-        queries.push(Query.equal("barber_id", allowed));
+        // Match both owner columns: bookings written before the v2 rename
+        // only carry `barber`, and they must still appear in the agenda.
+        queries.push(
+          Query.or([Query.equal("barber_id", allowed), Query.equal("barber", allowed)]),
+        );
       } else if (barberId) {
-        queries.push(Query.equal("barber_id", barberId));
+        queries.push(bookingOwnerQuery(barberId));
       }
 
       const rows = await list(TABLES.bookings, [

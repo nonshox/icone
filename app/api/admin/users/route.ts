@@ -7,7 +7,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/api/guard";
 import { TABLES } from "@/lib/appwrite/db";
 import { listUsers, setUserState } from "@/lib/domain/admin";
-import { list, update } from "@/lib/domain/crud";
+import { get, list, str, update } from "@/lib/domain/crud";
 import { linkBarberOwner, unlinkBarberOwner } from "@/lib/domain/professional";
 import { withBookingLeases } from "@/lib/domain/booking-lock";
 import { apiError, apiOk, isSameOrigin, tooManyRequests } from "@/lib/http";
@@ -115,10 +115,15 @@ export async function PATCH(request: NextRequest) {
       if (data.userId === guard.actor.userId) {
         return apiError("You cannot change your own role.", 400, "self_role");
       }
+      // Only demoting an actual admin can remove the last one; changing a
+      // normal user's role must not be blocked by this invariant.
       if (data.role !== "admin") {
-        const admins = await list(TABLES.users, [Query.equal("role", "admin"), Query.limit(2)]);
-        if (admins.length <= 1) {
-          return apiError("At least one admin must remain.", 400, "last_admin");
+        const target = await get(TABLES.users, data.userId);
+        if (str(target?.role) === "admin") {
+          const admins = await list(TABLES.users, [Query.equal("role", "admin"), Query.limit(2)]);
+          if (admins.length <= 1) {
+            return apiError("At least one admin must remain.", 400, "last_admin");
+          }
         }
       }
       await update(TABLES.users, data.userId, { role: data.role });

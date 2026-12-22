@@ -40,8 +40,9 @@ export async function GET(request: NextRequest) {
 
     const [windows, breakRows, bookingRows] = await Promise.all([
       // Past days and far dates still render a timetable; booking keeps its
-      // own horizon checks in getWindows()/book().
-      getDayWindows(barber, date),
+      // own horizon checks in getWindows()/book(). The agenda shows the whole
+      // day (utilization must not exceed 100% as the clock advances).
+      getDayWindows(barber, date, { clipToNow: false }),
       getBreaks(barber.id),
       list(TABLES.bookings, [
         bookingOwnerQuery(barber.id),
