@@ -322,8 +322,8 @@
 
   .editorial-title {
     font-family: var(--font-sans);
-    /* Fills the hero on every width: ~42px on a phone, 76px on desktop. */
-    font-size: clamp(2.25rem, 1rem + 6.8vw, 4.75rem);
+    /* Fills the hero on every width: ~47px on a phone, 80px on desktop. */
+    font-size: clamp(2.75rem, 1rem + 8vw, 5rem);
     line-height: 1.02;
     font-weight: 700;
     letter-spacing: -0.045em;

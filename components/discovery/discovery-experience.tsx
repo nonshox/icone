@@ -42,9 +42,9 @@ export function DiscoveryExperience() {
 
   return (
     <div className="bg-background">
-      {/* First screen on phones: the whole viewport between the header and the
-          dock, with the type scaled to fill it instead of a 75% slab. */}
-      <section className="mx-auto flex min-h-[calc(100svh-3.5rem-4.25rem-env(safe-area-inset-bottom))] w-full max-w-7xl flex-col justify-center px-4 py-6 sm:min-h-[75svh] sm:px-6 sm:py-10 lg:px-8">
+      {/* On phones the hero is content-height: no empty viewport slab above and
+          below the text. Larger screens keep the airy 75svh composition. */}
+      <section className="mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-7 sm:min-h-[75svh] sm:px-6 sm:py-10 lg:px-8">
         <div className="mx-auto w-full max-w-3xl">
           <p className="eyebrow-brand mb-2 text-center text-xs sm:mb-3">
             <T k="nav.barbers" />
@@ -52,7 +52,7 @@ export function DiscoveryExperience() {
           <h1 className="editorial-title text-center">
             <T k="discovery.heroTitle" />
           </h1>
-          <p className="mx-auto mt-3 max-w-md text-center text-[15px] leading-relaxed text-muted-foreground sm:mt-4 sm:max-w-2xl sm:text-lg">
+          <p className="mx-auto mt-3 max-w-sm text-center text-base leading-relaxed text-muted-foreground sm:mt-4 sm:max-w-2xl sm:text-lg">
             <T k="discovery.heroSubtitle" />
           </p>
 
